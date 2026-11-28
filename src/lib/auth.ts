@@ -17,6 +17,12 @@ function tempEmailFromPhone(phoneNumber: string) {
 
 export const auth = betterAuth({
   appName: "Mandaozi",
+  baseURL: process.env.BETTER_AUTH_URL,
+  trustedOrigins: [
+    process.env.BETTER_AUTH_URL,
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+  ].filter((origin): origin is string => Boolean(origin)),
   database: drizzleAdapter(db, {
     provider: "sqlite",
     schema,
