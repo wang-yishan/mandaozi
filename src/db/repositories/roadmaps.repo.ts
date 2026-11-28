@@ -1,5 +1,9 @@
 import { asc, eq } from "drizzle-orm";
-import type { RoadmapDef, RoadmapEdgeDef, RoadmapNodeDef } from "@/modules/roadmaps/types/roadmap";
+import type {
+  RoadmapDef,
+  RoadmapEdgeDef,
+  RoadmapNodeDef,
+} from "@/modules/roadmaps/types/roadmap";
 import { db } from "../index";
 import {
   roadmapEdges,
@@ -22,7 +26,7 @@ function assembleRoadmap(roadmapRow: typeof roadmaps.$inferSelect): RoadmapDef {
     .where(eq(roadmapEdges.roadmapId, roadmapRow.id))
     .all();
 
-  const nodes: RoadmapNodeDef[] = nodeRows.map((n) => {
+  const nodes: RoadmapNodeDef[] = nodeRows.map((n: any) => {
     const prereqs = db
       .select()
       .from(roadmapNodePrerequisites)
@@ -35,7 +39,7 @@ function assembleRoadmap(roadmapRow: typeof roadmaps.$inferSelect): RoadmapDef {
       description: n.description,
       category: n.category as RoadmapNodeDef["category"],
       estimatedDuration: n.estimatedDuration,
-      prerequisiteIds: prereqs.map((p) => p.prerequisiteNodeId),
+      prerequisiteIds: prereqs.map((p: any) => p.prerequisiteNodeId),
       position: { x: n.posX, y: n.posY },
     };
 
@@ -50,12 +54,23 @@ function assembleRoadmap(roadmapRow: typeof roadmaps.$inferSelect): RoadmapDef {
     return node;
   });
 
-  const edges: RoadmapEdgeDef[] = edgeRows.map((e) => ({
+  const edges: RoadmapEdgeDef[] = edgeRows.map((e: any) => ({
     id: e.id,
     source: e.sourceNodeId,
     target: e.targetNodeId,
-    ...((e.kind as "main" | "branch") !== "main" ? { kind: e.kind as "main" | "branch" } : {}),
+    ...((e.kind as "main" | "branch") !== "main"
+      ? { kind: e.kind as "main" | "branch" }
+      : {}),
   }));
+
+  let silabus: RoadmapDef["silabus"];
+  if (roadmapRow.silabusJson) {
+    try {
+      silabus = JSON.parse(roadmapRow.silabusJson) as RoadmapDef["silabus"];
+    } catch {
+      silabus = undefined;
+    }
+  }
 
   return {
     id: roadmapRow.id,
@@ -63,11 +78,19 @@ function assembleRoadmap(roadmapRow: typeof roadmaps.$inferSelect): RoadmapDef {
     description: roadmapRow.description,
     nodes,
     edges,
+    ...(silabus ? { silabus } : {}),
+    ...(roadmapRow.worldCategoryId
+      ? { worldCategoryId: roadmapRow.worldCategoryId }
+      : {}),
   };
 }
 
 export function listRoadmaps(): RoadmapDef[] {
-  const rows = db.select().from(roadmaps).orderBy(asc(roadmaps.sortOrder)).all();
+  const rows = db
+    .select()
+    .from(roadmaps)
+    .orderBy(asc(roadmaps.sortOrder))
+    .all();
   return rows.map(assembleRoadmap);
 }
 

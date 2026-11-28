@@ -38,6 +38,8 @@ function getMadaraSnapshot(): MadaraPersistedState {
     sidebarCollapsed: s.sidebarCollapsed,
     moreMenuLayout: s.moreMenuLayout,
     roadmapProgressById: s.roadmapProgressById,
+    selectedPathRoadmapId: s.selectedPathRoadmapId,
+    roadmapChoiceById: s.roadmapChoiceById,
   };
 }
 
@@ -88,6 +90,14 @@ function readLocalMadara(): MadaraPersistedState | null {
         state.roadmapProgressById &&
         typeof state.roadmapProgressById === "object"
           ? state.roadmapProgressById
+          : {},
+      selectedPathRoadmapId:
+        typeof state.selectedPathRoadmapId === "string"
+          ? state.selectedPathRoadmapId
+          : null,
+      roadmapChoiceById:
+        state.roadmapChoiceById && typeof state.roadmapChoiceById === "object"
+          ? state.roadmapChoiceById
           : {},
     };
   } catch {
