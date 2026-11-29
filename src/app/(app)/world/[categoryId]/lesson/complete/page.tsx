@@ -9,6 +9,6 @@ export default async function Page({
   params: Promise<{ categoryId: string }>;
 }) {
   const { categoryId } = await params;
-  const roadmaps = listRoadmaps();
+  const roadmaps = await listRoadmaps();
   return <CompletePage categoryId={categoryId} roadmaps={roadmaps} />;
 }

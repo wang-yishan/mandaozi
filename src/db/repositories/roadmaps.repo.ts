@@ -12,47 +12,49 @@ import {
   roadmaps,
 } from "../schema";
 
-function assembleRoadmap(roadmapRow: typeof roadmaps.$inferSelect): RoadmapDef {
-  const nodeRows = db
+async function assembleRoadmap(roadmapRow: typeof roadmaps.$inferSelect): Promise<RoadmapDef> {
+  const nodeRows = await db
     .select()
     .from(roadmapNodes)
     .where(eq(roadmapNodes.roadmapId, roadmapRow.id))
     .orderBy(asc(roadmapNodes.sortOrder))
     .all();
 
-  const edgeRows = db
+  const edgeRows = await db
     .select()
     .from(roadmapEdges)
     .where(eq(roadmapEdges.roadmapId, roadmapRow.id))
     .all();
 
-  const nodes: RoadmapNodeDef[] = nodeRows.map((n: any) => {
-    const prereqs = db
-      .select()
-      .from(roadmapNodePrerequisites)
-      .where(eq(roadmapNodePrerequisites.nodeId, n.id))
-      .all();
+  const nodes: RoadmapNodeDef[] = await Promise.all(
+    nodeRows.map(async (n: any) => {
+      const prereqs = await db
+        .select()
+        .from(roadmapNodePrerequisites)
+        .where(eq(roadmapNodePrerequisites.nodeId, n.id))
+        .all();
 
-    const node: RoadmapNodeDef = {
-      id: n.id,
-      title: n.title,
-      description: n.description,
-      category: n.category as RoadmapNodeDef["category"],
-      estimatedDuration: n.estimatedDuration,
-      prerequisiteIds: prereqs.map((p: any) => p.prerequisiteNodeId),
-      position: { x: n.posX, y: n.posY },
-    };
-
-    if (n.lessonKind && n.lessonLabel) {
-      node.lessonInfo = {
-        kind: n.lessonKind as "lesson" | "practice" | "assessment",
-        label: n.lessonLabel,
-        ...(n.lessonHref ? { href: n.lessonHref } : {}),
+      const node: RoadmapNodeDef = {
+        id: n.id,
+        title: n.title,
+        description: n.description,
+        category: n.category as RoadmapNodeDef["category"],
+        estimatedDuration: n.estimatedDuration,
+        prerequisiteIds: prereqs.map((p: any) => p.prerequisiteNodeId),
+        position: { x: n.posX, y: n.posY },
       };
-    }
 
-    return node;
-  });
+      if (n.lessonKind && n.lessonLabel) {
+        node.lessonInfo = {
+          kind: n.lessonKind as "lesson" | "practice" | "assessment",
+          label: n.lessonLabel,
+          ...(n.lessonHref ? { href: n.lessonHref } : {}),
+        };
+      }
+
+      return node;
+    }),
+  );
 
   const edges: RoadmapEdgeDef[] = edgeRows.map((e: any) => ({
     id: e.id,
@@ -85,21 +87,21 @@ function assembleRoadmap(roadmapRow: typeof roadmaps.$inferSelect): RoadmapDef {
   };
 }
 
-export function listRoadmaps(): RoadmapDef[] {
-  const rows = db
+export async function listRoadmaps(): Promise<RoadmapDef[]> {
+  const rows = await db
     .select()
     .from(roadmaps)
     .orderBy(asc(roadmaps.sortOrder))
     .all();
-  return rows.map(assembleRoadmap);
+  return Promise.all(rows.map(assembleRoadmap));
 }
 
-export function getRoadmapById(id: string): RoadmapDef | undefined {
-  const row = db.select().from(roadmaps).where(eq(roadmaps.id, id)).get();
+export async function getRoadmapById(id: string): Promise<RoadmapDef | undefined> {
+  const row = await db.select().from(roadmaps).where(eq(roadmaps.id, id)).get();
   return row ? assembleRoadmap(row) : undefined;
 }
 
-export function getDefaultRoadmapId(): string {
-  const row = db.select().from(roadmaps).orderBy(asc(roadmaps.sortOrder)).get();
+export async function getDefaultRoadmapId(): Promise<string> {
+  const row = await db.select().from(roadmaps).orderBy(asc(roadmaps.sortOrder)).get();
   return row?.id ?? "mandarin-beginner-foundation";
 }

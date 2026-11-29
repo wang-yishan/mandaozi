@@ -278,12 +278,12 @@ export interface MasteryCardDetailResult {
   roadmapTitle?: string;
 }
 
-export function getMasteryCardDetail(args: {
+export async function getMasteryCardDetail(args: {
   learningItemId: string;
   userId?: string | null;
   roadmapId?: string | null;
   nodeId?: string | null;
-}): MasteryCardDetailResult | null {
+}): Promise<MasteryCardDetailResult | null> {
   const rawItem = getLearningItemById(args.learningItemId);
   let occurrences = listLearningItemOccurrences(args.learningItemId);
   let item: MasteryLearningItemRow | null = rawItem;
@@ -379,7 +379,7 @@ export function getMasteryCardDetail(args: {
   const contextNodeId = args.nodeId ?? selectedOccurrence?.nodeId;
 
   if (contextRoadmapId) {
-    const roadmap = getRoadmapById(contextRoadmapId);
+    const roadmap = await getRoadmapById(contextRoadmapId);
     if (roadmap) {
       roadmapTitle = roadmap.title;
       const nodeIds = roadmap.nodes.map((n) => n.id);

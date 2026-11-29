@@ -32,7 +32,7 @@ export default async function MasteryDetailPage({ params, searchParams }: Props)
   const session = await auth.api.getSession({ headers: await headers() }).catch(() => null);
   const userId = session?.user?.id ?? null;
 
-  const detail = getMasteryCardDetail({
+  const detail = await getMasteryCardDetail({
     learningItemId,
     userId,
     roadmapId: sp.roadmapId ?? null,

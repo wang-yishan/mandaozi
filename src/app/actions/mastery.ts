@@ -54,7 +54,7 @@ export async function completeMasteryCardAction(
     };
   }
 
-  const roadmap = getRoadmapById(roadmapId);
+  const roadmap = await getRoadmapById(roadmapId);
   if (!roadmap) throw new Error("ROADMAP_NOT_FOUND");
   const node = roadmap.nodes.find((n) => n.id === nodeId);
   if (!node) throw new Error("NODE_NOT_FOUND");

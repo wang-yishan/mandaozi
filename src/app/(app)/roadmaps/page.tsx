@@ -4,6 +4,9 @@ import { getDefaultRoadmapId, listRoadmaps } from "@/db/repositories/roadmaps.re
 import { RoadmapsPage } from "@/modules/roadmaps";
 
 export default async function Page() {
-  const [roadmaps, defaultRoadmapId] = [listRoadmaps(), getDefaultRoadmapId()];
+  const [roadmaps, defaultRoadmapId] = await Promise.all([
+    listRoadmaps(),
+    getDefaultRoadmapId(),
+  ]);
   return <RoadmapsPage roadmaps={roadmaps} defaultRoadmapId={defaultRoadmapId} />;
 }
