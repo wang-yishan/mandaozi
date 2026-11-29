@@ -2,25 +2,30 @@
 
 import {
   BookOpen,
+  ChevronDown,
   Dumbbell,
   Globe,
   Home,
   LayoutGrid,
-  List,
   MoreHorizontal,
-  Search,
   X,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import {
+  type TouchEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { SaveFeedbackBinder, ThemeBinder } from "@/components/layout/binders";
 import { DesktopSidebar } from "@/components/layout/desktop-sidebar";
-import { getSidebarParent } from "@/components/layout/sidebar-nav";
+import { getSidebarParent, SIDEBAR_NAV } from "@/components/layout/sidebar-nav";
 import { UserStateSync } from "@/components/shared/user-state-sync";
 import { SaveIndicator } from "@/components/ui/save-indicator";
 import { Toast } from "@/components/ui/toast";
-import { CatalogSections } from "@/modules/catalog";
+
 import { EnrollmentModal } from "@/modules/enrollment";
 import { HomeRightSection } from "@/modules/home";
 import { useMadaraStore } from "@/store/madara-store";
@@ -91,12 +96,20 @@ function OnboardingGuard({ children }: { children: React.ReactNode }) {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const moreMenuLayout = useMadaraStore((s) => s.moreMenuLayout);
-  const setMoreMenuLayout = useMadaraStore((s) => s.setMoreMenuLayout);
-  const intensiveEnrolled = useMadaraStore((s) => s.intensiveEnrolled);
+  const sidebarExpanded = useMadaraStore((s) => s.sidebarExpanded);
+  const toggleSidebarGroup = useMadaraStore((s) => s.toggleSidebarGroup);
+  const setSidebarGroupExpanded = useMadaraStore(
+    (s) => s.setSidebarGroupExpanded,
+  );
   const [moreOpen, setMoreOpen] = useState(false);
-  const [moreQuery, setMoreQuery] = useState("");
+  const [moreDragY, setMoreDragY] = useState(0);
+  const moreDraggingRef = useRef(false);
+  const moreStartYRef = useRef(0);
   const activeParent = getSidebarParent(pathname);
+  const mobileNavIds = new Set<string>(MOBILE_NAV.map((item) => item.parent));
+  const overflowNavItems = SIDEBAR_NAV.filter(
+    (item) => !mobileNavIds.has(item.id),
+  );
   const moreActive =
     activeParent?.id === "profile" ||
     pathname === "/features" ||
@@ -122,8 +135,41 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, [pathname]);
 
   useEffect(() => {
-    if (!moreOpen) setMoreQuery("");
+    if (!moreOpen) {
+      setMoreDragY(0);
+    }
   }, [moreOpen]);
+
+  const handleMoreTouchStart = useCallback((e: TouchEvent) => {
+    const t = e.touches[0];
+    if (!t) return;
+    moreDraggingRef.current = true;
+    moreStartYRef.current = t.clientY;
+  }, []);
+
+  const handleMoreTouchMove = useCallback((e: TouchEvent) => {
+    if (!moreDraggingRef.current) return;
+    const t = e.touches[0];
+    if (!t) return;
+    const delta = Math.max(0, t.clientY - moreStartYRef.current);
+    setMoreDragY(delta);
+  }, []);
+
+  const closeMore = useCallback(() => {
+    setMoreOpen(false);
+  }, []);
+
+  const handleMoreTouchEnd = useCallback(() => {
+    if (!moreDraggingRef.current) return;
+    moreDraggingRef.current = false;
+    setMoreDragY((current) => {
+      if (current > 120) {
+        closeMore();
+        return 0;
+      }
+      return 0;
+    });
+  }, [closeMore]);
 
   return (
     <OnboardingGuard>
@@ -192,87 +238,156 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
 
           {moreOpen && (
+            // biome-ignore lint/a11y/useKeyWithClickEvents: backdrop closes on click; Escape handled globally
             <div
-              className="lg:hidden fixed inset-0 z-[46] bg-[var(--surface)] flex flex-col"
+              className="lg:hidden fixed inset-0 z-[50] flex items-end justify-center bg-black/35"
               role="dialog"
               aria-modal="true"
               aria-label="More menu"
-              style={{
-                paddingTop: "var(--safe-area-inset-top)",
-                paddingBottom: "var(--safe-area-inset-bottom)",
-              }}
+              onClick={closeMore}
             >
-              <div className="flex items-center justify-between px-4 h-[64px] border-b border-[var(--line)] shrink-0">
-                <div>
-                  <div className="font-black text-lg">All Features</div>
-                  <div className="text-xs text-[var(--muted)]">
-                    Jelajahi semua fitur
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setMoreOpen(false)}
-                  className="w-11 h-11 grid place-items-center rounded-full bg-[var(--bg)] text-[var(--ink)]"
-                  aria-label="Close menu"
+              {/* biome-ignore lint/a11y/useKeyWithClickEvents lint/a11y/noStaticElementInteractions: stops backdrop click propagation */}
+              <div
+                className="w-full max-h-[88dvh] bg-[var(--surface)] rounded-t-3xl border-t border-x border-[var(--line)] flex flex-col overflow-hidden"
+                style={{
+                  paddingBottom: "var(--safe-area-inset-bottom)",
+                  transform:
+                    moreDragY > 0 ? `translateY(${moreDragY}px)` : undefined,
+                  transition: moreDraggingRef.current
+                    ? "none"
+                    : "transform 180ms ease-out",
+                }}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div
+                  className="flex w-full justify-center pt-3 pb-1 shrink-0 touch-none"
+                  onTouchStart={handleMoreTouchStart}
+                  onTouchMove={handleMoreTouchMove}
+                  onTouchEnd={handleMoreTouchEnd}
+                  onTouchCancel={handleMoreTouchEnd}
+                  aria-hidden
                 >
-                  <X size={20} />
-                </button>
-              </div>
-
-              <div className="px-4 py-3 border-b border-[var(--line)] shrink-0 space-y-3">
-                <label className="flex items-center gap-2 h-11 px-3 rounded-xl bg-[var(--bg)] border border-[var(--line)]">
-                  <Search size={16} className="text-[var(--muted)]" />
-                  <input
-                    value={moreQuery}
-                    onChange={(e) => setMoreQuery(e.target.value)}
-                    placeholder="Cari fitur..."
-                    className="flex-1 bg-transparent outline-none text-sm"
-                    aria-label="Search features"
-                  />
-                </label>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-[var(--muted)] mr-auto">
-                    Layout
-                  </span>
-                  {(
-                    [
-                      { id: "grid-2", label: "2 Col" },
-                      { id: "grid-3", label: "3 Col" },
-                      { id: "grid-4", label: "4 Col" },
-                      { id: "list", label: "List" },
-                    ] as const
-                  ).map((opt) => {
-                    const activeLayout = moreMenuLayout === opt.id;
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => setMoreMenuLayout(opt.id)}
-                        className={`min-h-[36px] px-3 rounded-full text-xs font-bold border transition ${
-                          activeLayout
-                            ? "bg-[var(--primary)] text-white border-[var(--primary)]"
-                            : "bg-[var(--bg)] text-[var(--ink)] border-[var(--line)]"
-                        }`}
-                        aria-pressed={activeLayout}
-                        aria-label={`${opt.label} layout`}
-                      >
-                        {opt.id === "list" ? <List size={14} /> : opt.label}
-                      </button>
-                    );
-                  })}
+                  <div className="h-1.5 w-12 rounded-full bg-[var(--line)]" />
                 </div>
-              </div>
 
-              <div className="flex-1 overflow-y-auto overscroll-contain p-4">
-                <CatalogSections
-                  query={moreQuery}
-                  layout={moreMenuLayout}
-                  intensiveEnrolled={intensiveEnrolled}
-                  onItemSelect={(item) => {
-                    setMoreOpen(false);
-                    router.push(item.actionHref);
-                  }}
-                />
+                <div className="flex items-center justify-between px-4 pb-3 border-b border-[var(--line)] shrink-0">
+                  <div>
+                    <div className="font-black text-lg">Menu</div>
+                    <div className="text-xs text-[var(--muted)]">
+                      Navigasi lainnya
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={closeMore}
+                    className="w-11 h-11 grid place-items-center rounded-full bg-[var(--bg)] text-[var(--ink)]"
+                    aria-label="Close menu"
+                  >
+                    <X size={20} />
+                  </button>
+                </div>
+
+                <nav
+                  aria-label="More navigation"
+                  className="flex-1 overflow-y-auto overscroll-contain px-3 py-3"
+                >
+                  <div className="space-y-1">
+                    {overflowNavItems.map((item) => {
+                      const Icon = item.icon;
+                      const isActiveParent = activeParent?.id === item.id;
+                      const isExpanded = sidebarExpanded[item.id] ?? true;
+
+                      return (
+                        <div key={item.id}>
+                          <div
+                            className={`flex items-center rounded-xl min-h-[44px] transition ${
+                              isActiveParent
+                                ? "bg-[var(--primary-soft)] text-[var(--primary)]"
+                                : "text-[var(--ink)] hover:bg-[var(--bg)]"
+                            }`}
+                          >
+                            <Link
+                              href={item.href}
+                              aria-current={isActiveParent ? "page" : undefined}
+                              onClick={() => {
+                                setSidebarGroupExpanded(item.id, true);
+                                closeMore();
+                              }}
+                              className="flex-1 flex items-center gap-3 px-3 min-h-[44px] text-left min-w-0"
+                            >
+                              <Icon size={20} className="shrink-0" />
+                              <span className="font-semibold text-sm truncate">
+                                {item.label}
+                              </span>
+                            </Link>
+                            <button
+                              type="button"
+                              aria-label={`${isExpanded ? "Collapse" : "Expand"} ${item.label}`}
+                              aria-expanded={isExpanded}
+                              onClick={() => toggleSidebarGroup(item.id)}
+                              className="w-9 h-9 mr-1 grid place-items-center rounded-lg hover:bg-black/5 dark:hover:bg-white/10"
+                            >
+                              <ChevronDown
+                                size={16}
+                                className="transition-transform"
+                                style={{
+                                  transform: isExpanded
+                                    ? "rotate(180deg)"
+                                    : "none",
+                                }}
+                              />
+                            </button>
+                          </div>
+
+                          {isExpanded && (
+                            <div className="mt-1 ml-4 pl-3 border-l border-[var(--line)] space-y-1">
+                              {item.children.map((child) => {
+                                const active = pathname === child.href;
+                                return (
+                                  <Link
+                                    key={child.id}
+                                    href={child.href}
+                                    aria-current={active ? "page" : undefined}
+                                    onClick={closeMore}
+                                    className={`w-full flex items-center min-h-[40px] px-3 rounded-lg text-left text-sm transition ${
+                                      active
+                                        ? "bg-[var(--primary-soft)] text-[var(--primary)] font-semibold"
+                                        : "text-[var(--muted)] hover:bg-[var(--bg)] hover:text-[var(--ink)]"
+                                    }`}
+                                  >
+                                    <span className="truncate">
+                                      {child.label}
+                                    </span>
+                                  </Link>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="mt-4 pt-4 border-t border-[var(--line)]">
+                    <Link
+                      href="/features"
+                      aria-current={
+                        pathname === "/features" ? "page" : undefined
+                      }
+                      onClick={closeMore}
+                      className={`w-full flex items-center gap-3 rounded-xl min-h-[44px] px-3 text-left transition ${
+                        pathname === "/features"
+                          ? "bg-[var(--primary-soft)] text-[var(--primary)]"
+                          : "text-[var(--ink)] hover:bg-[var(--bg)]"
+                      }`}
+                    >
+                      <LayoutGrid size={20} className="shrink-0" />
+                      <span className="font-semibold text-sm">
+                        All Features
+                      </span>
+                    </Link>
+                  </div>
+                </nav>
               </div>
             </div>
           )}

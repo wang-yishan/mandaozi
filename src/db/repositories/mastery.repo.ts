@@ -4,7 +4,6 @@ import {
   learningItems,
   roadmapNodeAssessments,
   roadmapNodeResources,
-  roadmapNodeRules,
   roadmapNodes,
   roadmaps,
   userAssessmentAttempts,
@@ -55,9 +54,23 @@ export function listActiveLearningItems(): MasteryLearningItemRow[] {
     .all();
 }
 
-export function getLearningItemById(
-  id: string,
-): MasteryLearningItemRow | null {
+export function listAllLearningItems(): MasteryLearningItemRow[] {
+  return db
+    .select({
+      id: learningItems.id,
+      kind: learningItems.kind,
+      title: learningItems.title,
+      sourceType: learningItems.sourceType,
+      sourceRef: learningItems.sourceRef,
+      estimatedMin: learningItems.estimatedMin,
+      active: learningItems.active,
+    })
+    .from(learningItems)
+    .orderBy(asc(learningItems.title))
+    .all();
+}
+
+export function getLearningItemById(id: string): MasteryLearningItemRow | null {
   const row = db
     .select({
       id: learningItems.id,
@@ -101,10 +114,72 @@ export function listLearningItemOccurrences(
     .all();
 }
 
+export interface MasteryNodeRow {
+  roadmapId: string;
+  roadmapTitle: string;
+  nodeId: string;
+  nodeTitle: string;
+  nodeDescription: string;
+  nodeCategory: string;
+  estimatedDuration: string;
+  lessonKind: string | null;
+  lessonLabel: string | null;
+  lessonHref: string | null;
+  nodeSortOrder: number;
+  roadmapSortOrder: number;
+}
+
+export function listAllRoadmapNodes(): MasteryNodeRow[] {
+  return db
+    .select({
+      roadmapId: roadmaps.id,
+      roadmapTitle: roadmaps.title,
+      nodeId: roadmapNodes.id,
+      nodeTitle: roadmapNodes.title,
+      nodeDescription: roadmapNodes.description,
+      nodeCategory: roadmapNodes.category,
+      estimatedDuration: roadmapNodes.estimatedDuration,
+      lessonKind: roadmapNodes.lessonKind,
+      lessonLabel: roadmapNodes.lessonLabel,
+      lessonHref: roadmapNodes.lessonHref,
+      nodeSortOrder: roadmapNodes.sortOrder,
+      roadmapSortOrder: roadmaps.sortOrder,
+    })
+    .from(roadmapNodes)
+    .innerJoin(roadmaps, eq(roadmapNodes.roadmapId, roadmaps.id))
+    .orderBy(asc(roadmaps.sortOrder), asc(roadmapNodes.sortOrder))
+    .all();
+}
+
+export interface MasteryNodeResourceRow {
+  nodeId: string;
+  learningItemId: string;
+  role: string;
+  sortOrder: number;
+  isPrimary: boolean;
+}
+
+export function listAllNodeResources(): MasteryNodeResourceRow[] {
+  return db
+    .select({
+      nodeId: roadmapNodeResources.nodeId,
+      learningItemId: roadmapNodeResources.learningItemId,
+      role: roadmapNodeResources.role,
+      sortOrder: roadmapNodeResources.sortOrder,
+      isPrimary: roadmapNodeResources.isPrimary,
+    })
+    .from(roadmapNodeResources)
+    .orderBy(asc(roadmapNodeResources.sortOrder))
+    .all();
+}
+
 export function getUserLearningItemProgress(args: {
   userId: string;
   learningItemId: string;
-}): { status: "not_started" | "in_progress" | "completed"; completedAt: Date | null } | null {
+}): {
+  status: "not_started" | "in_progress" | "completed";
+  completedAt: Date | null;
+} | null {
   const row = db
     .select()
     .from(userLearningItemProgress)
@@ -156,7 +231,9 @@ export function upsertUserLearningItemProgress(args: {
     .run();
 }
 
-export function listLearningItemsByIds(ids: string[]): MasteryLearningItemRow[] {
+export function listLearningItemsByIds(
+  ids: string[],
+): MasteryLearningItemRow[] {
   if (ids.length === 0) return [];
   return db
     .select({
@@ -225,7 +302,14 @@ export function completeMasteryNodeInDb(args: {
       )
       .get();
     const node = tx
-      .select({ id: roadmapNodes.id, roadmapId: roadmapNodes.roadmapId })
+      .select({
+        id: roadmapNodes.id,
+        roadmapId: roadmapNodes.roadmapId,
+        title: roadmapNodes.title,
+        lessonKind: roadmapNodes.lessonKind,
+        lessonLabel: roadmapNodes.lessonLabel,
+        lessonHref: roadmapNodes.lessonHref,
+      })
       .from(roadmapNodes)
       .where(eq(roadmapNodes.id, args.nodeId))
       .get();
@@ -246,6 +330,33 @@ export function completeMasteryNodeInDb(args: {
       }
     }
 
+    // Ensure a canonical learning_items row exists (FK for progress).
+    const existingItem = tx
+      .select({ id: learningItems.id })
+      .from(learningItems)
+      .where(eq(learningItems.id, args.learningItemId))
+      .get();
+    if (!existingItem) {
+      if (args.learningItemId !== fallback) {
+        throw new Error("LEARNING_ITEM_NOT_FOUND");
+      }
+      tx.insert(learningItems)
+        .values({
+          id: args.learningItemId,
+          kind: node.lessonKind ?? "lesson",
+          title: node.lessonLabel?.trim() || node.title,
+          sourceType: node.lessonHref ? "internal_route" : "content",
+          sourceRef: node.lessonHref ?? `node:${args.nodeId}`,
+          estimatedMin: null,
+          metaJson: { legacy: true, nodeId: args.nodeId },
+          active: true,
+          createdAt: now,
+          updatedAt: now,
+        })
+        .onConflictDoNothing()
+        .run();
+    }
+
     // Upsert learning item progress as completed (individual card).
     tx.insert(userLearningItemProgress)
       .values({
@@ -256,7 +367,10 @@ export function completeMasteryNodeInDb(args: {
         updatedAt: now,
       })
       .onConflictDoUpdate({
-        target: [userLearningItemProgress.userId, userLearningItemProgress.learningItemId],
+        target: [
+          userLearningItemProgress.userId,
+          userLearningItemProgress.learningItemId,
+        ],
         set: { status: "completed", completedAt: now, updatedAt: now },
       })
       .run();

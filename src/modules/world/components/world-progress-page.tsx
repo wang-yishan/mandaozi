@@ -17,10 +17,7 @@ export function WorldProgressPage({
   const router = useRouter();
   const catId = useMadaraStore((s) => s.selectedWorldCategoryId);
 
-  const totalLessons = categories.reduce(
-    (n, c) => n + c.lessons.length,
-    0,
-  );
+  const totalLessons = categories.reduce((n, c) => n + c.lessons.length, 0);
   const completedCount = categories.reduce(
     (n, c) => n + c.lessons.filter((l) => completedLessons.includes(l)).length,
     0,

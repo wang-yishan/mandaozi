@@ -1,0 +1,158 @@
+"use client";
+
+import { ArrowRight, CheckCircle2, Sparkles, Trophy } from "lucide-react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { useEffect, useRef } from "react";
+import { Card } from "@/components/ui/card";
+import { useHydrated } from "../../hooks/use-hydrated";
+import { useWorldPrototypeProgress } from "../../hooks/use-world-prototype-progress";
+import { getQuestById, getQuestsByLocationId } from "../../mock/quests";
+import { worldRoutes } from "../../utils/routes";
+import { RewardChip } from "../shared/reward-chip";
+
+export function QuestCompleteView({
+  worldId,
+  questId,
+}: {
+  worldId: string;
+  questId: string;
+}) {
+  const quest = getQuestById(questId);
+  const hydrated = useHydrated();
+  const progress = useWorldPrototypeProgress();
+  const setQuestStatus = useWorldPrototypeProgress((s) => s.setQuestStatus);
+  const setLocationStatus = useWorldPrototypeProgress(
+    (s) => s.setLocationStatus,
+  );
+  const addExp = useWorldPrototypeProgress((s) => s.addExp);
+  const awardedRef = useRef(false);
+
+  useEffect(() => {
+    if (!hydrated || !quest || awardedRef.current) return;
+    const already = progress.quests[quest.id] === "completed";
+    if (already) return;
+    awardedRef.current = true;
+    setQuestStatus(quest.id, "completed");
+    addExp(quest.reward.exp);
+    // Unlock next quests in same location (simple prototype rule)
+    const siblings = getQuestsByLocationId(quest.locationId);
+    for (const s of siblings) {
+      if (
+        s.order === quest.order + 1 &&
+        (progress.quests[s.id] ?? s.status) === "locked"
+      ) {
+        setQuestStatus(s.id, "available");
+      }
+    }
+    // If all quests in location completed/this makes it complete, mark location completed (simple check)
+    const allDone = siblings.every(
+      (s) =>
+        s.id === quest.id ||
+        (progress.quests[s.id] ?? s.status) === "completed",
+    );
+    if (allDone) setLocationStatus(quest.locationId, "completed");
+  }, [hydrated, quest, progress, setQuestStatus, addExp, setLocationStatus]);
+
+  if (!quest) notFound();
+
+  const nextQuest = getQuestsByLocationId(quest.locationId).find(
+    (q) => q.order === quest.order + 1,
+  );
+  const doneCount = quest.objectives.filter(
+    (o) => progress.activities[o.targetActivityId ?? ""]?.completed,
+  ).length;
+
+  return (
+    <section className="mx-auto max-w-[720px] space-y-5 pt-4">
+      <div className="text-center">
+        <div className="text-6xl floaty">🎉</div>
+        <p className="mt-3 text-xs font-black uppercase tracking-[0.12em] text-[var(--primary)]">
+          Quest Complete
+        </p>
+        <h1 className="mt-1 text-[32px] font-black">{quest.title}</h1>
+        <p className="mt-2 text-[var(--muted)]">
+          You completed the scenario and earned your rewards.
+        </p>
+      </div>
+
+      <Card className="p-5 sm:p-6">
+        <div className="grid gap-4 sm:grid-cols-3 text-center">
+          <div className="rounded-2xl bg-[var(--primary-soft)] p-4">
+            <Sparkles className="mx-auto text-[var(--primary)]" size={22} />
+            <div className="mt-2 text-2xl font-black text-[var(--primary)]">
+              +{quest.reward.exp}
+            </div>
+            <div className="text-xs font-bold text-[var(--muted)]">
+              EXP Earned
+            </div>
+          </div>
+          <div className="rounded-2xl bg-[var(--bg)] p-4 border border-[var(--line)]">
+            <CheckCircle2 className="mx-auto text-[var(--success)]" size={22} />
+            <div className="mt-2 text-2xl font-black text-[var(--ink)]">
+              {doneCount}/{quest.objectives.length}
+            </div>
+            <div className="text-xs font-bold text-[var(--muted)]">
+              Objectives
+            </div>
+          </div>
+          <div className="rounded-2xl bg-[#fff7ed] p-4">
+            <Trophy className="mx-auto text-[var(--warning)]" size={22} />
+            <div className="mt-2 text-lg font-black text-[var(--ink)]">
+              {quest.reward.badge ?? "Quest Clear"}
+            </div>
+            <div className="text-xs font-bold text-[var(--muted)]">Reward</div>
+          </div>
+        </div>
+
+        <div className="mt-5">
+          <div className="text-xs font-black uppercase tracking-[0.12em] text-[var(--muted)]">
+            Objectives completed
+          </div>
+          <div className="mt-2 space-y-2">
+            {quest.objectives.map((o) => (
+              <div
+                key={o.id}
+                className="flex items-center gap-2 rounded-xl bg-[var(--bg)] px-3 py-2 text-sm"
+              >
+                <CheckCircle2
+                  size={16}
+                  className="text-[var(--success)] shrink-0"
+                />
+                <span className="text-[var(--ink)]">{o.text}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-5">
+          <RewardChip exp={quest.reward.exp} badge={quest.reward.badge} />
+        </div>
+      </Card>
+
+      <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
+        {nextQuest ? (
+          <Link
+            href={worldRoutes.quest(worldId, nextQuest.id)}
+            className="btn-primary !w-auto px-5 inline-flex items-center justify-center gap-2"
+          >
+            Next Quest <ArrowRight size={18} />
+          </Link>
+        ) : (
+          <Link
+            href={worldRoutes.location(worldId, quest.locationId)}
+            className="btn-primary !w-auto px-5 inline-flex items-center justify-center gap-2"
+          >
+            Back to Location <ArrowRight size={18} />
+          </Link>
+        )}
+        <Link
+          href={worldRoutes.world(worldId)}
+          className="btn-ghost !w-auto px-5 inline-flex items-center justify-center gap-2"
+        >
+          World Map
+        </Link>
+      </div>
+    </section>
+  );
+}

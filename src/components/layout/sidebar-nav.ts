@@ -49,13 +49,8 @@ export const SIDEBAR_NAV: SidebarNavItem[] = [
     children: [
       { id: "world-explorer", label: "World Explorer", href: "/world" },
       {
-        id: "world-categories",
-        label: "Category Journey",
-        href: "/world/categories",
-      },
-      {
         id: "world-progress",
-        label: "Lesson Progress",
+        label: "World Progress",
         href: "/world/progress",
       },
       { id: "world-dao", label: "Dao", href: "/world/dao" },

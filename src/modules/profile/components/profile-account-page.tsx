@@ -1,17 +1,54 @@
 "use client";
 
-import { ChevronRight, Lock, LogOut, RotateCcw, User, Wallet } from "lucide-react";
+import { ChevronRight, Copy, Check, Lock, LogOut, RotateCcw, User, Wallet } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { PageSubnav } from "@/components/layout/page-subnav";
 import { Card } from "@/components/ui/card";
 import { SaveIndicator } from "@/components/ui/save-indicator";
 import { authClient } from "@/lib/auth-client";
 import { useMadaraStore } from "@/store/madara-store";
+import { getMyReferralCodeAction } from "@/app/actions/intensive";
 
 export function ProfileAccountPage() {
   const s = useMadaraStore();
   const router = useRouter();
   const { data: session } = authClient.useSession();
+  const [referralCode, setReferralCode] = useState<string | null>(null);
+  const [referralCopied, setReferralCopied] = useState(false);
+  const [referralLoading, setReferralLoading] = useState(false);
+
+  useEffect(() => {
+    if (!session?.user?.id) return;
+    setReferralLoading(true);
+    getMyReferralCodeAction()
+      .then((res) => setReferralCode(res.referralCode))
+      .catch(() => setReferralCode(null))
+      .finally(() => setReferralLoading(false));
+  }, [session?.user?.id]);
+
+  async function handleCopyReferralCode() {
+    if (!referralCode) return;
+    try {
+      await navigator.clipboard.writeText(referralCode);
+      setReferralCopied(true);
+      window.setTimeout(() => setReferralCopied(false), 1500);
+    } catch {
+      // ignore
+    }
+  }
+
+  async function handleCopyReferralLink() {
+    if (!referralCode) return;
+    try {
+      const url = `${window.location.origin}/kelas-intensive?ref=${encodeURIComponent(referralCode)}`;
+      await navigator.clipboard.writeText(url);
+      setReferralCopied(true);
+      window.setTimeout(() => setReferralCopied(false), 1500);
+    } catch {
+      // ignore
+    }
+  }
 
   async function handleSignOut() {
     await authClient.signOut();
@@ -66,6 +103,40 @@ export function ProfileAccountPage() {
             </span>
             <ChevronRight size={18} />
           </button>
+        </div>
+      </Card>
+
+      <Card className="p-5">
+        <h2 className="text-lg font-black">Kode Referral</h2>
+        <p className="mt-1 text-sm text-[var(--muted)]">
+          Bagikan kode ini ke orang lain (termasuk yang belum punya akun) untuk daftar kelas intensive.
+        </p>
+        <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+          <code className="flex-1 rounded-xl border border-[var(--line)] bg-[var(--input)] px-3 py-2 text-sm font-bold tracking-wider text-[var(--ink)]">
+            {referralLoading ? "Memuat..." : referralCode ?? "—"}
+          </code>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={handleCopyReferralCode}
+              disabled={!referralCode || referralLoading}
+              className="btn-ghost inline-flex items-center justify-center gap-1 text-sm disabled:opacity-60"
+              style={{ minHeight: "auto", padding: "8px 12px" }}
+            >
+              {referralCopied ? <Check size={16} /> : <Copy size={16} />}
+              {referralCopied ? "Disalin" : "Salin kode"}
+            </button>
+            <button
+              type="button"
+              onClick={handleCopyReferralLink}
+              disabled={!referralCode || referralLoading}
+              className="btn-ghost inline-flex items-center justify-center gap-1 text-sm disabled:opacity-60"
+              style={{ minHeight: "auto", padding: "8px 12px" }}
+            >
+              {referralCopied ? <Check size={16} /> : <Copy size={16} />}
+              {referralCopied ? "Disalin" : "Salin link"}
+            </button>
+          </div>
         </div>
       </Card>
 

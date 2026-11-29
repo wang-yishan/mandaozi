@@ -20,6 +20,7 @@ export const users = sqliteTable("users", {
   phoneNumberVerified: integer("phone_number_verified", { mode: "boolean" })
     .notNull()
     .default(false),
+  referralCode: text("referral_code").unique(),
   createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
   updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
 });

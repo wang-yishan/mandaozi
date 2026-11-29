@@ -44,7 +44,7 @@ Idempotent backfill:
 - `buildRoadmapNodeVMsWithProgression` always emits `learningItemId`, `masteryHref`, `sourceHref?`, `unlocked`, `canOpen`, `canComplete`, unlock rule and failed/satisfied conditions. It falls back to `li:node:<nodeId>` when primary mapping is missing.
 - `masteryHref` contract: `/mastery/<encoded-learningItemId>?roadmapId=<roadmapId>&nodeId=<nodeId>&...` . `learningItemId` is stable card identity; `roadmapId+nodeId` are occurrence context.
 - Roadmap primary navigation (Roadmaps, Dao, Recommended Next, Detail Panel) opens `masteryHref`, not raw `lessonInfo.href`. Original source is preserved as `sourceHref`.
-- `/mastery` lists individual active learning cards. `/mastery/[learningItemId]` renders a card, optional roadmap context, prerequisites from roadmap progression, source action, and completion action.
+- `/mastery` lists individual active learning cards AND every roadmap node as a card (synthesized `li:node:<nodeId>` when no active learning item backs a node). `/mastery/[learningItemId]` renders a card, optional roadmap context, prerequisites from roadmap progression, source action, and completion action.
 - `completeMasteryCardAction` is the server-authoritative completion path; UI can update Zustand optimistically but should reconcile with server result.
 - Hook/Dao load DB progression context and pass rules/mastery/assessment/branch choices/enrichment into adapter, including `primaryLearningItemByNodeId`, `competencyStates`, `masteredNodeIds`, `reviewRequiredNodeIds`.
 - Detail bottom sheet shows competency/mastery, assessment, resources, recent attempts; includes basic custom drag-to-close on mobile (no new dependency).
