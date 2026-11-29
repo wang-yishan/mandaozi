@@ -1,3 +1,4 @@
+export * from "./schema/admin";
 export * from "./schema/content";
 export * from "./schema/intensive";
 export * from "./schema/phonics";

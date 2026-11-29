@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { LoginForm } from "@/features/auth/components/login-form";
 import { getAuthRegistrationState } from "@/features/auth/server/actions";
+import { isAuthSystemActive } from "@/lib/auth-system";
 
 export const instant = false;
 
@@ -14,6 +15,10 @@ export default async function LoginPage({
     typeof next === "string" && next.startsWith("/") && !next.startsWith("//")
       ? next
       : undefined;
+
+  if (!isAuthSystemActive()) {
+    redirect(nextPath ?? "/home");
+  }
 
   const state = await getAuthRegistrationState();
   if (state.authenticated && state.registrationComplete) {

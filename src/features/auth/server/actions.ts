@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { db } from "@/db";
 import { accounts, userProfiles, userProgress, users } from "@/db/schema";
 import { auth } from "@/lib/auth";
+import { isAuthSystemActive } from "@/lib/auth-system";
 
 async function ensureUserRows(userId: string, now: Date) {
   await db
@@ -34,6 +35,14 @@ export async function hasCredentialPassword(userId: string) {
 }
 
 export async function getAuthRegistrationState() {
+  if (!isAuthSystemActive()) {
+    return {
+      authenticated: false as const,
+      registrationComplete: false as const,
+      user: null,
+    };
+  }
+
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) {
     return {
@@ -65,6 +74,10 @@ export async function completePhoneSignupAction(input: {
   newPassword: string;
   name: string;
 }) {
+  if (!isAuthSystemActive()) {
+    return { ok: false as const, error: "AUTH_DISABLED" as const };
+  }
+
   const requestHeaders = await headers();
   const session = await auth.api.getSession({ headers: requestHeaders });
   if (!session) {
@@ -119,6 +132,10 @@ export async function completePhoneSignupAction(input: {
 }
 
 export async function ensureCurrentUserRowsAction() {
+  if (!isAuthSystemActive()) {
+    return { ok: false as const, error: "AUTH_DISABLED" as const };
+  }
+
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return { ok: false as const, error: "UNAUTHORIZED" as const };
   await ensureUserRows(session.user.id, new Date());

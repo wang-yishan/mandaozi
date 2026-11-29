@@ -1,4 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { ADMIN_COOKIE_NAME, isAdminCookieValid } from "@/lib/admin-auth";
+import { isAuthSystemActive } from "@/lib/auth-system";
 
 const publicPaths = ["/login", "/signup", "/api/auth"];
 
@@ -17,6 +19,30 @@ export function proxy(request: NextRequest) {
     pathname.startsWith("/public") ||
     pathname.match(/\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js|map)$/)
   ) {
+    return NextResponse.next();
+  }
+
+  const adminCookie = request.cookies.get(ADMIN_COOKIE_NAME)?.value;
+  const isAdminPath = pathname === "/admin" || pathname.startsWith("/admin/");
+  const isAdminLoginPath = pathname === "/admin/login";
+
+  if (isAdminPath) {
+    if (isAdminLoginPath) {
+      if (isAdminCookieValid(adminCookie)) {
+        return NextResponse.redirect(new URL("/admin", request.url));
+      }
+      return NextResponse.next();
+    }
+    if (!isAdminCookieValid(adminCookie)) {
+      return NextResponse.redirect(new URL("/admin/login", request.url));
+    }
+    return NextResponse.next();
+  }
+
+  if (!isAuthSystemActive()) {
+    if (pathname === "/login" || pathname === "/signup") {
+      return NextResponse.redirect(new URL("/home", request.url));
+    }
     return NextResponse.next();
   }
 
