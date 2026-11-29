@@ -1,4 +1,4 @@
-import { Textbee, TextbeeError } from "@textbee/sdk";
+
 
 type SendOtpInput = {
   phoneNumber: string;
@@ -73,34 +73,32 @@ async function sendViaMetaWhatsApp({ phoneNumber, code }: SendOtpInput) {
 async function sendViaTextbeeSms({ phoneNumber, code }: SendOtpInput) {
   const apiKey = process.env.TEXTBEE_API_KEY;
   const deviceId = process.env.TEXTBEE_DEVICE_ID;
-  const baseUrl = process.env.TEXTBEE_BASE_URL;
+  const baseUrl = (
+    process.env.TEXTBEE_BASE_URL || "https://api.textbee.dev/api/v1"
+  ).replace(/\/$/, "");
 
   if (!apiKey) {
     throw new Error("SMS provider 'textbee' requires TEXTBEE_API_KEY");
   }
 
-  const textbee = new Textbee({
-    apiKey,
-    ...(baseUrl ? { baseUrl } : {}),
-  });
-
-  try {
-    await textbee.sendSms({
+  const res = await fetch(`${baseUrl}/gateway/send-sms`, {
+    method: "POST",
+    headers: {
+      "x-api-key": apiKey,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
       recipients: [phoneNumber],
       message: `Kode verifikasi Mandaozi Anda: ${code}`,
       ...(deviceId ? { deviceId } : {}),
-    });
-  } catch (error) {
-    if (error instanceof TextbeeError) {
-      const detail =
-        typeof error.body === "string"
-          ? error.body
-          : JSON.stringify(error.body ?? "");
-      throw new Error(
-        `SMS send failed (${error.status}): ${detail.slice(0, 300)}`,
-      );
-    }
-    throw error;
+    }),
+  });
+
+  if (!res.ok) {
+    const detail = await res.text().catch(() => "");
+    throw new Error(
+      `SMS send failed (${res.status}): ${detail.slice(0, 300)}`,
+    );
   }
 }
 
