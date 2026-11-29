@@ -7,11 +7,11 @@ export type IntensiveWishlistRow = {
   fullName: string;
 };
 
-export function listAllRegistrationsForWishlist(): Array<{
+export async function listAllRegistrationsForWishlist(): Promise<Array<{
   batchNumber: number;
   fullName: string;
-}> {
-  const rows = db
+}>> {
+  const rows = await db
     .select({
       batchNumber: intensiveRegistrations.batchNumber,
       fullName: intensiveRegistrations.fullName,
@@ -26,16 +26,16 @@ export function listAllRegistrationsForWishlist(): Array<{
   return rows;
 }
 
-export function countRegistrations(): number {
-  const [row] = db
+export async function countRegistrations(): Promise<number> {
+  const [row] = await db
     .select({ c: count() })
     .from(intensiveRegistrations)
     .all();
   return row?.c ?? 0;
 }
 
-export function findUserByReferralCode(referralCode: string) {
-  const [row] = db
+export async function findUserByReferralCode(referralCode: string) {
+  const [row] = await db
     .select({ id: users.id, referralCode: users.referralCode })
     .from(users)
     .where(eq(users.referralCode, referralCode))
@@ -44,10 +44,10 @@ export function findUserByReferralCode(referralCode: string) {
   return row ?? null;
 }
 
-export function hasRegisteredUserWithPhoneNormalized(
+export async function hasRegisteredUserWithPhoneNormalized(
   phoneNumberNormalized: string,
-): boolean {
-  const [row] = db
+): Promise<boolean> {
+  const [row] = await db
     .select({ id: intensiveRegistrations.id })
     .from(intensiveRegistrations)
     .where(
@@ -61,7 +61,7 @@ export function hasRegisteredUserWithPhoneNormalized(
   return Boolean(row);
 }
 
-export function insertIntensiveRegistration(params: {
+export async function insertIntensiveRegistration(params: {
   id: string;
   userId: string | null;
   fullName: string;
@@ -73,7 +73,7 @@ export function insertIntensiveRegistration(params: {
   batchNumber: number;
   createdAt: Date;
 }) {
-  db.insert(intensiveRegistrations)
+  await db.insert(intensiveRegistrations)
     .values({
       id: params.id,
       userId: params.userId,
@@ -89,8 +89,8 @@ export function insertIntensiveRegistration(params: {
     .run();
 }
 
-export function getUserReferralCode(userId: string): string | null {
-  const [row] = db
+export async function getUserReferralCode(userId: string): Promise<string | null> {
+  const [row] = await db
     .select({ referralCode: users.referralCode })
     .from(users)
     .where(eq(users.id, userId))
@@ -99,8 +99,8 @@ export function getUserReferralCode(userId: string): string | null {
   return row?.referralCode ?? null;
 }
 
-export function setUserReferralCode(userId: string, referralCode: string) {
-  db.update(users)
+export async function setUserReferralCode(userId: string, referralCode: string) {
+  await db.update(users)
     .set({ referralCode, updatedAt: new Date() })
     .where(eq(users.id, userId))
     .run();

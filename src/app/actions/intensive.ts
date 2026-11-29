@@ -33,7 +33,7 @@ export type WishlistBatch = {
 };
 
 export async function listIntensiveWishlistAction(): Promise<WishlistBatch[]> {
-  const rows = listAllRegistrationsForWishlist();
+  const rows = await listAllRegistrationsForWishlist();
   const map = new Map<number, string[]>();
   for (const r of rows) {
     const arr = map.get(r.batchNumber) ?? [];
@@ -53,7 +53,7 @@ export async function validateReferralCodeAction(code: string): Promise<{
 }> {
   const normalized = code.trim().toUpperCase();
   if (!normalized) return { valid: false };
-  const user = findUserByReferralCode(normalized);
+  const user = await findUserByReferralCode(normalized);
   return { valid: Boolean(user) };
 }
 
@@ -65,16 +65,16 @@ export async function getMyReferralCodeAction(): Promise<{
     throw new Error("UNAUTHORIZED");
   }
   const userId = session.user.id;
-  const existing = getUserReferralCode(userId);
+  const existing = await getUserReferralCode(userId);
   if (existing) {
     return { referralCode: existing };
   }
   // generate unique
   for (let attempt = 0; attempt < 20; attempt++) {
     const code = generateReferralCode();
-    const taken = findUserByReferralCode(code);
+    const taken = await findUserByReferralCode(code);
     if (!taken) {
-      setUserReferralCode(userId, code);
+      await setUserReferralCode(userId, code);
       return { referralCode: code };
     }
   }
@@ -107,7 +107,7 @@ export async function registerIntensiveAction(input: unknown): Promise<
   // referral check
   let referredByUserId: string | null = null;
   if (data.referralCode) {
-    const refUser = findUserByReferralCode(data.referralCode);
+    const refUser = await findUserByReferralCode(data.referralCode);
     if (!refUser) {
       return { ok: false, error: "Kode referral tidak valid.", field: "referralCode" };
     }
@@ -121,7 +121,7 @@ export async function registerIntensiveAction(input: unknown): Promise<
   // duplicate phone policy: allow duplicates only for non-user (userId null).
   // if userId is not null, block if same phoneNumberNormalized exists for any registered-user (user_id not null)
   if (userId) {
-    const dup = hasRegisteredUserWithPhoneNormalized(phoneNormalized);
+    const dup = await hasRegisteredUserWithPhoneNormalized(phoneNormalized);
     if (dup) {
       return {
         ok: false,
@@ -131,12 +131,12 @@ export async function registerIntensiveAction(input: unknown): Promise<
     }
   }
 
-  const total = countRegistrations();
+  const total = await countRegistrations();
   const batchNumber = Math.floor(total / 10) + 1;
   const id = randomUUID();
   const now = new Date();
 
-  insertIntensiveRegistration({
+  await insertIntensiveRegistration({
     id,
     userId,
     fullName: data.fullName.trim(),
