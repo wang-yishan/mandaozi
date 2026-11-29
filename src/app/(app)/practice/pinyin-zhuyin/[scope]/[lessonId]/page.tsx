@@ -16,11 +16,13 @@ export default async function Page({
   const { scope, lessonId } = await params;
   if (scope !== "pinyin" && scope !== "zhuyin") notFound();
 
-  const lesson = getPhonicsLesson(scope, lessonId);
+  const lesson = await getPhonicsLesson(scope, lessonId);
   if (!lesson) notFound();
 
-  const symbols = getPhonicsSymbolsByIds(lesson.symbolIds);
-  const rules = getPhonicsRulesByIds(lesson.ruleIds);
+  const [symbols, rules] = await Promise.all([
+    getPhonicsSymbolsByIds(lesson.symbolIds),
+    getPhonicsRulesByIds(lesson.ruleIds),
+  ]);
 
   return <LessonDetailPage scope={scope} lesson={lesson} symbols={symbols} rules={rules} />;
 }

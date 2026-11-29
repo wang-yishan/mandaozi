@@ -11,6 +11,6 @@ export default async function Page({
 }) {
   const { scope } = await params;
   if (scope !== "pinyin" && scope !== "zhuyin") notFound();
-  const lessons = listPhonicsLessonsByScope(scope);
+  const lessons = await listPhonicsLessonsByScope(scope);
   return <ScopePage scope={scope} lessons={lessons} />;
 }

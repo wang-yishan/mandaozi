@@ -85,36 +85,36 @@ function mapExercise(row: typeof phonicsExercises.$inferSelect): Exercise {
   };
 }
 
-export function listPhonicsSymbolsByScope(scope: PhonicsScope): PhonicsSymbol[] {
-  return db
+export async function listPhonicsSymbolsByScope(scope: PhonicsScope): Promise<PhonicsSymbol[]> {
+  const rows = await db
     .select()
     .from(phonicsSymbols)
     .where(eq(phonicsSymbols.scope, scope))
-    .all()
-    .map(mapSymbol);
+    .all();
+  return rows.map(mapSymbol);
 }
 
-export function listPhonicsRulesByScope(scope: PhonicsScope): PhonicsRule[] {
-  return db
+export async function listPhonicsRulesByScope(scope: PhonicsScope): Promise<PhonicsRule[]> {
+  const rows = await db
     .select()
     .from(phonicsRules)
     .where(eq(phonicsRules.scope, scope))
-    .all()
-    .map(mapRule);
+    .all();
+  return rows.map(mapRule);
 }
 
-export function listPhonicsLessonsByScope(scope: PhonicsScope): PhonicsLesson[] {
-  return db
+export async function listPhonicsLessonsByScope(scope: PhonicsScope): Promise<PhonicsLesson[]> {
+  const rows = await db
     .select()
     .from(phonicsLessons)
     .where(eq(phonicsLessons.scope, scope))
     .orderBy(asc(phonicsLessons.order))
-    .all()
-    .map(mapLesson);
+    .all();
+  return rows.map(mapLesson);
 }
 
-export function getPhonicsLesson(scope: PhonicsScope, lessonId: string): PhonicsLesson | undefined {
-  const row = db
+export async function getPhonicsLesson(scope: PhonicsScope, lessonId: string): Promise<PhonicsLesson | undefined> {
+  const row = await db
     .select()
     .from(phonicsLessons)
     .where(eq(phonicsLessons.id, lessonId))
@@ -123,9 +123,9 @@ export function getPhonicsLesson(scope: PhonicsScope, lessonId: string): Phonics
   return mapLesson(row);
 }
 
-export function getPhonicsSymbolsByIds(ids: string[]): PhonicsSymbol[] {
+export async function getPhonicsSymbolsByIds(ids: string[]): Promise<PhonicsSymbol[]> {
   if (ids.length === 0) return [];
-  const rows = db
+  const rows = await db
     .select()
     .from(phonicsSymbols)
     .where(inArray(phonicsSymbols.id, ids))
@@ -134,9 +134,9 @@ export function getPhonicsSymbolsByIds(ids: string[]): PhonicsSymbol[] {
   return ids.map((id) => byId.get(id)).filter(Boolean) as PhonicsSymbol[];
 }
 
-export function getPhonicsRulesByIds(ids: string[]): PhonicsRule[] {
+export async function getPhonicsRulesByIds(ids: string[]): Promise<PhonicsRule[]> {
   if (ids.length === 0) return [];
-  const rows = db
+  const rows = await db
     .select()
     .from(phonicsRules)
     .where(inArray(phonicsRules.id, ids))
@@ -145,9 +145,9 @@ export function getPhonicsRulesByIds(ids: string[]): PhonicsRule[] {
   return ids.map((id) => byId.get(id)).filter(Boolean) as PhonicsRule[];
 }
 
-export function getPhonicsExercisesByIds(ids: string[]): Exercise[] {
+export async function getPhonicsExercisesByIds(ids: string[]): Promise<Exercise[]> {
   if (ids.length === 0) return [];
-  const rows = db
+  const rows = await db
     .select()
     .from(phonicsExercises)
     .where(inArray(phonicsExercises.id, ids))
@@ -156,8 +156,8 @@ export function getPhonicsExercisesByIds(ids: string[]): Exercise[] {
   return ids.map((id) => byId.get(id)).filter(Boolean) as Exercise[];
 }
 
-export function getPhonicsExerciseById(id: string): Exercise | undefined {
-  const row = db
+export async function getPhonicsExerciseById(id: string): Promise<Exercise | undefined> {
+  const row = await db
     .select()
     .from(phonicsExercises)
     .where(eq(phonicsExercises.id, id))
@@ -165,11 +165,11 @@ export function getPhonicsExerciseById(id: string): Exercise | undefined {
   return row ? mapExercise(row) : undefined;
 }
 
-export function listAllPhonicsLessons(): PhonicsLesson[] {
-  return db
+export async function listAllPhonicsLessons(): Promise<PhonicsLesson[]> {
+  const rows = await db
     .select()
     .from(phonicsLessons)
     .orderBy(asc(phonicsLessons.scope), asc(phonicsLessons.order))
-    .all()
-    .map(mapLesson);
+    .all();
+  return rows.map(mapLesson);
 }
