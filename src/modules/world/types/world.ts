@@ -6,6 +6,17 @@ export interface WorldReward {
   unlocks?: string[];
 }
 
+export type WorldRequirement =
+  | { id: string; type: "complete_world"; worldId: string }
+  | { id: string; type: "complete_main_quests"; worldId: string }
+  | {
+      id: string;
+      type: "complete_locations";
+      worldId: string;
+      locationIds?: string[];
+    }
+  | { id: string; type: "reach_exp"; worldId: string; exp: number };
+
 export interface World {
   id: string;
   slug: string;
@@ -19,6 +30,8 @@ export interface World {
   icon: string;
   status: WorldStatus;
   totalExp: number;
+  unlockRequirements: WorldRequirement[];
+  completionRequirements: WorldRequirement[];
   regions: Region[];
 }
 

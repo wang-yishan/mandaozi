@@ -1,7 +1,7 @@
 import { Shield } from "lucide-react";
 import { adminLogoutAction } from "@/features/admin/server/actions";
 
-export const dynamic = "force-dynamic";
+export const instant = false;
 
 export default function AdminPage() {
   return (

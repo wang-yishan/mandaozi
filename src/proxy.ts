@@ -51,8 +51,9 @@ export function proxy(request: NextRequest) {
     request.cookies.get("__Secure-better-auth.session_token")?.value;
 
   const isPublic = isPublicPath(pathname);
+  const hasAdminAccess = isAdminCookieValid(adminCookie);
 
-  if (!sessionToken && !isPublic) {
+  if (!sessionToken && !isPublic && !hasAdminAccess) {
     const loginUrl = new URL("/login", request.url);
     const next = `${pathname}${request.nextUrl.search}`;
     if (next && next !== "/home") {

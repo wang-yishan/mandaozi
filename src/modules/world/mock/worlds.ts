@@ -15,6 +15,14 @@ export const MOCK_WORLDS: World[] = [
     icon: "🏘️",
     status: "in_progress",
     totalExp: 300,
+    unlockRequirements: [],
+    completionRequirements: [
+      {
+        id: "w1-complete-main",
+        type: "complete_main_quests",
+        worldId: "world-1",
+      },
+    ],
     regions: [
       {
         id: "region-village-gate",
@@ -162,6 +170,16 @@ export const MOCK_WORLDS: World[] = [
     icon: "🏪",
     status: "locked",
     totalExp: 450,
+    unlockRequirements: [
+      { id: "w2-unlock-w1", type: "complete_world", worldId: "world-1" },
+    ],
+    completionRequirements: [
+      {
+        id: "w2-complete-main",
+        type: "complete_main_quests",
+        worldId: "world-2",
+      },
+    ],
     regions: [],
   },
   {
@@ -178,6 +196,16 @@ export const MOCK_WORLDS: World[] = [
     icon: "🏛️",
     status: "locked",
     totalExp: 600,
+    unlockRequirements: [
+      { id: "w3-unlock-w2", type: "complete_world", worldId: "world-2" },
+    ],
+    completionRequirements: [
+      {
+        id: "w3-complete-main",
+        type: "complete_main_quests",
+        worldId: "world-3",
+      },
+    ],
     regions: [],
   },
   {
@@ -194,6 +222,16 @@ export const MOCK_WORLDS: World[] = [
     icon: "🌆",
     status: "locked",
     totalExp: 750,
+    unlockRequirements: [
+      { id: "w4-unlock-w3", type: "complete_world", worldId: "world-3" },
+    ],
+    completionRequirements: [
+      {
+        id: "w4-complete-main",
+        type: "complete_main_quests",
+        worldId: "world-4",
+      },
+    ],
     regions: [],
   },
   {
@@ -210,6 +248,16 @@ export const MOCK_WORLDS: World[] = [
     icon: "🌅",
     status: "locked",
     totalExp: 900,
+    unlockRequirements: [
+      { id: "w5-unlock-w4", type: "complete_world", worldId: "world-4" },
+    ],
+    completionRequirements: [
+      {
+        id: "w5-complete-main",
+        type: "complete_main_quests",
+        worldId: "world-5",
+      },
+    ],
     regions: [],
   },
 ];

@@ -8,7 +8,13 @@ import { Card } from "@/components/ui/card";
 import { useHydrated } from "../../hooks/use-hydrated";
 import { useWorldPrototypeProgress } from "../../hooks/use-world-prototype-progress";
 import { getQuestById, getQuestsByLocationId } from "../../mock/quests";
+import { MOCK_WORLDS } from "../../mock/worlds";
 import { worldRoutes } from "../../utils/routes";
+import {
+  applyWorldProgression,
+  deriveWorldStatus,
+  getNextWorld,
+} from "../../utils/world-progression";
 import { RewardChip } from "../shared/reward-chip";
 
 export function QuestCompleteView({
@@ -25,6 +31,7 @@ export function QuestCompleteView({
   const setLocationStatus = useWorldPrototypeProgress(
     (s) => s.setLocationStatus,
   );
+  const setWorldStatus = useWorldPrototypeProgress((s) => s.setWorldStatus);
   const addExp = useWorldPrototypeProgress((s) => s.addExp);
   const awardedRef = useRef(false);
 
@@ -52,7 +59,39 @@ export function QuestCompleteView({
         (progress.quests[s.id] ?? s.status) === "completed",
     );
     if (allDone) setLocationStatus(quest.locationId, "completed");
-  }, [hydrated, quest, progress, setQuestStatus, addExp, setLocationStatus]);
+
+    // Evaluate world completion / sequential world unlock.
+    const nextProgress = useWorldPrototypeProgress.getState();
+    applyWorldProgression(
+      quest.worldId,
+      nextProgress,
+      { setWorldStatus },
+      MOCK_WORLDS,
+    );
+    const afterWorld = useWorldPrototypeProgress.getState();
+    // If world just completed, ensure next world is available.
+    const world = MOCK_WORLDS.find((w) => w.id === quest.worldId);
+    if (world) {
+      const status = deriveWorldStatus(world, afterWorld, MOCK_WORLDS);
+      if (status === "completed") {
+        const nextWorld = getNextWorld(world, MOCK_WORLDS);
+        if (
+          nextWorld &&
+          (afterWorld.worlds[nextWorld.id] ?? nextWorld.status) === "locked"
+        ) {
+          setWorldStatus(nextWorld.id, "available");
+        }
+      }
+    }
+  }, [
+    hydrated,
+    quest,
+    progress,
+    setQuestStatus,
+    addExp,
+    setLocationStatus,
+    setWorldStatus,
+  ]);
 
   if (!quest) notFound();
 
@@ -62,6 +101,14 @@ export function QuestCompleteView({
   const doneCount = quest.objectives.filter(
     (o) => progress.activities[o.targetActivityId ?? ""]?.completed,
   ).length;
+  const world = MOCK_WORLDS.find((w) => w.id === worldId);
+  const worldStatus = world
+    ? deriveWorldStatus(world, progress, MOCK_WORLDS)
+    : "locked";
+  const nextWorld = world ? getNextWorld(world, MOCK_WORLDS) : null;
+  const nextWorldStatus = nextWorld
+    ? deriveWorldStatus(nextWorld, progress, MOCK_WORLDS)
+    : "locked";
 
   return (
     <section className="mx-auto max-w-[720px] space-y-5 pt-4">
@@ -129,6 +176,33 @@ export function QuestCompleteView({
           <RewardChip exp={quest.reward.exp} badge={quest.reward.badge} />
         </div>
       </Card>
+
+      {worldStatus === "completed" && nextWorld && (
+        <Card className="p-5 border-[color:color-mix(in_srgb,var(--success)_30%,var(--line))] bg-[var(--success-bg)]">
+          <div className="flex items-start gap-3">
+            <div className="text-2xl">🌍</div>
+            <div>
+              <div className="font-black text-[var(--ink)]">
+                World Completed!
+              </div>
+              <p className="text-sm text-[var(--muted)] mt-1">
+                You completed {world?.name}.{" "}
+                {nextWorldStatus !== "locked"
+                  ? `${nextWorld.name} is now unlocked.`
+                  : `${nextWorld.name} will unlock when requirements are met.`}
+              </p>
+              {nextWorldStatus !== "locked" && (
+                <Link
+                  href={worldRoutes.world(nextWorld.id)}
+                  className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-[var(--primary)]"
+                >
+                  Enter {nextWorld.name} <ArrowRight size={15} />
+                </Link>
+              )}
+            </div>
+          </div>
+        </Card>
+      )}
 
       <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
         {nextQuest ? (

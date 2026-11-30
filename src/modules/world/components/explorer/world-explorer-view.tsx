@@ -7,11 +7,12 @@ import { Card } from "@/components/ui/card";
 import { useHydrated } from "../../hooks/use-hydrated";
 import { useWorldPrototypeProgress } from "../../hooks/use-world-prototype-progress";
 import { MOCK_WORLDS } from "../../mock/worlds";
-import {
-  getWorldProgressPercent,
-  resolveWorldStatus,
-} from "../../utils/progress";
+import { getWorldProgressPercent } from "../../utils/progress";
 import { worldRoutes } from "../../utils/routes";
+import {
+  deriveWorldStatus,
+  evaluateWorldUnlock,
+} from "../../utils/world-progression";
 import { ProgressBar } from "../shared/progress-bar";
 import { WorldStatusBadge } from "../shared/status-badge";
 
@@ -19,7 +20,9 @@ export function WorldExplorerView() {
   const hydrated = useHydrated();
   const progress = useWorldPrototypeProgress();
   const worlds = MOCK_WORLDS.map((w) => {
-    const status = hydrated ? resolveWorldStatus(w, progress) : w.status;
+    const status = hydrated
+      ? deriveWorldStatus(w, progress, MOCK_WORLDS)
+      : w.status;
     const percent = hydrated ? getWorldProgressPercent(w, progress) : 0;
     return { ...w, resolvedStatus: status, percent };
   });
@@ -80,6 +83,9 @@ export function WorldExplorerView() {
       <div className="grid gap-4">
         {worlds.map((world) => {
           const locked = world.resolvedStatus === "locked";
+          const unlock = hydrated
+            ? evaluateWorldUnlock(world, progress, MOCK_WORLDS)
+            : { unlocked: !locked, requirements: [] };
           return (
             <Card
               key={world.id}
@@ -125,7 +131,7 @@ export function WorldExplorerView() {
                       </Link>
                     ) : (
                       <span className="inline-flex min-h-[44px] items-center gap-2 rounded-[14px] border border-[var(--line)] bg-[var(--bg)] px-4 text-sm font-bold text-[var(--muted)]">
-                        <Lock size={15} /> Complete previous world
+                        <Lock size={15} /> Locked by progression
                       </span>
                     )}
                   </div>
@@ -139,27 +145,66 @@ export function WorldExplorerView() {
                       className="mt-2"
                     />
                   </div>
-                  <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--muted)]">
-                    <span>
-                      <b className="text-[var(--ink)]">
-                        {world.regions.length}
-                      </b>{" "}
-                      regions
-                    </span>
-                    <span>
-                      <b className="text-[var(--ink)]">
-                        {world.regions.reduce(
-                          (n, r) => n + r.locations.length,
-                          0,
-                        )}
-                      </b>{" "}
-                      locations
-                    </span>
-                    <span>
-                      <b className="text-[var(--ink)]">{world.totalExp}</b> EXP
-                      available
-                    </span>
-                  </div>
+                  {locked && unlock.requirements.length > 0 ? (
+                    <div className="mt-4 rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-4">
+                      <div className="text-xs font-black uppercase tracking-[0.1em] text-[var(--muted)]">
+                        Unlock requirements
+                      </div>
+                      <div className="mt-2 space-y-2">
+                        {unlock.requirements.map((r) => (
+                          <div
+                            key={r.requirement.id}
+                            className="flex items-start gap-2 text-sm"
+                          >
+                            <span
+                              className={`mt-0.5 ${r.met ? "text-[var(--success)]" : "text-[var(--muted)]"}`}
+                            >
+                              {r.met ? "✓" : "○"}
+                            </span>
+                            <div>
+                              <div
+                                className={
+                                  r.met
+                                    ? "text-[var(--ink)]"
+                                    : "text-[var(--muted)]"
+                                }
+                              >
+                                {r.label}
+                              </div>
+                              {typeof r.current === "number" &&
+                                typeof r.total === "number" && (
+                                  <div className="text-xs text-[var(--muted)]">
+                                    {r.current}/{r.total} completed
+                                  </div>
+                                )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--muted)]">
+                      <span>
+                        <b className="text-[var(--ink)]">
+                          {world.regions.length}
+                        </b>{" "}
+                        regions
+                      </span>
+                      <span>
+                        <b className="text-[var(--ink)]">
+                          {world.regions.reduce(
+                            (n, r) => n + r.locations.length,
+                            0,
+                          )}
+                        </b>{" "}
+                        locations
+                      </span>
+                      <span>
+                        <b className="text-[var(--ink)]">{world.totalExp}</b>{" "}
+                        EXP available
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
             </Card>

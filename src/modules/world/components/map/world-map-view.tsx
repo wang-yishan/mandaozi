@@ -12,9 +12,12 @@ import {
   getLocationProgressPercent,
   getWorldProgressPercent,
   resolveLocationStatus,
-  resolveWorldStatus,
 } from "../../utils/progress";
 import { worldRoutes } from "../../utils/routes";
+import {
+  deriveWorldStatus,
+  evaluateWorldUnlock,
+} from "../../utils/world-progression";
 import { ProgressBar } from "../shared/progress-bar";
 import { WorldStatusBadge } from "../shared/status-badge";
 
@@ -28,9 +31,10 @@ export function WorldMapView({ worldId }: { worldId: string }) {
   }
 
   const worldStatus = hydrated
-    ? resolveWorldStatus(world, progress)
+    ? deriveWorldStatus(world, progress)
     : world.status;
   const worldPercent = hydrated ? getWorldProgressPercent(world, progress) : 0;
+  const unlock = hydrated ? evaluateWorldUnlock(world, progress) : null;
   const regions = world.regions;
 
   return (
@@ -82,20 +86,65 @@ export function WorldMapView({ worldId }: { worldId: string }) {
       <PageSubnav />
 
       {worldStatus === "locked" ? (
-        <Card className="p-6 text-center">
-          <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[var(--line)] text-[var(--muted)]">
-            <Lock size={24} />
+        <Card className="p-6">
+          <div className="text-center">
+            <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[var(--line)] text-[var(--muted)]">
+              <Lock size={24} />
+            </div>
+            <h2 className="mt-3 text-xl font-black">World Locked</h2>
+            <p className="mt-1 text-sm text-[var(--muted)]">
+              Complete the required previous world progress to unlock this
+              adventure.
+            </p>
           </div>
-          <h2 className="mt-3 text-xl font-black">World Locked</h2>
-          <p className="mt-1 text-sm text-[var(--muted)]">
-            Complete the previous world to unlock this adventure.
-          </p>
-          <Link
-            href={worldRoutes.explorer()}
-            className="btn-primary mt-4 !w-auto px-5 inline-flex items-center gap-2 mx-auto"
-          >
-            Back to Explorer <ArrowRight size={16} />
-          </Link>
+          {unlock?.requirements.length ? (
+            <div className="mt-5 max-w-xl mx-auto rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-4">
+              <div className="text-xs font-black uppercase tracking-[0.1em] text-[var(--muted)]">
+                Unlock requirements
+              </div>
+              <div className="mt-3 space-y-2">
+                {unlock.requirements.map((r) => (
+                  <div
+                    key={r.requirement.id}
+                    className="flex items-start gap-2 text-sm"
+                  >
+                    <span
+                      className={
+                        r.met
+                          ? "text-[var(--success)] mt-0.5"
+                          : "text-[var(--muted)] mt-0.5"
+                      }
+                    >
+                      {r.met ? "✓" : "○"}
+                    </span>
+                    <div>
+                      <div
+                        className={
+                          r.met ? "text-[var(--ink)]" : "text-[var(--muted)]"
+                        }
+                      >
+                        {r.label}
+                      </div>
+                      {typeof r.current === "number" &&
+                        typeof r.total === "number" && (
+                          <div className="text-xs text-[var(--muted)]">
+                            {r.current}/{r.total}
+                          </div>
+                        )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
+          <div className="text-center">
+            <Link
+              href={worldRoutes.explorer()}
+              className="btn-primary mt-5 !w-auto px-5 inline-flex items-center gap-2"
+            >
+              Back to Explorer <ArrowRight size={16} />
+            </Link>
+          </div>
         </Card>
       ) : (
         <div className="space-y-5">

@@ -12,9 +12,14 @@ import {
   getWorldProgressPercent,
   resolveLocationStatus,
   resolveQuestStatus,
-  resolveWorldStatus,
 } from "../../utils/progress";
 import { worldRoutes } from "../../utils/routes";
+import {
+  deriveWorldStatus,
+  evaluateWorldCompletion,
+  evaluateWorldUnlock,
+  getNextWorld,
+} from "../../utils/world-progression";
 import { ProgressBar } from "../shared/progress-bar";
 import { WorldStatusBadge } from "../shared/status-badge";
 
@@ -57,13 +62,62 @@ export function WorldProgressView() {
         </div>
       </Card>
 
+      <Card className="p-5">
+        <div className="text-xs font-black uppercase tracking-[0.12em] text-[var(--muted)]">
+          World Unlock Path
+        </div>
+        <p className="mt-1 text-sm text-[var(--muted)]">
+          Complete each world&apos;s requirements to unlock the next world.
+        </p>
+        <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+          {MOCK_WORLDS.map((w) => {
+            const status = hydrated
+              ? deriveWorldStatus(w, progress, MOCK_WORLDS)
+              : w.status;
+            const next = getNextWorld(w, MOCK_WORLDS);
+            return (
+              <div
+                key={w.id}
+                className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3"
+              >
+                <div className="flex items-center gap-2">
+                  <span>{w.icon}</span>
+                  <span className="text-xs font-black text-[var(--ink)]">
+                    W{w.order}
+                  </span>
+                </div>
+                <div className="mt-1 text-sm font-bold text-[var(--ink)] leading-tight">
+                  {w.name}
+                </div>
+                <div className="mt-2">
+                  <WorldStatusBadge status={status} />
+                </div>
+                {next && (
+                  <div className="mt-2 text-[11px] text-[var(--muted)]">
+                    {status === "completed"
+                      ? `Unlocks ${next.name}`
+                      : `Unlock next after completion`}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </Card>
+
       <div className="space-y-4">
         {MOCK_WORLDS.map((world) => {
           const wStatus = hydrated
-            ? resolveWorldStatus(world, progress)
+            ? deriveWorldStatus(world, progress)
             : world.status;
           const wPct = hydrated ? getWorldProgressPercent(world, progress) : 0;
           const locations = world.regions.flatMap((r) => r.locations);
+          const unlockEval = hydrated
+            ? evaluateWorldUnlock(world, progress, MOCK_WORLDS)
+            : null;
+          const completionEval = hydrated
+            ? evaluateWorldCompletion(world, progress, MOCK_WORLDS)
+            : null;
           return (
             <Card key={world.id} className="p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
@@ -84,6 +138,94 @@ export function WorldProgressView() {
               <div className="mt-3">
                 <ProgressBar value={wPct} />
               </div>
+              {unlockEval?.requirements.length ||
+              completionEval?.requirements.length ? (
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3">
+                    <div className="text-[11px] font-black uppercase tracking-[0.1em] text-[var(--muted)]">
+                      Unlock requirements
+                    </div>
+                    <div className="mt-2 space-y-1.5">
+                      {(unlockEval?.requirements ?? []).length === 0 ? (
+                        <div className="text-xs text-[var(--muted)]">
+                          No unlock requirement (first world).
+                        </div>
+                      ) : (
+                        unlockEval?.requirements.map((r) => (
+                          <div
+                            key={r.requirement.id}
+                            className="text-xs flex gap-2"
+                          >
+                            <span
+                              className={
+                                r.met
+                                  ? "text-[var(--success)]"
+                                  : "text-[var(--muted)]"
+                              }
+                            >
+                              {r.met ? "✓" : "○"}
+                            </span>
+                            <span
+                              className={
+                                r.met
+                                  ? "text-[var(--ink)]"
+                                  : "text-[var(--muted)]"
+                              }
+                            >
+                              {r.label}
+                              {typeof r.current === "number" &&
+                              typeof r.total === "number"
+                                ? ` (${r.current}/${r.total})`
+                                : ""}
+                            </span>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3">
+                    <div className="text-[11px] font-black uppercase tracking-[0.1em] text-[var(--muted)]">
+                      Completion requirements
+                    </div>
+                    <div className="mt-2 space-y-1.5">
+                      {(completionEval?.requirements ?? []).map((r) => (
+                        <div
+                          key={r.requirement.id}
+                          className="text-xs flex gap-2"
+                        >
+                          <span
+                            className={
+                              r.met
+                                ? "text-[var(--success)]"
+                                : "text-[var(--muted)]"
+                            }
+                          >
+                            {r.met ? "✓" : "○"}
+                          </span>
+                          <span
+                            className={
+                              r.met
+                                ? "text-[var(--ink)]"
+                                : "text-[var(--muted)]"
+                            }
+                          >
+                            {r.label}
+                            {typeof r.current === "number" &&
+                            typeof r.total === "number"
+                              ? ` (${r.current}/${r.total})`
+                              : ""}
+                          </span>
+                        </div>
+                      ))}
+                      {!completionEval?.requirements.length && (
+                        <div className="text-xs text-[var(--muted)]">
+                          No completion requirements defined.
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ) : null}
 
               {locations.length === 0 ? (
                 <p className="mt-4 text-sm text-[var(--muted)]">

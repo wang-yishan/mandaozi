@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { AdminLoginForm } from "@/features/admin/components/admin-login-form";
 import { getAdminAuthState } from "@/features/admin/server/actions";
 
-export const dynamic = "force-dynamic";
+export const instant = false;
 
 export default async function AdminLoginPage() {
   const isAdmin = await getAdminAuthState();

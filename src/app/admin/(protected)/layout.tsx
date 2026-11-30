@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { getCurrentAdmin } from "@/features/admin/server/actions";
 
-export const dynamic = "force-dynamic";
+export const instant = false;
 
 export default async function AdminProtectedLayout({
   children,

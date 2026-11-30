@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { AdminChangePasswordForm } from "@/features/admin/components/admin-change-password-form";
 import { getCurrentAdmin } from "@/features/admin/server/actions";
 
-export const dynamic = "force-dynamic";
+export const instant = false;
 
 export default async function AdminChangePasswordPage() {
   const admin = await getCurrentAdmin();
