@@ -71,20 +71,6 @@ const ADMIN_MOBILE_NAV = [
   },
 ] as const;
 
-function FontLoader() {
-  useEffect(() => {
-    const id = "app-noto-sans-sc";
-    if (document.getElementById(id)) return;
-    const link = document.createElement("link");
-    link.id = id;
-    link.rel = "stylesheet";
-    link.href =
-      "https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap";
-    document.head.appendChild(link);
-  }, []);
-  return null;
-}
-
 function OnboardingGuard({
   children,
   bypass = false,
@@ -216,7 +202,6 @@ export function AppShell({
 
   return (
     <OnboardingGuard bypass={isAdmin}>
-      <FontLoader />
       <UserStateSync />
       {onOnboarding ? (
         children

@@ -1,0 +1,46 @@
+import { Skeleton } from "@/components/ui/skeleton";
+
+export default function Loading() {
+  return (
+    <section
+      className="mx-auto max-w-[1100px] space-y-5"
+      aria-busy="true"
+      aria-label="Loading location"
+    >
+      <Skeleton className="h-5 w-36" />
+      <div className="rounded-[28px] border border-[var(--line)] bg-[var(--surface)] p-5 sm:p-7 space-y-4">
+        <Skeleton className="h-3 w-28" />
+        <Skeleton className="h-10 w-72 max-w-full" />
+        <Skeleton className="h-4 w-full max-w-2xl" />
+        <Skeleton className="h-4 w-4/5 max-w-xl" />
+      </div>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <div className="rounded-[20px] border border-[var(--line)] bg-[var(--surface)] p-5 space-y-4">
+          <Skeleton className="h-6 w-32" />
+          {Array.from({ length: 3 }, (_, i) => `sk-${i}`).map((sk) => (
+            <div
+              key={sk}
+              className="rounded-2xl border border-[var(--line)] p-4 space-y-3"
+            >
+              <Skeleton className="h-5 w-48 max-w-full" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-10 w-full rounded-xl" />
+            </div>
+          ))}
+        </div>
+        <div className="rounded-[20px] border border-[var(--line)] bg-[var(--surface)] p-5 space-y-4">
+          <Skeleton className="h-6 w-24" />
+          {Array.from({ length: 3 }, (_, i) => `sk-${i}`).map((sk) => (
+            <div key={sk} className="flex items-center gap-3">
+              <Skeleton className="h-12 w-12 rounded-full shrink-0" />
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-4 w-3/4" />
+                <Skeleton className="h-3 w-1/2" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

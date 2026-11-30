@@ -84,6 +84,10 @@ export interface PhonicsPersistedState {
   totalXp: number;
 }
 
+function toArray<T>(value: unknown): T[] {
+  return Array.isArray(value) ? (value as T[]) : [];
+}
+
 export function ensureUserRows(userId: string) {
   const now = new Date();
   db.insert(userProfiles)
@@ -112,31 +116,49 @@ export function getMadaraPersistedState(
 
   if (!profile && !progress) return null;
 
-  const favRows = db
-    .select()
-    .from(userFavorites)
-    .where(eq(userFavorites.userId, userId))
-    .all();
-  const taskRows = db
-    .select()
-    .from(userTaskCompletions)
-    .where(eq(userTaskCompletions.userId, userId))
-    .all();
-  const lessonRows = db
-    .select()
-    .from(userLessonCompletions)
-    .where(eq(userLessonCompletions.userId, userId))
-    .all();
-  const roadmapRows = db
-    .select()
-    .from(userRoadmapNodeProgress)
-    .where(eq(userRoadmapNodeProgress.userId, userId))
-    .all();
-  const choiceRows = db
-    .select()
-    .from(userRoadmapBranchChoices)
-    .where(eq(userRoadmapBranchChoices.userId, userId))
-    .all();
+  const favRows = toArray<{ hanzi: string }>(
+    db
+      .select()
+      .from(userFavorites)
+      .where(eq(userFavorites.userId, userId))
+      .all(),
+  );
+  const taskRows = toArray<{ taskId: string }>(
+    db
+      .select()
+      .from(userTaskCompletions)
+      .where(eq(userTaskCompletions.userId, userId))
+      .all(),
+  );
+  const lessonRows = toArray<{ lessonKey: string }>(
+    db
+      .select()
+      .from(userLessonCompletions)
+      .where(eq(userLessonCompletions.userId, userId))
+      .all(),
+  );
+  const roadmapRows = toArray<{
+    roadmapId: string;
+    nodeId: string;
+    status: string;
+  }>(
+    db
+      .select()
+      .from(userRoadmapNodeProgress)
+      .where(eq(userRoadmapNodeProgress.userId, userId))
+      .all(),
+  );
+  const choiceRows = toArray<{
+    roadmapId: string;
+    choiceNodeId: string;
+    choiceId: string;
+  }>(
+    db
+      .select()
+      .from(userRoadmapBranchChoices)
+      .where(eq(userRoadmapBranchChoices.userId, userId))
+      .all(),
+  );
 
   const roadmapProgressById: MadaraPersistedState["roadmapProgressById"] = {};
   for (const r of roadmapRows) {
@@ -337,15 +359,22 @@ export function saveMadaraPersistedState(
     }
 
     // Merge roadmap progress: never downgrade server-completed nodes.
-    const existingRoadmapRows = tx
-      .select()
-      .from(userRoadmapNodeProgress)
-      .where(eq(userRoadmapNodeProgress.userId, userId))
-      .all();
+    const existingRoadmapRows = toArray<{
+      roadmapId: string;
+      nodeId: string;
+      status: string;
+    }>(
+      tx
+        .select()
+        .from(userRoadmapNodeProgress)
+        .where(eq(userRoadmapNodeProgress.userId, userId))
+        .all(),
+    );
     const existingCompletedByRoadmap = new Map<string, Set<string>>();
     for (const r of existingRoadmapRows) {
       if (r.status !== "completed") continue;
-      const set = existingCompletedByRoadmap.get(r.roadmapId) ?? new Set<string>();
+      const set =
+        existingCompletedByRoadmap.get(r.roadmapId) ?? new Set<string>();
       set.add(r.nodeId);
       existingCompletedByRoadmap.set(r.roadmapId, set);
     }
@@ -424,21 +453,27 @@ export function getPhonicsPersistedState(
     .from(userPhonicsSettings)
     .where(eq(userPhonicsSettings.userId, userId))
     .get();
-  const lessonRows = db
-    .select()
-    .from(phonicsLessonProgress)
-    .where(eq(phonicsLessonProgress.userId, userId))
-    .all();
-  const symbolRows = db
-    .select()
-    .from(phonicsSymbolProgress)
-    .where(eq(phonicsSymbolProgress.userId, userId))
-    .all();
-  const incorrectRows = db
-    .select()
-    .from(phonicsIncorrectAnswers)
-    .where(eq(phonicsIncorrectAnswers.userId, userId))
-    .all();
+  const lessonRows = toArray<any>(
+    db
+      .select()
+      .from(phonicsLessonProgress)
+      .where(eq(phonicsLessonProgress.userId, userId))
+      .all(),
+  );
+  const symbolRows = toArray<any>(
+    db
+      .select()
+      .from(phonicsSymbolProgress)
+      .where(eq(phonicsSymbolProgress.userId, userId))
+      .all(),
+  );
+  const incorrectRows = toArray<any>(
+    db
+      .select()
+      .from(phonicsIncorrectAnswers)
+      .where(eq(phonicsIncorrectAnswers.userId, userId))
+      .all(),
+  );
 
   if (
     !settings &&

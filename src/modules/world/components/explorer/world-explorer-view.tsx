@@ -16,7 +16,11 @@ import {
 import { ProgressBar } from "../shared/progress-bar";
 import { WorldStatusBadge } from "../shared/status-badge";
 
-export function WorldExplorerView({ worlds: initialWorlds }: { worlds: World[] }) {
+export function WorldExplorerView({
+  worlds: initialWorlds,
+}: {
+  worlds: World[];
+}) {
   const hydrated = useHydrated();
   const progress = useWorldPrototypeProgress();
   const worlds = initialWorlds.map((w) => {
@@ -30,7 +34,9 @@ export function WorldExplorerView({ worlds: initialWorlds }: { worlds: World[] }
     worlds.find(
       (w) =>
         w.resolvedStatus === "in_progress" || w.resolvedStatus === "available",
-    ) ?? worlds[0];
+    ) ??
+    worlds[0] ??
+    null;
   const totalExp = hydrated ? progress.expEarned : 0;
 
   return (
@@ -50,12 +56,14 @@ export function WorldExplorerView({ worlds: initialWorlds }: { worlds: World[] }
               Mandarin inside immersive scenarios.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <Link
-                href={worldRoutes.world(activeWorld.id)}
-                className="btn-primary !w-auto px-5 inline-flex items-center gap-2"
-              >
-                Continue {activeWorld.name} <ArrowRight size={18} />
-              </Link>
+              {activeWorld ? (
+                <Link
+                  href={worldRoutes.world(activeWorld.id)}
+                  className="btn-primary !w-auto px-5 inline-flex items-center gap-2"
+                >
+                  Continue {activeWorld.name} <ArrowRight size={18} />
+                </Link>
+              ) : null}
               <Link
                 href={worldRoutes.progress()}
                 className="btn-ghost !w-auto px-5 inline-flex items-center gap-2"
@@ -81,6 +89,16 @@ export function WorldExplorerView({ worlds: initialWorlds }: { worlds: World[] }
       <PageSubnav />
 
       <div className="grid gap-4">
+        {worlds.length === 0 ? (
+          <Card className="p-6 text-center">
+            <div className="text-sm font-bold text-[var(--muted)]">
+              Belum ada world yang dipublish.
+            </div>
+            <p className="mt-1 text-sm text-[var(--muted)]">
+              World akan muncul di sini setelah dipublish dari Admin CMS.
+            </p>
+          </Card>
+        ) : null}
         {worlds.map((world) => {
           const locked = world.resolvedStatus === "locked";
           const unlock = hydrated
