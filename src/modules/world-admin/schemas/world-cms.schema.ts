@@ -132,8 +132,11 @@ export const npcSchema = z.object({
 
 export const questRequirementSchema = z.object({
   id: z.string().trim().min(1),
-  text: z.string().trim().min(1),
+  text: z.string().trim().default(""),
   met: z.boolean().default(false),
+  targetId: z.string().trim().optional().default(""),
+  mode: z.enum(["done", "percentage"]).optional().default("done"),
+  targetPercent: z.number().int().min(0).max(100).optional().default(100),
 });
 
 export const questObjectiveSchema = z.object({

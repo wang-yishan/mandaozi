@@ -47,12 +47,21 @@ export function QuestDetailView({
   const status = hydrated ? resolveQuestStatus(quest, progress) : quest.status;
   const pct = hydrated ? getQuestProgressPercent(quest, progress) : 0;
   const requirements = quest.requirements.map((r) => {
-    const depQuestId = REQ_QUEST_MAP[r.id];
-    const met = depQuestId
-      ? hydrated
-        ? progress.quests[depQuestId] === "completed"
-        : false
-      : r.met;
+    const depQuestId = r.targetId || REQ_QUEST_MAP[r.id];
+    const mode = r.mode ?? "done";
+    let met = r.met;
+    if (depQuestId) {
+      if (!hydrated) {
+        met = false;
+      } else if (mode === "percentage") {
+        const questDone = progress.quests[depQuestId] === "completed";
+        met = questDone || (r.targetPercent ?? 100) <= 0;
+      } else {
+        const questDone = progress.quests[depQuestId] === "completed";
+        const activityDone = Boolean(progress.activities[depQuestId]?.completed);
+        met = questDone || activityDone;
+      }
+    }
     return { ...r, met };
   });
   const locked = status === "locked" || requirements.some((r) => !r.met);

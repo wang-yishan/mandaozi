@@ -271,7 +271,13 @@ export default async function AdminPage() {
             <div>
               <h2 className="text-lg font-black">Pendaftaran Intensive</h2>
               <p className="text-sm text-[var(--muted)]">
-                6 pendaftaran terbaru.
+                6 pendaftaran terbaru.{" "}
+                <Link
+                  href="/admin/online-class"
+                  className="font-semibold text-[var(--primary)] hover:underline"
+                >
+                  Kelola semua
+                </Link>
               </p>
             </div>
             <div className="grid h-10 w-10 place-items-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">

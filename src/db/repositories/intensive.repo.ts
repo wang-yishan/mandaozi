@@ -1,4 +1,4 @@
-import { and, asc, count, eq, isNotNull } from "drizzle-orm";
+import { and, asc, count, desc, eq, isNotNull } from "drizzle-orm";
 import { db } from "@/db";
 import { intensiveRegistrations, users } from "@/db/schema";
 
@@ -7,10 +7,25 @@ export type IntensiveWishlistRow = {
   fullName: string;
 };
 
-export async function listAllRegistrationsForWishlist(): Promise<Array<{
-  batchNumber: number;
+export type IntensiveRegistrationAdminRow = {
+  id: string;
+  userId: string | null;
   fullName: string;
-}>> {
+  age: number;
+  phoneNumber: string;
+  phoneNumberNormalized: string;
+  referralCodeUsed: string | null;
+  referredByUserId: string | null;
+  batchNumber: number;
+  createdAt: Date;
+};
+
+export async function listAllRegistrationsForWishlist(): Promise<
+  Array<{
+    batchNumber: number;
+    fullName: string;
+  }>
+> {
   const rows = await db
     .select({
       batchNumber: intensiveRegistrations.batchNumber,
@@ -73,7 +88,8 @@ export async function insertIntensiveRegistration(params: {
   batchNumber: number;
   createdAt: Date;
 }) {
-  await db.insert(intensiveRegistrations)
+  await db
+    .insert(intensiveRegistrations)
     .values({
       id: params.id,
       userId: params.userId,
@@ -89,7 +105,9 @@ export async function insertIntensiveRegistration(params: {
     .run();
 }
 
-export async function getUserReferralCode(userId: string): Promise<string | null> {
+export async function getUserReferralCode(
+  userId: string,
+): Promise<string | null> {
   const [row] = await db
     .select({ referralCode: users.referralCode })
     .from(users)
@@ -99,9 +117,43 @@ export async function getUserReferralCode(userId: string): Promise<string | null
   return row?.referralCode ?? null;
 }
 
-export async function setUserReferralCode(userId: string, referralCode: string) {
-  await db.update(users)
+export async function setUserReferralCode(
+  userId: string,
+  referralCode: string,
+) {
+  await db
+    .update(users)
     .set({ referralCode, updatedAt: new Date() })
     .where(eq(users.id, userId))
     .run();
+}
+
+export async function listIntensiveRegistrationsForAdmin(): Promise<
+  IntensiveRegistrationAdminRow[]
+> {
+  const rows = await db
+    .select({
+      id: intensiveRegistrations.id,
+      userId: intensiveRegistrations.userId,
+      fullName: intensiveRegistrations.fullName,
+      age: intensiveRegistrations.age,
+      phoneNumber: intensiveRegistrations.phoneNumber,
+      phoneNumberNormalized: intensiveRegistrations.phoneNumberNormalized,
+      referralCodeUsed: intensiveRegistrations.referralCodeUsed,
+      referredByUserId: intensiveRegistrations.referredByUserId,
+      batchNumber: intensiveRegistrations.batchNumber,
+      createdAt: intensiveRegistrations.createdAt,
+    })
+    .from(intensiveRegistrations)
+    .orderBy(
+      desc(intensiveRegistrations.createdAt),
+      desc(intensiveRegistrations.id),
+    )
+    .all();
+
+  return rows.map((r: IntensiveRegistrationAdminRow) => ({
+    ...r,
+    createdAt:
+      r.createdAt instanceof Date ? r.createdAt : new Date(r.createdAt),
+  }));
 }

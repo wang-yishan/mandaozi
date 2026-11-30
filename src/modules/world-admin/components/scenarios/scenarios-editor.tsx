@@ -11,9 +11,78 @@ import type {
   CmsQuest,
   CmsScenario,
 } from "@/modules/world-admin/types/cms";
+import {
+  Combobox,
+  ComboboxChip,
+  ComboboxChips,
+  ComboboxChipsInput,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxValue,
+  useComboboxAnchor,
+} from "@/components/ui/combobox";
 
 const inputCls =
   "w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-sm";
+
+function MultiIdCombobox({
+  label,
+  items,
+  value,
+  onChange,
+  placeholder,
+}: {
+  label?: string;
+  items: Array<{ id: string; label: string }>;
+  value: string[];
+  onChange: (ids: string[]) => void;
+  placeholder?: string;
+}) {
+  const anchor = useComboboxAnchor();
+  const ids = Array.from(new Set([...items.map((i) => i.id), ...value]));
+  const labelById = new Map(items.map((i) => [i.id, i.label]));
+
+  return (
+    <div className="block space-y-1 text-sm">
+      {label ? <span className="font-semibold">{label}</span> : null}
+      <Combobox
+        multiple
+        autoHighlight
+        items={ids}
+        value={value}
+        onValueChange={(next) => onChange(next as string[])}
+      >
+        <ComboboxChips ref={anchor} className="w-full">
+          <ComboboxValue>
+            {(values) => (
+              <>
+                {(values as string[]).map((id) => (
+                  <ComboboxChip key={id}>{labelById.get(id) ? `${labelById.get(id)}` : id}</ComboboxChip>
+                ))}
+                <ComboboxChipsInput placeholder={placeholder ?? "Search..."} />
+              </>
+            )}
+          </ComboboxValue>
+        </ComboboxChips>
+        <ComboboxContent anchor={anchor}>
+          <ComboboxEmpty>No items found.</ComboboxEmpty>
+          <ComboboxList>
+            {(item: string) => (
+              <ComboboxItem key={item} value={item}>
+                <div className="flex flex-col">
+                  <span className="font-medium">{labelById.get(item) ?? item}</span>
+                  {labelById.get(item) ? <span className="text-xs text-[var(--muted)]">{item}</span> : null}
+                </div>
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+    </div>
+  );
+}
 
 export function ScenariosEditor({
   worldId,
@@ -52,8 +121,6 @@ export function ScenariosEditor({
     ]);
   const update = (id: string, patch: Partial<CmsScenario>) =>
     setItems((p) => p.map((x) => (x.id === id ? { ...x, ...patch } : x)));
-  const toggleId = (arr: string[], id: string) =>
-    arr.includes(id) ? arr.filter((x) => x !== id) : [...arr, id];
   const save = () => {
     setMsg(null);
     startTransition(async () => {
@@ -135,93 +202,43 @@ export function ScenariosEditor({
               placeholder="Goal"
             />
             <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-xs font-bold uppercase tracking-wide text-[var(--muted)]">
-                    NPCs
-                  </p>
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs font-bold uppercase tracking-wide text-[var(--muted)]">NPCs</p>
                   <button
                     type="button"
-                    onClick={() =>
-                      window.open(
-                        `/admin/worlds/${worldId}/characters`,
-                        "_blank",
-                        "noopener,noreferrer",
-                      )
-                    }
+                    onClick={() => window.open(`/admin/worlds/${worldId}/characters`, "_blank", "noopener,noreferrer")}
                     className="inline-flex items-center gap-1 rounded-lg border border-[var(--line)] px-2.5 py-1.5 text-xs font-semibold text-[var(--muted)] transition hover:bg-[var(--surface)] hover:text-[var(--ink)]"
                   >
                     <ExternalLink size={12} aria-hidden="true" />
                     Manage in Characters &amp; Dialogues
                   </button>
                 </div>
-                <div className="max-h-40 space-y-1 overflow-auto rounded-xl border border-[var(--line)] p-2">
-                  {npcs.map((n) => (
-                    <label
-                      key={n.id}
-                      className="flex items-center gap-2 text-sm"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={item.npcIds.includes(n.id)}
-                        onChange={() =>
-                          update(item.id, {
-                            npcIds: toggleId(item.npcIds, n.id),
-                          })
-                        }
-                      />
-                      {n.name}
-                    </label>
-                  ))}
-                  {npcs.length === 0 && (
-                    <p className="text-xs text-[var(--muted)]">No NPCs yet.</p>
-                  )}
-                </div>
+                <MultiIdCombobox
+                  items={npcs.map((n) => ({ id: n.id, label: n.name }))}
+                  value={item.npcIds ?? []}
+                  onChange={(npcIds) => update(item.id, { npcIds })}
+                  placeholder="Search NPCs..."
+                />
               </div>
-              <div>
-                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-xs font-bold uppercase tracking-wide text-[var(--muted)]">
-                    Quests
-                  </p>
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs font-bold uppercase tracking-wide text-[var(--muted)]">Quests</p>
                   <button
                     type="button"
-                    onClick={() =>
-                      window.open(
-                        `/admin/worlds/${worldId}/quests`,
-                        "_blank",
-                        "noopener,noreferrer",
-                      )
-                    }
+                    onClick={() => window.open(`/admin/worlds/${worldId}/quests`, "_blank", "noopener,noreferrer")}
                     className="inline-flex items-center gap-1 rounded-lg border border-[var(--line)] px-2.5 py-1.5 text-xs font-semibold text-[var(--muted)] transition hover:bg-[var(--surface)] hover:text-[var(--ink)]"
                   >
                     <ExternalLink size={12} aria-hidden="true" />
                     Manage in Quests
                   </button>
                 </div>
-                <div className="max-h-40 space-y-1 overflow-auto rounded-xl border border-[var(--line)] p-2">
-                  {quests.map((q) => (
-                    <label
-                      key={q.id}
-                      className="flex items-center gap-2 text-sm"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={item.questIds.includes(q.id)}
-                        onChange={() =>
-                          update(item.id, {
-                            questIds: toggleId(item.questIds, q.id),
-                          })
-                        }
-                      />
-                      {q.title}
-                    </label>
-                  ))}
-                  {quests.length === 0 && (
-                    <p className="text-xs text-[var(--muted)]">
-                      No quests yet.
-                    </p>
-                  )}
-                </div>
+                <MultiIdCombobox
+                  items={quests.map((q) => ({ id: q.id, label: q.title }))}
+                  value={item.questIds ?? []}
+                  onChange={(questIds) => update(item.id, { questIds })}
+                  placeholder="Search quests..."
+                />
               </div>
             </div>
           </div>

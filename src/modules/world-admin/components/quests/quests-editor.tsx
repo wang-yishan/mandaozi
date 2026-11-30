@@ -6,6 +6,14 @@ import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import type { CmsActivity, CmsLocation, CmsQuest, CmsScenario } from "@/modules/world-admin/types/cms";
 import { saveQuestsAdminAction } from "@/modules/world-admin/server/actions";
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@/components/ui/combobox";
 
 const inputCls = "w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-sm";
 
@@ -30,16 +38,28 @@ function move<T>(arr: T[], idx: number, dir: -1 | 1) {
 export function QuestsEditor({ worldId, initialQuests, initialActivities, locations, scenarios }: { worldId: string; initialQuests: CmsQuest[]; initialActivities: CmsActivity[]; locations: CmsLocation[]; scenarios: CmsScenario[] }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const [items, setItems] = useState<CmsQuest[]>([...initialQuests].sort((a, b) => a.order - b.order));
+  const [items, setItems] = useState<CmsQuest[]>(() =>
+    [...initialQuests]
+      .sort((a, b) => a.order - b.order)
+      .map((q) => {
+        const derived = q.objectives.map((o) => o.targetActivityId).filter((id): id is string => Boolean(id));
+        return { ...q, activityIds: derived.length > 0 ? derived : (q.activityIds ?? []) };
+      }),
+  );
   const [msg, setMsg] = useState<string | null>(null);
   const drag = useDragReorder(items, setItems);
 
   const update = (id: string, patch: Partial<CmsQuest>) => setItems((p) => p.map((x) => x.id === id ? { ...x, ...patch } : x));
+  const syncObjectives = (questId: string, objectives: CmsQuest["objectives"]) =>
+    update(questId, {
+      objectives,
+      activityIds: objectives.map((o) => o.targetActivityId).filter((id): id is string => Boolean(id)),
+    });
   const save = () => {
     setMsg(null);
     startTransition(async () => {
       try {
-        await saveQuestsAdminAction(worldId, { quests: items.map((q, i) => ({ ...q, order: i })), activities: initialActivities });
+        await saveQuestsAdminAction(worldId, { quests: items.map((q, i) => { const derived = q.objectives.map((o) => o.targetActivityId).filter((id): id is string => Boolean(id)); return { ...q, order: i, activityIds: derived.length > 0 ? derived : (q.activityIds ?? []) }; }), activities: initialActivities });
         setMsg("Quests saved.");
         router.refresh();
       } catch (e) { setMsg(e instanceof Error ? e.message : "Save failed"); }
@@ -67,25 +87,64 @@ export function QuestsEditor({ worldId, initialQuests, initialActivities, locati
           </div>
 
           <div className="rounded-xl border border-[var(--line)] p-3 space-y-2">
-            <div className="flex items-center justify-between"><p className="text-sm font-semibold">Objectives</p><button type="button" className="text-xs font-semibold text-[var(--primary)]" onClick={() => update(q.id, { objectives: [...q.objectives, { id: `obj-${crypto.randomUUID()}`, questId: q.id, text: "", required: true }] })}>+ Add objective</button></div>
+            <div className="flex items-center justify-between"><p className="text-sm font-semibold">Objectives</p><button type="button" className="text-xs font-semibold text-[var(--primary)]" onClick={() => syncObjectives(q.id, [...q.objectives, { id: `obj-${crypto.randomUUID()}`, questId: q.id, text: "", required: true }])}>+ Add objective</button></div>
             {q.objectives.map((o, oi) => (
               <div key={o.id} className="grid gap-2 sm:grid-cols-[1fr_auto_auto_auto] items-center">
-                <input className={inputCls} value={o.text} onChange={(e) => update(q.id, { objectives: q.objectives.map((x, i) => i === oi ? { ...x, text: e.target.value } : x) })} placeholder="Objective text" />
-                <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={o.required} onChange={(e) => update(q.id, { objectives: q.objectives.map((x, i) => i === oi ? { ...x, required: e.target.checked } : x) })} /> Required</label>
-                <input className={inputCls} value={o.targetActivityId ?? ""} onChange={(e) => update(q.id, { objectives: q.objectives.map((x, i) => i === oi ? { ...x, targetActivityId: e.target.value || undefined } : x) })} placeholder="Activity ID (optional)" />
-                <button type="button" onClick={() => update(q.id, { objectives: q.objectives.filter((_, i) => i !== oi) })} className="rounded-lg p-2 text-red-600 hover:bg-red-500/10"><Trash2 size={14}/></button>
+                <input className={inputCls} value={o.text} onChange={(e) => syncObjectives(q.id, q.objectives.map((x, i) => i === oi ? { ...x, text: e.target.value } : x))} placeholder="Objective text" />
+                <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={o.required} onChange={(e) => syncObjectives(q.id, q.objectives.map((x, i) => i === oi ? { ...x, required: e.target.checked } : x))} /> Required</label>
+                <select className={inputCls} value={o.targetActivityId ?? ""} onChange={(e) => syncObjectives(q.id, q.objectives.map((x, i) => i === oi ? { ...x, targetActivityId: e.target.value || undefined } : x))}>
+                  <option value="">Select activity</option>
+                  {initialActivities.map((a) => <option key={a.id} value={a.id}>{a.id} — {a.title}</option>)}
+                </select>
+                <button type="button" onClick={() => syncObjectives(q.id, q.objectives.filter((_, i) => i !== oi))} className="rounded-lg p-2 text-red-600 hover:bg-red-500/10"><Trash2 size={14}/></button>
               </div>
             ))}
           </div>
 
           <div className="rounded-xl border border-[var(--line)] p-3 space-y-2">
-            <div className="flex items-center justify-between"><p className="text-sm font-semibold">Requirements</p><button type="button" className="text-xs font-semibold text-[var(--primary)]" onClick={() => update(q.id, { requirements: [...q.requirements, { id: `req-${crypto.randomUUID()}`, text: "", met: false }] })}>+ Add requirement</button></div>
-            {q.requirements.map((r, ri) => (
-              <div key={r.id} className="grid gap-2 sm:grid-cols-[1fr_auto] items-center">
-                <input className={inputCls} value={r.text} onChange={(e) => update(q.id, { requirements: q.requirements.map((x, i) => i === ri ? { ...x, text: e.target.value } : x) })} placeholder="Requirement text" />
-                <button type="button" onClick={() => update(q.id, { requirements: q.requirements.filter((_, i) => i !== ri) })} className="rounded-lg p-2 text-red-600 hover:bg-red-500/10"><Trash2 size={14}/></button>
-              </div>
-            ))}
+            <div className="flex items-center justify-between"><p className="text-sm font-semibold">Requirements</p><button type="button" className="text-xs font-semibold text-[var(--primary)]" onClick={() => update(q.id, { requirements: [...q.requirements, { id: `req-${crypto.randomUUID()}`, text: "", met: false, targetId: "", mode: "done", targetPercent: 100 }] })}>+ Add requirement</button></div>
+            {q.requirements.map((r, ri) => {
+              const reqItems = Array.from(new Set([
+                ...initialQuests.filter((x) => x.id !== q.id).map((x) => x.id),
+                ...initialActivities.map((a) => a.id),
+                ...(r.targetId ? [r.targetId] : []),
+              ]));
+              const reqLabel = (id: string) => {
+                const quest = initialQuests.find((x) => x.id === id);
+                if (quest) return `${id} — ${quest.title}`;
+                const act = initialActivities.find((a) => a.id === id);
+                if (act) return `${id} — ${act.title}`;
+                return id;
+              };
+              return (
+                <div key={r.id} className="rounded-lg border border-[var(--line)] bg-[var(--surface)] p-3 space-y-2">
+                  <div className="flex justify-end"><button type="button" onClick={() => update(q.id, { requirements: q.requirements.filter((_, i) => i !== ri) })} className="rounded-lg p-1 text-red-600 hover:bg-red-500/10"><Trash2 size={14}/></button></div>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <label className="block space-y-1 text-xs"><span className="font-semibold">Target ID</span>
+                      <Combobox items={reqItems} value={r.targetId ?? ""} onValueChange={(v) => update(q.id, { requirements: q.requirements.map((x, i) => i === ri ? { ...x, targetId: (v as string) ?? "" } : x) })}>
+                        <ComboboxInput placeholder="Select existing ID..." showClear className="w-full" />
+                        <ComboboxContent>
+                          <ComboboxEmpty>No items found.</ComboboxEmpty>
+                          <ComboboxList>
+                            {(item: string) => <ComboboxItem key={item} value={item}>{reqLabel(item)}</ComboboxItem>}
+                          </ComboboxList>
+                        </ComboboxContent>
+                      </Combobox>
+                    </label>
+                    <label className="block space-y-1 text-xs"><span className="font-semibold">Mode</span>
+                      <select className={inputCls} value={r.mode ?? "done"} onChange={(e) => update(q.id, { requirements: q.requirements.map((x, i) => i === ri ? { ...x, mode: e.target.value as "done" | "percentage" } : x) })}>
+                        <option value="done">Done</option>
+                        <option value="percentage">Percentage</option>
+                      </select>
+                    </label>
+                  </div>
+                  {(r.mode ?? "done") === "percentage" && (
+                    <label className="block space-y-1 text-xs"><span className="font-semibold">Target Percent (%)</span><input type="number" min={0} max={100} className={inputCls} value={r.targetPercent ?? 100} onChange={(e) => update(q.id, { requirements: q.requirements.map((x, i) => i === ri ? { ...x, targetPercent: Number(e.target.value) } : x) })} /></label>
+                  )}
+                  <label className="block space-y-1 text-xs"><span className="font-semibold">Label</span><input className={inputCls} value={r.text} onChange={(e) => update(q.id, { requirements: q.requirements.map((x, i) => i === ri ? { ...x, text: e.target.value } : x) })} placeholder="Requirement label" /></label>
+                </div>
+              );
+            })}
           </div>
 
           {q.type === "challenge" && (
@@ -99,7 +158,7 @@ export function QuestsEditor({ worldId, initialQuests, initialActivities, locati
             </div>
           )}
 
-          <label className="block space-y-1 text-sm"><span className="font-semibold">Activity IDs (comma separated)</span><input className={inputCls} value={(q.activityIds ?? []).join(", ")} onChange={(e) => update(q.id, { activityIds: e.target.value.split(",").map((s) => s.trim()).filter(Boolean) })} placeholder="act-1, act-2" /></label>
+
         </div>))}
       </div>
       {msg && <p className="text-sm text-[var(--muted)]">{msg}</p>}

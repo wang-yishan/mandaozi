@@ -21,6 +21,9 @@ export interface QuestRequirement {
   id: string;
   text: string;
   met: boolean;
+  targetId?: string;
+  mode?: "done" | "percentage";
+  targetPercent?: number;
 }
 
 export interface QuestObjective {
