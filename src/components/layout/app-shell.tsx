@@ -22,7 +22,7 @@ import {
   useState,
 } from "react";
 import { SaveFeedbackBinder, ThemeBinder } from "@/components/layout/binders";
-import { DesktopSidebar } from "@/components/layout/desktop-sidebar";
+import { ADMIN_NAV_ITEM, DesktopSidebar } from "@/components/layout/desktop-sidebar";
 import { getSidebarParent, SIDEBAR_NAV } from "@/components/layout/sidebar-nav";
 import { UserStateSync } from "@/components/shared/user-state-sync";
 import { SaveIndicator } from "@/components/ui/save-indicator";
@@ -139,6 +139,11 @@ export function AppShell({
   const overflowNavItems = SIDEBAR_NAV.filter(
     (item) => !mobileNavIds.has(item.id),
   );
+  const adminOverflowItems = isAdmin
+    ? ADMIN_NAV_ITEM.children.filter(
+        (child) => !mobileNav.some((item) => item.href === child.href),
+      )
+    : [];
   const moreActive =
     activeParent?.id === "profile" ||
     pathname === "/features" ||
@@ -213,7 +218,7 @@ export function AppShell({
           <EnrollmentModal />
 
           <div className="lg:flex min-h-[100dvh]">
-            <DesktopSidebar isAdmin={isAdmin} />
+            <DesktopSidebar isAdmin={isAdmin} onOpenMore={() => setMoreOpen(true)} />
 
             <div className="flex-1 min-w-0 flex flex-col">
               <header
@@ -268,7 +273,7 @@ export function AppShell({
           {moreOpen && (
             // biome-ignore lint/a11y/useKeyWithClickEvents: backdrop closes on click; Escape handled globally
             <div
-              className="lg:hidden fixed inset-0 z-[50] flex items-end justify-center bg-black/35"
+              className="fixed inset-0 z-[50] flex items-end justify-center bg-black/35 lg:items-center"
               role="dialog"
               aria-modal="true"
               aria-label="More menu"
@@ -276,7 +281,7 @@ export function AppShell({
             >
               {/* biome-ignore lint/a11y/useKeyWithClickEvents lint/a11y/noStaticElementInteractions: stops backdrop click propagation */}
               <div
-                className="w-full max-h-[88dvh] bg-[var(--surface)] rounded-t-3xl border-t border-x border-[var(--line)] flex flex-col overflow-hidden"
+                className="w-full max-h-[88dvh] bg-[var(--surface)] rounded-t-3xl border-t border-x border-[var(--line)] flex flex-col overflow-hidden lg:max-w-[560px] lg:rounded-3xl lg:border lg:max-h-[80dvh]"
                 style={{
                   paddingBottom: "var(--safe-area-inset-bottom)",
                   transform:
@@ -320,6 +325,38 @@ export function AppShell({
                   className="flex-1 overflow-y-auto overscroll-contain px-3 py-3"
                 >
                   <div className="space-y-1">
+                    {adminOverflowItems.length > 0 && (
+                      <div className="mb-3 pb-3 border-b border-[var(--line)] space-y-1">
+                        <p className="px-3 pb-1 text-xs font-bold uppercase tracking-wide text-[var(--muted)]">
+                          Admin
+                        </p>
+                        {adminOverflowItems.map((child) => {
+                          const active =
+                            pathname === child.href ||
+                            (child.href !== "/admin" &&
+                              pathname.startsWith(`${child.href}/`));
+                          const Icon = child.icon;
+                          return (
+                            <Link
+                              key={child.id}
+                              href={child.href}
+                              aria-current={active ? "page" : undefined}
+                              onClick={closeMore}
+                              className={`w-full flex items-center gap-3 min-h-[44px] px-3 rounded-xl text-left text-sm transition ${
+                                active
+                                  ? "bg-[var(--primary-soft)] text-[var(--primary)] font-semibold"
+                                  : "text-[var(--ink)] hover:bg-[var(--bg)]"
+                              }`}
+                            >
+                              {Icon ? (
+                                <Icon size={18} className="shrink-0" />
+                              ) : null}
+                              <span className="truncate">{child.label}</span>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    )}
                     {overflowNavItems.map((item) => {
                       const Icon = item.icon;
                       const isActiveParent = activeParent?.id === item.id;

@@ -9,6 +9,7 @@ import {
   GraduationCap,
   LayoutGrid,
   Map as MapIcon,
+  MoreHorizontal,
   Shield,
 } from "lucide-react";
 import Link from "next/link";
@@ -20,7 +21,7 @@ import {
 } from "@/components/layout/sidebar-nav";
 import { useMadaraStore } from "@/store/madara-store";
 
-const ADMIN_NAV_ITEM: SidebarNavItem = {
+export const ADMIN_NAV_ITEM: SidebarNavItem = {
   id: "admin",
   label: "Admin Dashboard",
   icon: Shield,
@@ -54,7 +55,13 @@ const ADMIN_NAV_ITEM: SidebarNavItem = {
   ],
 };
 
-export function DesktopSidebar({ isAdmin = false }: { isAdmin?: boolean }) {
+export function DesktopSidebar({
+  isAdmin = false,
+  onOpenMore,
+}: {
+  isAdmin?: boolean;
+  onOpenMore?: () => void;
+}) {
   const pathname = usePathname();
   const collapsed = useMadaraStore((s) => s.sidebarCollapsed);
   const sidebarExpanded = useMadaraStore((s) => s.sidebarExpanded);
@@ -62,7 +69,7 @@ export function DesktopSidebar({ isAdmin = false }: { isAdmin?: boolean }) {
   const toggleGroup = useMadaraStore((s) => s.toggleSidebarGroup);
   const setGroupExpanded = useMadaraStore((s) => s.setSidebarGroupExpanded);
   const activeParent = getSidebarParent(pathname);
-  const navItems = isAdmin ? [ADMIN_NAV_ITEM, ...SIDEBAR_NAV] : SIDEBAR_NAV;
+  const navItems = isAdmin ? [ADMIN_NAV_ITEM] : SIDEBAR_NAV;
   const isAdminActive = pathname === "/admin" || pathname.startsWith("/admin/");
 
   return (
@@ -177,21 +184,35 @@ export function DesktopSidebar({ isAdmin = false }: { isAdmin?: boolean }) {
         </div>
 
         <div className="mt-4 pt-4 border-t border-[var(--line)]">
-          <Link
-            href="/features"
-            title="All Features"
-            aria-current={pathname === "/features" ? "page" : undefined}
-            className={`w-full flex items-center gap-3 rounded-xl min-h-[44px] px-3 text-left transition ${
-              pathname === "/features"
-                ? "bg-[var(--primary-soft)] text-[var(--primary)]"
-                : "text-[var(--ink)] hover:bg-[var(--bg)]"
-            }`}
-          >
-            <LayoutGrid size={20} className="shrink-0" />
-            {!collapsed && (
-              <span className="font-semibold text-sm">All Features</span>
-            )}
-          </Link>
+          {isAdmin ? (
+            <button
+              type="button"
+              onClick={onOpenMore}
+              title="Menu lainnya"
+              className="w-full flex items-center gap-3 rounded-xl min-h-[44px] px-3 text-left transition text-[var(--ink)] hover:bg-[var(--bg)]"
+            >
+              <MoreHorizontal size={20} className="shrink-0" />
+              {!collapsed && (
+                <span className="font-semibold text-sm">Menu Lainnya</span>
+              )}
+            </button>
+          ) : (
+            <Link
+              href="/features"
+              title="All Features"
+              aria-current={pathname === "/features" ? "page" : undefined}
+              className={`w-full flex items-center gap-3 rounded-xl min-h-[44px] px-3 text-left transition ${
+                pathname === "/features"
+                  ? "bg-[var(--primary-soft)] text-[var(--primary)]"
+                  : "text-[var(--ink)] hover:bg-[var(--bg)]"
+              }`}
+            >
+              <LayoutGrid size={20} className="shrink-0" />
+              {!collapsed && (
+                <span className="font-semibold text-sm">All Features</span>
+              )}
+            </Link>
+          )}
         </div>
       </nav>
 
