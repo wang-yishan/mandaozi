@@ -3,6 +3,8 @@
 import { Globe } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { ColorInput } from "@/modules/world-admin/components/shared/color-input";
+import { CoverGradientPicker } from "@/modules/world-admin/components/shared/cover-gradient-picker";
 import { createWorldAdminAction } from "@/modules/world-admin/server/actions";
 
 function slugify(value: string) {
@@ -153,29 +155,23 @@ export default function NewWorldPage() {
               }
             />
           </label>
-          <label className="space-y-1 text-sm">
-            <span className="font-semibold">Accent</span>
-            <input
-              className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 py-2"
-              value={form.coverAccent}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, coverAccent: e.target.value }))
-              }
-            />
-          </label>
-        </div>
-        <label className="block space-y-1 text-sm">
-          <span className="font-semibold">
-            Cover Gradient (Tailwind classes)
-          </span>
-          <input
-            className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 py-2"
-            value={form.coverGradient}
-            onChange={(e) =>
-              setForm((f) => ({ ...f, coverGradient: e.target.value }))
+          <ColorInput
+            label="Accent"
+            value={form.coverAccent}
+            onChange={(coverAccent) =>
+              setForm((f) => ({ ...f, coverAccent }))
             }
           />
-        </label>
+        </div>
+        <div className="space-y-1 text-sm">
+          <span className="block font-semibold">Cover Gradient</span>
+          <CoverGradientPicker
+            value={form.coverGradient}
+            onChange={(coverGradient) =>
+              setForm((f) => ({ ...f, coverGradient }))
+            }
+          />
+        </div>
 
         {error && <p className="text-sm text-red-600">{error}</p>}
 

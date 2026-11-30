@@ -6,6 +6,7 @@ import { useState, useTransition } from "react";
 import { useDragReorder } from "@/modules/world-admin/hooks/use-drag-reorder";
 import { saveLocationsAdminAction } from "@/modules/world-admin/server/actions";
 import { AssetUploadField } from "@/modules/world-admin/components/shared/asset-upload-field";
+import { CoverGradientPicker } from "@/modules/world-admin/components/shared/cover-gradient-picker";
 import type { CmsLocation, CmsRegion } from "@/modules/world-admin/types/cms";
 
 const inputCls =
@@ -140,14 +141,15 @@ export function LocationsEditor({
                 }
                 placeholder="Scene emoji"
               />
-              <input
-                className={`${inputCls} sm:col-span-2`}
-                value={item.sceneGradient}
-                onChange={(e) =>
-                  update(item.id, { sceneGradient: e.target.value })
-                }
-                placeholder="Scene gradient"
-              />
+              <div className="space-y-1 text-sm sm:col-span-2">
+                <span className="block font-semibold">Scene Gradient</span>
+                <CoverGradientPicker
+                  value={item.sceneGradient}
+                  onChange={(sceneGradient) =>
+                    update(item.id, { sceneGradient })
+                  }
+                />
+              </div>
               <div className="sm:col-span-2 space-y-2">
                 <input
                   className={inputCls}

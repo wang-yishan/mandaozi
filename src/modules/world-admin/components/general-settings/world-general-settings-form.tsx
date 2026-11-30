@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { updateWorldGeneralAdminAction } from "@/modules/world-admin/server/actions";
 import { AssetUploadField } from "@/modules/world-admin/components/shared/asset-upload-field";
+import { ColorInput } from "@/modules/world-admin/components/shared/color-input";
+import { CoverGradientPicker } from "@/modules/world-admin/components/shared/cover-gradient-picker";
 import type { CmsWorld } from "@/modules/world-admin/types/cms";
 
 export function WorldGeneralSettingsForm({ world }: { world: CmsWorld }) {
@@ -140,19 +142,16 @@ export function WorldGeneralSettingsForm({ world }: { world: CmsWorld }) {
             }
           />
         </Field>
-        <Field label="Accent">
-          <input
-            className={inputCls}
-            value={form.coverAccent}
-            onChange={(e) => setForm({ ...form, coverAccent: e.target.value })}
-          />
-        </Field>
+        <ColorInput
+          label="Accent"
+          value={form.coverAccent}
+          onChange={(coverAccent) => setForm({ ...form, coverAccent })}
+        />
       </div>
       <Field label="Cover Gradient">
-        <input
-          className={inputCls}
+        <CoverGradientPicker
           value={form.coverGradient}
-          onChange={(e) => setForm({ ...form, coverGradient: e.target.value })}
+          onChange={(coverGradient) => setForm({ ...form, coverGradient })}
         />
       </Field>
       <Field label="Map Image URL">

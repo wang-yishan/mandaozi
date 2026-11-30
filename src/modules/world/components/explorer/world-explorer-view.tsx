@@ -8,6 +8,7 @@ import { useHydrated } from "../../hooks/use-hydrated";
 import { useWorldPrototypeProgress } from "../../hooks/use-world-prototype-progress";
 import type { World } from "../../types/world";
 import { getWorldProgressPercent } from "../../utils/progress";
+import { coverGradientToStyle } from "../../utils/cover-gradient";
 import { worldRoutes } from "../../utils/routes";
 import {
   deriveWorldStatus,
@@ -111,7 +112,8 @@ export function WorldExplorerView({
             >
               <div className={`grid gap-0 md:grid-cols-[280px_1fr]`}>
                 <div
-                  className={`relative min-h-[140px] bg-gradient-to-br ${world.coverGradient} p-5`}
+                  className="relative min-h-[140px] p-5"
+                  style={coverGradientToStyle(world.coverGradient)}
                 >
                   <div className="text-4xl">{world.icon}</div>
                   <div

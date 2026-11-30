@@ -12,6 +12,7 @@ import {
   getWorldProgressPercent,
   resolveLocationStatus,
 } from "../../utils/progress";
+import { coverGradientToStyle } from "../../utils/cover-gradient";
 import { worldRoutes } from "../../utils/routes";
 import {
   deriveWorldStatus,
@@ -43,7 +44,8 @@ export function WorldMapView({ world, allWorlds, previewMode = false, onSelectLo
       )}
 
       <div
-        className={`relative overflow-hidden rounded-[28px] border border-[var(--line)] bg-gradient-to-br ${world.coverGradient} p-5 sm:p-7`}
+        className="relative overflow-hidden rounded-[28px] border border-[var(--line)] p-5 sm:p-7"
+        style={coverGradientToStyle(world.coverGradient)}
       >
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
