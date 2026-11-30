@@ -19,15 +19,34 @@ export async function adminLoginAction(username: string, password: string) {
     return { ok: false as const, error: "Username dan password wajib diisi." };
   }
 
-  const admin = await db
-    .select({
-      id: adminUsers.id,
-      passwordHash: adminUsers.passwordHash,
-      mustChangePassword: adminUsers.mustChangePassword,
-    })
-    .from(adminUsers)
-    .where(eq(adminUsers.username, normalizedUsername))
-    .get();
+  let admin:
+    | {
+        id: string;
+        passwordHash: string;
+        mustChangePassword: boolean;
+      }
+    | undefined;
+  try {
+    admin = await db
+      .select({
+        id: adminUsers.id,
+        passwordHash: adminUsers.passwordHash,
+        mustChangePassword: adminUsers.mustChangePassword,
+      })
+      .from(adminUsers)
+      .where(eq(adminUsers.username, normalizedUsername))
+      .get();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (message.includes("no such table: admin_users")) {
+      return {
+        ok: false as const,
+        error:
+          "Tabel admin_users belum ada di database yang dipakai aplikasi. Jalankan db:push dan db:seed pada environment yang sama.",
+      };
+    }
+    throw error;
+  }
 
   if (!admin || admin.passwordHash !== hashAdminPassword(password)) {
     return { ok: false as const, error: "Username atau password salah." };
@@ -66,17 +85,36 @@ export async function getCurrentAdmin() {
   );
   if (!adminId) return null;
 
-  const admin = await db
-    .select({
-      id: adminUsers.id,
-      username: adminUsers.username,
-      displayName: adminUsers.displayName,
-      role: adminUsers.role,
-      mustChangePassword: adminUsers.mustChangePassword,
-    })
-    .from(adminUsers)
-    .where(eq(adminUsers.id, adminId))
-    .get();
+  let admin:
+    | {
+        id: string;
+        username: string;
+        displayName: string;
+        role: string;
+        mustChangePassword: boolean;
+      }
+    | undefined;
+  try {
+    admin = await db
+      .select({
+        id: adminUsers.id,
+        username: adminUsers.username,
+        displayName: adminUsers.displayName,
+        role: adminUsers.role,
+        mustChangePassword: adminUsers.mustChangePassword,
+      })
+      .from(adminUsers)
+      .where(eq(adminUsers.id, adminId))
+      .get();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (message.includes("no such table: admin_users")) {
+      throw new Error(
+        "Tabel admin_users belum ada di database yang dipakai aplikasi. Jalankan db:push dan db:seed pada environment yang sama.",
+      );
+    }
+    throw error;
+  }
 
   if (!admin) return null;
   return { ...admin, mustChangePassword: Boolean(admin.mustChangePassword) };
