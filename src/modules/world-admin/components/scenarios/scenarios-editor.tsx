@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ExternalLink, Plus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { useDragReorder } from "@/modules/world-admin/hooks/use-drag-reorder";
@@ -136,9 +136,25 @@ export function ScenariosEditor({
             />
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <p className="mb-2 text-xs font-bold uppercase tracking-wide text-[var(--muted)]">
-                  NPCs
-                </p>
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs font-bold uppercase tracking-wide text-[var(--muted)]">
+                    NPCs
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      window.open(
+                        `/admin/worlds/${worldId}/characters`,
+                        "_blank",
+                        "noopener,noreferrer",
+                      )
+                    }
+                    className="inline-flex items-center gap-1 rounded-lg border border-[var(--line)] px-2.5 py-1.5 text-xs font-semibold text-[var(--muted)] transition hover:bg-[var(--surface)] hover:text-[var(--ink)]"
+                  >
+                    <ExternalLink size={12} aria-hidden="true" />
+                    Manage in Characters &amp; Dialogues
+                  </button>
+                </div>
                 <div className="max-h-40 space-y-1 overflow-auto rounded-xl border border-[var(--line)] p-2">
                   {npcs.map((n) => (
                     <label
@@ -163,9 +179,25 @@ export function ScenariosEditor({
                 </div>
               </div>
               <div>
-                <p className="mb-2 text-xs font-bold uppercase tracking-wide text-[var(--muted)]">
-                  Quests
-                </p>
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs font-bold uppercase tracking-wide text-[var(--muted)]">
+                    Quests
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      window.open(
+                        `/admin/worlds/${worldId}/quests`,
+                        "_blank",
+                        "noopener,noreferrer",
+                      )
+                    }
+                    className="inline-flex items-center gap-1 rounded-lg border border-[var(--line)] px-2.5 py-1.5 text-xs font-semibold text-[var(--muted)] transition hover:bg-[var(--surface)] hover:text-[var(--ink)]"
+                  >
+                    <ExternalLink size={12} aria-hidden="true" />
+                    Manage in Quests
+                  </button>
+                </div>
                 <div className="max-h-40 space-y-1 overflow-auto rounded-xl border border-[var(--line)] p-2">
                   {quests.map((q) => (
                     <label
