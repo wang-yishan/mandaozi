@@ -1,35 +1,356 @@
-import { Shield } from "lucide-react";
-import { adminLogoutAction } from "@/features/admin/server/actions";
+import { count, desc, inArray } from "drizzle-orm";
+import {
+  ClipboardList,
+  GraduationCap,
+  Shield,
+  UserRound,
+  Users,
+} from "lucide-react";
+import Link from "next/link";
+import { db } from "@/db";
+import { intensiveRegistrations, users } from "@/db/schema";
+import {
+  adminLogoutAction,
+  getCurrentAdmin,
+} from "@/features/admin/server/actions";
 
-export const instant = false;
+type CountRow = { value: number | string | bigint | null };
 
-export default function AdminPage() {
+function toNumber(value: CountRow["value"]) {
+  if (typeof value === "number") return value;
+  if (typeof value === "bigint") return Number(value);
+  if (typeof value === "string") return Number(value);
+  return 0;
+}
+
+async function getDashboardData() {
+  const [
+    usersCountRow,
+    adminsCountRow,
+    intensiveCountRow,
+    recentUsers,
+    recentIntensive,
+  ] = await Promise.all([
+    db.select({ value: count() }).from(users).get() as Promise<
+      CountRow | undefined
+    >,
+    db
+      .select({ value: count() })
+      .from(users)
+      .where(inArray(users.role, ["admin", "owner"]))
+      .get() as Promise<CountRow | undefined>,
+    db.select({ value: count() }).from(intensiveRegistrations).get() as Promise<
+      CountRow | undefined
+    >,
+    db
+      .select({
+        id: users.id,
+        name: users.name,
+        email: users.email,
+        username: users.username,
+        role: users.role,
+        createdAt: users.createdAt,
+      })
+      .from(users)
+      .orderBy(desc(users.createdAt))
+      .limit(8)
+      .all(),
+    db
+      .select({
+        id: intensiveRegistrations.id,
+        fullName: intensiveRegistrations.fullName,
+        phoneNumber: intensiveRegistrations.phoneNumber,
+        batchNumber: intensiveRegistrations.batchNumber,
+        createdAt: intensiveRegistrations.createdAt,
+      })
+      .from(intensiveRegistrations)
+      .orderBy(desc(intensiveRegistrations.createdAt))
+      .limit(6)
+      .all(),
+  ]);
+
+  return {
+    totalUsers: toNumber(usersCountRow?.value ?? 0),
+    totalAdmins: toNumber(adminsCountRow?.value ?? 0),
+    totalIntensive: toNumber(intensiveCountRow?.value ?? 0),
+    recentUsers,
+    recentIntensive,
+  };
+}
+
+function formatDate(value: Date | number | string | null | undefined) {
+  if (!value) return "—";
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  return new Intl.DateTimeFormat("id-ID", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(date);
+}
+
+function StatCard({
+  icon: Icon,
+  label,
+  value,
+  hint,
+}: {
+  icon: typeof Users;
+  label: string;
+  value: number;
+  hint: string;
+}) {
   return (
-    <div className="app-theme min-h-[100dvh] bg-[var(--bg)] text-[var(--ink)]">
-      <div className="mx-auto w-full max-w-[960px] px-4 py-10 sm:px-6">
-        <div className="rounded-[24px] border border-[var(--line)] bg-[var(--surface)] p-6 shadow-[var(--shadow-card)] sm:p-8">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div>
-              <div className="mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-[var(--primary-soft)] text-[var(--primary)]">
-                <Shield size={22} />
-              </div>
-              <h1 className="text-2xl font-black">Admin / Owner</h1>
-              <p className="mt-1 text-sm text-[var(--muted)]">
-                Area admin aplikasi. Login sementara aktif dengan password yang
-                dikonfigurasi.
-              </p>
-            </div>
-            <form action={adminLogoutAction}>
-              <button
-                type="submit"
-                className="inline-flex h-11 items-center justify-center rounded-xl border border-[var(--line)] px-4 text-sm font-bold text-[var(--ink)] transition hover:bg-[var(--bg)]"
-              >
-                Keluar Admin
-              </button>
-            </form>
-          </div>
+    <div className="rounded-[20px] border border-[var(--line)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] sm:p-5">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-xs font-semibold text-[var(--muted)] sm:text-sm">
+            {label}
+          </p>
+          <p className="mt-2 text-2xl font-black tracking-tight text-[var(--ink)] sm:text-3xl">
+            {value}
+          </p>
+        </div>
+        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[var(--primary-soft)] text-[var(--primary)] sm:h-11 sm:w-11">
+          <Icon size={20} />
         </div>
       </div>
+      <p className="mt-3 text-[11px] leading-snug text-[var(--muted)] sm:text-xs">
+        {hint}
+      </p>
+    </div>
+  );
+}
+
+export default async function AdminPage() {
+  const [admin, data] = await Promise.all([
+    getCurrentAdmin(),
+    getDashboardData(),
+  ]);
+
+  return (
+    <div className="text-[var(--ink)]">
+      <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1 text-xs font-bold text-[var(--muted)]">
+            <Shield size={14} className="text-[var(--primary)]" />
+            Admin Area
+          </div>
+          <h1 className="text-2xl font-black tracking-tight sm:text-3xl">
+            Dashboard Admin
+          </h1>
+          <p className="mt-1 text-sm text-[var(--muted)]">
+            Selamat datang, {admin?.displayName || admin?.username || "Admin"}.
+            Kelola dan pantau data aplikasi.
+          </p>
+        </div>
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
+          <Link
+            href="/home"
+            className="inline-flex h-11 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 text-sm font-bold text-[var(--ink)] transition hover:bg-[var(--bg)]"
+          >
+            Buka App
+          </Link>
+          <form action={adminLogoutAction} className="contents sm:block">
+            <button
+              type="submit"
+              className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-[var(--primary)] px-4 text-sm font-bold text-white transition hover:bg-[var(--primary-strong)] sm:w-auto"
+            >
+              Keluar Admin
+            </button>
+          </form>
+        </div>
+      </header>
+
+      <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        <StatCard
+          icon={Users}
+          label="Total Users"
+          value={data.totalUsers}
+          hint="Semua akun terdaftar di tabel users"
+        />
+        <StatCard
+          icon={Shield}
+          label="Admin / Owner"
+          value={data.totalAdmins}
+          hint="User dengan role admin atau owner"
+        />
+        <StatCard
+          icon={GraduationCap}
+          label="Intensive Registrations"
+          value={data.totalIntensive}
+          hint="Total pendaftaran kelas intensive"
+        />
+        <StatCard
+          icon={ClipboardList}
+          label="Akses Admin"
+          value={admin?.mustChangePassword ? 0 : 1}
+          hint={
+            admin?.mustChangePassword
+              ? "Password masih perlu diganti"
+              : "Akun admin aktif dan siap dipakai"
+          }
+        />
+      </section>
+
+      <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+        <section className="min-w-0 rounded-[24px] border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)] sm:p-6">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-black">User Terbaru</h2>
+              <p className="text-sm text-[var(--muted)]">
+                8 akun terbaru yang masuk ke sistem.
+              </p>
+            </div>
+            <div className="grid h-10 w-10 place-items-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
+              <UserRound size={18} />
+            </div>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[560px] text-left text-sm">
+              <thead>
+                <tr className="border-b border-[var(--line)] text-[var(--muted)]">
+                  <th className="py-3 pr-3 font-semibold">User</th>
+                  <th className="py-3 pr-3 font-semibold">Role</th>
+                  <th className="py-3 pr-3 font-semibold">Username</th>
+                  <th className="py-3 font-semibold">Dibuat</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.recentUsers.map(
+                  (u: (typeof data.recentUsers)[number]) => (
+                    <tr
+                      key={u.id}
+                      className="border-b border-[var(--line)]/60 last:border-0"
+                    >
+                      <td className="py-3 pr-3">
+                        <div className="font-semibold text-[var(--ink)]">
+                          {u.name || "—"}
+                        </div>
+                        <div className="text-xs text-[var(--muted)]">
+                          {u.email}
+                        </div>
+                      </td>
+                      <td className="py-3 pr-3">
+                        <span
+                          className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${
+                            u.role === "admin" || u.role === "owner"
+                              ? "bg-[var(--primary-soft)] text-[var(--primary)]"
+                              : "bg-[var(--bg)] text-[var(--muted)]"
+                          }`}
+                        >
+                          {u.role || "user"}
+                        </span>
+                      </td>
+                      <td className="py-3 pr-3 text-[var(--muted)]">
+                        {u.username || "—"}
+                      </td>
+                      <td className="py-3 text-[var(--muted)]">
+                        {formatDate(u.createdAt)}
+                      </td>
+                    </tr>
+                  ),
+                )}
+                {data.recentUsers.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={4}
+                      className="py-6 text-center text-[var(--muted)]"
+                    >
+                      Belum ada user.
+                    </td>
+                  </tr>
+                ) : null}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="min-w-0 rounded-[24px] border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)] sm:p-6">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-black">Pendaftaran Intensive</h2>
+              <p className="text-sm text-[var(--muted)]">
+                6 pendaftaran terbaru.
+              </p>
+            </div>
+            <div className="grid h-10 w-10 place-items-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
+              <GraduationCap size={18} />
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            {data.recentIntensive.map(
+              (r: (typeof data.recentIntensive)[number]) => (
+                <div
+                  key={r.id}
+                  className="rounded-2xl border border-[var(--line)] bg-[var(--bg)]/40 p-4"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="truncate font-semibold text-[var(--ink)]">
+                        {r.fullName}
+                      </div>
+                      <div className="truncate text-xs text-[var(--muted)]">
+                        {r.phoneNumber}
+                      </div>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-[var(--primary-soft)] px-2.5 py-1 text-xs font-bold text-[var(--primary)]">
+                      Batch {r.batchNumber}
+                    </span>
+                  </div>
+                  <div className="mt-2 text-xs text-[var(--muted)]">
+                    {formatDate(r.createdAt)}
+                  </div>
+                </div>
+              ),
+            )}
+            {data.recentIntensive.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-[var(--line)] px-4 py-8 text-center text-sm text-[var(--muted)]">
+                Belum ada pendaftaran intensive.
+              </div>
+            ) : null}
+          </div>
+        </section>
+      </div>
+
+      <section className="mt-6 rounded-[24px] border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)] sm:p-6">
+        <h2 className="text-lg font-black">Info Akun Admin</h2>
+        <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="rounded-2xl border border-[var(--line)] p-4">
+            <div className="text-xs font-semibold text-[var(--muted)]">
+              Nama
+            </div>
+            <div className="mt-1 truncate font-bold">
+              {admin?.displayName || "—"}
+            </div>
+          </div>
+          <div className="rounded-2xl border border-[var(--line)] p-4">
+            <div className="text-xs font-semibold text-[var(--muted)]">
+              Username
+            </div>
+            <div className="mt-1 truncate font-bold">
+              {admin?.username || "—"}
+            </div>
+          </div>
+          <div className="rounded-2xl border border-[var(--line)] p-4">
+            <div className="text-xs font-semibold text-[var(--muted)]">
+              Role
+            </div>
+            <div className="mt-1 truncate font-bold capitalize">
+              {admin?.role || "—"}
+            </div>
+          </div>
+          <div className="rounded-2xl border border-[var(--line)] p-4">
+            <div className="text-xs font-semibold text-[var(--muted)]">
+              Status Password
+            </div>
+            <div className="mt-1 font-bold">
+              {admin?.mustChangePassword ? "Wajib ganti" : "Aman"}
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

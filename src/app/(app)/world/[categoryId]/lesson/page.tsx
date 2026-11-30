@@ -1,7 +1,6 @@
-export const instant = false;
+import { redirect } from "next/navigation";
 
-import { listWorldToneOptions } from "@/db/repositories/world.repo";
-import { LessonPage } from "@/modules/world";
+export const instant = false;
 
 export default async function Page({
   params,
@@ -9,6 +8,5 @@ export default async function Page({
   params: Promise<{ categoryId: string }>;
 }) {
   const { categoryId } = await params;
-  const toneOptions = await listWorldToneOptions();
-  return <LessonPage categoryId={categoryId} toneOptions={toneOptions} />;
+  redirect(`/world/${categoryId}`);
 }

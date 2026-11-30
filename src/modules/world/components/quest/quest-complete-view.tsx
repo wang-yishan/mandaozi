@@ -2,14 +2,14 @@
 
 import { ArrowRight, CheckCircle2, Sparkles, Trophy } from "lucide-react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { Card } from "@/components/ui/card";
 import { useHydrated } from "../../hooks/use-hydrated";
 import { useWorldPrototypeProgress } from "../../hooks/use-world-prototype-progress";
-import { getQuestById, getQuestsByLocationId } from "../../mock/quests";
-import { MOCK_WORLDS } from "../../mock/worlds";
+import type { Quest } from "../../types/quest";
+import type { World } from "../../types/world";
 import { worldRoutes } from "../../utils/routes";
+import { recordWorldEventAction } from "@/modules/world/server/progress-actions";
 import {
   applyWorldProgression,
   deriveWorldStatus,
@@ -19,12 +19,17 @@ import { RewardChip } from "../shared/reward-chip";
 
 export function QuestCompleteView({
   worldId,
-  questId,
+  quest,
+  locationQuests,
+  allWorlds,
+  previewMode = false,
 }: {
   worldId: string;
-  questId: string;
+  quest: Quest;
+  locationQuests: Quest[];
+  allWorlds: World[];
+  previewMode?: boolean;
 }) {
-  const quest = getQuestById(questId);
   const hydrated = useHydrated();
   const progress = useWorldPrototypeProgress();
   const setQuestStatus = useWorldPrototypeProgress((s) => s.setQuestStatus);
@@ -42,8 +47,9 @@ export function QuestCompleteView({
     awardedRef.current = true;
     setQuestStatus(quest.id, "completed");
     addExp(quest.reward.exp);
+    if (!previewMode) void recordWorldEventAction({ worldId: quest.worldId, locationId: quest.locationId, questId: quest.id, eventType: "quest_completed", exp: quest.reward.exp });
     // Unlock next quests in same location (simple prototype rule)
-    const siblings = getQuestsByLocationId(quest.locationId);
+    const siblings = locationQuests;
     for (const s of siblings) {
       if (
         s.order === quest.order + 1 &&
@@ -66,15 +72,16 @@ export function QuestCompleteView({
       quest.worldId,
       nextProgress,
       { setWorldStatus },
-      MOCK_WORLDS,
+      allWorlds,
     );
     const afterWorld = useWorldPrototypeProgress.getState();
     // If world just completed, ensure next world is available.
-    const world = MOCK_WORLDS.find((w) => w.id === quest.worldId);
+    const world = allWorlds.find((w) => w.id === quest.worldId);
     if (world) {
-      const status = deriveWorldStatus(world, afterWorld, MOCK_WORLDS);
+      const status = deriveWorldStatus(world, afterWorld, allWorlds);
       if (status === "completed") {
-        const nextWorld = getNextWorld(world, MOCK_WORLDS);
+        if (!previewMode) void recordWorldEventAction({ worldId: world.id, eventType: "world_completed", exp: 0 });
+        const nextWorld = getNextWorld(world, allWorlds);
         if (
           nextWorld &&
           (afterWorld.worlds[nextWorld.id] ?? nextWorld.status) === "locked"
@@ -93,21 +100,20 @@ export function QuestCompleteView({
     setWorldStatus,
   ]);
 
-  if (!quest) notFound();
 
-  const nextQuest = getQuestsByLocationId(quest.locationId).find(
+  const nextQuest = locationQuests.find(
     (q) => q.order === quest.order + 1,
   );
   const doneCount = quest.objectives.filter(
     (o) => progress.activities[o.targetActivityId ?? ""]?.completed,
   ).length;
-  const world = MOCK_WORLDS.find((w) => w.id === worldId);
+  const world = allWorlds.find((w) => w.id === worldId);
   const worldStatus = world
-    ? deriveWorldStatus(world, progress, MOCK_WORLDS)
+    ? deriveWorldStatus(world, progress, allWorlds)
     : "locked";
-  const nextWorld = world ? getNextWorld(world, MOCK_WORLDS) : null;
+  const nextWorld = world ? getNextWorld(world, allWorlds) : null;
   const nextWorldStatus = nextWorld
-    ? deriveWorldStatus(nextWorld, progress, MOCK_WORLDS)
+    ? deriveWorldStatus(nextWorld, progress, allWorlds)
     : "locked";
 
   return (

@@ -56,8 +56,8 @@ export async function setRoadmapBranchChoiceAction(input: {
 export async function listUserRoadmapRecordsAction() {
   const userId = await requireUserId();
   return {
-    records: listUserRoadmapRecords(userId),
-    completed: listCompletedRoadmaps(userId),
+    records: await listUserRoadmapRecords(userId),
+    completed: await listCompletedRoadmaps(userId),
   };
 }
 

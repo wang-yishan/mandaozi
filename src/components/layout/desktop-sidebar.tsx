@@ -1,17 +1,60 @@
 "use client";
 
 import {
+  BookOpen,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Globe,
+  GraduationCap,
   LayoutGrid,
+  Map as MapIcon,
+  Shield,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { getSidebarParent, SIDEBAR_NAV } from "@/components/layout/sidebar-nav";
+import {
+  getSidebarParent,
+  SIDEBAR_NAV,
+  type SidebarNavItem,
+} from "@/components/layout/sidebar-nav";
 import { useMadaraStore } from "@/store/madara-store";
 
-export function DesktopSidebar() {
+const ADMIN_NAV_ITEM: SidebarNavItem = {
+  id: "admin",
+  label: "Admin Dashboard",
+  icon: Shield,
+  href: "/admin",
+  children: [
+    { id: "admin-dashboard", label: "Dashboard", href: "/admin" },
+    {
+      id: "admin-worlds",
+      label: "Worlds Management",
+      href: "/admin/worlds",
+      icon: Globe,
+    },
+    {
+      id: "admin-online-class",
+      label: "Online Class",
+      href: "/admin/online-class",
+      icon: GraduationCap,
+    },
+    {
+      id: "admin-roadmaps-builder",
+      label: "Roadmaps Builder",
+      href: "/admin/roadmaps-builder",
+      icon: MapIcon,
+    },
+    {
+      id: "admin-dictionary",
+      label: "Dictionary Management",
+      href: "/admin/dictionary",
+      icon: BookOpen,
+    },
+  ],
+};
+
+export function DesktopSidebar({ isAdmin = false }: { isAdmin?: boolean }) {
   const pathname = usePathname();
   const collapsed = useMadaraStore((s) => s.sidebarCollapsed);
   const sidebarExpanded = useMadaraStore((s) => s.sidebarExpanded);
@@ -19,6 +62,8 @@ export function DesktopSidebar() {
   const toggleGroup = useMadaraStore((s) => s.toggleSidebarGroup);
   const setGroupExpanded = useMadaraStore((s) => s.setSidebarGroupExpanded);
   const activeParent = getSidebarParent(pathname);
+  const navItems = isAdmin ? [ADMIN_NAV_ITEM, ...SIDEBAR_NAV] : SIDEBAR_NAV;
+  const isAdminActive = pathname === "/admin" || pathname.startsWith("/admin/");
 
   return (
     <aside
@@ -52,9 +97,12 @@ export function DesktopSidebar() {
         className="flex-1 overflow-y-auto overscroll-contain px-2 py-3"
       >
         <div className="space-y-1">
-          {SIDEBAR_NAV.map((item) => {
+          {navItems.map((item) => {
             const Icon = item.icon;
-            const isActiveParent = activeParent?.id === item.id;
+            const isActiveParent =
+              item.id === "admin"
+                ? isAdminActive
+                : activeParent?.id === item.id;
             const isExpanded = sidebarExpanded[item.id] ?? true;
             const showChildren = !collapsed && isExpanded;
 

@@ -9,17 +9,17 @@ import {
   Target,
 } from "lucide-react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { PageSubnav } from "@/components/layout/page-subnav";
 import { Card } from "@/components/ui/card";
 import { useHydrated } from "../../hooks/use-hydrated";
 import { useWorldPrototypeProgress } from "../../hooks/use-world-prototype-progress";
-import { getQuestById } from "../../mock/quests";
+import type { Quest } from "../../types/quest";
 import {
   getQuestProgressPercent,
   resolveQuestStatus,
 } from "../../utils/progress";
 import { worldRoutes } from "../../utils/routes";
+import { recordWorldEventAction } from "@/modules/world/server/progress-actions";
 import { ProgressBar } from "../shared/progress-bar";
 import { RewardChip } from "../shared/reward-chip";
 import { QuestTypeBadge, WorldStatusBadge } from "../shared/status-badge";
@@ -31,17 +31,18 @@ const REQ_QUEST_MAP: Record<string, string> = {
 
 export function QuestDetailView({
   worldId,
-  questId,
+  quest,
+  previewMode = false,
+  onStartPlay,
 }: {
   worldId: string;
-  questId: string;
+  quest: Quest;
+  previewMode?: boolean;
+  onStartPlay?: () => void;
 }) {
-  const quest = getQuestById(questId);
   const hydrated = useHydrated();
   const progress = useWorldPrototypeProgress();
   const setQuestStatus = useWorldPrototypeProgress((s) => s.setQuestStatus);
-
-  if (!quest) notFound();
 
   const status = hydrated ? resolveQuestStatus(quest, progress) : quest.status;
   const pct = hydrated ? getQuestProgressPercent(quest, progress) : 0;
@@ -58,7 +59,10 @@ export function QuestDetailView({
 
   const handleStart = () => {
     if (locked) return;
-    if (status === "available") setQuestStatus(quest.id, "in_progress");
+    if (status === "available") {
+      setQuestStatus(quest.id, "in_progress");
+      void recordWorldEventAction({ worldId, locationId: quest.locationId, questId: quest.id, eventType: "quest_started" });
+    }
   };
 
   return (
@@ -190,6 +194,15 @@ export function QuestDetailView({
               <span className="inline-flex min-h-[48px] items-center gap-2 rounded-[14px] border border-[var(--line)] bg-[var(--bg)] px-5 text-sm font-bold text-[var(--muted)]">
                 <Lock size={16} /> Complete requirements to unlock
               </span>
+            ) : previewMode ? (
+              <button
+                type="button"
+                onClick={() => { handleStart(); onStartPlay?.(); }}
+                className="btn-primary !w-auto px-5 inline-flex items-center gap-2"
+              >
+                {status === "completed" ? "Review Quest" : status === "in_progress" ? "Resume Quest" : "Start Quest"}{" "}
+                <ArrowRight size={18} />
+              </button>
             ) : (
               <Link
                 href={worldRoutes.questPlay(worldId, quest.id)}
@@ -204,12 +217,14 @@ export function QuestDetailView({
                 <ArrowRight size={18} />
               </Link>
             )}
-            <Link
-              href={worldRoutes.location(worldId, quest.locationId)}
-              className="btn-ghost !w-auto px-5 inline-flex items-center gap-2"
-            >
-              Back to Location
-            </Link>
+            {!previewMode && (
+              <Link
+                href={worldRoutes.location(worldId, quest.locationId)}
+                className="btn-ghost !w-auto px-5 inline-flex items-center gap-2"
+              >
+                Back to Location
+              </Link>
+            )}
           </div>
         </div>
       </Card>

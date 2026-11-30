@@ -6,7 +6,7 @@ import { PageSubnav } from "@/components/layout/page-subnav";
 import { Card } from "@/components/ui/card";
 import { useHydrated } from "../../hooks/use-hydrated";
 import { useWorldPrototypeProgress } from "../../hooks/use-world-prototype-progress";
-import { MOCK_WORLDS } from "../../mock/worlds";
+import type { World } from "../../types/world";
 import {
   getLocationProgressPercent,
   getWorldProgressPercent,
@@ -23,7 +23,7 @@ import {
 import { ProgressBar } from "../shared/progress-bar";
 import { WorldStatusBadge } from "../shared/status-badge";
 
-export function WorldProgressView() {
+export function WorldProgressView({ worlds: allWorlds }: { worlds: World[] }) {
   const hydrated = useHydrated();
   const progress = useWorldPrototypeProgress();
   const totalExp = hydrated ? progress.expEarned : 0;
@@ -70,11 +70,11 @@ export function WorldProgressView() {
           Complete each world&apos;s requirements to unlock the next world.
         </p>
         <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
-          {MOCK_WORLDS.map((w) => {
+          {allWorlds.map((w) => {
             const status = hydrated
-              ? deriveWorldStatus(w, progress, MOCK_WORLDS)
+              ? deriveWorldStatus(w, progress, allWorlds)
               : w.status;
-            const next = getNextWorld(w, MOCK_WORLDS);
+            const next = getNextWorld(w, allWorlds);
             return (
               <div
                 key={w.id}
@@ -106,17 +106,17 @@ export function WorldProgressView() {
       </Card>
 
       <div className="space-y-4">
-        {MOCK_WORLDS.map((world) => {
+        {allWorlds.map((world) => {
           const wStatus = hydrated
             ? deriveWorldStatus(world, progress)
             : world.status;
           const wPct = hydrated ? getWorldProgressPercent(world, progress) : 0;
           const locations = world.regions.flatMap((r) => r.locations);
           const unlockEval = hydrated
-            ? evaluateWorldUnlock(world, progress, MOCK_WORLDS)
+            ? evaluateWorldUnlock(world, progress, allWorlds)
             : null;
           const completionEval = hydrated
-            ? evaluateWorldCompletion(world, progress, MOCK_WORLDS)
+            ? evaluateWorldCompletion(world, progress, allWorlds)
             : null;
           return (
             <Card key={world.id} className="p-5">

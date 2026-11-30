@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { AppShell } from "@/components/layout/app-shell";
 import { getCurrentAdmin } from "@/features/admin/server/actions";
 
 export const instant = false;
@@ -16,5 +17,5 @@ export default async function AdminProtectedLayout({
     redirect("/admin/change-password");
   }
 
-  return <>{children}</>;
+  return <AppShell isAdmin>{children}</AppShell>;
 }

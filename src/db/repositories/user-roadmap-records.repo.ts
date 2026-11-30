@@ -36,18 +36,17 @@ function toRecord(
   };
 }
 
-export function listUserRoadmapRecords(userId: string): UserRoadmapRecord[] {
-  return db
+export async function listUserRoadmapRecords(userId: string): Promise<UserRoadmapRecord[]> {
+  return (await db
     .select()
     .from(userRoadmapRecords)
     .where(eq(userRoadmapRecords.userId, userId))
     .orderBy(desc(userRoadmapRecords.updatedAt))
-    .all()
-    .map(toRecord);
+    .all()).map(toRecord);
 }
 
-export function listCompletedRoadmaps(userId: string): UserRoadmapRecord[] {
-  return db
+export async function listCompletedRoadmaps(userId: string): Promise<UserRoadmapRecord[]> {
+  return (await db
     .select()
     .from(userRoadmapRecords)
     .where(
@@ -57,8 +56,7 @@ export function listCompletedRoadmaps(userId: string): UserRoadmapRecord[] {
       ),
     )
     .orderBy(desc(userRoadmapRecords.completedAt))
-    .all()
-    .map(toRecord);
+    .all()).map(toRecord);
 }
 
 export function getSelectedRoadmapRecord(

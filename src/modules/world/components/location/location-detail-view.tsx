@@ -14,8 +14,8 @@ import { PageSubnav } from "@/components/layout/page-subnav";
 import { Card } from "@/components/ui/card";
 import { useHydrated } from "../../hooks/use-hydrated";
 import { useWorldPrototypeProgress } from "../../hooks/use-world-prototype-progress";
-import { getNpcById } from "../../mock/npcs";
-import { getLocationById } from "../../mock/worlds";
+import type { Npc } from "../../types/npc";
+import type { Location, Region, World } from "../../types/world";
 import {
   getLocationProgressPercent,
   resolveLocationStatus,
@@ -36,37 +36,45 @@ function speak(text: string) {
 }
 
 export function LocationDetailView({
-  worldId,
-  locationId,
+  world,
+  region,
+  location,
+  npcs,
+  previewMode = false,
+  onSelectQuest,
 }: {
-  worldId: string;
-  locationId: string;
+  world: World;
+  region: Region;
+  location: Location;
+  npcs: Npc[];
+  previewMode?: boolean;
+  onSelectQuest?: (questId: string) => void;
 }) {
-  const found = getLocationById(worldId, locationId);
+  const worldId = world.id;
+  const locationId = location.id;
   const hydrated = useHydrated();
   const progress = useWorldPrototypeProgress();
   const setDialogueResponse = useWorldPrototypeProgress(
     (s) => s.setDialogueResponse,
   );
 
-  if (!found) notFound();
-  const { world, region, location } = found;
   const locStatus = hydrated
     ? resolveLocationStatus(location, progress)
     : location.status;
   const locPercent = hydrated
     ? getLocationProgressPercent(location, progress)
     : 0;
-  const npcs = location.scenario.npcIds.map(getNpcById).filter(Boolean);
 
   return (
     <section className="mx-auto max-w-[1100px] space-y-5">
-      <Link
-        href={worldRoutes.world(worldId)}
-        className="inline-flex items-center gap-1 font-bold text-sm text-[var(--muted)] hover:text-[var(--ink)]"
-      >
-        <ArrowLeft size={16} /> Back to {world.name}
-      </Link>
+      {!previewMode && (
+        <Link
+          href={worldRoutes.world(worldId)}
+          className="inline-flex items-center gap-1 font-bold text-sm text-[var(--muted)] hover:text-[var(--ink)]"
+        >
+          <ArrowLeft size={16} /> Back to {world.name}
+        </Link>
+      )}
 
       <div
         className={`overflow-hidden rounded-[28px] border border-[var(--line)] bg-gradient-to-br ${location.sceneGradient}`}
@@ -294,12 +302,12 @@ export function LocationDetailView({
                   );
                   return locked ? (
                     <div key={q.id}>{inner}</div>
+                  ) : previewMode ? (
+                    <button key={q.id} type="button" className="block w-full text-left" onClick={() => onSelectQuest?.(q.id)}>
+                      {inner}
+                    </button>
                   ) : (
-                    <Link
-                      key={q.id}
-                      href={worldRoutes.quest(worldId, q.id)}
-                      className="block"
-                    >
+                    <Link key={q.id} href={worldRoutes.quest(worldId, q.id)} className="block">
                       {inner}
                     </Link>
                   );

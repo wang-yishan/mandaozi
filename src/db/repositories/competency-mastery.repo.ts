@@ -41,13 +41,12 @@ export function getUserCompetencyMastery(
   return row ? toDomain(row) : null;
 }
 
-export function listUserCompetencyMastery(userId: string): CompetencyMastery[] {
-  return db
+export async function listUserCompetencyMastery(userId: string): Promise<CompetencyMastery[]> {
+  return (await db
     .select()
     .from(userCompetencyMastery)
     .where(eq(userCompetencyMastery.userId, userId))
-    .all()
-    .map(toDomain);
+    .all()).map(toDomain);
 }
 
 export function applyAndPersistCompetencyEvidence(

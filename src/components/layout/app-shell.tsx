@@ -5,8 +5,10 @@ import {
   ChevronDown,
   Dumbbell,
   Globe,
+  GraduationCap,
   Home,
   LayoutGrid,
+  Map as MapIcon,
   MoreHorizontal,
   X,
 } from "lucide-react";
@@ -42,6 +44,33 @@ const MOBILE_NAV = [
   },
 ] as const;
 
+const ADMIN_MOBILE_NAV = [
+  {
+    href: "/admin/world-builder",
+    label: "World",
+    icon: Globe,
+    parent: "admin-world-builder",
+  },
+  {
+    href: "/admin/online-class",
+    label: "Online Class",
+    icon: GraduationCap,
+    parent: "admin-online-class",
+  },
+  {
+    href: "/admin/roadmaps-builder",
+    label: "Roadmaps",
+    icon: MapIcon,
+    parent: "admin-roadmaps-builder",
+  },
+  {
+    href: "/admin/dictionary",
+    label: "Dictionary",
+    icon: BookOpen,
+    parent: "admin-dictionary",
+  },
+] as const;
+
 function FontLoader() {
   useEffect(() => {
     const id = "app-noto-sans-sc";
@@ -56,7 +85,13 @@ function FontLoader() {
   return null;
 }
 
-function OnboardingGuard({ children }: { children: React.ReactNode }) {
+function OnboardingGuard({
+  children,
+  bypass = false,
+}: {
+  children: React.ReactNode;
+  bypass?: boolean;
+}) {
   const onboardingDone = useMadaraStore((s) => s.onboardingDone);
   const pathname = usePathname();
   const router = useRouter();
@@ -75,16 +110,17 @@ function OnboardingGuard({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (!hydrated) return;
+    if (bypass || !hydrated) return;
     const onOnboarding = pathname === "/onboarding";
     if (!onboardingDone && !onOnboarding) {
       router.replace("/onboarding");
     } else if (onboardingDone && onOnboarding) {
       router.replace("/home");
     }
-  }, [hydrated, onboardingDone, pathname, router]);
+  }, [bypass, hydrated, onboardingDone, pathname, router]);
 
   const onOnboarding = pathname === "/onboarding";
+  if (bypass) return <>{children}</>;
   if (!hydrated) return <div className="min-h-[100dvh] bg-[#FAF8F2]" />;
   if (!onboardingDone && !onOnboarding)
     return <div className="min-h-[100dvh] bg-[#FAF8F2]" />;
@@ -93,7 +129,13 @@ function OnboardingGuard({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+export function AppShell({
+  children,
+  isAdmin = false,
+}: {
+  children: React.ReactNode;
+  isAdmin?: boolean;
+}) {
   const pathname = usePathname();
   const router = useRouter();
   const sidebarExpanded = useMadaraStore((s) => s.sidebarExpanded);
@@ -106,7 +148,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const moreDraggingRef = useRef(false);
   const moreStartYRef = useRef(0);
   const activeParent = getSidebarParent(pathname);
-  const mobileNavIds = new Set<string>(MOBILE_NAV.map((item) => item.parent));
+  const mobileNav = isAdmin ? ADMIN_MOBILE_NAV : MOBILE_NAV;
+  const mobileNavIds = new Set<string>(mobileNav.map((item) => item.parent));
   const overflowNavItems = SIDEBAR_NAV.filter(
     (item) => !mobileNavIds.has(item.id),
   );
@@ -172,7 +215,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, [closeMore]);
 
   return (
-    <OnboardingGuard>
+    <OnboardingGuard bypass={isAdmin}>
       <FontLoader />
       <UserStateSync />
       {onOnboarding ? (
@@ -185,7 +228,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <EnrollmentModal />
 
           <div className="lg:flex min-h-[100dvh]">
-            <DesktopSidebar />
+            <DesktopSidebar isAdmin={isAdmin} />
 
             <div className="flex-1 min-w-0 flex flex-col">
               <header
@@ -227,7 +270,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               >
                 <div className="flex gap-4">
                   <div className="flex-1 min-w-0">{children}</div>
-                  {pathname !== "/home" && (
+                  {pathname !== "/home" && !pathname.startsWith("/admin") && (
                     <aside className="w-[320px] hidden xl:block">
                       <HomeRightSection />
                     </aside>
@@ -397,9 +440,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             style={{ paddingBottom: "var(--safe-area-inset-bottom)" }}
           >
             <div className="grid grid-cols-5 max-w-[720px] mx-auto">
-              {MOBILE_NAV.map((n) => {
+              {mobileNav.map((n) => {
                 const Icon = n.icon;
-                const active = activeParent?.id === n.parent;
+                const active = n.href.startsWith("/admin")
+                  ? pathname === n.href || pathname.startsWith(`${n.href}/`)
+                  : activeParent?.id === n.parent;
                 return (
                   <Link
                     key={n.href}

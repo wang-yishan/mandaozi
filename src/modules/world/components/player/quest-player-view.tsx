@@ -9,15 +9,15 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
-import { notFound, useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { useHydrated } from "../../hooks/use-hydrated";
 import { useWorldPrototypeProgress } from "../../hooks/use-world-prototype-progress";
-import { getActivitiesByQuestId } from "../../mock/activities";
-import { getQuestById } from "../../mock/quests";
+import type { Quest } from "../../types/quest";
 import type { QuestActivity } from "../../types/activity";
 import { worldRoutes } from "../../utils/routes";
+import { recordWorldEventAction } from "@/modules/world/server/progress-actions";
 import { ProgressBar } from "../shared/progress-bar";
 
 function speak(text: string) {
@@ -33,13 +33,17 @@ type AnswerState = "idle" | "correct" | "wrong";
 
 export function QuestPlayerView({
   worldId,
-  questId,
+  quest,
+  activities,
+  previewMode = false,
+  onComplete,
 }: {
   worldId: string;
-  questId: string;
+  quest: Quest;
+  activities: QuestActivity[];
+  previewMode?: boolean;
+  onComplete?: () => void;
 }) {
-  const quest = getQuestById(questId);
-  const activities = useMemo(() => getActivitiesByQuestId(questId), [questId]);
   const router = useRouter();
   const hydrated = useHydrated();
   const progress = useWorldPrototypeProgress();
@@ -60,8 +64,6 @@ export function QuestPlayerView({
   const [arranged, setArranged] = useState<
     Array<{ id: string; token: string; poolIndex: number }>
   >([]);
-
-  if (!quest) notFound();
   const activity = activities[index];
   const total = activities.length;
   const doneInStore = activities.filter(
@@ -79,12 +81,15 @@ export function QuestPlayerView({
           <p className="mt-2 text-sm text-[var(--muted)]">
             This quest prototype doesn&apos;t have playable activities yet.
           </p>
-          <Link
-            href={worldRoutes.quest(worldId, questId)}
-            className="btn-primary mt-4 !w-auto px-5 inline-flex items-center gap-2"
-          >
-            Back to Quest <ArrowRight size={16} />
-          </Link>
+          {previewMode ? (
+            <button type="button" onClick={() => onComplete?.()} className="btn-primary mt-4 !w-auto px-5 inline-flex items-center gap-2">
+              Back to Preview <ArrowRight size={16} />
+            </button>
+          ) : (
+            <Link href={worldRoutes.quest(worldId, quest.id)} className="btn-primary mt-4 !w-auto px-5 inline-flex items-center gap-2">
+              Back to Quest <ArrowRight size={16} />
+            </Link>
+          )}
         </Card>
       </section>
     );
@@ -104,15 +109,17 @@ export function QuestPlayerView({
       setIndex((i) => i + 1);
       resetLocal();
     } else {
-      router.push(worldRoutes.questComplete(worldId, questId));
+      if (previewMode) { onComplete?.(); return; }
+      router.push(worldRoutes.questComplete(worldId, quest.id));
     }
   };
 
   const markCorrect = () => {
     setAnswerState("correct");
     completeActivity(activity.id, true);
-    setQuestStatus(questId, "in_progress");
-    setLastPlayedQuest(questId);
+    setQuestStatus(quest.id, "in_progress");
+    setLastPlayedQuest(quest.id);
+    if (!previewMode) void recordWorldEventAction({ worldId, questId: quest.id, activityId: activity.id, eventType: "activity_completed", score: 100, exp: activity.xp ?? 0 });
   };
   const markWrong = (optionId?: string) => {
     setAnswerState("wrong");
@@ -145,13 +152,15 @@ export function QuestPlayerView({
   return (
     <section className="mx-auto max-w-[760px] space-y-4">
       <div className="flex items-center gap-2">
-        <Link
-          href={worldRoutes.quest(worldId, questId)}
-          aria-label="Exit player"
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[var(--line)] bg-[var(--surface)]"
-        >
-          <X size={20} />
-        </Link>
+        {previewMode ? (
+          <button type="button" onClick={() => onComplete?.()} aria-label="Exit preview" className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[var(--line)] bg-[var(--surface)]">
+            <X size={20} />
+          </button>
+        ) : (
+          <Link href={worldRoutes.quest(worldId, quest.id)} aria-label="Exit player" className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[var(--line)] bg-[var(--surface)]">
+            <X size={20} />
+          </Link>
+        )}
         <div className="flex-1">
           <ProgressBar value={progressPct} />
         </div>
@@ -239,8 +248,8 @@ export function QuestPlayerView({
               onComplete={() => {
                 setAnswerState("correct");
                 completeActivity(activity.id, true);
-                setQuestStatus(questId, "in_progress");
-                setLastPlayedQuest(questId);
+                setQuestStatus(quest.id, "in_progress");
+                setLastPlayedQuest(quest.id);
               }}
             />
           )}

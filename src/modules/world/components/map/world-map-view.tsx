@@ -2,12 +2,11 @@
 
 import { ArrowLeft, ArrowRight, Lock, MapPin, Route } from "lucide-react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { PageSubnav } from "@/components/layout/page-subnav";
 import { Card } from "@/components/ui/card";
 import { useHydrated } from "../../hooks/use-hydrated";
 import { useWorldPrototypeProgress } from "../../hooks/use-world-prototype-progress";
-import { getWorldById } from "../../mock/worlds";
+import type { World } from "../../types/world";
 import {
   getLocationProgressPercent,
   getWorldProgressPercent,
@@ -21,30 +20,27 @@ import {
 import { ProgressBar } from "../shared/progress-bar";
 import { WorldStatusBadge } from "../shared/status-badge";
 
-export function WorldMapView({ worldId }: { worldId: string }) {
-  const world = getWorldById(worldId);
+export function WorldMapView({ world, allWorlds, previewMode = false, onSelectLocation }: { world: World; allWorlds: World[]; previewMode?: boolean; onSelectLocation?: (locationId: string) => void }) {
   const hydrated = useHydrated();
   const progress = useWorldPrototypeProgress();
 
-  if (!world) {
-    notFound();
-  }
-
   const worldStatus = hydrated
-    ? deriveWorldStatus(world, progress)
+    ? deriveWorldStatus(world, progress, allWorlds)
     : world.status;
   const worldPercent = hydrated ? getWorldProgressPercent(world, progress) : 0;
-  const unlock = hydrated ? evaluateWorldUnlock(world, progress) : null;
+  const unlock = hydrated ? evaluateWorldUnlock(world, progress, allWorlds) : null;
   const regions = world.regions;
 
   return (
     <section className="mx-auto max-w-[1100px] space-y-5">
-      <Link
-        href={worldRoutes.explorer()}
-        className="inline-flex items-center gap-1 font-bold text-sm text-[var(--muted)] hover:text-[var(--ink)]"
-      >
-        <ArrowLeft size={16} /> Back to World Explorer
-      </Link>
+      {!previewMode && (
+        <Link
+          href={worldRoutes.explorer()}
+          className="inline-flex items-center gap-1 font-bold text-sm text-[var(--muted)] hover:text-[var(--ink)]"
+        >
+          <ArrowLeft size={16} /> Back to World Explorer
+        </Link>
+      )}
 
       <div
         className={`relative overflow-hidden rounded-[28px] border border-[var(--line)] bg-gradient-to-br ${world.coverGradient} p-5 sm:p-7`}
@@ -223,12 +219,12 @@ export function WorldMapView({ worldId }: { worldId: string }) {
 
                   return locked ? (
                     <div key={loc.id}>{content}</div>
+                  ) : previewMode ? (
+                    <button key={loc.id} type="button" className="block w-full text-left" onClick={() => onSelectLocation?.(loc.id)}>
+                      {content}
+                    </button>
                   ) : (
-                    <Link
-                      key={loc.id}
-                      href={worldRoutes.location(world.id, loc.id)}
-                      className="block"
-                    >
+                    <Link key={loc.id} href={worldRoutes.location(world.id, loc.id)} className="block">
                       {content}
                     </Link>
                   );

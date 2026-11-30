@@ -21,6 +21,12 @@ export const users = sqliteTable("users", {
     .notNull()
     .default(false),
   referralCode: text("referral_code").unique(),
+  username: text("username").unique(),
+  role: text("role").notNull().default("user"),
+  mustChangePassword: integer("must_change_password", { mode: "boolean" })
+    .notNull()
+    .default(false),
+  passwordHash: text("password_hash"),
   createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
   updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
 });

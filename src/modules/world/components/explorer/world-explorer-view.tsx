@@ -6,7 +6,7 @@ import { PageSubnav } from "@/components/layout/page-subnav";
 import { Card } from "@/components/ui/card";
 import { useHydrated } from "../../hooks/use-hydrated";
 import { useWorldPrototypeProgress } from "../../hooks/use-world-prototype-progress";
-import { MOCK_WORLDS } from "../../mock/worlds";
+import type { World } from "../../types/world";
 import { getWorldProgressPercent } from "../../utils/progress";
 import { worldRoutes } from "../../utils/routes";
 import {
@@ -16,12 +16,12 @@ import {
 import { ProgressBar } from "../shared/progress-bar";
 import { WorldStatusBadge } from "../shared/status-badge";
 
-export function WorldExplorerView() {
+export function WorldExplorerView({ worlds: initialWorlds }: { worlds: World[] }) {
   const hydrated = useHydrated();
   const progress = useWorldPrototypeProgress();
-  const worlds = MOCK_WORLDS.map((w) => {
+  const worlds = initialWorlds.map((w) => {
     const status = hydrated
-      ? deriveWorldStatus(w, progress, MOCK_WORLDS)
+      ? deriveWorldStatus(w, progress, initialWorlds)
       : w.status;
     const percent = hydrated ? getWorldProgressPercent(w, progress) : 0;
     return { ...w, resolvedStatus: status, percent };
@@ -84,7 +84,7 @@ export function WorldExplorerView() {
         {worlds.map((world) => {
           const locked = world.resolvedStatus === "locked";
           const unlock = hydrated
-            ? evaluateWorldUnlock(world, progress, MOCK_WORLDS)
+            ? evaluateWorldUnlock(world, progress, initialWorlds)
             : { unlocked: !locked, requirements: [] };
           return (
             <Card

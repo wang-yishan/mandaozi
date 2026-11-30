@@ -27,36 +27,6 @@ export const vocabularyWords = sqliteTable(
   ],
 );
 
-export const worldCategories = sqliteTable("world_categories", {
-  id: text("id").primaryKey(),
-  name: text("name").notNull(),
-  hanzi: text("hanzi").notNull(),
-  subtitlePinyin: text("subtitle_pinyin").notNull(),
-  description: text("description").notNull(),
-  xp: integer("xp").notNull(),
-  sortOrder: integer("sort_order").notNull().default(0),
-});
-
-export const worldCategoryLessons = sqliteTable(
-  "world_category_lessons",
-  {
-    id: text("id").primaryKey(),
-    categoryId: text("category_id")
-      .notNull()
-      .references(() => worldCategories.id, { onDelete: "cascade" }),
-    title: text("title").notNull(),
-    kind: text("kind").notNull().default("lesson"),
-    sortOrder: integer("sort_order").notNull().default(0),
-  },
-  (t) => [index("world_category_lessons_category_idx").on(t.categoryId)],
-);
-
-export const worldToneOptions = sqliteTable("world_tone_options", {
-  id: text("id").primaryKey(),
-  label: text("label").notNull(),
-  sortOrder: integer("sort_order").notNull().default(0),
-});
-
 export const roadmaps = sqliteTable("roadmaps", {
   id: text("id").primaryKey(),
   title: text("title").notNull(),
