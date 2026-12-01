@@ -21,8 +21,15 @@ import {
   useRef,
   useState,
 } from "react";
+import {
+  ADMIN_MOBILE_NAV_LIMIT,
+  AdminMobileNav,
+} from "@/components/layout/admin-mobile-nav";
 import { SaveFeedbackBinder, ThemeBinder } from "@/components/layout/binders";
-import { ADMIN_NAV_ITEM, DesktopSidebar } from "@/components/layout/desktop-sidebar";
+import {
+  ADMIN_NAV_ITEM,
+  DesktopSidebar,
+} from "@/components/layout/desktop-sidebar";
 import { getSidebarParent, SIDEBAR_NAV } from "@/components/layout/sidebar-nav";
 import { UserStateSync } from "@/components/shared/user-state-sync";
 import { SaveIndicator } from "@/components/ui/save-indicator";
@@ -41,33 +48,6 @@ const MOBILE_NAV = [
     label: "Dictionary",
     icon: BookOpen,
     parent: "dictionary",
-  },
-] as const;
-
-const ADMIN_MOBILE_NAV = [
-  {
-    href: "/admin/world-builder",
-    label: "World",
-    icon: Globe,
-    parent: "admin-world-builder",
-  },
-  {
-    href: "/admin/online-class",
-    label: "Online Class",
-    icon: GraduationCap,
-    parent: "admin-online-class",
-  },
-  {
-    href: "/admin/roadmaps-builder",
-    label: "Roadmaps",
-    icon: MapIcon,
-    parent: "admin-roadmaps-builder",
-  },
-  {
-    href: "/admin/dictionary",
-    label: "Dictionary",
-    icon: BookOpen,
-    parent: "admin-dictionary",
   },
 ] as const;
 
@@ -134,20 +114,30 @@ export function AppShell({
   const moreDraggingRef = useRef(false);
   const moreStartYRef = useRef(0);
   const activeParent = getSidebarParent(pathname);
-  const mobileNav = isAdmin ? ADMIN_MOBILE_NAV : MOBILE_NAV;
+  const mobileNav = MOBILE_NAV;
   const mobileNavIds = new Set<string>(mobileNav.map((item) => item.parent));
-  const overflowNavItems = SIDEBAR_NAV.filter(
-    (item) => !mobileNavIds.has(item.id),
-  );
+  const overflowNavItems = isAdmin
+    ? SIDEBAR_NAV
+    : SIDEBAR_NAV.filter((item) => !mobileNavIds.has(item.id));
   const adminOverflowItems = isAdmin
-    ? ADMIN_NAV_ITEM.children.filter(
-        (child) => !mobileNav.some((item) => item.href === child.href),
-      )
+    ? ADMIN_NAV_ITEM.children.slice(ADMIN_MOBILE_NAV_LIMIT)
     : [];
   const moreActive =
-    activeParent?.id === "profile" ||
     pathname === "/features" ||
-    pathname.startsWith("/features/");
+    pathname.startsWith("/features/") ||
+    overflowNavItems.some((item) => item.id === activeParent?.id) ||
+    adminOverflowItems.some((child) => {
+      const nested = child.children ?? [];
+      return (
+        pathname === child.href ||
+        (child.href !== "/admin" && pathname.startsWith(`${child.href}/`)) ||
+        nested.some(
+          (n) =>
+            pathname === n.href ||
+            (n.href !== "/admin" && pathname.startsWith(`${n.href}/`)),
+        )
+      );
+    });
   const onOnboarding = pathname === "/onboarding";
 
   useEffect(() => {
@@ -218,7 +208,10 @@ export function AppShell({
           <EnrollmentModal />
 
           <div className="lg:flex min-h-[100dvh]">
-            <DesktopSidebar isAdmin={isAdmin} onOpenMore={() => setMoreOpen(true)} />
+            <DesktopSidebar
+              isAdmin={isAdmin}
+              onOpenMore={() => setMoreOpen(true)}
+            />
 
             <div className="flex-1 min-w-0 flex flex-col">
               <header
@@ -331,28 +324,123 @@ export function AppShell({
                           Admin
                         </p>
                         {adminOverflowItems.map((child) => {
-                          const active =
+                          const nested = child.children ?? [];
+                          const hasNested = nested.length > 0;
+                          const childActive =
                             pathname === child.href ||
                             (child.href !== "/admin" &&
                               pathname.startsWith(`${child.href}/`));
+                          const nestedActive = nested.some(
+                            (n) =>
+                              pathname === n.href ||
+                              (n.href !== "/admin" &&
+                                pathname.startsWith(`${n.href}/`)),
+                          );
+                          const active = childActive || nestedActive;
                           const Icon = child.icon;
+                          const isExpanded = sidebarExpanded[child.id] ?? true;
+
+                          if (!hasNested) {
+                            return (
+                              <Link
+                                key={child.id}
+                                href={child.href}
+                                aria-current={active ? "page" : undefined}
+                                onClick={closeMore}
+                                className={`w-full flex items-center gap-3 min-h-[44px] px-3 rounded-xl text-left text-sm transition ${
+                                  active
+                                    ? "bg-[var(--primary-soft)] text-[var(--primary)] font-semibold"
+                                    : "text-[var(--ink)] hover:bg-[var(--bg)]"
+                                }`}
+                              >
+                                {Icon ? (
+                                  <Icon size={18} className="shrink-0" />
+                                ) : null}
+                                <span className="truncate">{child.label}</span>
+                              </Link>
+                            );
+                          }
+
                           return (
-                            <Link
-                              key={child.id}
-                              href={child.href}
-                              aria-current={active ? "page" : undefined}
-                              onClick={closeMore}
-                              className={`w-full flex items-center gap-3 min-h-[44px] px-3 rounded-xl text-left text-sm transition ${
-                                active
-                                  ? "bg-[var(--primary-soft)] text-[var(--primary)] font-semibold"
-                                  : "text-[var(--ink)] hover:bg-[var(--bg)]"
-                              }`}
-                            >
-                              {Icon ? (
-                                <Icon size={18} className="shrink-0" />
-                              ) : null}
-                              <span className="truncate">{child.label}</span>
-                            </Link>
+                            <div key={child.id}>
+                              <div
+                                className={`flex items-center rounded-xl min-h-[44px] transition ${
+                                  active
+                                    ? "bg-[var(--primary-soft)] text-[var(--primary)]"
+                                    : "text-[var(--ink)] hover:bg-[var(--bg)]"
+                                }`}
+                              >
+                                <Link
+                                  href={child.href}
+                                  aria-current={active ? "page" : undefined}
+                                  onClick={() => {
+                                    setSidebarGroupExpanded(child.id, true);
+                                    closeMore();
+                                  }}
+                                  className="flex-1 flex items-center gap-3 px-3 min-h-[44px] text-left min-w-0"
+                                >
+                                  {Icon ? (
+                                    <Icon size={18} className="shrink-0" />
+                                  ) : null}
+                                  <span className="truncate text-sm font-semibold">
+                                    {child.label}
+                                  </span>
+                                </Link>
+                                <button
+                                  type="button"
+                                  aria-label={`${isExpanded ? "Collapse" : "Expand"} ${child.label}`}
+                                  aria-expanded={isExpanded}
+                                  onClick={() => toggleSidebarGroup(child.id)}
+                                  className="w-9 h-9 mr-1 grid place-items-center rounded-lg hover:bg-black/5 dark:hover:bg-white/10"
+                                >
+                                  <ChevronDown
+                                    size={16}
+                                    className="transition-transform"
+                                    style={{
+                                      transform: isExpanded
+                                        ? "rotate(180deg)"
+                                        : "none",
+                                    }}
+                                  />
+                                </button>
+                              </div>
+                              {isExpanded && (
+                                <div className="mt-1 ml-4 pl-3 border-l border-[var(--line)] space-y-1">
+                                  {nested.map((sub) => {
+                                    const subActive =
+                                      pathname === sub.href ||
+                                      (sub.href !== "/admin" &&
+                                        pathname.startsWith(`${sub.href}/`));
+                                    const SubIcon = sub.icon;
+                                    return (
+                                      <Link
+                                        key={sub.id}
+                                        href={sub.href}
+                                        aria-current={
+                                          subActive ? "page" : undefined
+                                        }
+                                        onClick={closeMore}
+                                        className={`w-full flex items-center gap-2 min-h-[40px] px-3 rounded-lg text-left text-sm transition ${
+                                          subActive
+                                            ? "bg-[var(--primary-soft)] text-[var(--primary)] font-semibold"
+                                            : "text-[var(--muted)] hover:bg-[var(--bg)] hover:text-[var(--ink)]"
+                                        }`}
+                                      >
+                                        {SubIcon ? (
+                                          <SubIcon
+                                            size={16}
+                                            className="shrink-0"
+                                          />
+                                        ) : null}
+                                        <span className="truncate">
+                                          {sub.label}
+                                        </span>
+                                      </Link>
+                                    );
+                                  })}
+                                </div>
+                              )}
+                            </div>
                           );
                         })}
                       </div>
@@ -457,84 +545,91 @@ export function AppShell({
             </div>
           )}
 
-          <nav
-            className="lg:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--line)] bg-[var(--nav)] backdrop-blur"
-            style={{ paddingBottom: "var(--safe-area-inset-bottom)" }}
-          >
-            <div className="grid grid-cols-5 max-w-[720px] mx-auto">
-              {mobileNav.map((n) => {
-                const Icon = n.icon;
-                const active = n.href.startsWith("/admin")
-                  ? pathname === n.href || pathname.startsWith(`${n.href}/`)
-                  : activeParent?.id === n.parent;
-                return (
-                  <Link
-                    key={n.href}
-                    href={n.href}
-                    onClick={() => setMoreOpen(false)}
-                    className="flex flex-col items-center justify-center min-h-[72px] gap-0.5"
-                  >
-                    <span
-                      className="w-[48px] h-[28px] rounded-full grid place-items-center"
-                      style={{
-                        background: active
+          {isAdmin ? (
+            <AdminMobileNav
+              onOpenMore={() => setMoreOpen(true)}
+              moreActive={moreActive || moreOpen}
+            />
+          ) : (
+            <nav
+              className="lg:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--line)] bg-[var(--nav)] backdrop-blur"
+              style={{ paddingBottom: "var(--safe-area-inset-bottom)" }}
+            >
+              <div className="grid grid-cols-5 max-w-[720px] mx-auto">
+                {mobileNav.map((n) => {
+                  const Icon = n.icon;
+                  const active = activeParent?.id === n.parent;
+                  return (
+                    <Link
+                      key={n.href}
+                      href={n.href}
+                      onClick={() => setMoreOpen(false)}
+                      className="flex flex-col items-center justify-center min-h-[72px] gap-0.5"
+                    >
+                      <span
+                        className="w-[48px] h-[28px] rounded-full grid place-items-center"
+                        style={{
+                          background: active
+                            ? "var(--primary-soft)"
+                            : "transparent",
+                        }}
+                      >
+                        <Icon
+                          size={22}
+                          color={active ? "var(--primary)" : "var(--muted)"}
+                        />
+                      </span>
+                      <span
+                        className="text-[11px] font-bold"
+                        style={{
+                          color: active ? "var(--primary)" : "var(--muted)",
+                        }}
+                      >
+                        {n.label}
+                      </span>
+                    </Link>
+                  );
+                })}
+                <button
+                  type="button"
+                  onClick={() => setMoreOpen((v) => !v)}
+                  className="flex flex-col items-center justify-center min-h-[72px] gap-0.5"
+                  aria-expanded={moreOpen}
+                  aria-label="More menu"
+                >
+                  <span
+                    className="w-[48px] h-[28px] rounded-full grid place-items-center"
+                    style={{
+                      background:
+                        moreActive || moreOpen
                           ? "var(--primary-soft)"
                           : "transparent",
-                      }}
-                    >
-                      <Icon
-                        size={22}
-                        color={active ? "var(--primary)" : "var(--muted)"}
-                      />
-                    </span>
-                    <span
-                      className="text-[11px] font-bold"
-                      style={{
-                        color: active ? "var(--primary)" : "var(--muted)",
-                      }}
-                    >
-                      {n.label}
-                    </span>
-                  </Link>
-                );
-              })}
-              <button
-                type="button"
-                onClick={() => setMoreOpen((v) => !v)}
-                className="flex flex-col items-center justify-center min-h-[72px] gap-0.5"
-                aria-expanded={moreOpen}
-                aria-label="More menu"
-              >
-                <span
-                  className="w-[48px] h-[28px] rounded-full grid place-items-center"
-                  style={{
-                    background:
-                      moreActive || moreOpen
-                        ? "var(--primary-soft)"
-                        : "transparent",
-                  }}
-                >
-                  <MoreHorizontal
-                    size={22}
-                    color={
-                      moreActive || moreOpen ? "var(--primary)" : "var(--muted)"
-                    }
-                  />
-                </span>
-                <span
-                  className="text-[11px] font-bold"
-                  style={{
-                    color:
-                      moreActive || moreOpen
-                        ? "var(--primary)"
-                        : "var(--muted)",
-                  }}
-                >
-                  More
-                </span>
-              </button>
-            </div>
-          </nav>
+                    }}
+                  >
+                    <MoreHorizontal
+                      size={22}
+                      color={
+                        moreActive || moreOpen
+                          ? "var(--primary)"
+                          : "var(--muted)"
+                      }
+                    />
+                  </span>
+                  <span
+                    className="text-[11px] font-bold"
+                    style={{
+                      color:
+                        moreActive || moreOpen
+                          ? "var(--primary)"
+                          : "var(--muted)",
+                    }}
+                  >
+                    More
+                  </span>
+                </button>
+              </div>
+            </nav>
+          )}
         </div>
       )}
     </OnboardingGuard>

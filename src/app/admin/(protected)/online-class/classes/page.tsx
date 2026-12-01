@@ -1,0 +1,37 @@
+import {
+  listAssignableAdmins,
+  listAssignableStudents,
+  listClassesForAdmin,
+} from "@/db/repositories/classes.repo";
+import { listCurricula } from "@/db/repositories/curriculum.repo";
+import { listBatches, listPrograms } from "@/db/repositories/programs.repo";
+import { getCurrentAdmin } from "@/features/admin/server/actions";
+import { ClassesManager } from "@/modules/classes/components/classes-manager";
+
+export const instant = false;
+
+export default async function AdminClassBatchPage() {
+  await getCurrentAdmin();
+  const [classes, admins, students, programs, batches, curricula] =
+    await Promise.all([
+      listClassesForAdmin(),
+      listAssignableAdmins(),
+      listAssignableStudents(),
+      listPrograms(),
+      listBatches(),
+      listCurricula(),
+    ]);
+
+  return (
+    <div className="space-y-6">
+      <ClassesManager
+        initialClasses={classes}
+        assignableAdmins={admins}
+        assignableStudents={students}
+        programs={programs as any}
+        batches={batches as any}
+        curricula={curricula as any}
+      />
+    </div>
+  );
+}

@@ -1,0 +1,151 @@
+import { ArrowLeft, BookOpen, Calendar, Layers3, Users } from "lucide-react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
+import { listAssignmentsByClass } from "@/db/repositories/assignments.repo";
+import { getClassDetailForAdmin } from "@/db/repositories/classes.repo";
+import { listEnrollmentsByClass } from "@/db/repositories/enrollments.repo";
+import { listMaterialsByClass } from "@/db/repositories/materials.repo";
+import {
+  getGraduationRequirements,
+  listCertificatesByClass,
+  listClassAssessments,
+  listClassProgress,
+} from "@/db/repositories/progress.repo";
+import {
+  listSchedulesByClass,
+  listSessionsByClass,
+} from "@/db/repositories/sessions.repo";
+import { ClassAssessmentsManager } from "@/modules/classes/components/class-assessments-manager";
+import { ClassAssignmentsManager } from "@/modules/classes/components/class-assignments-manager";
+import { ClassEnrollmentManager } from "@/modules/classes/components/class-enrollment-manager";
+import { ClassMaterialsManager } from "@/modules/classes/components/class-materials-manager";
+import { ClassProgressManager } from "@/modules/classes/components/class-progress-manager";
+import { ClassSchedulesManager } from "@/modules/classes/components/class-schedules-manager";
+import { ClassSessionsManager } from "@/modules/classes/components/class-sessions-manager";
+
+export const instant = false;
+
+function Stat({
+  icon,
+  label,
+  value,
+}: {
+  icon: ReactNode;
+  label: string;
+  value: string;
+}) {
+  return (
+    <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)]/70 p-4">
+      <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wide text-[var(--muted)]">
+        {icon}
+        {label}
+      </div>
+      <div className="mt-2 text-lg font-black text-[var(--ink)]">{value}</div>
+    </div>
+  );
+}
+
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ classId: string }>;
+}) {
+  const { classId } = await params;
+  const [
+    cls,
+    enrollments,
+    sessions,
+    materials,
+    assignments,
+    gradReq,
+    progressRows,
+    certs,
+    assessments,
+    schedules,
+  ] = await Promise.all([
+    getClassDetailForAdmin(classId),
+    listEnrollmentsByClass(classId),
+    listSessionsByClass(classId),
+    listMaterialsByClass(classId),
+    listAssignmentsByClass(classId),
+    getGraduationRequirements(classId),
+    listClassProgress(classId),
+    listCertificatesByClass(classId),
+    listClassAssessments(classId),
+    listSchedulesByClass(classId),
+  ]);
+  if (!cls) notFound();
+
+  return (
+    <div className="space-y-6 pb-8">
+      <section className="relative overflow-hidden rounded-[28px] border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-8">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(99,102,241,0.12),transparent_45%),radial-gradient(circle_at_bottom_left,rgba(14,165,233,0.10),transparent_40%)]" />
+        <div className="relative space-y-5">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--primary)]">
+                Class Detail
+              </p>
+              <h1 className="mt-2 text-3xl font-black tracking-tight text-[var(--ink)]">
+                {cls.name}
+              </h1>
+              <p className="mt-1 text-sm text-[var(--muted)]">
+                {cls.code} · {cls.level} · {cls.status}
+              </p>
+            </div>
+            <Link
+              href="/admin/online-class/classes"
+              className="inline-flex h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--bg)]/80 px-4 text-sm font-bold text-[var(--ink)] hover:bg-[var(--bg)]"
+            >
+              <ArrowLeft className="size-4" /> Back
+            </Link>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <Stat
+              icon={<Users className="size-3.5" />}
+              label="Students"
+              value={`${cls.enrolledCount}/${cls.maxStudentCapacity}`}
+            />
+            <Stat
+              icon={<Calendar className="size-3.5" />}
+              label="Sessions"
+              value={`${sessions.length}`}
+            />
+            <Stat
+              icon={<BookOpen className="size-3.5" />}
+              label="Materials"
+              value={`${materials.length}`}
+            />
+            <Stat
+              icon={<Layers3 className="size-3.5" />}
+              label="Assignments"
+              value={`${assignments.length}`}
+            />
+          </div>
+        </div>
+      </section>
+
+      <ClassEnrollmentManager classId={cls.id} initial={enrollments as any} />
+      <ClassSchedulesManager classId={cls.id} initial={schedules as any} />
+      <ClassSessionsManager
+        classId={cls.id}
+        initialSessions={sessions as any}
+        enrollments={enrollments as any}
+      />
+      <ClassMaterialsManager classId={cls.id} initial={materials as any} />
+      <ClassAssignmentsManager classId={cls.id} initial={assignments as any} />
+      <ClassAssessmentsManager
+        classId={cls.id}
+        initial={assessments as any}
+        enrollments={enrollments as any}
+      />
+      <ClassProgressManager
+        classId={cls.id}
+        initialReq={gradReq as any}
+        initialRows={progressRows as any}
+        initialCerts={certs as any}
+      />
+    </div>
+  );
+}

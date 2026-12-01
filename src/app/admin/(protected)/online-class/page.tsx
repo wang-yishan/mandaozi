@@ -93,12 +93,20 @@ export default async function AdminOnlineClassPage() {
             Kelas Intensive.
           </p>
         </div>
-        <Link
-          href="/admin"
-          className="inline-flex h-11 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 text-sm font-bold text-[var(--ink)] transition hover:bg-[var(--bg)]"
-        >
-          Kembali ke Dashboard
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href="/admin/online-class/classes"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-4 text-sm font-bold text-white transition hover:opacity-95"
+          >
+            <Layers3 size={16} /> Class & Batch Management
+          </Link>
+          <Link
+            href="/admin"
+            className="inline-flex h-11 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 text-sm font-bold text-[var(--ink)] transition hover:bg-[var(--bg)]"
+          >
+            Kembali ke Dashboard
+          </Link>
+        </div>
       </header>
 
       <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">

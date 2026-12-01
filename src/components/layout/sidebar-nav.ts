@@ -18,6 +18,7 @@ export interface SidebarChildNavItem {
   label: string;
   href: string;
   icon?: LucideIcon;
+  children?: SidebarChildNavItem[];
 }
 
 export interface SidebarNavItem {
@@ -173,6 +174,19 @@ function normalize(pathname: string): string {
   return p.length > 1 && p.endsWith("/") ? p.slice(0, -1) : p;
 }
 
+function matchesHref(pathname: string, href: string): boolean {
+  const p = normalize(pathname);
+  const h = normalize(href);
+  return p === h || p.startsWith(`${h}/`);
+}
+
+function flattenChildren(items: SidebarChildNavItem[]): SidebarChildNavItem[] {
+  return items.flatMap((item) => [
+    item,
+    ...flattenChildren(item.children ?? []),
+  ]);
+}
+
 export function getSidebarParent(pathname: string): SidebarNavItem | undefined {
   const p = normalize(pathname);
   if (p.startsWith("/world"))
@@ -181,8 +195,8 @@ export function getSidebarParent(pathname: string): SidebarNavItem | undefined {
     (item) =>
       p === item.href ||
       p.startsWith(`${item.href}/`) ||
-      item.children.some(
-        (child) => p === child.href || p.startsWith(`${child.href}/`),
+      flattenChildren(item.children).some((child) =>
+        matchesHref(p, child.href),
       ),
   );
 }
@@ -190,7 +204,9 @@ export function getSidebarParent(pathname: string): SidebarNavItem | undefined {
 export function getSidebarChildLabel(pathname: string): string | undefined {
   const p = normalize(pathname);
   for (const parent of SIDEBAR_NAV) {
-    const child = parent.children.find((item) => p === item.href);
+    const child = flattenChildren(parent.children).find(
+      (item) => normalize(item.href) === p,
+    );
     if (child) return child.label;
   }
   return undefined;
