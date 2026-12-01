@@ -1,10 +1,15 @@
 import { and, asc, desc, eq, inArray, like, or } from "drizzle-orm";
 import { db } from "@/db";
 import {
+  batches,
   classes,
   classInstructors,
   classStudents,
+  curricula,
+  intensivePrograms,
   intensiveRegistrations,
+  learningModules,
+  lessons,
   users,
 } from "@/db/schema";
 import type {
@@ -13,6 +18,7 @@ import type {
   ClassBatchListItem,
   ClassInstructorRecord,
   ClassLevel,
+  ClassPreviewDetail,
   ClassStatus,
   ClassStudentRecord,
   ClassStudentType,
@@ -655,4 +661,149 @@ export async function listAssignableStudents(): Promise<
   }
 
   return options;
+}
+
+export async function getClassPreviewDetail(
+  classId: string,
+): Promise<ClassPreviewDetail | null> {
+  const row = await db
+    .select({
+      id: classes.id,
+      name: classes.name,
+      code: classes.code,
+      description: classes.description,
+      learningObjectives: classes.learningObjectives,
+      programDurationValue: classes.programDurationValue,
+      programDurationUnit: classes.programDurationUnit,
+      startDate: classes.startDate,
+      endDate: classes.endDate,
+      maxStudentCapacity: classes.maxStudentCapacity,
+      level: classes.level,
+      status: classes.status,
+      programId: classes.programId,
+      batchId: classes.batchId,
+      curriculumId: classes.curriculumId,
+    })
+    .from(classes)
+    .where(eq(classes.id, classId))
+    .get();
+  if (!row) return null;
+
+  const [program, batch, instructorRows, studentCountRow, curriculumRow] =
+    await Promise.all([
+      row.programId
+        ? db
+            .select({ name: intensivePrograms.name })
+            .from(intensivePrograms)
+            .where(eq(intensivePrograms.id, row.programId))
+            .get()
+        : Promise.resolve(null),
+      row.batchId
+        ? db
+            .select({ name: batches.name })
+            .from(batches)
+            .where(eq(batches.id, row.batchId))
+            .get()
+        : Promise.resolve(null),
+      db
+        .select({ adminName: users.name, adminUsername: users.username })
+        .from(classInstructors)
+        .leftJoin(users, eq(classInstructors.adminUserId, users.id))
+        .where(eq(classInstructors.classId, classId))
+        .all(),
+      db
+        .select({ id: classStudents.id })
+        .from(classStudents)
+        .where(eq(classStudents.classId, classId))
+        .all(),
+      row.curriculumId
+        ? db
+            .select({
+              id: curricula.id,
+              name: curricula.name,
+              description: curricula.description,
+            })
+            .from(curricula)
+            .where(eq(curricula.id, row.curriculumId))
+            .get()
+        : Promise.resolve(null),
+    ]);
+
+  let curriculum: ClassPreviewDetail["curriculum"] = null;
+  if (curriculumRow) {
+    const modules = await db
+      .select({
+        id: learningModules.id,
+        title: learningModules.title,
+        description: learningModules.description,
+        sequence: learningModules.sequence,
+      })
+      .from(learningModules)
+      .where(eq(learningModules.curriculumId, curriculumRow.id))
+      .orderBy(asc(learningModules.sequence), asc(learningModules.createdAt))
+      .all();
+    const moduleIds = modules.map((m) => m.id);
+    const lessonRows =
+      moduleIds.length > 0
+        ? await db
+            .select({
+              id: lessons.id,
+              moduleId: lessons.moduleId,
+              title: lessons.title,
+              content: lessons.content,
+              sequence: lessons.sequence,
+              estimatedMinutes: lessons.estimatedMinutes,
+            })
+            .from(lessons)
+            .where(inArray(lessons.moduleId, moduleIds))
+            .orderBy(asc(lessons.sequence), asc(lessons.createdAt))
+            .all()
+        : [];
+    const lessonsByModule = new Map<string, typeof lessonRows>();
+    for (const l of lessonRows) {
+      const arr = lessonsByModule.get(l.moduleId) ?? [];
+      arr.push(l);
+      lessonsByModule.set(l.moduleId, arr);
+    }
+    curriculum = {
+      id: curriculumRow.id,
+      name: curriculumRow.name,
+      description: curriculumRow.description ?? "",
+      modules: modules.map((m) => ({
+        id: m.id,
+        title: m.title,
+        description: m.description ?? "",
+        sequence: m.sequence,
+        lessons: (lessonsByModule.get(m.id) ?? []).map((l) => ({
+          id: l.id,
+          title: l.title,
+          content: l.content ?? "",
+          sequence: l.sequence,
+          estimatedMinutes: l.estimatedMinutes ?? null,
+        })),
+      })),
+    };
+  }
+
+  return {
+    id: row.id,
+    name: row.name,
+    code: row.code,
+    description: row.description ?? "",
+    learningObjectives: row.learningObjectives ?? "",
+    programDurationValue: row.programDurationValue,
+    programDurationUnit: (row.programDurationUnit as "months") ?? "months",
+    startDate: toIsoRequired(row.startDate),
+    endDate: toIsoRequired(row.endDate),
+    maxStudentCapacity: row.maxStudentCapacity,
+    enrolledCount: studentCountRow.length,
+    level: row.level as ClassLevel,
+    status: row.status as ClassStatus,
+    programName: program?.name ?? null,
+    batchName: batch?.name ?? null,
+    curriculum,
+    instructorNames: instructorRows.map(
+      (r) => r.adminName || r.adminUsername || "Instructor",
+    ),
+  };
 }

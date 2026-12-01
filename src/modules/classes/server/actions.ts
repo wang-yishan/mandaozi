@@ -5,6 +5,7 @@ import {
   archiveClassForAdmin,
   createClassForAdmin,
   getClassDetailForAdmin,
+  getClassPreviewDetail,
   listAssignableAdmins,
   listAssignableStudents,
   listClassesForAdmin,
@@ -37,6 +38,11 @@ export async function listClassesAdminAction(filters?: {
 export async function getClassDetailAdminAction(classId: string) {
   await requireAdmin();
   return await getClassDetailForAdmin(classId);
+}
+
+export async function getClassPreviewAction(classId: string) {
+  await requireAdmin();
+  return await getClassPreviewDetail(classId);
 }
 
 export async function createClassAdminAction(input: unknown) {

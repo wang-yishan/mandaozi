@@ -1,9 +1,8 @@
 "use server";
 
-import { headers } from "next/headers";
-import { revalidatePath } from "next/cache";
 import { randomUUID } from "node:crypto";
-import { auth } from "@/lib/auth";
+import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import {
   countRegistrations,
   findUserByReferralCode,
@@ -11,12 +10,14 @@ import {
   hasRegisteredUserWithPhoneNormalized,
   insertIntensiveRegistration,
   listAllRegistrationsForWishlist,
+  listIntensiveWishlistEntries,
   setUserReferralCode,
 } from "@/db/repositories/intensive.repo";
 import {
   intensiveRegistrationSchema,
   normalizePhoneNumber,
 } from "@/features/intensive/schemas";
+import { auth } from "@/lib/auth";
 
 function generateReferralCode(): string {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -46,6 +47,25 @@ export async function listIntensiveWishlistAction(): Promise<WishlistBatch[]> {
     batches.push({ batchNumber: k, names: map.get(k) ?? [] });
   }
   return batches;
+}
+
+export type IntensiveWishlistEntryView = {
+  id: string;
+  fullName: string;
+  age: number;
+  batchNumber: number;
+};
+
+export async function listIntensiveWishlistEntriesAction(): Promise<
+  IntensiveWishlistEntryView[]
+> {
+  const rows = await listIntensiveWishlistEntries();
+  return rows.map((r) => ({
+    id: r.id,
+    fullName: r.fullName,
+    age: r.age,
+    batchNumber: r.batchNumber,
+  }));
 }
 
 export async function validateReferralCodeAction(code: string): Promise<{
@@ -83,7 +103,11 @@ export async function getMyReferralCodeAction(): Promise<{
 
 export async function registerIntensiveAction(input: unknown): Promise<
   | { ok: true; registrationId: string; batchNumber: number }
-  | { ok: false; error: string; field?: "fullName" | "age" | "phoneNumber" | "referralCode" }
+  | {
+      ok: false;
+      error: string;
+      field?: "fullName" | "age" | "phoneNumber" | "referralCode";
+    }
 > {
   const parsed = intensiveRegistrationSchema.safeParse(input);
   if (!parsed.success) {
@@ -109,7 +133,11 @@ export async function registerIntensiveAction(input: unknown): Promise<
   if (data.referralCode) {
     const refUser = await findUserByReferralCode(data.referralCode);
     if (!refUser) {
-      return { ok: false, error: "Kode referral tidak valid.", field: "referralCode" };
+      return {
+        ok: false,
+        error: "Kode referral tidak valid.",
+        field: "referralCode",
+      };
     }
     referredByUserId = refUser.id;
   }

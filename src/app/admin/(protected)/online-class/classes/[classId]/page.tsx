@@ -1,9 +1,19 @@
-import { ArrowLeft, BookOpen, Calendar, Layers3, Users } from "lucide-react";
+import {
+  ArrowLeft,
+  BookOpen,
+  Calendar,
+  ExternalLink,
+  Layers3,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { listAssignmentsByClass } from "@/db/repositories/assignments.repo";
-import { getClassDetailForAdmin } from "@/db/repositories/classes.repo";
+import {
+  getClassDetailForAdmin,
+  getClassPreviewDetail,
+} from "@/db/repositories/classes.repo";
 import { listEnrollmentsByClass } from "@/db/repositories/enrollments.repo";
 import { listMaterialsByClass } from "@/db/repositories/materials.repo";
 import {
@@ -20,6 +30,7 @@ import { ClassAssessmentsManager } from "@/modules/classes/components/class-asse
 import { ClassAssignmentsManager } from "@/modules/classes/components/class-assignments-manager";
 import { ClassEnrollmentManager } from "@/modules/classes/components/class-enrollment-manager";
 import { ClassMaterialsManager } from "@/modules/classes/components/class-materials-manager";
+import { ClassPreviewDetail } from "@/modules/classes/components/class-preview-detail";
 import { ClassProgressManager } from "@/modules/classes/components/class-progress-manager";
 import { ClassSchedulesManager } from "@/modules/classes/components/class-schedules-manager";
 import { ClassSessionsManager } from "@/modules/classes/components/class-sessions-manager";
@@ -63,6 +74,7 @@ export default async function Page({
     certs,
     assessments,
     schedules,
+    preview,
   ] = await Promise.all([
     getClassDetailForAdmin(classId),
     listEnrollmentsByClass(classId),
@@ -74,6 +86,7 @@ export default async function Page({
     listCertificatesByClass(classId),
     listClassAssessments(classId),
     listSchedulesByClass(classId),
+    getClassPreviewDetail(classId),
   ]);
   if (!cls) notFound();
 
@@ -94,12 +107,21 @@ export default async function Page({
                 {cls.code} · {cls.level} · {cls.status}
               </p>
             </div>
-            <Link
-              href="/admin/online-class/classes"
-              className="inline-flex h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--bg)]/80 px-4 text-sm font-bold text-[var(--ink)] hover:bg-[var(--bg)]"
-            >
-              <ArrowLeft className="size-4" /> Back
-            </Link>
+            <div className="flex flex-wrap gap-2">
+              <Link
+                href={`/class/${cls.id}`}
+                target="_blank"
+                className="inline-flex h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--bg)]/80 px-4 text-sm font-bold text-[var(--ink)] hover:bg-[var(--bg)]"
+              >
+                <ExternalLink className="size-4" /> Share Preview
+              </Link>
+              <Link
+                href="/admin/online-class/classes"
+                className="inline-flex h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--bg)]/80 px-4 text-sm font-bold text-[var(--ink)] hover:bg-[var(--bg)]"
+              >
+                <ArrowLeft className="size-4" /> Back
+              </Link>
+            </div>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <Stat
@@ -125,6 +147,10 @@ export default async function Page({
           </div>
         </div>
       </section>
+
+      {preview ? (
+        <ClassPreviewDetail data={preview} shareUrl={`/class/${cls.id}`} />
+      ) : null}
 
       <ClassEnrollmentManager classId={cls.id} initial={enrollments as any} />
       <ClassSchedulesManager classId={cls.id} initial={schedules as any} />

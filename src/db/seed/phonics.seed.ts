@@ -18,14 +18,14 @@ import {
   phonicsSymbols,
 } from "../schema";
 
-export function seedPhonics() {
+export async function seedPhonics() {
   const symbols = [...PINYIN_SYMBOLS, ...ZHUYIN_SYMBOLS];
   const rules = [...PINYIN_RULES, ...ZHUYIN_RULES];
   const lessons = [...PINYIN_LESSONS, ...ZHUYIN_LESSONS];
   const exercises = [...PINYIN_EXERCISES, ...ZHUYIN_EXERCISES];
 
   for (const s of symbols) {
-    db.insert(phonicsSymbols)
+    await db.insert(phonicsSymbols)
       .values({
         id: s.id,
         scope: s.scope,
@@ -62,7 +62,7 @@ export function seedPhonics() {
   }
 
   for (const r of rules) {
-    db.insert(phonicsRules)
+    await db.insert(phonicsRules)
       .values({
         id: r.id,
         scope: r.scope,
@@ -87,7 +87,7 @@ export function seedPhonics() {
   }
 
   for (const l of lessons) {
-    db.insert(phonicsLessons)
+    await db.insert(phonicsLessons)
       .values({
         id: l.id,
         scope: l.scope,
@@ -128,7 +128,7 @@ export function seedPhonics() {
   }
 
   for (const e of exercises) {
-    db.insert(phonicsExercises)
+    await db.insert(phonicsExercises)
       .values({
         id: e.id,
         scope: e.scope,

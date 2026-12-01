@@ -1,4 +1,6 @@
 "use client";
+
+import { CalendarRange, Pencil, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { createBatchAction, updateBatchAction } from "../server/actions";
@@ -16,13 +18,20 @@ type Batch = {
   status: string;
 };
 const inputCls =
-  "w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 py-2.5 text-sm text-[var(--ink)] outline-none focus:border-[var(--primary)]";
+  "w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 py-2.5 text-sm text-[var(--ink)] outline-none transition focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary)]/20";
 const toDate = (v: any) => {
   if (!v) return "";
   const d = new Date(v);
   if (Number.isNaN(d.getTime())) return "";
   const p = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+};
+const statusTone: Record<string, string> = {
+  draft: "bg-zinc-500/15 text-zinc-700 dark:text-zinc-300",
+  upcoming: "bg-blue-500/15 text-blue-700 dark:text-blue-300",
+  active: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
+  completed: "bg-violet-500/15 text-violet-700 dark:text-violet-300",
+  archived: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
 };
 
 export function BatchesManager({
@@ -48,9 +57,10 @@ export function BatchesManager({
     status: "draft",
   };
   const [form, setForm] = useState<any>(empty);
+
   function openNew() {
     setEditing(null);
-    setForm(empty);
+    setForm({ ...empty, programId: programs[0]?.id ?? "" });
   }
   function openEdit(b: Batch) {
     setEditing(b);
@@ -97,27 +107,50 @@ export function BatchesManager({
   }
   const progName = (id: string) =>
     programs.find((p) => p.id === id)?.name ?? id;
+
   return (
-    <div className="space-y-6">
-      <div>
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--primary)]">
-          Online Class
-        </p>
-        <h1 className="mt-2 text-2xl font-black text-[var(--ink)]">Batches</h1>
-        <p className="text-sm text-[var(--muted)]">
-          Manage batches under intensive programs.
-        </p>
-      </div>
+    <div className="space-y-6 pb-8">
+      <section className="relative overflow-hidden rounded-[28px] border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-8">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(59,130,246,0.12),transparent_45%)]" />
+        <div className="relative flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--bg)] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--primary)]">
+              <CalendarRange className="size-3.5" /> Online Class
+            </p>
+            <h1 className="mt-3 text-3xl font-black tracking-tight text-[var(--ink)]">
+              Batches
+            </h1>
+            <p className="mt-2 text-sm text-[var(--muted)]">
+              Group students into batches under each intensive program.
+            </p>
+          </div>
+          <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)]/80 p-4">
+            <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">
+              Total Batches
+            </div>
+            <div className="mt-1 text-3xl font-black text-[var(--ink)]">
+              {items.length}
+            </div>
+          </div>
+        </div>
+      </section>
+
       {err && (
-        <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300">
+        <div className="rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300">
           {err}
         </div>
       )}
-      <div className="grid gap-4 lg:grid-cols-[360px_1fr]">
-        <div className="rounded-[20px] border border-[var(--line)] bg-[var(--surface)] p-4 space-y-3">
-          <h2 className="font-bold text-[var(--ink)]">
-            {editing ? "Edit Batch" : "Create Batch"}
-          </h2>
+
+      <div className="grid gap-4 xl:grid-cols-[380px_1fr]">
+        <div className="rounded-[24px] border border-[var(--line)] bg-[var(--surface)] p-5 space-y-4">
+          <div>
+            <h2 className="text-lg font-black text-[var(--ink)]">
+              {editing ? "Edit Batch" : "Create Batch"}
+            </h2>
+            <p className="text-sm text-[var(--muted)]">
+              Set program, schedule, capacity, and status.
+            </p>
+          </div>
           <select
             className={inputCls}
             value={form.programId}
@@ -132,7 +165,7 @@ export function BatchesManager({
           </select>
           <input
             className={inputCls}
-            placeholder="Name"
+            placeholder="Batch name"
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
           />
@@ -194,9 +227,14 @@ export function BatchesManager({
               type="button"
               disabled={pending}
               onClick={submit}
-              className="h-11 rounded-xl bg-[var(--primary)] px-4 text-sm font-bold text-white disabled:opacity-50"
+              className="inline-flex h-11 items-center gap-2 rounded-xl bg-[var(--primary)] px-4 text-sm font-bold text-white disabled:opacity-50"
             >
-              {pending ? "Saving..." : editing ? "Save" : "Create"}
+              <Plus className="size-4" />
+              {pending
+                ? "Saving..."
+                : editing
+                  ? "Save Changes"
+                  : "Create Batch"}
             </button>
             {editing && (
               <button
@@ -209,52 +247,70 @@ export function BatchesManager({
             )}
           </div>
         </div>
-        <div className="overflow-hidden rounded-[20px] border border-[var(--line)] bg-[var(--surface)]">
-          <table className="min-w-full text-left text-sm">
-            <thead className="bg-[var(--bg)] text-[var(--muted)]">
-              <tr>
-                <th className="px-4 py-3">Batch</th>
-                <th className="px-4 py-3">Program</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((b) => (
-                <tr key={b.id} className="border-t border-[var(--line)]">
-                  <td className="px-4 py-3 font-semibold text-[var(--ink)]">
-                    {b.name}
-                    <div className="text-xs font-normal text-[var(--muted)]">
-                      {b.code}
-                    </div>
-                  </td>
-                  <td className="px-4 py-3 text-[var(--muted)]">
-                    {progName(b.programId)}
-                  </td>
-                  <td className="px-4 py-3 text-[var(--muted)]">{b.status}</td>
-                  <td className="px-4 py-3">
-                    <button
-                      type="button"
-                      onClick={() => openEdit(b)}
-                      className="rounded-lg border border-[var(--line)] px-2.5 py-1.5 text-xs font-semibold"
-                    >
-                      Edit
-                    </button>
-                  </td>
-                </tr>
-              ))}
-              {items.length === 0 && (
+
+        <div className="overflow-hidden rounded-[24px] border border-[var(--line)] bg-[var(--surface)]">
+          <div className="border-b border-[var(--line)] px-5 py-4">
+            <h2 className="font-bold text-[var(--ink)]">All Batches</h2>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="min-w-full text-left text-sm">
+              <thead className="bg-[var(--bg)] text-[var(--muted)]">
                 <tr>
-                  <td
-                    colSpan={4}
-                    className="px-4 py-8 text-center text-[var(--muted)]"
-                  >
-                    No batches.
-                  </td>
+                  <th className="px-5 py-3 font-semibold">Batch</th>
+                  <th className="px-5 py-3 font-semibold">Program</th>
+                  <th className="px-5 py-3 font-semibold">Status</th>
+                  <th className="px-5 py-3 font-semibold">Action</th>
                 </tr>
-              )}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {items.map((b) => (
+                  <tr
+                    key={b.id}
+                    className="border-t border-[var(--line)] hover:bg-[var(--bg)]/40"
+                  >
+                    <td className="px-5 py-4">
+                      <div className="font-semibold text-[var(--ink)]">
+                        {b.name}
+                      </div>
+                      <div className="mt-0.5 text-xs text-[var(--muted)]">
+                        {b.code}
+                        {b.batchNumber != null ? ` · #${b.batchNumber}` : ""}
+                      </div>
+                    </td>
+                    <td className="px-5 py-4 text-[var(--muted)]">
+                      {progName(b.programId)}
+                    </td>
+                    <td className="px-5 py-4">
+                      <span
+                        className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide ${statusTone[b.status] ?? statusTone.draft}`}
+                      >
+                        {b.status}
+                      </span>
+                    </td>
+                    <td className="px-5 py-4">
+                      <button
+                        type="button"
+                        onClick={() => openEdit(b)}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] px-3 py-1.5 text-xs font-semibold hover:bg-[var(--bg)]"
+                      >
+                        <Pencil className="size-3.5" /> Edit
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+                {items.length === 0 && (
+                  <tr>
+                    <td
+                      colSpan={4}
+                      className="px-5 py-10 text-center text-[var(--muted)]"
+                    >
+                      No batches yet.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>

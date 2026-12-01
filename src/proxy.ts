@@ -2,7 +2,13 @@ import { type NextRequest, NextResponse } from "next/server";
 import { ADMIN_COOKIE_NAME, isAdminCookieValid } from "@/lib/admin-auth";
 import { isAuthSystemActive } from "@/lib/auth-system";
 
-const publicPaths = ["/login", "/signup", "/api/auth"];
+const publicPaths = [
+  "/login",
+  "/signup",
+  "/api/auth",
+  "/class",
+  "/kelas-intensive",
+];
 
 function isPublicPath(pathname: string) {
   return publicPaths.some(

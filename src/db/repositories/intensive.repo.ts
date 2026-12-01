@@ -157,3 +157,43 @@ export async function listIntensiveRegistrationsForAdmin(): Promise<
       r.createdAt instanceof Date ? r.createdAt : new Date(r.createdAt),
   }));
 }
+
+export type IntensiveWishlistEntry = {
+  id: string;
+  fullName: string;
+  age: number;
+  batchNumber: number;
+  createdAt: Date;
+};
+
+/**
+ * Flat, newest-first list of intensive registrations for the public wishlist UI.
+ * (Separate from `listAllRegistrationsForWishlist`, which groups per batch.)
+ */
+export async function listIntensiveWishlistEntries(): Promise<
+  IntensiveWishlistEntry[]
+> {
+  const rows = await db
+    .select({
+      id: intensiveRegistrations.id,
+      fullName: intensiveRegistrations.fullName,
+      age: intensiveRegistrations.age,
+      batchNumber: intensiveRegistrations.batchNumber,
+      createdAt: intensiveRegistrations.createdAt,
+    })
+    .from(intensiveRegistrations)
+    .orderBy(
+      desc(intensiveRegistrations.createdAt),
+      desc(intensiveRegistrations.id),
+    )
+    .all();
+
+  return rows.map((r: IntensiveWishlistEntry) => ({
+    id: r.id,
+    fullName: r.fullName,
+    age: r.age,
+    batchNumber: r.batchNumber,
+    createdAt:
+      r.createdAt instanceof Date ? r.createdAt : new Date(r.createdAt),
+  }));
+}

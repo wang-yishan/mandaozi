@@ -2,7 +2,9 @@
 
 import {
   Archive,
+  Copy,
   Edit2,
+  Eye,
   GraduationCap,
   Layers3,
   Plus,
@@ -17,6 +19,7 @@ import { classFormSchema } from "../schemas/class.schema";
 import {
   archiveClassAdminAction,
   createClassAdminAction,
+  getClassPreviewAction,
   updateClassAdminAction,
 } from "../server/actions";
 import type {
@@ -25,8 +28,10 @@ import type {
   ClassBatchListItem,
   ClassFormValues,
   ClassLevel,
+  ClassPreviewDetail as ClassPreviewDetailData,
   ClassStatus,
 } from "../types";
+import { ClassPreviewDetail } from "./class-preview-detail";
 
 const LEVEL_OPTIONS: Array<{ value: ClassLevel; label: string }> = [
   { value: "beginner", label: "Beginner" },
@@ -178,6 +183,9 @@ export function ClassesManager({
   const [studentSource, setStudentSource] = useState<
     "all" | "user" | "intensive_registration"
   >("all");
+  const [preview, setPreview] = useState<ClassPreviewDetailData | null>(null);
+  const [previewLoadingId, setPreviewLoadingId] = useState<string | null>(null);
+  const [copiedShare, setCopiedShare] = useState(false);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -237,6 +245,32 @@ export function ClassesManager({
     setError(null);
     setStudentSearch("");
     setStudentSource("all");
+  }
+
+  async function openPreview(item: ClassBatchListItem) {
+    setError(null);
+    setCopiedShare(false);
+    setPreviewLoadingId(item.id);
+    try {
+      const detail = await getClassPreviewAction(item.id);
+      if (detail) setPreview(detail);
+      else setError("Preview tidak ditemukan.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Gagal memuat preview");
+    } finally {
+      setPreviewLoadingId(null);
+    }
+  }
+
+  async function copyShareLink(classId: string) {
+    const url = `${window.location.origin}/class/${classId}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedShare(true);
+      setTimeout(() => setCopiedShare(false), 1500);
+    } catch {
+      setError("Gagal menyalin link share.");
+    }
   }
 
   function closeForm() {
@@ -487,6 +521,15 @@ export function ClassesManager({
                   <td className="px-4 py-3">{statusBadge(item.status)}</td>
                   <td className="px-4 py-3">
                     <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => openPreview(item)}
+                        disabled={previewLoadingId === item.id}
+                        className="inline-flex items-center gap-1 rounded-lg border border-[var(--line)] px-2.5 py-1.5 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--bg)] disabled:opacity-50"
+                      >
+                        <Eye size={14} />{" "}
+                        {previewLoadingId === item.id ? "Loading..." : "Preview"}
+                      </button>
                       <Link
                         href={`/admin/online-class/classes/${item.id}`}
                         className="inline-flex items-center gap-1 rounded-lg border border-[var(--line)] px-2.5 py-1.5 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--bg)]"
@@ -526,6 +569,52 @@ export function ClassesManager({
           </table>
         </div>
       </div>
+
+      {preview ? (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-4">
+          <div className="max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-2xl sm:max-w-5xl sm:rounded-3xl sm:p-6">
+            <div className="flex flex-col gap-3 border-b border-[var(--line)] pb-4 sm:flex-row sm:items-start sm:justify-between">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--primary)]">
+                  Class Preview
+                </p>
+                <h2 className="mt-1 text-xl font-black text-[var(--ink)]">
+                  Preview Kelas & Silabus
+                </h2>
+                <p className="text-sm text-[var(--muted)]">
+                  Detail ini mudah dibaca dan bisa dibagikan ke user.
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => copyShareLink(preview.id)}
+                  className="inline-flex h-10 items-center gap-2 rounded-xl border border-[var(--line)] px-3 text-sm font-semibold text-[var(--ink)] hover:bg-[var(--bg)]"
+                >
+                  <Copy size={15} /> {copiedShare ? "Copied" : "Copy Share Link"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPreview(null);
+                    setCopiedShare(false);
+                  }}
+                  className="rounded-lg p-2 text-[var(--muted)] hover:bg-[var(--bg)]"
+                  aria-label="Close preview"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+            </div>
+            <div className="mt-5">
+              <ClassPreviewDetail
+                data={preview}
+                shareUrl={`${typeof window !== "undefined" ? window.location.origin : ""}/class/${preview.id}`}
+              />
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {isEditing ? (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-4">

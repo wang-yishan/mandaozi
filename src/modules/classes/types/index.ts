@@ -105,3 +105,46 @@ export interface ClassFormValues {
     intensiveRegistrationId: string | null;
   }>;
 }
+
+export interface ClassPreviewLesson {
+  id: string;
+  title: string;
+  content: string;
+  sequence: number;
+  estimatedMinutes: number | null;
+}
+
+export interface ClassPreviewModule {
+  id: string;
+  title: string;
+  description: string;
+  sequence: number;
+  lessons: ClassPreviewLesson[];
+}
+
+export interface ClassPreviewCurriculum {
+  id: string;
+  name: string;
+  description: string;
+  modules: ClassPreviewModule[];
+}
+
+export interface ClassPreviewDetail {
+  id: string;
+  name: string;
+  code: string;
+  description: string;
+  learningObjectives: string;
+  programDurationValue: number;
+  programDurationUnit: ProgramDurationUnit;
+  startDate: string;
+  endDate: string;
+  maxStudentCapacity: number;
+  enrolledCount: number;
+  level: ClassLevel;
+  status: ClassStatus;
+  programName: string | null;
+  batchName: string | null;
+  curriculum: ClassPreviewCurriculum | null;
+  instructorNames: string[];
+}

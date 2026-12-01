@@ -2,7 +2,7 @@ import { VOCAB } from "../../lib/vocab";
 import { db } from "../index";
 import { vocabularyWords } from "../schema";
 
-export function seedVocabulary() {
+export async function seedVocabulary() {
   const rows = VOCAB.map((v, i) => ({
     id: `vocab-${String(i + 1).padStart(3, "0")}`,
     hanzi: v.hanzi,
@@ -16,7 +16,7 @@ export function seedVocabulary() {
     sortOrder: i,
   }));
 
-  db.insert(vocabularyWords)
+  await db.insert(vocabularyWords)
     .values(rows)
     .onConflictDoUpdate({
       target: vocabularyWords.id,
@@ -36,7 +36,7 @@ export function seedVocabulary() {
   // Ensure upsert updates values (drizzle sqlite upsert set needs sql/excluded refs; easier to do manual loop for clarity)
 }
 
-export function seedVocabularyIdempotent() {
+export async function seedVocabularyIdempotent() {
   const rows = VOCAB.map((v, i) => ({
     id: `vocab-${String(i + 1).padStart(3, "0")}`,
     hanzi: v.hanzi,
@@ -51,7 +51,7 @@ export function seedVocabularyIdempotent() {
   }));
 
   for (const row of rows) {
-    db.insert(vocabularyWords)
+    await db.insert(vocabularyWords)
       .values(row)
       .onConflictDoUpdate({
         target: vocabularyWords.id,

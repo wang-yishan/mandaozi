@@ -8,7 +8,7 @@ import {
   roadmaps,
 } from "../schema";
 
-export function seedRoadmaps() {
+export async function seedRoadmaps() {
   let nodeCount = 0;
   let edgeCount = 0;
   let prereqCount = 0;
@@ -16,7 +16,7 @@ export function seedRoadmaps() {
   for (let ri = 0; ri < ROADMAPS.length; ri++) {
     const roadmap = ROADMAPS[ri];
 
-    db.insert(roadmaps)
+    await db.insert(roadmaps)
       .values({
         id: roadmap.id,
         title: roadmap.title,
@@ -35,7 +35,7 @@ export function seedRoadmaps() {
 
     for (let ni = 0; ni < roadmap.nodes.length; ni++) {
       const node = roadmap.nodes[ni];
-      db.insert(roadmapNodes)
+      await db.insert(roadmapNodes)
         .values({
           id: node.id,
           roadmapId: roadmap.id,
@@ -68,13 +68,15 @@ export function seedRoadmaps() {
         })
         .run();
       nodeCount++;
+    }
 
-      db.delete(roadmapNodePrerequisites)
+    for (const node of roadmap.nodes) {
+      await db.delete(roadmapNodePrerequisites)
         .where(eq(roadmapNodePrerequisites.nodeId, node.id))
         .run();
 
       for (const prereqId of node.prerequisiteIds) {
-        db.insert(roadmapNodePrerequisites)
+        await db.insert(roadmapNodePrerequisites)
           .values({ nodeId: node.id, prerequisiteNodeId: prereqId })
           .onConflictDoNothing()
           .run();
@@ -83,7 +85,7 @@ export function seedRoadmaps() {
     }
 
     for (const edge of roadmap.edges) {
-      db.insert(roadmapEdges)
+      await db.insert(roadmapEdges)
         .values({
           id: edge.id,
           roadmapId: roadmap.id,

@@ -2,22 +2,26 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { type Resolver, useForm } from "react-hook-form";
-import {
-  intensiveRegistrationSchema,
-  type IntensiveRegistrationInput,
-  normalizeReferralCode,
-} from "@/features/intensive/schemas";
 import {
   registerIntensiveAction,
   validateReferralCodeAction,
 } from "@/app/actions/intensive";
+import {
+  type IntensiveRegistrationInput,
+  intensiveRegistrationSchema,
+  normalizeReferralCode,
+} from "@/features/intensive/schemas";
 
 type Props = {
   onRegistered?: () => void;
   initialReferralCode?: string;
 };
+
+type ReferralStatus = "idle" | "checking" | "valid" | "invalid" | "empty";
+
+const REFERRAL_DEFAULT_HELPER = "Masukkan kode jika kamu memilikinya.";
 
 export function IntensiveRegistrationForm({
   onRegistered,
@@ -25,9 +29,11 @@ export function IntensiveRegistrationForm({
 }: Props) {
   const [serverError, setServerError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
-  const [referralStatus, setReferralStatus] = useState<
-    "idle" | "checking" | "valid" | "invalid" | "empty"
-  >("idle");
+  const [referralStatus, setReferralStatus] = useState<ReferralStatus>("idle");
+  const [referralHelper, setReferralHelper] = useState(REFERRAL_DEFAULT_HELPER);
+  const [toastMsg, setToastMsg] = useState("");
+  const [toastVisible, setToastVisible] = useState(false);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const form = useForm<IntensiveRegistrationInput>({
     resolver: zodResolver(
@@ -45,6 +51,20 @@ export function IntensiveRegistrationForm({
 
   const isSubmitting = form.formState.isSubmitting;
 
+  function notify(message: string) {
+    setToastMsg(message);
+    setToastVisible(true);
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToastVisible(false), 2800);
+  }
+
+  useEffect(() => {
+    return () => {
+      if (toastTimer.current) clearTimeout(toastTimer.current);
+    };
+  }, []);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: run once on mount with initial referral code
   useEffect(() => {
     const code = form.getValues("referralCode");
     if (code && code.trim().length > 0) {
@@ -53,15 +73,18 @@ export function IntensiveRegistrationForm({
         const res = await validateReferralCodeAction(code);
         if (res.valid) {
           setReferralStatus("valid");
+          setReferralHelper("Kode referral valid.");
           form.clearErrors("referralCode");
         } else {
           setReferralStatus("invalid");
-          form.setError("referralCode", { message: "Kode referral tidak valid." });
+          setReferralHelper("Kode referral tidak valid.");
+          form.setError("referralCode", {
+            message: "Kode referral tidak valid.",
+          });
         }
       })();
     }
     // only run once on mount
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   async function checkReferralCode() {
@@ -69,17 +92,21 @@ export function IntensiveRegistrationForm({
     const code = (raw ?? "").trim();
     if (!code) {
       setReferralStatus("empty");
+      setReferralHelper("Masukkan kode referral terlebih dahulu.");
       form.clearErrors("referralCode");
       return true;
     }
     setReferralStatus("checking");
+    setReferralHelper("Memeriksa kode referral...");
     const res = await validateReferralCodeAction(normalizeReferralCode(code));
     if (res.valid) {
       setReferralStatus("valid");
+      setReferralHelper("Kode referral valid.");
       form.clearErrors("referralCode");
       return true;
     }
     setReferralStatus("invalid");
+    setReferralHelper("Kode referral tidak valid.");
     form.setError("referralCode", { message: "Kode referral tidak valid." });
     return false;
   }
@@ -94,6 +121,7 @@ export function IntensiveRegistrationForm({
       if (!ok) return;
     } else {
       setReferralStatus("empty");
+      setReferralHelper(REFERRAL_DEFAULT_HELPER);
     }
 
     const res = await registerIntensiveAction({
@@ -111,132 +139,177 @@ export function IntensiveRegistrationForm({
       return;
     }
 
-    setSuccessMsg(
-      `Pendaftaran berhasil. Kamu masuk Batch ${res.batchNumber}.`,
-    );
+    const msg = `Pendaftaran berhasil. Kamu masuk Batch ${res.batchNumber}.`;
+    setSuccessMsg(msg);
+    notify("Berhasil ditambahkan ke wishlist.");
     form.reset();
     setReferralStatus("idle");
+    setReferralHelper(REFERRAL_DEFAULT_HELPER);
     onRegistered?.();
   }
 
+  const referralError = form.formState.errors.referralCode?.message;
+
   return (
-    <div className="card p-6 sm:p-8">
-      <div className="mb-6">
-        <h2 className="text-xl font-black text-[var(--ink)]">Daftar Kelas Intensive</h2>
-        <p className="mt-1 text-sm text-[var(--muted)]">
-          Isi data di bawah ini untuk masuk wishlist.
-        </p>
+    <>
+      <div className="panel-heading">
+        <div>
+          <h2>Amankan tempatmu</h2>
+          <p className="sub">
+            Isi data singkat berikut untuk masuk ke wishlist kelas.
+          </p>
+        </div>
+        <span className="step">01 / 01</span>
       </div>
 
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-        <label className="block">
-          <span className="mb-1.5 block text-sm font-bold text-[var(--ink)]">
-            Nama
-          </span>
-          <input
-            type="text"
-            className="w-full rounded-xl border border-[var(--input-border)] bg-[var(--input)] px-4 py-3 text-sm text-[var(--ink)] outline-none focus:border-[var(--primary)]"
-            placeholder="Nama lengkap"
-            {...form.register("fullName")}
-          />
-          {form.formState.errors.fullName && (
-            <p className="mt-1 text-xs text-[var(--danger)]">
-              {form.formState.errors.fullName.message}
-            </p>
-          )}
-        </label>
+      <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
+        <div className="form-grid">
+          {/* Nama lengkap */}
+          <label className="field full">
+            <span className="field-label">Nama lengkap</span>
+            <span className="input-wrap">
+              <span className="symbol" aria-hidden="true">
+                ♙
+              </span>
+              <input
+                className="with-symbol"
+                type="text"
+                placeholder="Masukkan nama lengkap"
+                autoComplete="name"
+                aria-invalid={Boolean(form.formState.errors.fullName)}
+                {...form.register("fullName")}
+              />
+            </span>
+            {form.formState.errors.fullName && (
+              <p className="field-error">
+                {form.formState.errors.fullName.message}
+              </p>
+            )}
+          </label>
 
-        <label className="block">
-          <span className="mb-1.5 block text-sm font-bold text-[var(--ink)]">
-            Usia
-          </span>
-          <input
-            type="number"
-            min={6}
-            max={70}
-            className="w-full rounded-xl border border-[var(--input-border)] bg-[var(--input)] px-4 py-3 text-sm text-[var(--ink)] outline-none focus:border-[var(--primary)]"
-            placeholder="Contoh: 18"
-            {...form.register("age")}
-          />
-          {form.formState.errors.age && (
-            <p className="mt-1 text-xs text-[var(--danger)]">
-              {form.formState.errors.age.message}
-            </p>
-          )}
-        </label>
+          {/* Usia */}
+          <label className="field">
+            <span className="field-label">Usia</span>
+            <span className="input-wrap">
+              <span className="symbol" aria-hidden="true">
+                ◷
+              </span>
+              <input
+                className="with-symbol"
+                type="number"
+                min={6}
+                max={70}
+                placeholder="Contoh: 18"
+                aria-invalid={Boolean(form.formState.errors.age)}
+                {...form.register("age")}
+              />
+            </span>
+            {form.formState.errors.age && (
+              <p className="field-error">{form.formState.errors.age.message}</p>
+            )}
+          </label>
 
-        <label className="block">
-          <span className="mb-1.5 block text-sm font-bold text-[var(--ink)]">
-            No HP / WhatsApp
-          </span>
-          <input
-            type="text"
-            className="w-full rounded-xl border border-[var(--input-border)] bg-[var(--input)] px-4 py-3 text-sm text-[var(--ink)] outline-none focus:border-[var(--primary)]"
-            placeholder="Contoh: 081234567890 atau +628..."
-            {...form.register("phoneNumber")}
-          />
-          {form.formState.errors.phoneNumber && (
-            <p className="mt-1 text-xs text-[var(--danger)]">
-              {form.formState.errors.phoneNumber.message}
-            </p>
-          )}
-        </label>
+          {/* No. HP / WhatsApp */}
+          <label className="field">
+            <span className="field-label">No. HP / WhatsApp</span>
+            <span className="input-wrap">
+              <span className="symbol" aria-hidden="true">
+                ⌕
+              </span>
+              <input
+                className="with-symbol"
+                type="tel"
+                placeholder="08xxxxxxxxxx"
+                autoComplete="tel"
+                aria-invalid={Boolean(form.formState.errors.phoneNumber)}
+                {...form.register("phoneNumber")}
+              />
+            </span>
+            {form.formState.errors.phoneNumber && (
+              <p className="field-error">
+                {form.formState.errors.phoneNumber.message}
+              </p>
+            )}
+          </label>
 
-        <div className="block">
-          <span className="mb-1.5 block text-sm font-bold text-[var(--ink)]">
-            Kode Referral (opsional)
-          </span>
-          <div className="flex gap-2">
-            <input
-              type="text"
-              className="w-full rounded-xl border border-[var(--input-border)] bg-[var(--input)] px-4 py-3 text-sm text-[var(--ink)] outline-none focus:border-[var(--primary)]"
-              placeholder="Masukkan kode jika ada"
-              {...form.register("referralCode")}
-            />
-            <button
-              type="button"
-              onClick={checkReferralCode}
-              disabled={referralStatus === "checking"}
-              className="btn-ghost shrink-0 text-sm disabled:opacity-60"
-              style={{ minHeight: "auto", padding: "12px 14px" }}
+          {/* Kode referral */}
+          <div className="field full">
+            <label className="field-label" htmlFor="referralCode">
+              Kode referral <span className="optional">Opsional</span>
+            </label>
+            <div className="referral-row">
+              <input
+                id="referralCode"
+                type="text"
+                placeholder="Punya kode referral?"
+                aria-invalid={
+                  Boolean(referralError) || referralStatus === "invalid"
+                }
+                {...form.register("referralCode")}
+              />
+              <button
+                className="btn-outline"
+                type="button"
+                onClick={checkReferralCode}
+                disabled={referralStatus === "checking" || isSubmitting}
+              >
+                {referralStatus === "checking" ? "Cek..." : "Cek kode"}
+              </button>
+            </div>
+            <p
+              className={`helper${
+                referralStatus === "invalid" || referralStatus === "empty"
+                  ? " is-error"
+                  : ""
+              }${referralStatus === "valid" ? " is-success" : ""}`}
             >
-              {referralStatus === "checking" ? "Cek..." : "Cek kode"}
-            </button>
+              {referralStatus === "valid" ? (
+                <Check
+                  size={12}
+                  style={{ display: "inline", verticalAlign: "-1px" }}
+                />
+              ) : null}
+              {referralHelper}
+            </p>
           </div>
-          {referralStatus === "valid" && (
-            <p className="mt-1 flex items-center gap-1 text-xs" style={{ color: "var(--success)" }}>
-              <Check size={14} /> Kode referral valid.
-            </p>
-          )}
-          {referralStatus === "invalid" && (
-            <p className="mt-1 text-xs text-[var(--danger)]">Kode referral tidak valid.</p>
-          )}
-          {form.formState.errors.referralCode && (
-            <p className="mt-1 text-xs text-[var(--danger)]">
-              {form.formState.errors.referralCode.message}
-            </p>
-          )}
         </div>
 
-        <p className="text-xs text-[var(--muted)]">
-          Tanggal belajar akan dibagi setelah pembayaran.
-        </p>
+        <div className="notice">
+          <span className="notice-icon" aria-hidden="true">
+            ⓘ
+          </span>
+          <div>
+            <b>Informasi pendaftaran</b>
+            <br />
+            Tanggal belajar dan informasi kelas akan dibagikan setelah proses
+            pembayaran. Pendaftaran ini merupakan pencatatan minat awal.
+          </div>
+        </div>
 
         {serverError && (
-          <div className="rounded-xl border px-4 py-3 text-sm" style={{ borderColor: "var(--danger)", background: "var(--danger-bg)", color: "var(--danger)" }}>
+          <div className="form-feedback is-error" role="alert">
             {serverError}
           </div>
         )}
         {successMsg && (
-          <div className="rounded-xl border px-4 py-3 text-sm" style={{ borderColor: "var(--success)", background: "var(--success-bg)", color: "var(--success)" }}>
-            {successMsg}
-          </div>
+          <output className="form-feedback is-success">{successMsg}</output>
         )}
 
-        <button type="submit" disabled={isSubmitting} className="btn-primary">
-          {isSubmitting ? "Mengirim..." : "Daftar"}
+        <button className="submit" type="submit" disabled={isSubmitting}>
+          {isSubmitting ? "Mengirim..." : "Daftar ke Wishlist"}
+          <span aria-hidden="true">→</span>
         </button>
+        <p className="privacy">
+          Data kamu hanya digunakan untuk keperluan informasi pendaftaran kelas.
+        </p>
       </form>
-    </div>
+
+      <output
+        className={`toast${toastVisible ? " show" : ""}`}
+        aria-live="polite"
+      >
+        {toastMsg}
+      </output>
+    </>
   );
 }
