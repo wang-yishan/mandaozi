@@ -47,7 +47,7 @@ function Stat({
   value: string;
 }) {
   return (
-    <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)]/70 p-4">
+    <div className="min-w-0 rounded-2xl border border-[var(--line)] bg-[var(--bg)]/70 p-4">
       <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wide text-[var(--muted)]">
         {icon}
         {label}
@@ -91,7 +91,7 @@ export default async function Page({
   if (!cls) notFound();
 
   return (
-    <div className="space-y-6 pb-8">
+    <div className="min-w-0 max-w-full space-y-6 pb-8">
       <section className="relative overflow-hidden rounded-[28px] border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-8">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(99,102,241,0.12),transparent_45%),radial-gradient(circle_at_bottom_left,rgba(14,165,233,0.10),transparent_40%)]" />
         <div className="relative space-y-5">

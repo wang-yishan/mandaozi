@@ -41,7 +41,7 @@ export default async function WorldBuilderLayout({
   const world = aggregate?.world;
 
   return (
-    <div className="text-[var(--ink)]">
+    <div className="min-w-0 max-w-full text-[var(--ink)]">
       <div className="mb-4">
         <Link
           href="/admin/worlds"
@@ -51,7 +51,7 @@ export default async function WorldBuilderLayout({
         </Link>
       </div>
 
-      <header className="mb-6 rounded-[24px] border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)]">
+      <header className="mb-6 min-w-0 overflow-hidden rounded-[24px] border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)]">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
             <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--bg)] px-3 py-1 text-xs font-bold text-[var(--muted)]">
@@ -59,7 +59,7 @@ export default async function WorldBuilderLayout({
               World Builder
             </div>
             <div className="flex flex-wrap items-center gap-3">
-              <h1 className="text-2xl font-black tracking-tight sm:text-3xl">
+              <h1 className="break-words text-2xl font-black tracking-tight sm:text-3xl">
                 {world ? `${world.icon} ${world.name}` : "World Builder"}
               </h1>
               {world && (
@@ -92,10 +92,10 @@ export default async function WorldBuilderLayout({
         </div>
       ) : (
         <div className="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
-          <aside className="rounded-[24px] border border-[var(--line)] bg-[var(--surface)] p-3 shadow-[var(--shadow-card)] lg:sticky lg:top-6 lg:self-start">
+          <aside className="min-w-0 max-w-full rounded-[24px] border border-[var(--line)] bg-[var(--surface)] p-3 shadow-[var(--shadow-card)] lg:sticky lg:top-6 lg:self-start">
             <WorldBuilderNav worldId={worldId} />
           </aside>
-          <main className="min-w-0">{children}</main>
+          <div className="min-w-0 max-w-full">{children}</div>
         </div>
       )}
     </div>

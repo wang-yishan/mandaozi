@@ -123,7 +123,7 @@ export function CurriculumManager({ initial }: { initial: Curriculum[] }) {
   }
 
   return (
-    <div className="space-y-6 pb-8">
+    <div className="min-w-0 max-w-full space-y-6 pb-8">
       <section className="relative overflow-hidden rounded-[28px] border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-8">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(168,85,247,0.12),transparent_45%)]" />
         <div className="relative flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">

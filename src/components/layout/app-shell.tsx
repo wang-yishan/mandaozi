@@ -201,7 +201,7 @@ export function AppShell({
       {onOnboarding ? (
         children
       ) : (
-        <div className="app-theme min-h-[100dvh] bg-[var(--bg)]">
+        <div className="app-theme min-h-[100dvh] overflow-x-clip bg-[var(--bg)]">
           <ThemeBinder />
           <SaveFeedbackBinder />
           <Toast />
@@ -247,7 +247,7 @@ export function AppShell({
               </header>
 
               <main
-                className={`flex-1 w-full mx-auto px-4 py-5 pb-[96px] lg:pb-8 ${
+                className={`flex-1 w-full min-w-0 max-w-full overflow-x-clip mx-auto px-4 py-5 pb-[96px] lg:pb-8 ${
                   pathname === "/home" ? "max-w-[1440px]" : "max-w-[1280px]"
                 }`}
               >

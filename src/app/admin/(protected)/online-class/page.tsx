@@ -34,7 +34,7 @@ function StatCard({
   hint: string;
 }) {
   return (
-    <div className="rounded-[20px] border border-[var(--line)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] sm:p-5">
+    <div className="min-w-0 rounded-[20px] border border-[var(--line)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xs font-semibold text-[var(--muted)] sm:text-sm">
@@ -78,7 +78,7 @@ export default async function AdminOnlineClassPage() {
   });
 
   return (
-    <div className="text-[var(--ink)]">
+    <div className="min-w-0 max-w-full text-[var(--ink)]">
       <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1 text-xs font-bold text-[var(--muted)]">

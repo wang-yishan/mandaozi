@@ -100,7 +100,7 @@ function StatCard({
   hint: string;
 }) {
   return (
-    <div className="rounded-[20px] border border-[var(--line)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] sm:p-5">
+    <div className="min-w-0 rounded-[20px] border border-[var(--line)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xs font-semibold text-[var(--muted)] sm:text-sm">
@@ -128,7 +128,7 @@ export default async function AdminPage() {
   ]);
 
   return (
-    <div className="text-[var(--ink)]">
+    <div className="min-w-0 max-w-full text-[var(--ink)]">
       <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1 text-xs font-bold text-[var(--muted)]">
@@ -323,7 +323,7 @@ export default async function AdminPage() {
       <section className="mt-6 rounded-[24px] border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)] sm:p-6">
         <h2 className="text-lg font-black">Info Akun Admin</h2>
         <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <div className="rounded-2xl border border-[var(--line)] p-4">
+          <div className="min-w-0 rounded-2xl border border-[var(--line)] p-4">
             <div className="text-xs font-semibold text-[var(--muted)]">
               Nama
             </div>
@@ -331,7 +331,7 @@ export default async function AdminPage() {
               {admin?.displayName || "—"}
             </div>
           </div>
-          <div className="rounded-2xl border border-[var(--line)] p-4">
+          <div className="min-w-0 rounded-2xl border border-[var(--line)] p-4">
             <div className="text-xs font-semibold text-[var(--muted)]">
               Username
             </div>
@@ -339,7 +339,7 @@ export default async function AdminPage() {
               {admin?.username || "—"}
             </div>
           </div>
-          <div className="rounded-2xl border border-[var(--line)] p-4">
+          <div className="min-w-0 rounded-2xl border border-[var(--line)] p-4">
             <div className="text-xs font-semibold text-[var(--muted)]">
               Role
             </div>
@@ -347,7 +347,7 @@ export default async function AdminPage() {
               {admin?.role || "—"}
             </div>
           </div>
-          <div className="rounded-2xl border border-[var(--line)] p-4">
+          <div className="min-w-0 rounded-2xl border border-[var(--line)] p-4">
             <div className="text-xs font-semibold text-[var(--muted)]">
               Status Password
             </div>

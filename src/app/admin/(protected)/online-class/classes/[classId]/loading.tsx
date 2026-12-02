@@ -2,7 +2,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Loading() {
   return (
-    <div className="space-y-6 pb-8" aria-busy="true" aria-label="Loading class detail">
+    <div className="min-w-0 max-w-full space-y-6 pb-8" aria-busy="true" aria-label="Loading class detail">
       <section className="rounded-[28px] border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-8 space-y-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="space-y-2">
@@ -17,7 +17,7 @@ export default function Loading() {
         </div>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {Array.from({ length: 4 }, (_, i) => (
-            <div key={i} className="rounded-2xl border border-[var(--line)] bg-[var(--bg)]/70 p-4 space-y-2">
+            <div key={i} className="min-w-0 rounded-2xl border border-[var(--line)] bg-[var(--bg)]/70 p-4 space-y-2">
               <Skeleton className="h-3 w-20" />
               <Skeleton className="h-7 w-16" />
             </div>

@@ -2,7 +2,7 @@ import { BookOpen } from "lucide-react";
 
 export default function AdminDictionaryManagementPage() {
   return (
-    <div className="text-[var(--ink)]">
+    <div className="min-w-0 max-w-full text-[var(--ink)]">
       <header className="mb-6">
         <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1 text-xs font-bold text-[var(--muted)]">
           <BookOpen size={14} className="text-[var(--primary)]" />

@@ -25,7 +25,7 @@ export default async function WorldBuilderOverviewPage({
   ] as const;
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 max-w-full space-y-6">
       <section className="rounded-[24px] border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)]">
         <h2 className="text-xl font-black tracking-tight">World Overview</h2>
         <p className="mt-1 text-sm text-[var(--muted)]">{world.description || "No description yet."}</p>

@@ -28,7 +28,7 @@ export default async function AdminWorldsPage() {
   }
 
   return (
-    <div className="text-[var(--ink)]">
+    <div className="min-w-0 max-w-full text-[var(--ink)]">
       <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1 text-xs font-bold text-[var(--muted)]">

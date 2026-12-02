@@ -16,7 +16,7 @@ export default async function AdminRoadmapEditorPage({
   if (!roadmap) notFound();
 
   return (
-    <div className="text-[var(--ink)]">
+    <div className="min-w-0 max-w-full text-[var(--ink)]">
       <header className="mb-6">
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <Link
