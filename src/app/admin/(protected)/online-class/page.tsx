@@ -1,3 +1,5 @@
+import { PageSkeleton } from "@/components/shared/page-skeleton";
+import { Suspense } from "react";
 import {
   CalendarClock,
   GraduationCap,
@@ -9,8 +11,6 @@ import {
 import Link from "next/link";
 import { listIntensiveRegistrationsForAdmin } from "@/db/repositories/intensive.repo";
 import { CATALOG } from "@/modules/catalog/constants/catalog";
-
-export const instant = false;
 
 function formatDate(value: Date | number | string | null | undefined) {
   if (!value) return "—";
@@ -55,7 +55,15 @@ function StatCard({
   );
 }
 
-export default async function AdminOnlineClassPage() {
+export default function AdminOnlineClassPage() {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <PageContent />
+    </Suspense>
+  );
+}
+
+async function PageContent() {
   const registrations = await listIntensiveRegistrationsForAdmin();
   const intensiveCatalog = CATALOG.filter((item) => item.group === "intensive");
 

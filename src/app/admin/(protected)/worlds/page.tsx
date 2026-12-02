@@ -1,8 +1,8 @@
+import { PageSkeleton } from "@/components/shared/page-skeleton";
+import { Suspense } from "react";
 import { Globe, Plus, Settings2 } from "lucide-react";
 import Link from "next/link";
 import { listCmsWorlds } from "@/db/repositories/world-cms.repo";
-
-export const instant = false;
 
 
 function statusClass(status: string) {
@@ -18,7 +18,15 @@ function statusClass(status: string) {
   }
 }
 
-export default async function AdminWorldsPage() {
+export default function AdminWorldsPage() {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <PageContent />
+    </Suspense>
+  );
+}
+
+async function PageContent() {
   let worlds: Awaited<ReturnType<typeof listCmsWorlds>> = [];
   let loadError: string | null = null;
   try {

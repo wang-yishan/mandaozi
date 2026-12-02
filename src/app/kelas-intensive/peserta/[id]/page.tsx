@@ -1,6 +1,16 @@
-export const instant = false;
+import { PageSkeleton } from "@/components/shared/page-skeleton";
+import { Suspense } from "react";
+export default function PesertaKelasIntensivePage(props: {
+  params: Promise<{ id: string }>;
+}) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <PageContent {...props} />
+    </Suspense>
+  );
+}
 
-export default async function PesertaKelasIntensivePage({
+async function PageContent({
   params,
 }: {
   params: Promise<{ id: string }>;

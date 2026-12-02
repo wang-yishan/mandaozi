@@ -1,9 +1,17 @@
-export const instant = false;
-
+import { PageSkeleton } from "@/components/shared/page-skeleton";
+import { Suspense } from "react";
 import { listVocabulary } from "@/db/repositories/vocabulary.repo";
 import { Hsk1Page } from "@/modules/dictionary";
 
-export default async function Page() {
+export default function Page() {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <PageContent />
+    </Suspense>
+  );
+}
+
+async function PageContent() {
   const vocab = await listVocabulary();
   return <Hsk1Page vocab={vocab} />;
 }

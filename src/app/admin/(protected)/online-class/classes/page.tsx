@@ -1,3 +1,5 @@
+import { PageSkeleton } from "@/components/shared/page-skeleton";
+import { Suspense } from "react";
 import {
   listAssignableAdmins,
   listAssignableStudents,
@@ -8,9 +10,15 @@ import { listBatches, listPrograms } from "@/db/repositories/programs.repo";
 import { getCurrentAdmin } from "@/features/admin/server/actions";
 import { ClassesManager } from "@/modules/classes/components/classes-manager";
 
-export const instant = false;
+export default function AdminClassBatchPage() {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <PageContent />
+    </Suspense>
+  );
+}
 
-export default async function AdminClassBatchPage() {
+async function PageContent() {
   await getCurrentAdmin();
   const [classes, admins, students, programs, batches, curricula] =
     await Promise.all([

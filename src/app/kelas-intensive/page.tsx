@@ -1,3 +1,5 @@
+import { PageSkeleton } from "@/components/shared/page-skeleton";
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { DM_Sans, Plus_Jakarta_Sans } from "next/font/google";
 import Link from "next/link";
@@ -5,8 +7,6 @@ import { listIntensiveWishlistEntriesAction } from "@/app/actions/intensive";
 import { IntensiveRegistrationForm } from "@/features/intensive/components/IntensiveRegistrationForm";
 import { IntensiveWishlistList } from "@/features/intensive/components/IntensiveWishlistList";
 import "./kelas-intensive.css";
-
-export const instant = false;
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
@@ -56,7 +56,17 @@ const BENEFITS = [
   },
 ];
 
-export default async function KelasIntensivePage({
+export default function KelasIntensivePage(props: {
+  searchParams: Promise<{ ref?: string }>;
+}) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <PageContent {...props} />
+    </Suspense>
+  );
+}
+
+async function PageContent({
   searchParams,
 }: {
   searchParams: Promise<{ ref?: string }>;

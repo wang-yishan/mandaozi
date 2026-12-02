@@ -1,4 +1,5 @@
 import { asc, eq, sql } from "drizzle-orm";
+import { cacheLife, cacheTag } from "next/cache";
 import type {
   RoadmapDef,
   RoadmapEdgeDef,
@@ -88,6 +89,9 @@ async function assembleRoadmap(roadmapRow: typeof roadmaps.$inferSelect): Promis
 }
 
 export async function listRoadmaps(): Promise<RoadmapDef[]> {
+  "use cache";
+  cacheTag("roadmaps");
+  cacheLife("minutes");
   const rows = await db
     .select()
     .from(roadmaps)
@@ -102,6 +106,9 @@ export async function getRoadmapById(id: string): Promise<RoadmapDef | undefined
 }
 
 export async function getDefaultRoadmapId(): Promise<string> {
+  "use cache";
+  cacheTag("roadmaps");
+  cacheLife("minutes");
   const row = await db.select().from(roadmaps).orderBy(asc(roadmaps.sortOrder)).get();
   return row?.id ?? "mandarin-beginner-foundation";
 }

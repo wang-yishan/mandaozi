@@ -1,5 +1,3 @@
-export const instant = false;
-
 import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -10,8 +8,13 @@ import {
   CheckCircle2,
   Lock,
 } from "lucide-react";
+import { Suspense } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { auth } from "@/lib/auth";
-import { getMasteryCardDetail, isSafeSourceHref } from "@/modules/mastery/lib/mastery-service";
+import {
+  getMasteryCardDetail,
+  isSafeSourceHref,
+} from "@/modules/mastery/lib/mastery-service";
 import { MasteryCompleteButton } from "@/modules/mastery/components/mastery-complete-button";
 
 type Props = {
@@ -25,11 +28,40 @@ type Props = {
   }>;
 };
 
-export default async function MasteryDetailPage({ params, searchParams }: Props) {
+function MasteryDetailSkeleton() {
+  return (
+    <section className="max-w-[980px] mx-auto space-y-4" aria-busy="true">
+      <Skeleton className="h-5 w-24" />
+      <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 space-y-4">
+        <Skeleton className="h-4 w-40" />
+        <Skeleton className="h-8 w-72 max-w-full" />
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-4 w-5/6" />
+        <div className="flex gap-2">
+          <Skeleton className="h-10 w-40 rounded-xl" />
+          <Skeleton className="h-10 w-36 rounded-xl" />
+        </div>
+      </div>
+      <Skeleton className="h-48 rounded-2xl" />
+    </section>
+  );
+}
+
+export default function MasteryDetailPage(props: Props) {
+  return (
+    <Suspense fallback={<MasteryDetailSkeleton />}>
+      <MasteryDetailContent {...props} />
+    </Suspense>
+  );
+}
+
+async function MasteryDetailContent({ params, searchParams }: Props) {
   const { learningItemId: rawId } = await params;
   const sp = (await searchParams) ?? {};
   const learningItemId = decodeURIComponent(rawId);
-  const session = await auth.api.getSession({ headers: await headers() }).catch(() => null);
+  const session = await auth.api
+    .getSession({ headers: await headers() })
+    .catch(() => null);
   const userId = session?.user?.id ?? null;
 
   const detail = await getMasteryCardDetail({
@@ -47,7 +79,9 @@ export default async function MasteryDetailPage({ params, searchParams }: Props)
       : sp.roadmapId
         ? "/roadmaps"
         : "/mastery";
-  const sourceHref = isSafeSourceHref(card.sourceHref) ? card.sourceHref : undefined;
+  const sourceHref = isSafeSourceHref(card.sourceHref)
+    ? card.sourceHref
+    : undefined;
   const canComplete = nodeVm ? nodeVm.canComplete : true;
   const isLocked = nodeVm ? nodeVm.status === "locked" : false;
   const status = nodeVm?.status ?? card.progress?.status ?? "not_started";
@@ -68,7 +102,9 @@ export default async function MasteryDetailPage({ params, searchParams }: Props)
           <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
             {card.kind} · Individual mastery card
           </div>
-          <h1 className="mt-2 text-2xl font-black text-[var(--ink)]">{card.title}</h1>
+          <h1 className="mt-2 text-2xl font-black text-[var(--ink)]">
+            {card.title}
+          </h1>
           <p className="mt-2 text-sm text-[var(--muted)]">{card.description}</p>
         </div>
 
@@ -89,7 +125,9 @@ export default async function MasteryDetailPage({ params, searchParams }: Props)
               <Lock size={16} /> Locked by roadmap prerequisites
             </div>
             <p className="mt-2">
-              Selesaikan prerequisite di roadmap terlebih dahulu. Kartu ini tetap bisa dilihat, tapi tidak bisa diselesaikan sebelum requirement terpenuhi.
+              Selesaikan prerequisite di roadmap terlebih dahulu. Kartu ini tetap
+              bisa dilihat, tapi tidak bisa diselesaikan sebelum requirement
+              terpenuhi.
             </p>
           </div>
         ) : null}
@@ -128,7 +166,9 @@ export default async function MasteryDetailPage({ params, searchParams }: Props)
           <div className="mt-4 space-y-2">
             <div className="text-sm font-bold">Prerequisites</div>
             {card.roadmapContext.prerequisites.length === 0 ? (
-              <p className="text-sm text-[var(--muted)]">No prerequisites. Starting point.</p>
+              <p className="text-sm text-[var(--muted)]">
+                No prerequisites. Starting point.
+              </p>
             ) : (
               <ul className="space-y-2">
                 {card.roadmapContext.prerequisites.map((p) => (
@@ -138,7 +178,13 @@ export default async function MasteryDetailPage({ params, searchParams }: Props)
                     ) : (
                       <Lock size={16} className="text-[var(--muted)]" />
                     )}
-                    <span className={p.completed ? "text-[var(--ink)]" : "text-[var(--muted)]"}>{p.title}</span>
+                    <span
+                      className={
+                        p.completed ? "text-[var(--ink)]" : "text-[var(--muted)]"
+                      }
+                    >
+                      {p.title}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -149,7 +195,8 @@ export default async function MasteryDetailPage({ params, searchParams }: Props)
         <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
           <h2 className="text-lg font-black">Roadmap context</h2>
           <p className="mt-2 text-sm text-[var(--muted)]">
-            This card is an individual learning item. Prerequisites depend on which roadmap uses it.
+            This card is an individual learning item. Prerequisites depend on
+            which roadmap uses it.
           </p>
         </div>
       )}
@@ -157,14 +204,24 @@ export default async function MasteryDetailPage({ params, searchParams }: Props)
       <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
         <h2 className="text-lg font-black">Roadmap occurrences</h2>
         {card.roadmapOccurrences.length === 0 ? (
-          <p className="mt-2 text-sm text-[var(--muted)]">No roadmap occurrence found.</p>
+          <p className="mt-2 text-sm text-[var(--muted)]">
+            No roadmap occurrence found.
+          </p>
         ) : (
           <ul className="mt-3 space-y-2">
             {card.roadmapOccurrences.map((o) => (
-              <li key={`${o.roadmapId}:${o.nodeId}`} className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3 text-sm">
-                <div className="font-bold text-[var(--ink)]">{o.roadmapTitle}</div>
+              <li
+                key={`${o.roadmapId}:${o.nodeId}`}
+                className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3 text-sm"
+              >
+                <div className="font-bold text-[var(--ink)]">
+                  {o.roadmapTitle}
+                </div>
                 <div className="text-[var(--muted)]">{o.nodeTitle}</div>
-                <Link href={o.masteryHref} className="mt-2 inline-flex text-xs font-bold text-[var(--primary)]">
+                <Link
+                  href={o.masteryHref}
+                  className="mt-2 inline-flex text-xs font-bold text-[var(--primary)]"
+                >
                   Open in roadmap context
                 </Link>
               </li>

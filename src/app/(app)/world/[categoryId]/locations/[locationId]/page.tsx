@@ -1,10 +1,20 @@
+import { PageSkeleton } from "@/components/shared/page-skeleton";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { LocationDetailView } from "@/modules/world/components/location/location-detail-view";
 import { getPlayerLocationById, getPlayerNpcById } from "@/modules/world/server/world-data";
 
-export const instant = false;
+export default function Page(props: {
+  params: Promise<{ categoryId: string; locationId: string }>;
+}) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <PageContent {...props} />
+    </Suspense>
+  );
+}
 
-export default async function Page({
+async function PageContent({
   params,
 }: {
   params: Promise<{ categoryId: string; locationId: string }>;

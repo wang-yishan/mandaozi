@@ -1,12 +1,22 @@
+import { PageSkeleton } from "@/components/shared/page-skeleton";
+import { Suspense } from "react";
 import { ArrowLeft, GraduationCap } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MyClassDelivery } from "@/modules/class-delivery/components/my-class-delivery";
 import { getMyClassDeliveryAction } from "@/modules/class-delivery/server/student-actions";
 
-export const instant = false;
+export default function Page(props: {
+  params: Promise<{ classId: string }>;
+}) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <PageContent {...props} />
+    </Suspense>
+  );
+}
 
-export default async function Page({
+async function PageContent({
   params,
 }: {
   params: Promise<{ classId: string }>;

@@ -1,12 +1,22 @@
+import { PageSkeleton } from "@/components/shared/page-skeleton";
+import { Suspense } from "react";
 import { ArrowLeft, Map as MapIcon } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getRoadmapById } from "@/db/repositories/roadmaps.repo";
 import { RoadmapEditorClient } from "./roadmap-editor-client";
 
-export const instant = false;
+export default function AdminRoadmapEditorPage(props: {
+  params: Promise<{ roadmapId: string }>;
+}) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <PageContent {...props} />
+    </Suspense>
+  );
+}
 
-export default async function AdminRoadmapEditorPage({
+async function PageContent({
   params,
 }: {
   params: Promise<{ roadmapId: string }>;

@@ -1,5 +1,5 @@
-export const instant = false;
-
+import { PageSkeleton } from "@/components/shared/page-skeleton";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import {
   CATALOG,
@@ -7,7 +7,17 @@ import {
   getP3Placeholder,
 } from "@/modules/catalog";
 
-export default async function Page({
+export default function Page(props: {
+  params: Promise<{ featureId: string }>;
+}) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <PageContent {...props} />
+    </Suspense>
+  );
+}
+
+async function PageContent({
   params,
 }: {
   params: Promise<{ featureId: string }>;

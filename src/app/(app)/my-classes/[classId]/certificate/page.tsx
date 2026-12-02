@@ -1,3 +1,5 @@
+import { PageSkeleton } from "@/components/shared/page-skeleton";
+import { Suspense } from "react";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -7,9 +9,17 @@ import { listCertificatesByClass } from "@/db/repositories/progress.repo";
 import { auth } from "@/lib/auth";
 import { requireActiveEnrollmentAccess } from "@/modules/class-delivery/server/access";
 
-export const instant = false;
+export default function Page(props: {
+  params: Promise<{ classId: string }>;
+}) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <PageContent {...props} />
+    </Suspense>
+  );
+}
 
-export default async function Page({
+async function PageContent({
   params,
 }: {
   params: Promise<{ classId: string }>;

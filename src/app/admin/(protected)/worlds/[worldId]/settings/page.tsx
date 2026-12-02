@@ -1,11 +1,21 @@
+import { PageSkeleton } from "@/components/shared/page-skeleton";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getCmsWorldAggregate } from "@/db/repositories/world-cms.repo";
 import { WorldGeneralSettingsForm } from "@/modules/world-admin/components/general-settings/world-general-settings-form";
 
-export const instant = false;
 
+export default function WorldSettingsPage(props: {
+  params: Promise<{ worldId: string }>;
+}) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <PageContent {...props} />
+    </Suspense>
+  );
+}
 
-export default async function WorldSettingsPage({
+async function PageContent({
   params,
 }: {
   params: Promise<{ worldId: string }>;

@@ -1,11 +1,21 @@
+import { PageSkeleton } from "@/components/shared/page-skeleton";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getCmsWorldAggregate } from "@/db/repositories/world-cms.repo";
 import { RewardsEditor } from "@/modules/world-admin/components/rewards/rewards-editor";
 
-export const instant = false;
 
+export default function WorldRewardsPage(props: {
+  params: Promise<{ worldId: string }>;
+}) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <PageContent {...props} />
+    </Suspense>
+  );
+}
 
-export default async function WorldRewardsPage({
+async function PageContent({
   params,
 }: {
   params: Promise<{ worldId: string }>;

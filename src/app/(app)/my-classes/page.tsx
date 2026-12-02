@@ -1,3 +1,5 @@
+import { PageSkeleton } from "@/components/shared/page-skeleton";
+import { Suspense } from "react";
 import {
   BookOpen,
   Calendar,
@@ -7,8 +9,6 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { listMyEnrollmentsAction } from "@/modules/class-delivery/server/student-actions";
-
-export const instant = false;
 
 function statusTone(status?: string) {
   switch (status) {
@@ -26,7 +26,15 @@ function statusTone(status?: string) {
   }
 }
 
-export default async function Page() {
+export default function Page() {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <PageContent />
+    </Suspense>
+  );
+}
+
+async function PageContent() {
   let enrollments: any[] = [];
   let error: string | null = null;
   try {

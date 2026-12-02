@@ -1,11 +1,19 @@
+import { PageSkeleton } from "@/components/shared/page-skeleton";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getCmsWorldAggregate } from "@/db/repositories/world-cms.repo";
 import { getWorldAnalytics } from "@/db/repositories/world-progress.repo";
 
-export const instant = false;
 
+export default function WorldProgressPage(props: { params: Promise<{ worldId: string }> }) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <PageContent {...props} />
+    </Suspense>
+  );
+}
 
-export default async function WorldProgressPage({ params }: { params: Promise<{ worldId: string }> }) {
+async function PageContent({ params }: { params: Promise<{ worldId: string }> }) {
   const { worldId } = await params;
   const aggregate = await getCmsWorldAggregate(worldId);
   if (!aggregate) notFound();

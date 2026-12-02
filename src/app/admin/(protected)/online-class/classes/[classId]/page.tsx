@@ -1,3 +1,5 @@
+import { PageSkeleton } from "@/components/shared/page-skeleton";
+import { Suspense } from "react";
 import {
   ArrowLeft,
   BookOpen,
@@ -35,8 +37,6 @@ import { ClassProgressManager } from "@/modules/classes/components/class-progres
 import { ClassSchedulesManager } from "@/modules/classes/components/class-schedules-manager";
 import { ClassSessionsManager } from "@/modules/classes/components/class-sessions-manager";
 
-export const instant = false;
-
 function Stat({
   icon,
   label,
@@ -57,7 +57,17 @@ function Stat({
   );
 }
 
-export default async function Page({
+export default function Page(props: {
+  params: Promise<{ classId: string }>;
+}) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <PageContent {...props} />
+    </Suspense>
+  );
+}
+
+async function PageContent({
   params,
 }: {
   params: Promise<{ classId: string }>;

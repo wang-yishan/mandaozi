@@ -1,3 +1,4 @@
+import { cacheLife, cacheTag } from "next/cache";
 import { getCmsWorldAggregate, listCmsWorlds } from "@/db/repositories/world-cms.repo";
 import {
   cmsAggregateToActivities,
@@ -18,6 +19,9 @@ type PublishedBundle = {
 };
 
 async function loadPublishedBundle(): Promise<PublishedBundle | null> {
+  "use cache";
+  cacheTag("worlds", "published-worlds");
+  cacheLife("minutes");
   try {
     const cmsWorlds = (await listCmsWorlds()).filter((w) => w.contentStatus === "published");
     const aggregates = (

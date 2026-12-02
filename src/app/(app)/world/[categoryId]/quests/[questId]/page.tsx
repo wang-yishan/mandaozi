@@ -1,10 +1,20 @@
+import { PageSkeleton } from "@/components/shared/page-skeleton";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { QuestDetailView } from "@/modules/world/components/quest/quest-detail-view";
 import { getPlayerQuestById } from "@/modules/world/server/world-data";
 
-export const instant = false;
+export default function Page(props: {
+  params: Promise<{ categoryId: string; questId: string }>;
+}) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <PageContent {...props} />
+    </Suspense>
+  );
+}
 
-export default async function Page({
+async function PageContent({
   params,
 }: {
   params: Promise<{ categoryId: string; questId: string }>;

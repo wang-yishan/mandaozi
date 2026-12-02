@@ -1,8 +1,17 @@
+import { PageSkeleton } from "@/components/shared/page-skeleton";
+import { Suspense } from "react";
 import { listBatches, listPrograms } from "@/db/repositories/programs.repo";
 import { BatchesManager } from "@/modules/class-delivery/components/batches-manager";
 
-export const instant = false;
-export default async function Page() {
+export default function Page() {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <PageContent />
+    </Suspense>
+  );
+}
+
+async function PageContent() {
   const [items, programs] = await Promise.all([listBatches(), listPrograms()]);
   return <BatchesManager initial={items as any} programs={programs as any} />;
 }

@@ -1,8 +1,8 @@
-export const instant = false;
-
 import { headers } from "next/headers";
 import Link from "next/link";
 import { BookOpen, GraduationCap } from "lucide-react";
+import { Suspense } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { auth } from "@/lib/auth";
 import { listMasteryCards } from "@/modules/mastery/lib/mastery-service";
 
@@ -10,9 +10,36 @@ type Props = {
   searchParams?: Promise<{ roadmapId?: string }>;
 };
 
-export default async function MasteryPage({ searchParams }: Props) {
+function MasterySkeleton() {
+  return (
+    <section className="max-w-[980px] mx-auto space-y-4" aria-busy="true">
+      <div className="space-y-2">
+        <Skeleton className="h-4 w-16" />
+        <Skeleton className="h-8 w-40" />
+        <Skeleton className="h-4 w-full max-w-2xl" />
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {Array.from({ length: 4 }, (_, i) => (
+          <Skeleton key={i} className="h-36 rounded-2xl" />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export default function MasteryPage(props: Props) {
+  return (
+    <Suspense fallback={<MasterySkeleton />}>
+      <MasteryPageContent {...props} />
+    </Suspense>
+  );
+}
+
+async function MasteryPageContent({ searchParams }: Props) {
   const sp = (await searchParams) ?? {};
-  const session = await auth.api.getSession({ headers: await headers() }).catch(() => null);
+  const session = await auth.api
+    .getSession({ headers: await headers() })
+    .catch(() => null);
   const userId = session?.user?.id ?? null;
   const cards = listMasteryCards({ userId, roadmapId: sp.roadmapId ?? null });
 
@@ -40,7 +67,9 @@ export default async function MasteryPage({ searchParams }: Props) {
       ) : (
         <div className="grid gap-3 sm:grid-cols-2">
           {cards.map((card) => {
-            const href = card.roadmapOccurrences[0]?.masteryHref ?? `/mastery/${encodeURIComponent(card.learningItemId)}`;
+            const href =
+              card.roadmapOccurrences[0]?.masteryHref ??
+              `/mastery/${encodeURIComponent(card.learningItemId)}`;
             const status = card.progress?.status ?? "not_started";
             return (
               <Link

@@ -1,3 +1,5 @@
+import { PageSkeleton } from "@/components/shared/page-skeleton";
+import { Suspense } from "react";
 import { ChevronLeft, Globe } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -5,8 +7,6 @@ import { getCmsWorldAggregate } from "@/db/repositories/world-cms.repo";
 import { WorldBuilderHeaderActions } from "@/modules/world-admin/components/builder-shell/world-builder-header-actions";
 import { WorldBuilderMobileNav } from "@/modules/world-admin/components/builder-shell/world-builder-mobile-nav";
 import { WorldBuilderNav } from "@/modules/world-admin/components/builder-shell/world-builder-nav";
-
-export const instant = false;
 
 function statusClass(status: string) {
   switch (status) {
@@ -21,7 +21,18 @@ function statusClass(status: string) {
   }
 }
 
-export default async function WorldBuilderLayout({
+export default function WorldBuilderLayout(props: {
+  children: React.ReactNode;
+  params: Promise<{ worldId: string }>;
+}) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <PageContent {...props} />
+    </Suspense>
+  );
+}
+
+async function PageContent({
   children,
   params,
 }: {

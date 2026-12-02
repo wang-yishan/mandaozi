@@ -1,11 +1,11 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { AuthForm } from "@/components/auth/auth-form";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SignupForm } from "@/features/auth/components/signup-form";
+import { getAuthRegistrationState } from "@/features/auth/server/actions";
 import { isAuthSystemActive } from "@/lib/auth-system";
-import { AUTH_COPY } from "@/lib/i18n";
 
-function AuthFormSkeleton() {
+function SignupSkeleton() {
   return (
     <div
       className="space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6"
@@ -26,7 +26,7 @@ export default function SignupPage({
   searchParams: Promise<{ next?: string }>;
 }) {
   return (
-    <Suspense fallback={<AuthFormSkeleton />}>
+    <Suspense fallback={<SignupSkeleton />}>
       <SignupContent searchParams={searchParams} />
     </Suspense>
   );
@@ -38,18 +38,35 @@ async function SignupContent({
   searchParams: Promise<{ next?: string }>;
 }) {
   const { next } = await searchParams;
+  const nextPath =
+    typeof next === "string" && next.startsWith("/") && !next.startsWith("//")
+      ? next
+      : undefined;
+
   if (!isAuthSystemActive()) {
-    redirect(next || "/home");
+    redirect(nextPath ?? "/home");
   }
 
-  const safeNext = next?.startsWith("/") ? next : "/home";
+  const state = await getAuthRegistrationState();
 
-  return (
-    <AuthForm
-      mode="signup"
-      next={safeNext}
-      title={AUTH_COPY.signupTitle}
-      subtitle={AUTH_COPY.signupSubtitle}
-    />
-  );
+  if (state.authenticated && state.registrationComplete) {
+    redirect(nextPath ?? "/home");
+  }
+
+  if (state.authenticated && !state.registrationComplete) {
+    return (
+      <SignupForm
+        nextPath={nextPath}
+        initialStep="complete"
+        initialPhoneNumber={state.user.phoneNumber ?? ""}
+        initialName={
+          state.user.name && !state.user.name.startsWith("+")
+            ? state.user.name
+            : ""
+        }
+      />
+    );
+  }
+
+  return <SignupForm nextPath={nextPath} />;
 }

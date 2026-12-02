@@ -1,11 +1,21 @@
+import { PageSkeleton } from "@/components/shared/page-skeleton";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getCmsWorldAggregate } from "@/db/repositories/world-cms.repo";
 import { LocationsEditor } from "@/modules/world-admin/components/locations/locations-editor";
 
-export const instant = false;
 
+export default function WorldLocationsPage(props: {
+  params: Promise<{ worldId: string }>;
+}) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <PageContent {...props} />
+    </Suspense>
+  );
+}
 
-export default async function WorldLocationsPage({
+async function PageContent({
   params,
 }: {
   params: Promise<{ worldId: string }>;

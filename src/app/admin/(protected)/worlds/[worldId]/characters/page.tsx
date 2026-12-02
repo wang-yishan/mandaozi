@@ -1,11 +1,21 @@
+import { PageSkeleton } from "@/components/shared/page-skeleton";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getCmsWorldAggregate } from "@/db/repositories/world-cms.repo";
 import { NpcsEditor } from "@/modules/world-admin/components/characters/npcs-editor";
 
-export const instant = false;
 
+export default function WorldCharactersPage(props: {
+  params: Promise<{ worldId: string }>;
+}) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <PageContent {...props} />
+    </Suspense>
+  );
+}
 
-export default async function WorldCharactersPage({
+async function PageContent({
   params,
 }: {
   params: Promise<{ worldId: string }>;
