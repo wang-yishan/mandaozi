@@ -26,7 +26,7 @@ export default function CoursesPage() {
   const totalCount = DEMO_COURSES.length;
 
   return (
-    <div className="courses-page" lang="id">
+    <div className="courses-page app-theme" lang="id">
       <CoursesNavbar />
       <main>
         <CoursesHero />
