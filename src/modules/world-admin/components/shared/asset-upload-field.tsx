@@ -1,8 +1,8 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { MediaLibraryDialog } from "./media-library-dialog";
 import { uploadWorldAssetAction } from "@/modules/world-admin/server/upload";
+import { MediaLibraryDialog } from "./media-library-dialog";
 
 export function AssetUploadField({
   folder,
@@ -22,7 +22,12 @@ export function AssetUploadField({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <MediaLibraryDialog folder={folder} open={open} onClose={() => setOpen(false)} onSelect={onUploaded} />
+      <MediaLibraryDialog
+        folder={folder}
+        open={open}
+        onClose={() => setOpen(false)}
+        onSelect={onUploaded}
+      />
       <input
         ref={inputRef}
         type="file"
@@ -54,7 +59,13 @@ export function AssetUploadField({
       >
         {pending ? "Uploading..." : label}
       </button>
-      <button type="button" onClick={() => setOpen(true)} className="rounded-xl border border-[var(--line)] px-3 py-2 text-xs font-semibold">Browse Library</button>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="rounded-xl border border-[var(--line)] px-3 py-2 text-xs font-semibold"
+      >
+        Browse Library
+      </button>
       {error && <span className="text-xs text-red-600">{error}</span>}
     </div>
   );
