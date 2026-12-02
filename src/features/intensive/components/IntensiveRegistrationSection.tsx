@@ -11,12 +11,14 @@ import { IntensiveWishlistList } from "./IntensiveWishlistList";
 
 type Props = {
   initialReferralCode?: string;
+  initialInterestedClassId?: string;
   initialEntries: IntensiveWishlistEntryView[];
   upcomingClasses: UpcomingClassOption[];
 };
 
 export function IntensiveRegistrationSection({
   initialReferralCode,
+  initialInterestedClassId,
   initialEntries,
   upcomingClasses,
 }: Props) {
@@ -45,9 +47,11 @@ export function IntensiveRegistrationSection({
 
   return (
     <section className="main-grid">
-      <div className="panel form-panel">
+      <div className="panel form-panel" id="daftar">
         <IntensiveRegistrationForm
+          key={initialInterestedClassId ?? "no-class"}
           initialReferralCode={initialReferralCode}
+          initialInterestedClassId={initialInterestedClassId}
           onRegistered={handleRegistered}
           upcomingClasses={upcomingClasses}
         />

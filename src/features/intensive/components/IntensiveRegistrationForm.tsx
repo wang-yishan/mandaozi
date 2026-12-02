@@ -26,6 +26,7 @@ export type IntensiveRegistrationSuccess = {
 type Props = {
   onRegistered?: (entry: IntensiveRegistrationSuccess) => void;
   initialReferralCode?: string;
+  initialInterestedClassId?: string;
   upcomingClasses: UpcomingClassOption[];
 };
 
@@ -36,6 +37,7 @@ const REFERRAL_DEFAULT_HELPER = "Masukkan kode jika kamu memilikinya.";
 export function IntensiveRegistrationForm({
   onRegistered,
   initialReferralCode,
+  initialInterestedClassId,
   upcomingClasses,
 }: Props) {
   const [serverError, setServerError] = useState<string | null>(null);
@@ -51,7 +53,8 @@ export function IntensiveRegistrationForm({
       age: undefined as unknown as number,
       phoneNumber: "",
       interestedClass:
-        "" as unknown as IntensiveRegistrationInput["interestedClass"],
+        initialInterestedClassId ??
+        ("" as unknown as IntensiveRegistrationInput["interestedClass"]),
       referralCode: initialReferralCode
         ? normalizeReferralCode(initialReferralCode)
         : undefined,

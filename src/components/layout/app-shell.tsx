@@ -7,9 +7,14 @@ import {
   Globe,
   Home,
   LayoutGrid,
+  LogOut,
   Moon,
   MoreHorizontal,
+  Settings,
+  SlidersHorizontal,
   Sun,
+  Trophy,
+  UserRound,
   X,
 } from "lucide-react";
 import Link from "next/link";
@@ -33,8 +38,23 @@ import {
 } from "@/components/layout/desktop-sidebar";
 import { getSidebarParent, SIDEBAR_NAV } from "@/components/layout/sidebar-nav";
 import { UserStateSync } from "@/components/shared/user-state-sync";
+import {
+  Avatar,
+  AvatarBadge,
+  AvatarFallback,
+  AvatarImage,
+} from "@/components/ui/avatar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLinkItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { SaveIndicator } from "@/components/ui/save-indicator";
 import { Toast } from "@/components/ui/toast";
+import { authClient } from "@/lib/auth-client";
 
 import { EnrollmentModal } from "@/modules/enrollment";
 import { HomeRightSection } from "@/modules/home";
@@ -116,7 +136,20 @@ export function AppShell({
   const moreStartYRef = useRef(0);
   const { resolvedTheme, setTheme } = useTheme();
   const setThemeMode = useMadaraStore((s) => s.setThemeMode);
+  const { data: session } = authClient.useSession();
   const [mounted, setMounted] = useState(false);
+
+  const handleSignOut = useCallback(async () => {
+    await authClient.signOut();
+    try {
+      localStorage.removeItem("madara-modular-v1");
+      localStorage.removeItem("mandaozi-phonics-v1");
+    } catch {
+      // ignore storage errors
+    }
+    router.push("/login");
+    router.refresh();
+  }, [router]);
 
   useEffect(() => {
     setMounted(true);
@@ -290,6 +323,76 @@ export function AppShell({
                     <LayoutGrid size={16} />{" "}
                     <span className="hidden sm:inline">All Features</span>
                   </button>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger
+                      aria-label="Buka menu profil"
+                      className="rounded-full outline-none transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
+                    >
+                      <Avatar className="size-9 border border-[var(--line)]">
+                        <AvatarImage
+                          src={
+                            session?.user?.image ||
+                            "https://github.com/shadcn.png"
+                          }
+                          alt="Foto profil"
+                        />
+                        <AvatarFallback>
+                          {(session?.user?.name || "CN")
+                            .slice(0, 2)
+                            .toUpperCase()}
+                        </AvatarFallback>
+                        <AvatarBadge className="bg-green-600 dark:bg-green-800" />
+                      </Avatar>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent className="min-w-[240px]">
+                      <div className="flex items-center gap-3 px-3 py-2.5">
+                        <div className="min-w-0">
+                          <div className="truncate text-sm font-black">
+                            {session?.user?.name || "Ikhsan"}
+                          </div>
+                          <div className="truncate text-xs text-[var(--muted)]">
+                            {session?.user?.email || "Belum masuk"}
+                          </div>
+                        </div>
+                      </div>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuLinkItem
+                        render={<Link href="/profile/overview" />}
+                      >
+                        <UserRound size={16} className="text-[var(--muted)]" />
+                        Profile Overview
+                      </DropdownMenuLinkItem>
+                      <DropdownMenuLinkItem
+                        render={<Link href="/profile/achievements" />}
+                      >
+                        <Trophy size={16} className="text-[var(--muted)]" />
+                        Achievements
+                      </DropdownMenuLinkItem>
+                      <DropdownMenuLinkItem
+                        render={<Link href="/profile/preferences" />}
+                      >
+                        <SlidersHorizontal
+                          size={16}
+                          className="text-[var(--muted)]"
+                        />
+                        Learning Preferences
+                      </DropdownMenuLinkItem>
+                      <DropdownMenuLinkItem
+                        render={<Link href="/profile/account" />}
+                      >
+                        <Settings size={16} className="text-[var(--muted)]" />
+                        Account & Settings
+                      </DropdownMenuLinkItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem
+                        onClick={handleSignOut}
+                        className="text-red-600 focus:text-red-600 dark:text-red-400"
+                      >
+                        <LogOut size={16} />
+                        Log out
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </div>
               </header>
 

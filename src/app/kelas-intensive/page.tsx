@@ -40,7 +40,7 @@ const HERO_POINTS = [
 ];
 
 export default function KelasIntensivePage(props: {
-  searchParams: Promise<{ ref?: string }>;
+  searchParams: Promise<{ ref?: string; class?: string }>;
 }) {
   return (
     <Suspense fallback={<PageSkeleton />}>
@@ -52,14 +52,20 @@ export default function KelasIntensivePage(props: {
 async function PageContent({
   searchParams,
 }: {
-  searchParams: Promise<{ ref?: string }>;
+  searchParams: Promise<{ ref?: string; class?: string }>;
 }) {
-  const [{ ref }, wishlistEntries, upcomingClasses] = await Promise.all([
-    searchParams,
-    listIntensiveWishlistEntriesAction(),
-    listUpcomingClassesForRegistration(),
-  ]);
+  const [{ ref, class: classId }, wishlistEntries, upcomingClasses] =
+    await Promise.all([
+      searchParams,
+      listIntensiveWishlistEntriesAction(),
+      listUpcomingClassesForRegistration(),
+    ]);
   const initialReferralCode = typeof ref === "string" ? ref : undefined;
+  const initialInterestedClassId =
+    typeof classId === "string" &&
+    upcomingClasses.some((c) => c.id === classId)
+      ? classId
+      : undefined;
   const currentYear = new Date().getFullYear();
 
   return (
@@ -136,6 +142,7 @@ async function PageContent({
 
         <IntensiveRegistrationSection
           initialReferralCode={initialReferralCode}
+          initialInterestedClassId={initialInterestedClassId}
           initialEntries={wishlistEntries}
           upcomingClasses={upcomingClasses}
         />

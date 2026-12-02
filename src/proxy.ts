@@ -8,6 +8,7 @@ const publicPaths = [
   "/api/auth",
   "/class",
   "/kelas-intensive",
+  "/courses",
 ];
 
 function isPublicPath(pathname: string) {
