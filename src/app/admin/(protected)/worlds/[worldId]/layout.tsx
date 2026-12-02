@@ -3,10 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCmsWorldAggregate } from "@/db/repositories/world-cms.repo";
 import { WorldBuilderHeaderActions } from "@/modules/world-admin/components/builder-shell/world-builder-header-actions";
+import { WorldBuilderMobileNav } from "@/modules/world-admin/components/builder-shell/world-builder-mobile-nav";
 import { WorldBuilderNav } from "@/modules/world-admin/components/builder-shell/world-builder-nav";
 
 export const instant = false;
-
 
 function statusClass(status: string) {
   switch (status) {
@@ -91,12 +91,15 @@ export default async function WorldBuilderLayout({
           <p className="mt-1 break-words">{loadError}</p>
         </div>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
-          <aside className="min-w-0 max-w-full rounded-[24px] border border-[var(--line)] bg-[var(--surface)] p-3 shadow-[var(--shadow-card)] lg:sticky lg:top-6 lg:self-start">
-            <WorldBuilderNav worldId={worldId} />
-          </aside>
-          <div className="min-w-0 max-w-full">{children}</div>
-        </div>
+        <>
+          <div className="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
+            <aside className="hidden min-w-0 max-w-full rounded-[24px] border border-[var(--line)] bg-[var(--surface)] p-3 shadow-[var(--shadow-card)] lg:sticky lg:top-6 lg:block lg:self-start">
+              <WorldBuilderNav worldId={worldId} />
+            </aside>
+            <div className="min-w-0 max-w-full">{children}</div>
+          </div>
+          <WorldBuilderMobileNav worldId={worldId} />
+        </>
       )}
     </div>
   );

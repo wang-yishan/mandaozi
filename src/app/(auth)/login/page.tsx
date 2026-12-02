@@ -1,35 +1,55 @@
 import { redirect } from "next/navigation";
-import { LoginForm } from "@/features/auth/components/login-form";
-import { getAuthRegistrationState } from "@/features/auth/server/actions";
+import { Suspense } from "react";
+import { AuthForm } from "@/components/auth/auth-form";
+import { Skeleton } from "@/components/ui/skeleton";
 import { isAuthSystemActive } from "@/lib/auth-system";
+import { AUTH_COPY } from "@/lib/i18n";
 
-export const instant = false;
+function AuthFormSkeleton() {
+  return (
+    <div
+      className="space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6"
+      aria-busy="true"
+    >
+      <Skeleton className="h-8 w-40" />
+      <Skeleton className="h-4 w-full" />
+      <Skeleton className="h-11 w-full rounded-xl" />
+      <Skeleton className="h-11 w-full rounded-xl" />
+      <Skeleton className="h-11 w-full rounded-xl" />
+    </div>
+  );
+}
 
-export default async function LoginPage({
+export default function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string }>;
+}) {
+  return (
+    <Suspense fallback={<AuthFormSkeleton />}>
+      <LoginContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function LoginContent({
   searchParams,
 }: {
   searchParams: Promise<{ next?: string }>;
 }) {
   const { next } = await searchParams;
-  const nextPath =
-    typeof next === "string" && next.startsWith("/") && !next.startsWith("//")
-      ? next
-      : undefined;
-
   if (!isAuthSystemActive()) {
-    redirect(nextPath ?? "/home");
+    redirect(next || "/home");
   }
 
-  const state = await getAuthRegistrationState();
-  if (state.authenticated && state.registrationComplete) {
-    redirect(nextPath ?? "/home");
-  }
-  if (state.authenticated && !state.registrationComplete) {
-    const signupPath = nextPath
-      ? `/signup?next=${encodeURIComponent(nextPath)}`
-      : "/signup";
-    redirect(signupPath);
-  }
+  const safeNext = next?.startsWith("/") ? next : "/home";
 
-  return <LoginForm nextPath={nextPath} />;
+  return (
+    <AuthForm
+      mode="login"
+      next={safeNext}
+      title={AUTH_COPY.loginTitle}
+      subtitle={AUTH_COPY.loginSubtitle}
+    />
+  );
 }

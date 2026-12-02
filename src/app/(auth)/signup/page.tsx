@@ -1,45 +1,55 @@
 import { redirect } from "next/navigation";
-import { SignupForm } from "@/features/auth/components/signup-form";
-import { getAuthRegistrationState } from "@/features/auth/server/actions";
+import { Suspense } from "react";
+import { AuthForm } from "@/components/auth/auth-form";
+import { Skeleton } from "@/components/ui/skeleton";
 import { isAuthSystemActive } from "@/lib/auth-system";
+import { AUTH_COPY } from "@/lib/i18n";
 
-export const instant = false;
+function AuthFormSkeleton() {
+  return (
+    <div
+      className="space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6"
+      aria-busy="true"
+    >
+      <Skeleton className="h-8 w-40" />
+      <Skeleton className="h-4 w-full" />
+      <Skeleton className="h-11 w-full rounded-xl" />
+      <Skeleton className="h-11 w-full rounded-xl" />
+      <Skeleton className="h-11 w-full rounded-xl" />
+    </div>
+  );
+}
 
-export default async function SignupPage({
+export default function SignupPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string }>;
+}) {
+  return (
+    <Suspense fallback={<AuthFormSkeleton />}>
+      <SignupContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function SignupContent({
   searchParams,
 }: {
   searchParams: Promise<{ next?: string }>;
 }) {
   const { next } = await searchParams;
-  const nextPath =
-    typeof next === "string" && next.startsWith("/") && !next.startsWith("//")
-      ? next
-      : undefined;
-
   if (!isAuthSystemActive()) {
-    redirect(nextPath ?? "/home");
+    redirect(next || "/home");
   }
 
-  const state = await getAuthRegistrationState();
+  const safeNext = next?.startsWith("/") ? next : "/home";
 
-  if (state.authenticated && state.registrationComplete) {
-    redirect(nextPath ?? "/home");
-  }
-
-  if (state.authenticated && !state.registrationComplete) {
-    return (
-      <SignupForm
-        nextPath={nextPath}
-        initialStep="complete"
-        initialPhoneNumber={state.user.phoneNumber ?? ""}
-        initialName={
-          state.user.name && !state.user.name.startsWith("+")
-            ? state.user.name
-            : ""
-        }
-      />
-    );
-  }
-
-  return <SignupForm nextPath={nextPath} />;
+  return (
+    <AuthForm
+      mode="signup"
+      next={safeNext}
+      title={AUTH_COPY.signupTitle}
+      subtitle={AUTH_COPY.signupSubtitle}
+    />
+  );
 }

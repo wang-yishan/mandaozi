@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { getClassPreviewDetail } from "@/db/repositories/classes.repo";
 import { ClassPreviewDetail } from "@/modules/classes/components/class-preview-detail";
 
@@ -19,7 +21,46 @@ export async function generateMetadata({
   };
 }
 
-export default async function Page({
+function ClassPreviewSkeleton() {
+  return (
+    <div
+      className="app-theme min-h-dvh bg-[var(--bg)] text-[var(--ink)]"
+      aria-busy="true"
+    >
+      <main className="mx-auto max-w-5xl space-y-4 px-4 py-6 sm:px-6 sm:py-10">
+        <div className="space-y-2 rounded-[24px] border border-[var(--line)] bg-[var(--surface)] px-5 py-4 sm:px-6">
+          <Skeleton className="h-3 w-28" />
+          <Skeleton className="h-4 w-full max-w-xl" />
+        </div>
+        <div className="space-y-4 rounded-[24px] border border-[var(--line)] bg-[var(--surface)] p-5 sm:p-6">
+          <Skeleton className="h-6 w-24 rounded-full" />
+          <Skeleton className="h-10 w-80 max-w-full" />
+          <Skeleton className="h-4 w-56 max-w-full" />
+          <Skeleton className="h-4 w-full max-w-2xl" />
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {Array.from({ length: 4 }, (_, i) => (
+              <Skeleton key={i} className="h-20 rounded-2xl" />
+            ))}
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+export default function Page({
+  params,
+}: {
+  params: Promise<{ classId: string }>;
+}) {
+  return (
+    <Suspense fallback={<ClassPreviewSkeleton />}>
+      <ClassPreviewContent params={params} />
+    </Suspense>
+  );
+}
+
+async function ClassPreviewContent({
   params,
 }: {
   params: Promise<{ classId: string }>;

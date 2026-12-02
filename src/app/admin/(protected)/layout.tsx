@@ -1,10 +1,21 @@
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import { AppShell } from "@/components/layout/app-shell";
 import { getCurrentAdmin } from "@/features/admin/server/actions";
 
-export const instant = false;
+export default function AdminProtectedLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <Suspense fallback={<div className="min-h-[100dvh] bg-[#FAF8F2]" />}>
+      <AuthenticatedAdminShell>{children}</AuthenticatedAdminShell>
+    </Suspense>
+  );
+}
 
-export default async function AdminProtectedLayout({
+async function AuthenticatedAdminShell({
   children,
 }: {
   children: React.ReactNode;

@@ -7,6 +7,8 @@ import {
   Users,
 } from "lucide-react";
 import Link from "next/link";
+import { Suspense } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { db } from "@/db";
 import { intensiveRegistrations, users } from "@/db/schema";
 import {
@@ -121,7 +123,47 @@ function StatCard({
   );
 }
 
-export default async function AdminPage() {
+function AdminDashboardSkeleton() {
+  return (
+    <div className="min-w-0 max-w-full" aria-busy="true" aria-label="Loading dashboard">
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-3">
+          <Skeleton className="h-7 w-28 rounded-full" />
+          <Skeleton className="h-9 w-56" />
+          <Skeleton className="h-4 w-72 max-w-full" />
+        </div>
+        <div className="flex gap-2">
+          <Skeleton className="h-11 w-28 rounded-xl" />
+          <Skeleton className="h-11 w-32 rounded-xl" />
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        {Array.from({ length: 4 }, (_, i) => (
+          <div key={i} className="rounded-[20px] border border-[var(--line)] bg-[var(--surface)] p-4 sm:p-5">
+            <Skeleton className="h-4 w-24" />
+            <Skeleton className="mt-3 h-8 w-16" />
+            <Skeleton className="mt-3 h-3 w-full" />
+          </div>
+        ))}
+      </div>
+      <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+        <Skeleton className="h-[420px] rounded-[24px]" />
+        <Skeleton className="h-[420px] rounded-[24px]" />
+      </div>
+      <Skeleton className="mt-6 h-44 rounded-[24px]" />
+    </div>
+  );
+}
+
+export default function AdminPage() {
+  return (
+    <Suspense fallback={<AdminDashboardSkeleton />}>
+      <AdminDashboardContent />
+    </Suspense>
+  );
+}
+
+async function AdminDashboardContent() {
   const [admin, data] = await Promise.all([
     getCurrentAdmin(),
     getDashboardData(),

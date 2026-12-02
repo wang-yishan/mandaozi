@@ -1,4 +1,5 @@
 import { and, asc, desc, eq, inArray, like, or } from "drizzle-orm";
+import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
 import {
   batches,
@@ -666,6 +667,9 @@ export async function listAssignableStudents(): Promise<
 export async function getClassPreviewDetail(
   classId: string,
 ): Promise<ClassPreviewDetail | null> {
+  "use cache";
+  cacheTag(`class-preview:${classId}`, "class-preview");
+  cacheLife("minutes");
   const row = await db
     .select({
       id: classes.id,
@@ -742,7 +746,7 @@ export async function getClassPreviewDetail(
       .where(eq(learningModules.curriculumId, curriculumRow.id))
       .orderBy(asc(learningModules.sequence), asc(learningModules.createdAt))
       .all();
-    const moduleIds = modules.map((m) => m.id);
+    const moduleIds = modules.map((m: any) => m.id);
     const lessonRows =
       moduleIds.length > 0
         ? await db
@@ -769,18 +773,19 @@ export async function getClassPreviewDetail(
       id: curriculumRow.id,
       name: curriculumRow.name,
       description: curriculumRow.description ?? "",
-      modules: modules.map((m) => ({
+      modules: modules.map((m: any) => ({
         id: m.id,
         title: m.title,
         description: m.description ?? "",
         sequence: m.sequence,
-        lessons: (lessonsByModule.get(m.id) ?? []).map((l) => ({
+        lessons: (lessonsByModule.get(m.id) ?? []).map((l: any) => ({
           id: l.id,
           title: l.title,
           content: l.content ?? "",
           sequence: l.sequence,
           estimatedMinutes: l.estimatedMinutes ?? null,
-        })),
+          }),
+        ),
       })),
     };
   }
@@ -803,7 +808,7 @@ export async function getClassPreviewDetail(
     batchName: batch?.name ?? null,
     curriculum,
     instructorNames: instructorRows.map(
-      (r) => r.adminName || r.adminUsername || "Instructor",
+      (r: any) => r.adminName || r.adminUsername || "Instructor",
     ),
   };
 }
