@@ -1,6 +1,6 @@
 import { and, asc, count, desc, eq, isNotNull } from "drizzle-orm";
 import { db } from "@/db";
-import { intensiveRegistrations, users } from "@/db/schema";
+import { classes, intensiveRegistrations, users } from "@/db/schema";
 
 export type IntensiveWishlistRow = {
   batchNumber: number;
@@ -17,6 +17,7 @@ export type IntensiveRegistrationAdminRow = {
   referralCodeUsed: string | null;
   referredByUserId: string | null;
   batchNumber: number;
+  interestedClass: string | null;
   createdAt: Date;
 };
 
@@ -86,6 +87,7 @@ export async function insertIntensiveRegistration(params: {
   referralCodeUsed: string | null;
   referredByUserId: string | null;
   batchNumber: number;
+  interestedClass: string | null;
   createdAt: Date;
 }) {
   await db
@@ -100,6 +102,7 @@ export async function insertIntensiveRegistration(params: {
       referralCodeUsed: params.referralCodeUsed,
       referredByUserId: params.referredByUserId,
       batchNumber: params.batchNumber,
+      interestedClass: params.interestedClass,
       createdAt: params.createdAt,
     })
     .run();
@@ -142,17 +145,29 @@ export async function listIntensiveRegistrationsForAdmin(): Promise<
       referralCodeUsed: intensiveRegistrations.referralCodeUsed,
       referredByUserId: intensiveRegistrations.referredByUserId,
       batchNumber: intensiveRegistrations.batchNumber,
+      interestedClass: intensiveRegistrations.interestedClass,
+      interestedClassName: classes.name,
       createdAt: intensiveRegistrations.createdAt,
     })
     .from(intensiveRegistrations)
+    .leftJoin(classes, eq(intensiveRegistrations.interestedClass, classes.id))
     .orderBy(
       desc(intensiveRegistrations.createdAt),
       desc(intensiveRegistrations.id),
     )
     .all();
 
-  return rows.map((r: IntensiveRegistrationAdminRow) => ({
-    ...r,
+  return rows.map((r: (typeof rows)[number]) => ({
+    id: r.id,
+    userId: r.userId,
+    fullName: r.fullName,
+    age: r.age,
+    phoneNumber: r.phoneNumber,
+    phoneNumberNormalized: r.phoneNumberNormalized,
+    referralCodeUsed: r.referralCodeUsed,
+    referredByUserId: r.referredByUserId,
+    batchNumber: r.batchNumber,
+    interestedClass: r.interestedClassName ?? r.interestedClass,
     createdAt:
       r.createdAt instanceof Date ? r.createdAt : new Date(r.createdAt),
   }));

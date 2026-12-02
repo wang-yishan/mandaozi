@@ -1,24 +1,23 @@
 "use client";
 
+import { useTheme } from "next-themes";
 import { useEffect, useRef } from "react";
 import { useMadaraStore } from "@/store/madara-store";
 
 export function ThemeBinder() {
   const themeMode = useMadaraStore((s) => s.themeMode);
+  const { setTheme, resolvedTheme } = useTheme();
+
   useEffect(() => {
-    const root = document.documentElement;
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const apply = () => {
-      const dark =
-        themeMode === "dark" || (themeMode === "system" && mq.matches);
-      root.classList.toggle("dark", dark);
-      const el = document.querySelector(".app-theme");
-      if (el instanceof HTMLElement) el.dataset.theme = dark ? "dark" : "light";
-    };
-    apply();
-    mq.addEventListener("change", apply);
-    return () => mq.removeEventListener("change", apply);
-  }, [themeMode]);
+    setTheme(themeMode);
+  }, [themeMode, setTheme]);
+
+  useEffect(() => {
+    const dark = resolvedTheme === "dark";
+    const el = document.querySelector(".app-theme");
+    if (el instanceof HTMLElement) el.dataset.theme = dark ? "dark" : "light";
+  }, [resolvedTheme]);
+
   return null;
 }
 

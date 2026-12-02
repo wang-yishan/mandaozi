@@ -148,3 +148,12 @@ export interface ClassPreviewDetail {
   curriculum: ClassPreviewCurriculum | null;
   instructorNames: string[];
 }
+
+export interface UpcomingClassOption {
+  id: string;
+  name: string;
+  code: string;
+  level: ClassLevel;
+  startDate: string;
+  endDate: string;
+}

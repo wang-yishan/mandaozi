@@ -8,6 +8,7 @@ import type { PracticeTab } from "@/types/madara";
 export type SaveStatus = "idle" | "saving" | "saved" | "error";
 export type ThemeMode = "light" | "dark" | "system";
 export type MoreMenuLayout = "grid-2" | "grid-3" | "grid-4" | "list";
+export type ToastVariant = "default" | "success" | "error" | "loading";
 export type Goal = "Travel" | "HSK" | "Conversation" | "Culture";
 export type Level =
   | "Beginner · HSK 1–2"
@@ -58,7 +59,7 @@ export interface MadaraUIState {
   sidebarCollapsed: boolean;
   sidebarExpanded: Record<string, boolean>;
   moreMenuLayout: MoreMenuLayout;
-  toast: string | null;
+  toast: { message: string; variant: ToastVariant } | null;
   saveStatus: SaveStatus;
   selectedWorldCategoryId: string;
   lessonStep: number;
@@ -104,7 +105,7 @@ export interface MadaraState
   toggleSidebarGroup: (id: string) => void;
   setSidebarGroupExpanded: (id: string, expanded: boolean) => void;
   setMoreMenuLayout: (layout: MoreMenuLayout) => void;
-  showToast: (msg: string) => void;
+  showToast: (msg: string, variant?: ToastVariant, durationMs?: number) => void;
   clearToast: () => void;
   markSaving: () => void;
   markSaved: () => void;
@@ -428,12 +429,20 @@ export const useMadaraStore = create<MadaraState>()(
           };
         }),
 
-      showToast: (msg) => {
+      showToast: (msg, variant = "default", durationMs) => {
         if (toastTimer) clearTimeout(toastTimer);
-        set({ toast: msg });
-        toastTimer = setTimeout(() => set({ toast: null }), 2600);
+        set({ toast: { message: msg, variant } });
+        const duration =
+          durationMs ??
+          (variant === "loading" ? 0 : variant === "error" ? 3600 : 2600);
+        if (duration > 0) {
+          toastTimer = setTimeout(() => set({ toast: null }), duration);
+        }
       },
-      clearToast: () => set({ toast: null }),
+      clearToast: () => {
+        if (toastTimer) clearTimeout(toastTimer);
+        set({ toast: null });
+      },
 
       markSaving: () => {
         if (saveTimer) clearTimeout(saveTimer);

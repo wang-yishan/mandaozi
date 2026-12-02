@@ -3,6 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
+import { listUpcomingClassesForRegistration } from "@/db/repositories/classes.repo";
 import {
   countRegistrations,
   findUserByReferralCode,
@@ -106,7 +107,12 @@ export async function registerIntensiveAction(input: unknown): Promise<
   | {
       ok: false;
       error: string;
-      field?: "fullName" | "age" | "phoneNumber" | "referralCode";
+      field?:
+        | "fullName"
+        | "age"
+        | "phoneNumber"
+        | "interestedClass"
+        | "referralCode";
     }
 > {
   const parsed = intensiveRegistrationSchema.safeParse(input);
@@ -116,6 +122,7 @@ export async function registerIntensiveAction(input: unknown): Promise<
       | "fullName"
       | "age"
       | "phoneNumber"
+      | "interestedClass"
       | "referralCode"
       | undefined;
     return {
@@ -127,6 +134,18 @@ export async function registerIntensiveAction(input: unknown): Promise<
 
   const data = parsed.data;
   const phoneNormalized = normalizePhoneNumber(data.phoneNumber);
+
+  const upcomingClasses = await listUpcomingClassesForRegistration();
+  const selectedClass = upcomingClasses.find(
+    (c) => c.id === data.interestedClass,
+  );
+  if (!selectedClass) {
+    return {
+      ok: false,
+      error: "Kelas yang dipilih tidak tersedia. Silakan pilih kelas upcoming.",
+      field: "interestedClass",
+    };
+  }
 
   // referral check
   let referredByUserId: string | null = null;
@@ -174,6 +193,7 @@ export async function registerIntensiveAction(input: unknown): Promise<
     referralCodeUsed: data.referralCode ?? null,
     referredByUserId,
     batchNumber,
+    interestedClass: data.interestedClass,
     createdAt: now,
   });
 

@@ -71,6 +71,13 @@
       "when": 1796103821700,
       "tag": "0009_add_classes",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1796200000000,
+      "tag": "0010_add_intensive_interested_class",
+      "breakpoints": true
     }
   ]
 }

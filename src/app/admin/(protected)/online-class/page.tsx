@@ -1,5 +1,3 @@
-import { PageSkeleton } from "@/components/shared/page-skeleton";
-import { Suspense } from "react";
 import {
   CalendarClock,
   GraduationCap,
@@ -9,6 +7,8 @@ import {
   Users,
 } from "lucide-react";
 import Link from "next/link";
+import { Suspense } from "react";
+import { PageSkeleton } from "@/components/shared/page-skeleton";
 import { listIntensiveRegistrationsForAdmin } from "@/db/repositories/intensive.repo";
 import { CATALOG } from "@/modules/catalog/constants/catalog";
 
@@ -169,6 +169,7 @@ async function PageContent() {
               <thead>
                 <tr className="border-b border-[var(--line)] text-[var(--muted)]">
                   <th className="py-3 pr-3 font-semibold">Pendaftar</th>
+                  <th className="py-3 pr-3 font-semibold">Kelas Diminati</th>
                   <th className="py-3 pr-3 font-semibold">Kontak</th>
                   <th className="py-3 pr-3 font-semibold">Batch</th>
                   <th className="py-3 pr-3 font-semibold">Referral</th>
@@ -189,6 +190,9 @@ async function PageContent() {
                       <div className="text-xs text-[var(--muted)]">
                         Usia {r.age} • ID {r.id.slice(0, 8)}
                       </div>
+                    </td>
+                    <td className="py-3 pr-3 text-sm text-[var(--ink)]">
+                      {r.interestedClass ?? "—"}
                     </td>
                     <td className="py-3 pr-3">
                       <div className="flex items-center gap-1.5 text-[var(--ink)]">
@@ -238,7 +242,7 @@ async function PageContent() {
                 {registrations.length === 0 ? (
                   <tr>
                     <td
-                      colSpan={6}
+                      colSpan={7}
                       className="py-8 text-center text-[var(--muted)]"
                     >
                       Belum ada pendaftaran intensive.

@@ -5,15 +5,16 @@ import {
   ChevronDown,
   Dumbbell,
   Globe,
-  GraduationCap,
   Home,
   LayoutGrid,
-  Map as MapIcon,
+  Moon,
   MoreHorizontal,
+  Sun,
   X,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useTheme } from "next-themes";
 import {
   type TouchEvent,
   useCallback,
@@ -113,6 +114,13 @@ export function AppShell({
   const [moreDragY, setMoreDragY] = useState(0);
   const moreDraggingRef = useRef(false);
   const moreStartYRef = useRef(0);
+  const { resolvedTheme, setTheme } = useTheme();
+  const setThemeMode = useMadaraStore((s) => s.setThemeMode);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
   const activeParent = getSidebarParent(pathname);
   const mobileNav = MOBILE_NAV;
   const mobileNavIds = new Set<string>(mobileNav.map((item) => item.parent));
@@ -235,6 +243,45 @@ export function AppShell({
                   </div>
                   <div className="flex-1" />
                   <SaveIndicator />
+                  {/* biome-ignore lint/a11y/useSemanticElements: segmented theme toggle, not a form fieldset */}
+                  <div
+                    className="flex items-center rounded-full border border-[var(--line)] bg-[var(--surface)] p-1"
+                    role="group"
+                    aria-label="Theme mode"
+                  >
+                    <button
+                      type="button"
+                      aria-label="Light mode"
+                      aria-pressed={mounted && resolvedTheme !== "dark"}
+                      onClick={() => {
+                        setTheme("light");
+                        setThemeMode("light");
+                      }}
+                      className={`h-8 w-8 rounded-full grid place-items-center transition-colors ${
+                        mounted && resolvedTheme !== "dark"
+                          ? "bg-[var(--primary-soft)] text-[var(--primary)]"
+                          : "text-[var(--muted)] hover:text-[var(--ink)]"
+                      }`}
+                    >
+                      <Sun size={16} />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Dark mode"
+                      aria-pressed={mounted && resolvedTheme === "dark"}
+                      onClick={() => {
+                        setTheme("dark");
+                        setThemeMode("dark");
+                      }}
+                      className={`h-8 w-8 rounded-full grid place-items-center transition-colors ${
+                        mounted && resolvedTheme === "dark"
+                          ? "bg-[var(--primary-soft)] text-[var(--primary)]"
+                          : "text-[var(--muted)] hover:text-[var(--ink)]"
+                      }`}
+                    >
+                      <Moon size={16} />
+                    </button>
+                  </div>
                   <button
                     type="button"
                     onClick={() => router.push("/features")}

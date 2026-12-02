@@ -1,11 +1,12 @@
-import { PageSkeleton } from "@/components/shared/page-skeleton";
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { DM_Sans, Plus_Jakarta_Sans } from "next/font/google";
 import Link from "next/link";
+import { Suspense } from "react";
 import { listIntensiveWishlistEntriesAction } from "@/app/actions/intensive";
-import { IntensiveRegistrationForm } from "@/features/intensive/components/IntensiveRegistrationForm";
-import { IntensiveWishlistList } from "@/features/intensive/components/IntensiveWishlistList";
+import { PageSkeleton } from "@/components/shared/page-skeleton";
+import { Toast } from "@/components/ui/toast";
+import { listUpcomingClassesForRegistration } from "@/db/repositories/classes.repo";
+import { IntensiveRegistrationSection } from "@/features/intensive/components/IntensiveRegistrationSection";
 import "./kelas-intensive.css";
 
 const dmSans = DM_Sans({
@@ -38,24 +39,6 @@ const HERO_POINTS = [
   "Terstruktur",
 ];
 
-const BENEFITS = [
-  {
-    icon: "◎",
-    title: "Belajar lebih terarah",
-    body: "Ikuti proses belajar dengan tujuan dan alur yang lebih jelas.",
-  },
-  {
-    icon: "✧",
-    title: "Fokus pada progres",
-    body: "Bangun kebiasaan dan tingkatkan kemampuan secara bertahap.",
-  },
-  {
-    icon: "⌘",
-    title: "Didampingi instructor",
-    body: "Dapatkan arahan selama mengikuti program pembelajaran.",
-  },
-];
-
 export default function KelasIntensivePage(props: {
   searchParams: Promise<{ ref?: string }>;
 }) {
@@ -71,9 +54,10 @@ async function PageContent({
 }: {
   searchParams: Promise<{ ref?: string }>;
 }) {
-  const [{ ref }, wishlistEntries] = await Promise.all([
+  const [{ ref }, wishlistEntries, upcomingClasses] = await Promise.all([
     searchParams,
     listIntensiveWishlistEntriesAction(),
+    listUpcomingClassesForRegistration(),
   ]);
   const initialReferralCode = typeof ref === "string" ? ref : undefined;
   const currentYear = new Date().getFullYear();
@@ -150,32 +134,11 @@ async function PageContent({
           </div>
         </section>
 
-        <section className="main-grid">
-          <div className="panel form-panel">
-            <IntensiveRegistrationForm
-              initialReferralCode={initialReferralCode}
-            />
-          </div>
-
-          <aside className="side">
-            <div className="panel benefit-panel">
-              <h3 className="side-title">Kenapa ikut kelas intensive?</h3>
-              {BENEFITS.map((b) => (
-                <div className="benefit" key={b.title}>
-                  <div className="benefit-icon" aria-hidden="true">
-                    {b.icon}
-                  </div>
-                  <div>
-                    <strong>{b.title}</strong>
-                    <p>{b.body}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <IntensiveWishlistList entries={wishlistEntries} />
-          </aside>
-        </section>
+        <IntensiveRegistrationSection
+          initialReferralCode={initialReferralCode}
+          initialEntries={wishlistEntries}
+          upcomingClasses={upcomingClasses}
+        />
       </main>
 
       <footer>
@@ -184,6 +147,7 @@ async function PageContent({
           <span>Made for your next learning journey.</span>
         </div>
       </footer>
+      <Toast />
     </div>
   );
 }

@@ -23,6 +23,7 @@ import type {
   ClassStatus,
   ClassStudentRecord,
   ClassStudentType,
+  UpcomingClassOption,
 } from "@/modules/classes/types";
 
 type ClassRow = typeof classes.$inferSelect;
@@ -784,8 +785,7 @@ export async function getClassPreviewDetail(
           content: l.content ?? "",
           sequence: l.sequence,
           estimatedMinutes: l.estimatedMinutes ?? null,
-          }),
-        ),
+        })),
       })),
     };
   }
@@ -811,4 +811,31 @@ export async function getClassPreviewDetail(
       (r: any) => r.adminName || r.adminUsername || "Instructor",
     ),
   };
+}
+
+export async function listUpcomingClassesForRegistration(): Promise<
+  UpcomingClassOption[]
+> {
+  const rows = await db
+    .select({
+      id: classes.id,
+      name: classes.name,
+      code: classes.code,
+      level: classes.level,
+      startDate: classes.startDate,
+      endDate: classes.endDate,
+    })
+    .from(classes)
+    .where(eq(classes.status, "upcoming"))
+    .orderBy(asc(classes.startDate), asc(classes.name))
+    .all();
+
+  return rows.map((r: (typeof rows)[number]) => ({
+    id: r.id,
+    name: r.name,
+    code: r.code,
+    level: r.level as ClassLevel,
+    startDate: toIsoRequired(r.startDate),
+    endDate: toIsoRequired(r.endDate),
+  }));
 }

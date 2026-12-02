@@ -5,7 +5,9 @@ export const intensiveRegistrations = sqliteTable(
   "intensive_registrations",
   {
     id: text("id").primaryKey(),
-    userId: text("user_id").references(() => users.id, { onDelete: "set null" }),
+    userId: text("user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
     fullName: text("full_name").notNull(),
     age: integer("age").notNull(),
     phoneNumber: text("phone_number").notNull(),
@@ -15,6 +17,7 @@ export const intensiveRegistrations = sqliteTable(
       onDelete: "set null",
     }),
     batchNumber: integer("batch_number").notNull(),
+    interestedClass: text("interested_class"),
     createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
   },
   (t) => [

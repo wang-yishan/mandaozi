@@ -2,21 +2,31 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { type Resolver, useForm } from "react-hook-form";
 import {
   registerIntensiveAction,
   validateReferralCodeAction,
 } from "@/app/actions/intensive";
+import { toast } from "@/components/ui/toast";
 import {
   type IntensiveRegistrationInput,
   intensiveRegistrationSchema,
   normalizeReferralCode,
 } from "@/features/intensive/schemas";
+import type { UpcomingClassOption } from "@/modules/classes/types";
+
+export type IntensiveRegistrationSuccess = {
+  id: string;
+  fullName: string;
+  age: number;
+  batchNumber: number;
+};
 
 type Props = {
-  onRegistered?: () => void;
+  onRegistered?: (entry: IntensiveRegistrationSuccess) => void;
   initialReferralCode?: string;
+  upcomingClasses: UpcomingClassOption[];
 };
 
 type ReferralStatus = "idle" | "checking" | "valid" | "invalid" | "empty";
@@ -26,14 +36,11 @@ const REFERRAL_DEFAULT_HELPER = "Masukkan kode jika kamu memilikinya.";
 export function IntensiveRegistrationForm({
   onRegistered,
   initialReferralCode,
+  upcomingClasses,
 }: Props) {
   const [serverError, setServerError] = useState<string | null>(null);
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [referralStatus, setReferralStatus] = useState<ReferralStatus>("idle");
   const [referralHelper, setReferralHelper] = useState(REFERRAL_DEFAULT_HELPER);
-  const [toastMsg, setToastMsg] = useState("");
-  const [toastVisible, setToastVisible] = useState(false);
-  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const form = useForm<IntensiveRegistrationInput>({
     resolver: zodResolver(
@@ -43,6 +50,8 @@ export function IntensiveRegistrationForm({
       fullName: "",
       age: undefined as unknown as number,
       phoneNumber: "",
+      interestedClass:
+        "" as unknown as IntensiveRegistrationInput["interestedClass"],
       referralCode: initialReferralCode
         ? normalizeReferralCode(initialReferralCode)
         : undefined,
@@ -50,19 +59,6 @@ export function IntensiveRegistrationForm({
   });
 
   const isSubmitting = form.formState.isSubmitting;
-
-  function notify(message: string) {
-    setToastMsg(message);
-    setToastVisible(true);
-    if (toastTimer.current) clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToastVisible(false), 2800);
-  }
-
-  useEffect(() => {
-    return () => {
-      if (toastTimer.current) clearTimeout(toastTimer.current);
-    };
-  }, []);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: run once on mount with initial referral code
   useEffect(() => {
@@ -113,7 +109,6 @@ export function IntensiveRegistrationForm({
 
   async function onSubmit(values: IntensiveRegistrationInput) {
     setServerError(null);
-    setSuccessMsg(null);
 
     // validate referral first (client precheck) if provided
     if (values.referralCode && values.referralCode.trim().length > 0) {
@@ -124,28 +119,61 @@ export function IntensiveRegistrationForm({
       setReferralHelper(REFERRAL_DEFAULT_HELPER);
     }
 
-    const res = await registerIntensiveAction({
-      fullName: values.fullName,
-      age: values.age,
-      phoneNumber: values.phoneNumber,
-      referralCode: values.referralCode,
-    });
+    try {
+      const res = await toast.promise(
+        registerIntensiveAction({
+          fullName: values.fullName,
+          age: values.age,
+          phoneNumber: values.phoneNumber,
+          interestedClass: values.interestedClass,
+          referralCode: values.referralCode,
+        }).then((r) => {
+          if (!r.ok) throw r;
+          return r;
+        }),
+        {
+          loading: "Mengirim pendaftaran...",
+          success: (data) =>
+            `Pendaftaran berhasil. Kamu masuk Batch ${data.batchNumber}.`,
+          error: (err) =>
+            err &&
+            typeof err === "object" &&
+            "error" in err &&
+            typeof (err as { error?: unknown }).error === "string"
+              ? (err as { error: string }).error
+              : "Gagal mendaftar. Coba lagi.",
+        },
+      );
 
-    if (!res.ok) {
-      setServerError(res.error);
-      if (res.field) {
-        form.setError(res.field, { message: res.error });
+      form.reset();
+      setReferralStatus("idle");
+      setReferralHelper(REFERRAL_DEFAULT_HELPER);
+      onRegistered?.({
+        id: res.registrationId,
+        fullName: values.fullName,
+        age: values.age,
+        batchNumber: res.batchNumber,
+      });
+    } catch (err) {
+      if (err && typeof err === "object" && "ok" in err) {
+        const failed = err as {
+          ok: false;
+          error: string;
+          field?:
+            | "fullName"
+            | "age"
+            | "phoneNumber"
+            | "interestedClass"
+            | "referralCode";
+        };
+        setServerError(failed.error);
+        if (failed.field) {
+          form.setError(failed.field, { message: failed.error });
+        }
+      } else {
+        setServerError("Gagal mendaftar. Coba lagi.");
       }
-      return;
     }
-
-    const msg = `Pendaftaran berhasil. Kamu masuk Batch ${res.batchNumber}.`;
-    setSuccessMsg(msg);
-    notify("Berhasil ditambahkan ke wishlist.");
-    form.reset();
-    setReferralStatus("idle");
-    setReferralHelper(REFERRAL_DEFAULT_HELPER);
-    onRegistered?.();
   }
 
   const referralError = form.formState.errors.referralCode?.message;
@@ -161,6 +189,12 @@ export function IntensiveRegistrationForm({
         </div>
         <span className="step">01 / 01</span>
       </div>
+
+      {serverError && (
+        <div className="form-feedback is-error" role="alert">
+          {serverError}
+        </div>
+      )}
 
       <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
         <div className="form-grid">
@@ -232,6 +266,32 @@ export function IntensiveRegistrationForm({
             )}
           </label>
 
+          {/* Kelas yang diminati */}
+          <label className="field full">
+            <span className="field-label">Kelas yang diminati</span>
+            <select
+              aria-invalid={Boolean(form.formState.errors.interestedClass)}
+              disabled={upcomingClasses.length === 0}
+              {...form.register("interestedClass")}
+            >
+              <option value="" disabled>
+                {upcomingClasses.length > 0
+                  ? "Pilih kelas yang diminati"
+                  : "Belum ada kelas upcoming"}
+              </option>
+              {upcomingClasses.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+            {form.formState.errors.interestedClass && (
+              <p className="field-error">
+                {form.formState.errors.interestedClass.message}
+              </p>
+            )}
+          </label>
+
           {/* Kode referral */}
           <div className="field full">
             <label className="field-label" htmlFor="referralCode">
@@ -286,15 +346,6 @@ export function IntensiveRegistrationForm({
           </div>
         </div>
 
-        {serverError && (
-          <div className="form-feedback is-error" role="alert">
-            {serverError}
-          </div>
-        )}
-        {successMsg && (
-          <output className="form-feedback is-success">{successMsg}</output>
-        )}
-
         <button className="submit" type="submit" disabled={isSubmitting}>
           {isSubmitting ? "Mengirim..." : "Daftar ke Wishlist"}
           <span aria-hidden="true">→</span>
@@ -303,13 +354,6 @@ export function IntensiveRegistrationForm({
           Data kamu hanya digunakan untuk keperluan informasi pendaftaran kelas.
         </p>
       </form>
-
-      <output
-        className={`toast${toastVisible ? " show" : ""}`}
-        aria-live="polite"
-      >
-        {toastMsg}
-      </output>
     </>
   );
 }

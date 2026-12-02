@@ -38,11 +38,14 @@ export const intensiveRegistrationSchema = z.object({
     .trim()
     .min(1, "No HP wajib diisi.")
     .refine((v) => isValidPhoneBasic(v), "Format no HP tidak valid."),
+  interestedClass: z.string().trim().min(1, "Pilih kelas yang diminati."),
   referralCode: z
     .string()
     .trim()
     .optional()
-    .transform((v) => (v && v.length > 0 ? normalizeReferralCode(v) : undefined)),
+    .transform((v) =>
+      v && v.length > 0 ? normalizeReferralCode(v) : undefined,
+    ),
 });
 
 export type IntensiveRegistrationInput = z.infer<

@@ -389,7 +389,8 @@
   pointer-events: none;
 }
 
-.kelas-intensive-page input {
+.kelas-intensive-page input,
+.kelas-intensive-page select {
   width: 100%;
   height: 49px;
   border: 1px solid #e3e6ef;
@@ -402,21 +403,39 @@
   transition: 0.2s;
 }
 
+.kelas-intensive-page select {
+  appearance: none;
+  padding-right: 38px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, #9aa1b4 50%),
+    linear-gradient(135deg, #9aa1b4 50%, transparent 50%);
+  background-position:
+    calc(100% - 18px) calc(50% - 2px),
+    calc(100% - 12px) calc(50% - 2px);
+  background-size:
+    6px 6px,
+    6px 6px;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
 .kelas-intensive-page input.with-symbol {
   padding-left: 42px;
 }
 
-.kelas-intensive-page input:focus {
+.kelas-intensive-page input:focus,
+.kelas-intensive-page select:focus {
   border-color: #7778ed;
   box-shadow: 0 0 0 3px #5b5ce218;
-  background: #fff;
+  background-color: #fff;
 }
 
 .kelas-intensive-page input::placeholder {
   color: #a6adbd;
 }
 
-.kelas-intensive-page input[aria-invalid="true"] {
+.kelas-intensive-page input[aria-invalid="true"],
+.kelas-intensive-page select[aria-invalid="true"] {
   border-color: var(--danger);
 }
 
@@ -668,11 +687,32 @@
   color: var(--muted);
 }
 
+.kelas-intensive-page .wishlist-entry.is-highlighted {
+  background: var(--lav, #eeefff);
+  border-radius: 12px;
+  padding: 11px 10px;
+  margin: 0 -10px;
+  border-bottom-color: transparent;
+}
+
+.kelas-intensive-page .entry-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(91, 92, 226, 0.12);
+  color: var(--primary, #5b5ce2);
+  font-size: 10px;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
 .kelas-intensive-page .form-feedback {
   border-radius: 12px;
   padding: 12px 14px;
   font-size: 12px;
-  margin: 12px 0 0;
+  margin: 12px 0 16px;
 }
 
 .kelas-intensive-page .form-feedback.is-error {
@@ -699,28 +739,6 @@
   justify-content: space-between;
   gap: 15px;
   flex-wrap: wrap;
-}
-
-.kelas-intensive-page .toast {
-  position: fixed;
-  bottom: 22px;
-  left: 50%;
-  transform: translate(-50%, 20px);
-  opacity: 0;
-  pointer-events: none;
-  background: #202744;
-  color: #fff;
-  border-radius: 12px;
-  padding: 12px 17px;
-  font-size: 12px;
-  box-shadow: 0 12px 35px #17203d33;
-  transition: 0.25s;
-  z-index: 5;
-}
-
-.kelas-intensive-page .toast.show {
-  opacity: 1;
-  transform: translate(-50%, 0);
 }
 
 @media (max-width: 800px) {
