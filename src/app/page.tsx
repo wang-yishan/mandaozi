@@ -10,7 +10,7 @@ import {
   Target,
 } from "lucide-react";
 import Link from "next/link";
-import { connection } from "next/server";
+import { CurrentYear } from "@/components/current-year";
 import { ThemeBinder } from "@/components/layout/binders";
 
 /**
@@ -24,8 +24,7 @@ import { ThemeBinder } from "@/components/layout/binders";
  * - Pola UI yang umum: rounded-[28px]/rounded-[24px], border-[var(--line)],
  *   bg-[var(--surface)], text-[var(--ink)]/text-[var(--muted)].
  */
-export default async function LandingPage() {
-  await connection();
+export default function LandingPage() {
   return (
     <main className="app-theme min-h-[100dvh] bg-[var(--bg)] text-[var(--ink)]">
       <ThemeBinder />
@@ -282,7 +281,9 @@ export default async function LandingPage() {
         </section>
 
         <footer className="mt-6 flex flex-col gap-2 border-t border-[var(--line)] px-1 py-6 text-center text-xs text-[var(--muted)] sm:flex-row sm:items-center sm:justify-between sm:text-left sm:text-sm">
-          <p>© {new Date().getFullYear()} Mandaozi. All rights reserved.</p>
+          <p>
+            © <CurrentYear /> Mandaozi. All rights reserved.
+          </p>
           <p>Landing page persuasif placeholder — download app segera hadir.</p>
         </footer>
       </div>
