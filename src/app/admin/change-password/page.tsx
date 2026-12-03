@@ -5,9 +5,17 @@ import { getCurrentAdmin } from "@/features/admin/server/actions";
 
 export default function AdminChangePasswordPage() {
   return (
-    <Suspense fallback={<div className="min-h-[320px] animate-pulse rounded-2xl bg-[var(--surface)]" />}>
-      <AdminChangePasswordContent />
-    </Suspense>
+    <div className="app-theme min-h-[100dvh] bg-[var(--bg)] text-[var(--ink)] flex items-center justify-center px-4 py-10">
+      <div className="w-full max-w-md">
+        <Suspense
+          fallback={
+            <div className="min-h-[320px] animate-pulse rounded-2xl bg-[var(--surface)]" />
+          }
+        >
+          <AdminChangePasswordContent />
+        </Suspense>
+      </div>
+    </div>
   );
 }
 

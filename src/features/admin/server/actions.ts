@@ -232,22 +232,25 @@ export async function adminLogoutAction(_formData?: FormData) {
 
 export async function getAdminAuthState() {
   const cookieStore = await cookies();
-  if (isAdminCookieValid(cookieStore.get(ADMIN_COOKIE_NAME)?.value)) {
-    return true;
-  }
+  const hasAdminCookie = isAdminCookieValid(
+    cookieStore.get(ADMIN_COOKIE_NAME)?.value,
+  );
 
   try {
     const session = await auth.api.getSession({ headers: await headers() });
-    if (!session?.user?.id) return false;
-    const row = await db
-      .select({ role: users.role })
-      .from(users)
-      .where(eq(users.id, session.user.id))
-      .get();
-    return isAdminRole(row?.role);
+    if (session?.user?.id) {
+      const row = await db
+        .select({ role: users.role })
+        .from(users)
+        .where(eq(users.id, session.user.id))
+        .get();
+      return isAdminRole(row?.role);
+    }
   } catch {
-    return false;
+    return hasAdminCookie;
   }
+
+  return hasAdminCookie;
 }
 
 export async function getCurrentAdmin() {

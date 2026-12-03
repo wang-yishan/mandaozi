@@ -1,5 +1,7 @@
 "use client";
 
+import { PanelRightClose, PanelRightOpen } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { useMemo, useState } from "react";
 import { useHomeDashboard } from "../../hooks/use-home-dashboard";
 import { ContinueLearningCard } from "./continue-learning-card";
@@ -12,6 +14,8 @@ import { RoadmapPreview } from "./roadmap-preview";
 
 export function HomeDashboard() {
   const data = useHomeDashboard();
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarColumn, setSidebarColumn] = useState(true);
   const [missionOverrides, setMissionOverrides] = useState<
     Record<string, boolean>
   >({});
@@ -60,7 +64,13 @@ export function HomeDashboard() {
         </div>
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.65fr)_minmax(320px,1fr)] xl:grid-cols-[minmax(0,1fr)_380px]">
+      <div
+        className={`grid gap-6 ${
+          sidebarColumn
+            ? "lg:grid-cols-[minmax(0,1.65fr)_minmax(320px,1fr)] xl:grid-cols-[minmax(0,1fr)_380px]"
+            : ""
+        }`}
+      >
         <div className="min-w-0 space-y-6">
           <div className="lg:hidden">
             <CultivationProfileCard profile={data.profile} compact />
@@ -91,22 +101,54 @@ export function HomeDashboard() {
           </div>
         </div>
 
-        <aside
-          className="hidden min-w-0 space-y-6 lg:block"
-          aria-label="Dashboard sidebar"
-        >
-          <CultivationProfileCard profile={data.profile} />
-          <DailyMissionsPanel
-            completed={completed}
-            total={missions.length}
-            missions={missions}
-            onToggleMission={toggleMission}
-          />
-          <LearningRemindersCard reminders={data.reminders} />
-        </aside>
+        <AnimatePresence initial={false} onExitComplete={() => setSidebarColumn(false)}>
+          {sidebarOpen ? (
+            <motion.aside
+              id="dashboard-sidebar"
+              className="hidden min-w-0 space-y-6 lg:block"
+              aria-label="Dashboard sidebar"
+              initial={{ opacity: 0, x: 24 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 24 }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
+            >
+              <CultivationProfileCard profile={data.profile} />
+              <DailyMissionsPanel
+                completed={completed}
+                total={missions.length}
+                missions={missions}
+                onToggleMission={toggleMission}
+              />
+              <LearningRemindersCard reminders={data.reminders} />
+            </motion.aside>
+          ) : null}
+        </AnimatePresence>
       </div>
 
       <DiscoverExploreSection items={data.discover} />
+
+      <button
+        type="button"
+        onClick={() => {
+          if (sidebarOpen) {
+            setSidebarOpen(false);
+          } else {
+            setSidebarColumn(true);
+            setSidebarOpen(true);
+          }
+        }}
+        className="fixed top-[calc(64px+16px+var(--safe-area-inset-top))] right-6 z-40 hidden h-12 w-12 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] shadow-[var(--shadow-card)] transition hover:text-[var(--primary)] focus-visible:outline-none focus-visible:[box-shadow:var(--focus-ring)] lg:inline-flex"
+        aria-label={sidebarOpen ? "Hide dashboard sidebar" : "Show dashboard sidebar"}
+        aria-expanded={sidebarOpen}
+        aria-controls={sidebarOpen ? "dashboard-sidebar" : undefined}
+        title={sidebarOpen ? "Hide sidebar" : "Show sidebar"}
+      >
+        {sidebarOpen ? (
+          <PanelRightClose size={20} aria-hidden="true" />
+        ) : (
+          <PanelRightOpen size={20} aria-hidden="true" />
+        )}
+      </button>
     </div>
   );
 }
