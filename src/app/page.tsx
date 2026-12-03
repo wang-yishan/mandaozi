@@ -10,6 +10,7 @@ import {
   Target,
 } from "lucide-react";
 import Link from "next/link";
+import { connection } from "next/server";
 import { ThemeBinder } from "@/components/layout/binders";
 
 /**
@@ -23,7 +24,8 @@ import { ThemeBinder } from "@/components/layout/binders";
  * - Pola UI yang umum: rounded-[28px]/rounded-[24px], border-[var(--line)],
  *   bg-[var(--surface)], text-[var(--ink)]/text-[var(--muted)].
  */
-export default function LandingPage() {
+export default async function LandingPage() {
+  await connection();
   return (
     <main className="app-theme min-h-[100dvh] bg-[var(--bg)] text-[var(--ink)]">
       <ThemeBinder />
