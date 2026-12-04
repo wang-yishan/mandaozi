@@ -1,0 +1,59 @@
+import "server-only";
+
+import { redirect } from "next/navigation";
+import { getPlayerWorldProgress } from "@/db/repositories/world-progress.repo";
+import { getServerSession } from "@/lib/auth-session";
+import type { WorldPrototypeProgress } from "../types/progress";
+import type { World } from "../types/world";
+import { worldRoutes } from "../utils/routes";
+import {
+  deriveWorldStatus,
+  isWorldAccessible,
+  normalizeWorldProgress,
+} from "../utils/world-progression";
+import { getPlayerWorlds } from "./world-data";
+
+export interface WorldAccessContext {
+  userId: string;
+  worlds: World[];
+  progress: WorldPrototypeProgress;
+}
+
+export async function getWorldAccessContext(): Promise<WorldAccessContext | null> {
+  const session = await getServerSession();
+  const userId = session?.user?.id;
+  if (!userId) return null;
+  const [worlds, rawProgress] = await Promise.all([
+    getPlayerWorlds(),
+    getPlayerWorldProgress(userId),
+  ]);
+  const progress = normalizeWorldProgress(rawProgress, worlds);
+  return { userId, worlds, progress };
+}
+
+export async function requireWorldAccessContext(): Promise<WorldAccessContext> {
+  const ctx = await getWorldAccessContext();
+  if (!ctx) redirect("/login");
+  return ctx;
+}
+
+export function assertWorldUnlocked(
+  worldId: string,
+  ctx: WorldAccessContext,
+): World {
+  const world = ctx.worlds.find((w) => w.id === worldId);
+  if (!world) redirect(worldRoutes.explorer());
+  if (!isWorldAccessible(world, ctx.progress, ctx.worlds)) {
+    redirect(worldRoutes.explorer());
+  }
+  return world;
+}
+
+export function getWorldAccessStatus(worldId: string, ctx: WorldAccessContext) {
+  const world = ctx.worlds.find((w) => w.id === worldId);
+  if (!world)
+    return { world: null, unlocked: false, status: "locked" as const };
+  const unlocked = isWorldAccessible(world, ctx.progress, ctx.worlds);
+  const status = deriveWorldStatus(world, ctx.progress, ctx.worlds);
+  return { world, unlocked, status };
+}

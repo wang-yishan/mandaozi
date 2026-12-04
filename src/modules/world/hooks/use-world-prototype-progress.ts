@@ -20,6 +20,7 @@ interface WorldPrototypeStore extends WorldPrototypeProgress {
   setDialogueResponse: (dialogueId: string, responseId: string) => void;
   addExp: (amount: number) => void;
   setLastPlayedQuest: (questId: string) => void;
+  hydrateFromServer: (progress: WorldPrototypeProgress) => void;
   resetPrototype: () => void;
 }
 
@@ -49,6 +50,18 @@ export const useWorldPrototypeProgress = create<WorldPrototypeStore>()(
         })),
       addExp: (amount) => set((s) => ({ expEarned: s.expEarned + amount })),
       setLastPlayedQuest: (questId) => set({ lastPlayedQuestId: questId }),
+      hydrateFromServer: (progress) =>
+        set((s) => ({
+          // DB/auth progress is authoritative for progression-critical fields.
+          worlds: progress.worlds ?? {},
+          locations: progress.locations ?? {},
+          quests: progress.quests ?? {},
+          activities: progress.activities ?? {},
+          expEarned: progress.expEarned ?? 0,
+          lastPlayedQuestId: progress.lastPlayedQuestId ?? s.lastPlayedQuestId,
+          // Keep local-only UI state.
+          dialogueResponses: s.dialogueResponses,
+        })),
       resetPrototype: () => set({ ...EMPTY_WORLD_PROGRESS }),
     }),
     {

@@ -1,7 +1,9 @@
-import { PageSkeleton } from "@/components/shared/page-skeleton";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { PageSkeleton } from "@/components/shared/page-skeleton";
 import { WorldExplorerView } from "@/modules/world/components/explorer/world-explorer-view";
-import { getPlayerWorlds } from "@/modules/world/server/world-data";
+import { WorldProgressHydrator } from "@/modules/world/components/world-progress-hydrator";
+import { getWorldAccessContext } from "@/modules/world/server/world-access";
 
 export default function Page() {
   return (
@@ -12,6 +14,12 @@ export default function Page() {
 }
 
 async function PageContent() {
-  const worlds = await getPlayerWorlds();
-  return <WorldExplorerView worlds={worlds} />;
+  const ctx = await getWorldAccessContext();
+  if (!ctx) redirect("/login");
+  return (
+    <>
+      <WorldProgressHydrator progress={ctx.progress} />
+      <WorldExplorerView worlds={ctx.worlds} />
+    </>
+  );
 }

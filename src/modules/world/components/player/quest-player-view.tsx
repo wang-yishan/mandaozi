@@ -1,9 +1,9 @@
 "use client";
 
 import {
-  ArrowLeft,
   ArrowRight,
   CheckCircle2,
+  Lock,
   RotateCcw,
   Volume2,
   X,
@@ -12,12 +12,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Card } from "@/components/ui/card";
+import { recordWorldEventAction } from "@/modules/world/server/progress-actions";
 import { useHydrated } from "../../hooks/use-hydrated";
 import { useWorldPrototypeProgress } from "../../hooks/use-world-prototype-progress";
-import type { Quest } from "../../types/quest";
 import type { QuestActivity } from "../../types/activity";
+import type { Quest } from "../../types/quest";
+import type { World } from "../../types/world";
 import { worldRoutes } from "../../utils/routes";
-import { recordWorldEventAction } from "@/modules/world/server/progress-actions";
+import { isWorldAccessible } from "../../utils/world-progression";
 import { ProgressBar } from "../shared/progress-bar";
 
 function speak(text: string) {
@@ -37,12 +39,14 @@ export function QuestPlayerView({
   activities,
   previewMode = false,
   onComplete,
+  allWorlds,
 }: {
   worldId: string;
   quest: Quest;
   activities: QuestActivity[];
   previewMode?: boolean;
   onComplete?: () => void;
+  allWorlds?: World[];
 }) {
   const router = useRouter();
   const hydrated = useHydrated();
@@ -73,6 +77,36 @@ export function QuestPlayerView({
     ? Math.round(((index + (answerState === "correct" ? 1 : 0)) / total) * 100)
     : 0;
 
+  const world = allWorlds?.find((w) => w.id === worldId);
+  const worldLocked =
+    !previewMode &&
+    hydrated &&
+    !!allWorlds &&
+    !!world &&
+    !isWorldAccessible(world, progress, allWorlds);
+
+  if (worldLocked) {
+    return (
+      <section className="mx-auto max-w-[720px] space-y-4">
+        <Card className="p-6 text-center">
+          <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[var(--line)] text-[var(--muted)]">
+            <Lock size={24} />
+          </div>
+          <h2 className="mt-3 text-xl font-black">World Locked</h2>
+          <p className="mt-1 text-sm text-[var(--muted)]">
+            Selesaikan world sebelumnya untuk mengakses quest ini.
+          </p>
+          <Link
+            href={worldRoutes.explorer()}
+            className="btn-primary mt-4 !w-auto px-5 inline-flex items-center gap-2"
+          >
+            Kembali ke Explorer <ArrowRight size={16} />
+          </Link>
+        </Card>
+      </section>
+    );
+  }
+
   if (!activity) {
     return (
       <section className="mx-auto max-w-[720px] space-y-4">
@@ -82,11 +116,18 @@ export function QuestPlayerView({
             This quest prototype doesn&apos;t have playable activities yet.
           </p>
           {previewMode ? (
-            <button type="button" onClick={() => onComplete?.()} className="btn-primary mt-4 !w-auto px-5 inline-flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onComplete?.()}
+              className="btn-primary mt-4 !w-auto px-5 inline-flex items-center gap-2"
+            >
               Back to Preview <ArrowRight size={16} />
             </button>
           ) : (
-            <Link href={worldRoutes.quest(worldId, quest.id)} className="btn-primary mt-4 !w-auto px-5 inline-flex items-center gap-2">
+            <Link
+              href={worldRoutes.quest(worldId, quest.id)}
+              className="btn-primary mt-4 !w-auto px-5 inline-flex items-center gap-2"
+            >
               Back to Quest <ArrowRight size={16} />
             </Link>
           )}
@@ -109,7 +150,10 @@ export function QuestPlayerView({
       setIndex((i) => i + 1);
       resetLocal();
     } else {
-      if (previewMode) { onComplete?.(); return; }
+      if (previewMode) {
+        onComplete?.();
+        return;
+      }
       router.push(worldRoutes.questComplete(worldId, quest.id));
     }
   };
@@ -119,7 +163,15 @@ export function QuestPlayerView({
     completeActivity(activity.id, true);
     setQuestStatus(quest.id, "in_progress");
     setLastPlayedQuest(quest.id);
-    if (!previewMode) void recordWorldEventAction({ worldId, questId: quest.id, activityId: activity.id, eventType: "activity_completed", score: 100, exp: activity.xp ?? 0 });
+    if (!previewMode)
+      void recordWorldEventAction({
+        worldId,
+        questId: quest.id,
+        activityId: activity.id,
+        eventType: "activity_completed",
+        score: 100,
+        exp: activity.xp ?? 0,
+      });
   };
   const markWrong = (optionId?: string) => {
     setAnswerState("wrong");
@@ -153,11 +205,20 @@ export function QuestPlayerView({
     <section className="mx-auto max-w-[760px] space-y-4">
       <div className="flex items-center gap-2">
         {previewMode ? (
-          <button type="button" onClick={() => onComplete?.()} aria-label="Exit preview" className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[var(--line)] bg-[var(--surface)]">
+          <button
+            type="button"
+            onClick={() => onComplete?.()}
+            aria-label="Exit preview"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[var(--line)] bg-[var(--surface)]"
+          >
             <X size={20} />
           </button>
         ) : (
-          <Link href={worldRoutes.quest(worldId, quest.id)} aria-label="Exit player" className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[var(--line)] bg-[var(--surface)]">
+          <Link
+            href={worldRoutes.quest(worldId, quest.id)}
+            aria-label="Exit player"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[var(--line)] bg-[var(--surface)]"
+          >
             <X size={20} />
           </Link>
         )}

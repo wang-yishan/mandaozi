@@ -26,10 +26,11 @@ function getMainQuests(world: World) {
 export function isWorldCompletedByRequirements(
   world: World,
   progress: WorldPrototypeProgress,
+  worlds: World[] = MOCK_WORLDS,
 ): boolean {
   if (world.completionRequirements.length === 0) return false;
   return world.completionRequirements.every(
-    (req) => evaluateRequirement(req, progress, MOCK_WORLDS).met,
+    (req) => evaluateRequirement(req, progress, worlds).met,
   );
 }
 
@@ -45,7 +46,11 @@ export function evaluateRequirement(
 
   if (req.type === "complete_world") {
     const storedCompleted = progress.worlds[world.id] === "completed";
-    const derivedCompleted = isWorldCompletedByRequirements(world, progress);
+    const derivedCompleted = isWorldCompletedByRequirements(
+      world,
+      progress,
+      worlds,
+    );
     const met = storedCompleted || derivedCompleted;
     return {
       requirement: req,
@@ -167,6 +172,18 @@ export function getNextWorld(world: World, worlds: World[] = MOCK_WORLDS) {
   );
 }
 
+function withWorldStatuses(
+  progress: WorldPrototypeProgress,
+  worldStatuses: Record<string, WorldStatus>,
+): WorldPrototypeProgress {
+  return { ...progress, worlds: worldStatuses };
+}
+
+/**
+ * Canonical progression effect: evaluate completion/unlock forward through the
+ * world chain. Idempotent - only emits status changes when they differ.
+ * Cascades so completing world N unlocks N+1, and so on.
+ */
 export function applyWorldProgression(
   worldId: string,
   progress: WorldPrototypeProgress,
@@ -175,27 +192,120 @@ export function applyWorldProgression(
   },
   worlds: World[] = MOCK_WORLDS,
 ) {
-  const world = getWorld(worldId, worlds);
-  if (!world) return;
+  const ordered = worlds.slice().sort((a, b) => a.order - b.order);
+  const startIdx = ordered.findIndex((w) => w.id === worldId);
+  if (startIdx < 0) return; // unknown world, no-op
+  // Evaluate from the beginning to keep chain canonical (cheap: small world count).
 
-  const completion = evaluateWorldCompletion(world, progress, worlds);
-  if (completion.completed && progress.worlds[world.id] !== "completed") {
-    actions.setWorldStatus(world.id, "completed");
+  // Working copy so cascade sees prior updates within this pass.
+  const worldStatuses: Record<string, WorldStatus> = { ...progress.worlds };
+
+  const emit = (id: string, status: WorldStatus) => {
+    if (worldStatuses[id] === status) return;
+    worldStatuses[id] = status;
+    actions.setWorldStatus(id, status);
+  };
+
+  // Forward cascade through full chain to keep progression canonical.
+  for (let i = 0; i < ordered.length; i += 1) {
+    const world = ordered[i];
+    const currentProgress = withWorldStatuses(progress, worldStatuses);
+    const unlock = evaluateWorldUnlock(world, currentProgress, worlds);
+
+    if (!unlock.unlocked) {
+      // Chain is broken here and beyond; ensure locked.
+      if (worldStatuses[world.id] !== "completed") {
+        // Do not downgrade completed worlds that somehow exist; but normally unreachable.
+        emit(world.id, "locked");
+      }
+      continue;
+    }
+
+    const completion = evaluateWorldCompletion(world, currentProgress, worlds);
+    if (completion.completed) {
+      emit(world.id, "completed");
+      continue;
+    }
+
+    // Unlocked but not completed: preserve in_progress if set, else available.
+    const stored = worldStatuses[world.id];
+    if (stored === "in_progress") emit(world.id, "in_progress");
+    else emit(world.id, "available");
   }
+}
 
-  const currentStatus =
-    completion.completed || progress.worlds[world.id] === "completed"
-      ? "completed"
-      : deriveWorldStatus(world, progress, worlds);
+export function isWorldAccessible(
+  world: World,
+  progress: WorldPrototypeProgress,
+  worlds: World[] = MOCK_WORLDS,
+): boolean {
+  return evaluateWorldUnlock(world, progress, worlds).unlocked;
+}
 
-  if (currentStatus === "completed") {
-    const next = getNextWorld(world, worlds);
-    if (next) {
-      const unlock = evaluateWorldUnlock(next, progress, worlds);
-      const nextStored = progress.worlds[next.id];
-      if (unlock.unlocked && (!nextStored || nextStored === "locked")) {
-        actions.setWorldStatus(next.id, "available");
+export function getWorldLockState(
+  world: World,
+  progress: WorldPrototypeProgress,
+  worlds: World[] = MOCK_WORLDS,
+) {
+  const unlock = evaluateWorldUnlock(world, progress, worlds);
+  const status = deriveWorldStatus(world, progress, worlds);
+  return {
+    unlocked: unlock.unlocked,
+    status,
+    requirements: unlock.requirements,
+  };
+}
+
+/**
+ * Normalize derived statuses (locations, world availability) from quest/activity
+ * progress. Does not invent completion for worlds that aren't earned; it only
+ * fills in statuses that can be deterministically derived.
+ */
+export function normalizeWorldProgress(
+  progress: WorldPrototypeProgress,
+  worlds: World[] = MOCK_WORLDS,
+): WorldPrototypeProgress {
+  const worldStatuses: Record<string, WorldStatus> = { ...progress.worlds };
+  const locationStatuses: Record<string, WorldStatus> = {
+    ...progress.locations,
+  };
+
+  // Derive location completion from quests.
+  for (const world of worlds) {
+    for (const region of world.regions) {
+      for (const loc of region.locations) {
+        const total = loc.quests.length;
+        if (total > 0) {
+          const allDone = loc.quests.every(
+            (q) => (progress.quests[q.id] ?? q.status) === "completed",
+          );
+          if (allDone) locationStatuses[loc.id] = "completed";
+          else if (
+            locationStatuses[loc.id] !== "completed" &&
+            loc.quests.some((q) => {
+              const s = progress.quests[q.id] ?? q.status;
+              return s === "in_progress" || s === "completed";
+            })
+          ) {
+            locationStatuses[loc.id] = "in_progress";
+          }
+        }
       }
     }
   }
+
+  const normalized: WorldPrototypeProgress = {
+    ...progress,
+    worlds: worldStatuses,
+    locations: locationStatuses,
+  };
+
+  // Canonical world chain status.
+  const ordered = worlds.slice().sort((a, b) => a.order - b.order);
+  for (const world of ordered) {
+    const status = deriveWorldStatus(world, normalized, worlds);
+    normalized.worlds[world.id] = status;
+  }
+
+  return normalized;
 }

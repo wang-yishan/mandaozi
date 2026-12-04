@@ -1,8 +1,15 @@
-import { PageSkeleton } from "@/components/shared/page-skeleton";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
-import { notFound } from "next/navigation";
+import { PageSkeleton } from "@/components/shared/page-skeleton";
 import { LocationDetailView } from "@/modules/world/components/location/location-detail-view";
-import { getPlayerLocationById, getPlayerNpcById } from "@/modules/world/server/world-data";
+import { WorldProgressHydrator } from "@/modules/world/components/world-progress-hydrator";
+import { getWorldAccessContext } from "@/modules/world/server/world-access";
+import {
+  getPlayerLocationById,
+  getPlayerNpcById,
+} from "@/modules/world/server/world-data";
+import { worldRoutes } from "@/modules/world/utils/routes";
+import { isWorldAccessible } from "@/modules/world/utils/world-progression";
 
 export default function Page(props: {
   params: Promise<{ categoryId: string; locationId: string }>;
@@ -20,16 +27,33 @@ async function PageContent({
   params: Promise<{ categoryId: string; locationId: string }>;
 }) {
   const { categoryId, locationId } = await params;
+  const ctx = await getWorldAccessContext();
+  if (!ctx) redirect("/login");
+
+  const world = ctx.worlds.find((w) => w.id === categoryId);
+  if (!world) notFound();
+  if (!isWorldAccessible(world, ctx.progress, ctx.worlds)) {
+    redirect(worldRoutes.explorer());
+  }
+
   const found = await getPlayerLocationById(categoryId, locationId);
   if (!found) notFound();
-  const npcs = (await Promise.all(found.location.scenario.npcIds.map((id) => getPlayerNpcById(id))))
-    .filter((n): n is NonNullable<typeof n> => Boolean(n));
+  const npcs = (
+    await Promise.all(
+      found.location.scenario.npcIds.map((id) => getPlayerNpcById(id)),
+    )
+  ).filter((n): n is NonNullable<typeof n> => Boolean(n));
+
   return (
-    <LocationDetailView
-      world={found.world}
-      region={found.region}
-      location={found.location}
-      npcs={npcs}
-    />
+    <>
+      <WorldProgressHydrator progress={ctx.progress} />
+      <LocationDetailView
+        world={found.world}
+        region={found.region}
+        location={found.location}
+        npcs={npcs}
+        allWorlds={ctx.worlds}
+      />
+    </>
   );
 }

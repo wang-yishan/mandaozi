@@ -7,12 +7,12 @@ import { Card } from "@/components/ui/card";
 import { useHydrated } from "../../hooks/use-hydrated";
 import { useWorldPrototypeProgress } from "../../hooks/use-world-prototype-progress";
 import type { World } from "../../types/world";
+import { coverGradientToStyle } from "../../utils/cover-gradient";
 import {
   getLocationProgressPercent,
   getWorldProgressPercent,
   resolveLocationStatus,
 } from "../../utils/progress";
-import { coverGradientToStyle } from "../../utils/cover-gradient";
 import { worldRoutes } from "../../utils/routes";
 import {
   deriveWorldStatus,
@@ -21,7 +21,17 @@ import {
 import { ProgressBar } from "../shared/progress-bar";
 import { WorldStatusBadge } from "../shared/status-badge";
 
-export function WorldMapView({ world, allWorlds, previewMode = false, onSelectLocation }: { world: World; allWorlds: World[]; previewMode?: boolean; onSelectLocation?: (locationId: string) => void }) {
+export function WorldMapView({
+  world,
+  allWorlds,
+  previewMode = false,
+  onSelectLocation,
+}: {
+  world: World;
+  allWorlds: World[];
+  previewMode?: boolean;
+  onSelectLocation?: (locationId: string) => void;
+}) {
   const hydrated = useHydrated();
   const progress = useWorldPrototypeProgress();
 
@@ -29,7 +39,9 @@ export function WorldMapView({ world, allWorlds, previewMode = false, onSelectLo
     ? deriveWorldStatus(world, progress, allWorlds)
     : world.status;
   const worldPercent = hydrated ? getWorldProgressPercent(world, progress) : 0;
-  const unlock = hydrated ? evaluateWorldUnlock(world, progress, allWorlds) : null;
+  const unlock = hydrated
+    ? evaluateWorldUnlock(world, progress, allWorlds)
+    : null;
   const regions = world.regions;
 
   return (
@@ -83,7 +95,7 @@ export function WorldMapView({ world, allWorlds, previewMode = false, onSelectLo
 
       <PageSubnav />
 
-      {worldStatus === "locked" ? (
+      {worldStatus === "locked" && !previewMode ? (
         <Card className="p-6">
           <div className="text-center">
             <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[var(--line)] text-[var(--muted)]">
@@ -222,11 +234,20 @@ export function WorldMapView({ world, allWorlds, previewMode = false, onSelectLo
                   return locked ? (
                     <div key={loc.id}>{content}</div>
                   ) : previewMode ? (
-                    <button key={loc.id} type="button" className="block w-full text-left" onClick={() => onSelectLocation?.(loc.id)}>
+                    <button
+                      key={loc.id}
+                      type="button"
+                      className="block w-full text-left"
+                      onClick={() => onSelectLocation?.(loc.id)}
+                    >
                       {content}
                     </button>
                   ) : (
-                    <Link key={loc.id} href={worldRoutes.location(world.id, loc.id)} className="block">
+                    <Link
+                      key={loc.id}
+                      href={worldRoutes.location(world.id, loc.id)}
+                      className="block"
+                    >
                       {content}
                     </Link>
                   );

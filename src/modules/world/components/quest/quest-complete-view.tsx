@@ -1,19 +1,27 @@
 "use client";
 
-import { ArrowRight, CheckCircle2, Sparkles, Trophy } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  Lock,
+  Sparkles,
+  Trophy,
+} from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { Card } from "@/components/ui/card";
+import { recordWorldEventAction } from "@/modules/world/server/progress-actions";
 import { useHydrated } from "../../hooks/use-hydrated";
 import { useWorldPrototypeProgress } from "../../hooks/use-world-prototype-progress";
 import type { Quest } from "../../types/quest";
 import type { World } from "../../types/world";
 import { worldRoutes } from "../../utils/routes";
-import { recordWorldEventAction } from "@/modules/world/server/progress-actions";
 import {
   applyWorldProgression,
   deriveWorldStatus,
   getNextWorld,
+  isWorldAccessible,
 } from "../../utils/world-progression";
 import { RewardChip } from "../shared/reward-chip";
 
@@ -47,7 +55,14 @@ export function QuestCompleteView({
     awardedRef.current = true;
     setQuestStatus(quest.id, "completed");
     addExp(quest.reward.exp);
-    if (!previewMode) void recordWorldEventAction({ worldId: quest.worldId, locationId: quest.locationId, questId: quest.id, eventType: "quest_completed", exp: quest.reward.exp });
+    if (!previewMode)
+      void recordWorldEventAction({
+        worldId: quest.worldId,
+        locationId: quest.locationId,
+        questId: quest.id,
+        eventType: "quest_completed",
+        exp: quest.reward.exp,
+      });
     // Unlock next quests in same location (simple prototype rule)
     const siblings = locationQuests;
     for (const s of siblings) {
@@ -66,7 +81,7 @@ export function QuestCompleteView({
     );
     if (allDone) setLocationStatus(quest.locationId, "completed");
 
-    // Evaluate world completion / sequential world unlock.
+    // Evaluate world completion / sequential world unlock (canonical chain).
     const nextProgress = useWorldPrototypeProgress.getState();
     applyWorldProgression(
       quest.worldId,
@@ -75,19 +90,15 @@ export function QuestCompleteView({
       allWorlds,
     );
     const afterWorld = useWorldPrototypeProgress.getState();
-    // If world just completed, ensure next world is available.
     const world = allWorlds.find((w) => w.id === quest.worldId);
     if (world) {
       const status = deriveWorldStatus(world, afterWorld, allWorlds);
-      if (status === "completed") {
-        if (!previewMode) void recordWorldEventAction({ worldId: world.id, eventType: "world_completed", exp: 0 });
-        const nextWorld = getNextWorld(world, allWorlds);
-        if (
-          nextWorld &&
-          (afterWorld.worlds[nextWorld.id] ?? nextWorld.status) === "locked"
-        ) {
-          setWorldStatus(nextWorld.id, "available");
-        }
+      if (status === "completed" && !previewMode) {
+        void recordWorldEventAction({
+          worldId: world.id,
+          eventType: "world_completed",
+          exp: 0,
+        });
       }
     }
   }, [
@@ -98,12 +109,12 @@ export function QuestCompleteView({
     addExp,
     setLocationStatus,
     setWorldStatus,
+    allWorlds,
+    locationQuests,
+    previewMode,
   ]);
 
-
-  const nextQuest = locationQuests.find(
-    (q) => q.order === quest.order + 1,
-  );
+  const nextQuest = locationQuests.find((q) => q.order === quest.order + 1);
   const doneCount = quest.objectives.filter(
     (o) => progress.activities[o.targetActivityId ?? ""]?.completed,
   ).length;
@@ -115,6 +126,33 @@ export function QuestCompleteView({
   const nextWorldStatus = nextWorld
     ? deriveWorldStatus(nextWorld, progress, allWorlds)
     : "locked";
+  const worldLocked =
+    !previewMode &&
+    hydrated &&
+    !!world &&
+    !isWorldAccessible(world, progress, allWorlds);
+
+  if (worldLocked) {
+    return (
+      <section className="mx-auto max-w-[720px] space-y-5 pt-4">
+        <Card className="p-6 text-center">
+          <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[var(--line)] text-[var(--muted)]">
+            <Lock size={24} />
+          </div>
+          <h2 className="mt-3 text-xl font-black">World Locked</h2>
+          <p className="mt-1 text-sm text-[var(--muted)]">
+            Selesaikan world sebelumnya untuk mengakses quest ini.
+          </p>
+          <Link
+            href={worldRoutes.explorer()}
+            className="btn-primary mt-4 !w-auto px-5 inline-flex items-center gap-2"
+          >
+            Kembali ke Explorer <ArrowLeft size={16} />
+          </Link>
+        </Card>
+      </section>
+    );
+  }
 
   return (
     <section className="mx-auto max-w-[720px] space-y-5 pt-4">

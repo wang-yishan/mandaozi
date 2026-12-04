@@ -11,15 +11,17 @@ import {
 import Link from "next/link";
 import { PageSubnav } from "@/components/layout/page-subnav";
 import { Card } from "@/components/ui/card";
+import { recordWorldEventAction } from "@/modules/world/server/progress-actions";
 import { useHydrated } from "../../hooks/use-hydrated";
 import { useWorldPrototypeProgress } from "../../hooks/use-world-prototype-progress";
 import type { Quest } from "../../types/quest";
+import type { World } from "../../types/world";
 import {
   getQuestProgressPercent,
   resolveQuestStatus,
 } from "../../utils/progress";
 import { worldRoutes } from "../../utils/routes";
-import { recordWorldEventAction } from "@/modules/world/server/progress-actions";
+import { isWorldAccessible } from "../../utils/world-progression";
 import { ProgressBar } from "../shared/progress-bar";
 import { RewardChip } from "../shared/reward-chip";
 import { QuestTypeBadge, WorldStatusBadge } from "../shared/status-badge";
@@ -34,11 +36,13 @@ export function QuestDetailView({
   quest,
   previewMode = false,
   onStartPlay,
+  allWorlds,
 }: {
   worldId: string;
   quest: Quest;
   previewMode?: boolean;
   onStartPlay?: () => void;
+  allWorlds?: World[];
 }) {
   const hydrated = useHydrated();
   const progress = useWorldPrototypeProgress();
@@ -58,7 +62,9 @@ export function QuestDetailView({
         met = questDone || (r.targetPercent ?? 100) <= 0;
       } else {
         const questDone = progress.quests[depQuestId] === "completed";
-        const activityDone = Boolean(progress.activities[depQuestId]?.completed);
+        const activityDone = Boolean(
+          progress.activities[depQuestId]?.completed,
+        );
         met = questDone || activityDone;
       }
     }
@@ -70,9 +76,50 @@ export function QuestDetailView({
     if (locked) return;
     if (status === "available") {
       setQuestStatus(quest.id, "in_progress");
-      void recordWorldEventAction({ worldId, locationId: quest.locationId, questId: quest.id, eventType: "quest_started" });
+      void recordWorldEventAction({
+        worldId,
+        locationId: quest.locationId,
+        questId: quest.id,
+        eventType: "quest_started",
+      });
     }
   };
+
+  const world = allWorlds?.find((w) => w.id === worldId);
+  const worldLocked =
+    !previewMode &&
+    hydrated &&
+    !!allWorlds &&
+    !!world &&
+    !isWorldAccessible(world, progress, allWorlds);
+
+  if (worldLocked) {
+    return (
+      <section className="mx-auto max-w-[980px] space-y-5">
+        <Link
+          href={worldRoutes.explorer()}
+          className="inline-flex items-center gap-1 font-bold text-sm text-[var(--muted)] hover:text-[var(--ink)]"
+        >
+          <ArrowLeft size={16} /> Back to World Explorer
+        </Link>
+        <Card className="p-6 text-center">
+          <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[var(--line)] text-[var(--muted)]">
+            <Lock size={24} />
+          </div>
+          <h2 className="mt-3 text-xl font-black">World Locked</h2>
+          <p className="mt-1 text-sm text-[var(--muted)]">
+            Selesaikan world sebelumnya untuk mengakses quest ini.
+          </p>
+          <Link
+            href={worldRoutes.explorer()}
+            className="btn-primary mt-5 !w-auto px-5 inline-flex items-center gap-2"
+          >
+            Kembali ke Explorer <ArrowRight size={16} />
+          </Link>
+        </Card>
+      </section>
+    );
+  }
 
   return (
     <section className="mx-auto max-w-[980px] space-y-5">
@@ -206,10 +253,17 @@ export function QuestDetailView({
             ) : previewMode ? (
               <button
                 type="button"
-                onClick={() => { handleStart(); onStartPlay?.(); }}
+                onClick={() => {
+                  handleStart();
+                  onStartPlay?.();
+                }}
                 className="btn-primary !w-auto px-5 inline-flex items-center gap-2"
               >
-                {status === "completed" ? "Review Quest" : status === "in_progress" ? "Resume Quest" : "Start Quest"}{" "}
+                {status === "completed"
+                  ? "Review Quest"
+                  : status === "in_progress"
+                    ? "Resume Quest"
+                    : "Start Quest"}{" "}
                 <ArrowRight size={18} />
               </button>
             ) : (

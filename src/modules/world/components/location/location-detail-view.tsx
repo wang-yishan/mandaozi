@@ -9,7 +9,6 @@ import {
   Volume2,
 } from "lucide-react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { PageSubnav } from "@/components/layout/page-subnav";
 import { Card } from "@/components/ui/card";
 import { useHydrated } from "../../hooks/use-hydrated";
@@ -22,6 +21,7 @@ import {
   resolveQuestStatus,
 } from "../../utils/progress";
 import { worldRoutes } from "../../utils/routes";
+import { isWorldAccessible } from "../../utils/world-progression";
 import { ProgressBar } from "../shared/progress-bar";
 import { RewardChip } from "../shared/reward-chip";
 import { QuestTypeBadge, WorldStatusBadge } from "../shared/status-badge";
@@ -42,6 +42,7 @@ export function LocationDetailView({
   npcs,
   previewMode = false,
   onSelectQuest,
+  allWorlds,
 }: {
   world: World;
   region: Region;
@@ -49,9 +50,9 @@ export function LocationDetailView({
   npcs: Npc[];
   previewMode?: boolean;
   onSelectQuest?: (questId: string) => void;
+  allWorlds?: World[];
 }) {
   const worldId = world.id;
-  const locationId = location.id;
   const hydrated = useHydrated();
   const progress = useWorldPrototypeProgress();
   const setDialogueResponse = useWorldPrototypeProgress(
@@ -64,6 +65,41 @@ export function LocationDetailView({
   const locPercent = hydrated
     ? getLocationProgressPercent(location, progress)
     : 0;
+  const worldsForCheck = allWorlds ?? [world];
+  const worldLocked =
+    !previewMode &&
+    hydrated &&
+    !isWorldAccessible(world, progress, worldsForCheck);
+
+  if (worldLocked) {
+    return (
+      <section className="mx-auto max-w-[1100px] space-y-5">
+        {!previewMode && (
+          <Link
+            href={worldRoutes.explorer()}
+            className="inline-flex items-center gap-1 font-bold text-sm text-[var(--muted)] hover:text-[var(--ink)]"
+          >
+            <ArrowLeft size={16} /> Back to World Explorer
+          </Link>
+        )}
+        <Card className="p-6 text-center">
+          <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[var(--line)] text-[var(--muted)]">
+            <Lock size={24} />
+          </div>
+          <h2 className="mt-3 text-xl font-black">World Locked</h2>
+          <p className="mt-1 text-sm text-[var(--muted)]">
+            Selesaikan world sebelumnya untuk membuka {world.name}.
+          </p>
+          <Link
+            href={worldRoutes.explorer()}
+            className="btn-primary mt-5 !w-auto px-5 inline-flex items-center gap-2"
+          >
+            Kembali ke Explorer <ArrowRight size={16} />
+          </Link>
+        </Card>
+      </section>
+    );
+  }
 
   return (
     <section className="mx-auto max-w-[1100px] space-y-5">
@@ -181,7 +217,10 @@ export function LocationDetailView({
                           {line.audioText && (
                             <button
                               type="button"
-                              onClick={() => speak(line.audioText!)}
+                              onClick={() => {
+                                const text = line.audioText;
+                                if (text) speak(text);
+                              }}
                               className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-[var(--primary)]"
                             >
                               <Volume2 size={14} /> Play audio
@@ -303,11 +342,20 @@ export function LocationDetailView({
                   return locked ? (
                     <div key={q.id}>{inner}</div>
                   ) : previewMode ? (
-                    <button key={q.id} type="button" className="block w-full text-left" onClick={() => onSelectQuest?.(q.id)}>
+                    <button
+                      key={q.id}
+                      type="button"
+                      className="block w-full text-left"
+                      onClick={() => onSelectQuest?.(q.id)}
+                    >
                       {inner}
                     </button>
                   ) : (
-                    <Link key={q.id} href={worldRoutes.quest(worldId, q.id)} className="block">
+                    <Link
+                      key={q.id}
+                      href={worldRoutes.quest(worldId, q.id)}
+                      className="block"
+                    >
                       {inner}
                     </Link>
                   );
