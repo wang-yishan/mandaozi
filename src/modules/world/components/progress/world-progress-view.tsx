@@ -108,7 +108,7 @@ export function WorldProgressView({ worlds: allWorlds }: { worlds: World[] }) {
       <div className="space-y-4">
         {allWorlds.map((world) => {
           const wStatus = hydrated
-            ? deriveWorldStatus(world, progress)
+            ? deriveWorldStatus(world, progress, allWorlds)
             : world.status;
           const wPct = hydrated ? getWorldProgressPercent(world, progress) : 0;
           const locations = world.regions.flatMap((r) => r.locations);
@@ -234,9 +234,21 @@ export function WorldProgressView({ worlds: allWorlds }: { worlds: World[] }) {
               ) : (
                 <div className="mt-4 space-y-3">
                   {locations.map((loc) => {
-                    const lStatus = hydrated
+                    const rawLStatus = hydrated
                       ? resolveLocationStatus(loc, progress)
                       : loc.status;
+                    const firstLocationId = world.regions
+                      .slice()
+                      .sort((a, b) => a.order - b.order)
+                      .flatMap((r) =>
+                        r.locations.slice().sort((a, b) => a.order - b.order),
+                      )[0]?.id;
+                    const lStatus =
+                      wStatus !== "locked" &&
+                      loc.id === firstLocationId &&
+                      rawLStatus === "locked"
+                        ? "available"
+                        : rawLStatus;
                     const lPct = hydrated
                       ? getLocationProgressPercent(loc, progress)
                       : 0;

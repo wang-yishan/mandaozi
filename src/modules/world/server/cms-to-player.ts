@@ -31,8 +31,11 @@ export function cmsAggregateToPlayerWorld(aggregate: CmsWorldAggregate): World {
     questsByLocation.set(q.locationId, arr);
   }
 
+  const sortedLocations = [...locations].sort((a, b) => a.order - b.order);
+  const firstLocationId = sortedLocations[0]?.id;
+
   const locationsByRegion = new Map<string, Location[]>();
-  for (const loc of [...locations].sort((a, b) => a.order - b.order)) {
+  for (const loc of sortedLocations) {
     const scenario = scenariosByLocation.get(loc.id) ?? {
       id: `sc-${loc.id}`,
       locationId: loc.id,
@@ -42,7 +45,11 @@ export function cmsAggregateToPlayerWorld(aggregate: CmsWorldAggregate): World {
       npcIds: [],
       questIds: [],
     };
-    const locQuests = (questsByLocation.get(loc.id) ?? []).sort((a, b) => a.order - b.order);
+    const locQuests = (questsByLocation.get(loc.id) ?? []).sort(
+      (a, b) => a.order - b.order,
+    );
+    const firstQuestId = locQuests[0]?.id;
+    const isFirstLocation = loc.id === firstLocationId;
     const playerLocation: Location = {
       id: loc.id,
       worldId: loc.worldId,
@@ -52,7 +59,7 @@ export function cmsAggregateToPlayerWorld(aggregate: CmsWorldAggregate): World {
       description: loc.description,
       sceneEmoji: loc.sceneEmoji,
       sceneGradient: loc.sceneGradient,
-      status: loc.order === 0 ? "available" : "locked",
+      status: isFirstLocation ? "available" : "locked",
       scenario,
       quests: locQuests.map((q) => ({
         id: q.id,
@@ -62,7 +69,7 @@ export function cmsAggregateToPlayerWorld(aggregate: CmsWorldAggregate): World {
         order: q.order,
         title: q.title,
         description: q.description,
-        status: q.order === 0 && loc.order === 0 ? "available" : "locked",
+        status: isFirstLocation && q.id === firstQuestId ? "available" : "locked",
         reward: q.reward,
         objectiveCount: q.objectives.length,
       })),

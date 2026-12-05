@@ -17,7 +17,8 @@ Mandaozi uses a local SQLite database as the canonical store for reference conte
 bun run db:generate   # generate SQL migration from Drizzle schema
 bun run db:migrate    # apply migrations
 bun run db:push       # push schema directly (dev only)
-bun run db:seed       # idempotent seed from source constants
+bun run db:seed       # idempotent seed from source constants (includes global world CMS content)
+bun run db:backfill   # run backfills (world CMS delegates to the same idempotent world seed)
 bun run db:studio     # drizzle-kit studio
 bun run db:reset      # delete local DB, migrate, seed
 ```
@@ -61,6 +62,20 @@ bun run db:reset      # delete local DB, migrate, seed
 - **Repositories:** `src/db/repositories/*.repo.ts` return domain-shaped data.
 - **Mappers:** `src/db/mappers/*.ts` isolate DB column naming from UI/domain types.
 - **Client sync:** `src/components/shared/user-state-sync.tsx` hydrates Zustand stores from DB on mount, performs idempotent localStorage-to-DB migration when DB is empty, and debounces saves back to DB. DB is canonical; Zustand/localStorage act as client cache.
+
+## World CMS (Global Content)
+
+See also: `docs/WORLD-ECOSYSTEM.md` (consumption logic, SOLID ports/adapters).
+
+World CMS content is **global/shared for all users**. It is stored in `cms_world_*` content tables (no `userId`): `cms_worlds`, `cms_world_regions`, `cms_world_locations`, `cms_world_scenarios`, `cms_world_npcs`, `cms_world_dialogues`, `cms_world_quests`, `cms_world_objectives`, `cms_world_activities`.
+
+Per-user world progress is separate and is **not** seeded: `cms_world_player_events` records per-user events (`userId`, event type, score/exp). World/location/quest status is derived per user from progress/events, not stored as global content.
+
+- **Source of truth:** `src/modules/world/mock/*` (aggregated by `src/modules/world/mock/worlds.ts`, `quests.ts`, `npcs.ts`, `activities.ts`).
+- **Seed:** `src/db/seed/worlds.seed.ts` (`seedWorlds(db)`) — deterministic-ID upsert. Re-running seed updates seeded content rows and preserves original `createdAt`; it **overwrites seeded content rows** (D2 source of truth).
+- **Commands:** `bun run db:seed` seeds world content (idempotent). `bun run db:backfill` delegates to the same `seedWorlds()` logic. `bun run db:reset` deletes the local DB, migrates, then seeds.
+- **Never seeded:** users, `cms_world_player_events`, or any per-user progress rows.
+- **Current seeded inventory (Worlds 1–5):** 5 worlds, 10 regions, 20 locations, 20 scenarios, 20 NPCs, 20 dialogues, 41 quests, 125 objectives, 125 activities (World 1 keeps existing IDs and includes extra preserved/fill-in content).
 
 ## Legacy
 

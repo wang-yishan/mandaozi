@@ -1,7 +1,6 @@
 import "server-only";
 
 import { redirect } from "next/navigation";
-import { getPlayerWorldProgress } from "@/db/repositories/world-progress.repo";
 import { getServerSession } from "@/features/auth/server/session";
 import type { WorldPrototypeProgress } from "../types/progress";
 import type { World } from "../types/world";
@@ -11,6 +10,7 @@ import {
   isWorldAccessible,
   normalizeWorldProgress,
 } from "../utils/world-progression";
+import { dbWorldProgressStore } from "./adapters/db-world-progress-store";
 import { getPlayerWorlds } from "./world-data";
 
 export interface WorldAccessContext {
@@ -25,7 +25,7 @@ export async function getWorldAccessContext(): Promise<WorldAccessContext | null
   if (!userId) return null;
   const [worlds, rawProgress] = await Promise.all([
     getPlayerWorlds(),
-    getPlayerWorldProgress(userId),
+    dbWorldProgressStore.getProgress(userId),
   ]);
   const progress = normalizeWorldProgress(rawProgress, worlds);
   return { userId, worlds, progress };

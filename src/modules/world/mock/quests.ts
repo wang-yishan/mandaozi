@@ -1,6 +1,7 @@
 import type { Quest } from "../types/quest";
+import { SEEDED_QUESTS, W1_EXTRA_QUESTS } from "./seeded";
 
-export const MOCK_QUESTS: Quest[] = [
+const BASE_QUESTS: Quest[] = [
   {
     id: "quest-greet-villager",
     worldId: "world-1",
@@ -83,17 +84,26 @@ export const MOCK_QUESTS: Quest[] = [
         questId: "quest-order-tea",
         text: "Learn tea-related words",
         required: true,
+        targetActivityId: "act-tea-vocab",
       },
       {
         id: "obj-tea-dialogue",
         questId: "quest-order-tea",
         text: "Complete a tea-order dialogue",
         required: true,
+        targetActivityId: "act-tea-dialogue",
+      },
+      {
+        id: "obj-tea-order",
+        questId: "quest-order-tea",
+        text: "Build a polite tea order",
+        required: true,
+        targetActivityId: "act-tea-order",
       },
     ],
     reward: { exp: 80, unlocks: [] },
     status: "locked",
-    activityIds: [],
+    activityIds: ["act-tea-vocab", "act-tea-dialogue", "act-tea-order"],
   },
   {
     id: "quest-tone-challenge",
@@ -116,14 +126,35 @@ export const MOCK_QUESTS: Quest[] = [
       {
         id: "obj-tone-1",
         questId: "quest-tone-challenge",
-        text: "Identify 3 tones correctly",
+        text: "Identify the correct tone",
         required: true,
+        targetActivityId: "act-tone-listen",
+      },
+      {
+        id: "obj-tone-2",
+        questId: "quest-tone-challenge",
+        text: "Match the tone to the right word",
+        required: true,
+        targetActivityId: "act-tone-match",
+      },
+      {
+        id: "obj-tone-3",
+        questId: "quest-tone-challenge",
+        text: "Pick the correct pinyin tone",
+        required: true,
+        targetActivityId: "act-tone-pick",
       },
     ],
     reward: { exp: 100, badge: "Sharp Ear" },
     status: "locked",
-    activityIds: [],
+    activityIds: ["act-tone-listen", "act-tone-match", "act-tone-pick"],
   },
+];
+
+export const MOCK_QUESTS: Quest[] = [
+  ...BASE_QUESTS,
+  ...W1_EXTRA_QUESTS,
+  ...SEEDED_QUESTS,
 ];
 
 export function getQuestById(id: string) {

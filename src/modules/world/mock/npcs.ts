@@ -1,6 +1,7 @@
 import type { Npc } from "../types/npc";
+import { SEEDED_NPCS, W1_EXTRA_NPCS } from "./seeded";
 
-export const MOCK_NPCS: Npc[] = [
+const BASE_NPCS: Npc[] = [
   {
     id: "npc-lao-chen",
     name: "Lao Chen",
@@ -107,6 +108,8 @@ export const MOCK_NPCS: Npc[] = [
     },
   },
 ];
+
+export const MOCK_NPCS: Npc[] = [...BASE_NPCS, ...W1_EXTRA_NPCS, ...SEEDED_NPCS];
 
 export function getNpcById(id: string) {
   return MOCK_NPCS.find((n) => n.id === id);

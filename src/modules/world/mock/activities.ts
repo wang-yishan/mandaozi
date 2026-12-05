@@ -1,6 +1,7 @@
 import type { QuestActivity } from "../types/activity";
+import { SEEDED_ACTIVITIES, W1_EXTRA_ACTIVITIES } from "./seeded";
 
-export const MOCK_ACTIVITIES: QuestActivity[] = [
+const BASE_ACTIVITIES: QuestActivity[] = [
   {
     id: "act-hanzi-nihao",
     questId: "quest-greet-villager",
@@ -127,6 +128,154 @@ export const MOCK_ACTIVITIES: QuestActivity[] = [
       ],
     },
   },
+  {
+    id: "act-tea-vocab",
+    questId: "quest-order-tea",
+    objectiveId: "obj-tea-vocab",
+    kind: "vocabulary_matching",
+    title: "Tea Words",
+    prompt: "Match each Mandarin word to its meaning.",
+    xp: 40,
+    feedbackCorrect: "Nice! You know the tea words.",
+    feedbackWrong: "Some pairs are off. Try again.",
+    payload: {
+      pairs: [
+        { id: "tea-p1", left: "茶", right: "Tea" },
+        { id: "tea-p2", left: "水", right: "Water" },
+        { id: "tea-p3", left: "请", right: "Please" },
+      ],
+    },
+  },
+  {
+    id: "act-tea-dialogue",
+    questId: "quest-order-tea",
+    objectiveId: "obj-tea-dialogue",
+    kind: "dialogue_practice",
+    title: "Order Tea",
+    prompt: "Choose the best way to order tea politely.",
+    xp: 40,
+    feedbackCorrect: "Polite and natural!",
+    feedbackWrong: "Try using 请 to ask politely.",
+    payload: {
+      npcName: "Lao Chen",
+      npcAvatar: "🍵",
+      npcLine: "What would you like to drink?",
+      npcLineHanzi: "你想喝什么？",
+      npcLinePinyin: "Nǐ xiǎng hē shénme?",
+      options: [
+        {
+          id: "tea-d1",
+          text: "Please give me tea.",
+          hanzi: "请给我茶。",
+          pinyin: "Qǐng gěi wǒ chá.",
+          isCorrect: true,
+          responseFeedback: "Perfect! Very polite.",
+        },
+        {
+          id: "tea-d2",
+          text: "Goodbye.",
+          hanzi: "再见。",
+          pinyin: "Zàijiàn.",
+          isCorrect: false,
+          responseFeedback: "That doesn't answer the question.",
+        },
+        {
+          id: "tea-d3",
+          text: "I am a student.",
+          hanzi: "我是学生。",
+          pinyin: "Wǒ shì xuésheng.",
+          isCorrect: false,
+          responseFeedback: "True maybe, but Lao Chen asked what you want to drink.",
+        },
+      ],
+    },
+  },
+  {
+    id: "act-tone-listen",
+    questId: "quest-tone-challenge",
+    objectiveId: "obj-tone-1",
+    kind: "listening_comprehension",
+    title: "Tone Listening",
+    prompt: "Listen and choose what you hear.",
+    xp: 100,
+    feedbackCorrect: "Great ear! You heard mā (妈).",
+    feedbackWrong: "Listen carefully to the tone: mā (妈) means mother.",
+    payload: {
+      audioText: "妈",
+      audioLabel: "Play audio: mā",
+      options: [
+        { id: "tone-l1", label: "妈 mā — mother (1st tone)" },
+        { id: "tone-l2", label: "马 mǎ — horse (3rd tone)" },
+        { id: "tone-l3", label: "骂 mà — scold (4th tone)" },
+        { id: "tone-l4", label: "麻 má — hemp (2nd tone)" },
+      ],
+      correctOptionId: "tone-l1",
+      transcript: "妈 (mā)",
+    },
+  },
+  {
+    id: "act-tea-order",
+    questId: "quest-order-tea",
+    objectiveId: "obj-tea-order",
+    kind: "sentence_arrangement",
+    title: "Polite Tea Order",
+    prompt: "Arrange the words to make a polite tea order.",
+    xp: 20,
+    feedbackCorrect: "Perfect order!",
+    feedbackWrong: "Start with 请 (please).",
+    payload: {
+      tokens: ["请", "给", "我", "茶"],
+      correctOrder: ["请", "给", "我", "茶"],
+      translation: "Please give me tea.",
+    },
+  },
+  {
+    id: "act-tone-match",
+    questId: "quest-tone-challenge",
+    objectiveId: "obj-tone-2",
+    kind: "vocabulary_matching",
+    title: "Match the Tone",
+    prompt: "Match each syllable to the word you hear.",
+    xp: 30,
+    feedbackCorrect: "You can hear the tones clearly!",
+    feedbackWrong: "Listen to the tone marks and try again.",
+    payload: {
+      pairs: [
+        { id: "tm1", left: "mā (1st)", right: "妈 mother" },
+        { id: "tm2", left: "mǎ (3rd)", right: "马 horse" },
+        { id: "tm3", left: "mà (4th)", right: "骂 scold" },
+      ],
+    },
+  },
+  {
+    id: "act-tone-pick",
+    questId: "quest-tone-challenge",
+    objectiveId: "obj-tone-3",
+    kind: "listening_comprehension",
+    title: "Pick the Tone",
+    prompt: "Listen and pick the correct pinyin.",
+    xp: 30,
+    feedbackCorrect: "Correct ? that was m? (3rd tone).",
+    feedbackWrong: "Not quite. Listen for the falling-rising 3rd tone.",
+    payload: {
+      audioText: "?",
+      audioLabel: "Play audio: m?",
+      options: [
+        { id: "tp1", label: "m? (1st tone)" },
+        { id: "tp2", label: "m? (2nd tone)" },
+        { id: "tp3", label: "m? (3rd tone)" },
+        { id: "tp4", label: "m? (4th tone)" },
+      ],
+      correctOptionId: "tp3",
+      transcript: "? (m?)",
+    },
+  },
+];
+
+export const MOCK_ACTIVITIES: QuestActivity[] = [
+  ...BASE_ACTIVITIES,
+  ...W1_EXTRA_ACTIVITIES,
+  ...SEEDED_ACTIVITIES,
 ];
 
 export function getActivitiesByQuestId(questId: string) {

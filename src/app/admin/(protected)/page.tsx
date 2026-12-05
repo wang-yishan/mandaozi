@@ -11,8 +11,10 @@ import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { db } from "@/db";
 import { intensiveRegistrations, users } from "@/db/schema";
+import { listClassesForAdmin } from "@/db/repositories/classes.repo";
 import { adminLogoutAction } from "@/features/auth/server/admin/actions";
 import { getCurrentAdmin } from "@/features/auth/server/admin/session";
+import { AssignIntensiveToClassShortcut } from "@/modules/classes/components/assign-intensive-to-class";
 
 type CountRow = { value: number | string | bigint | null };
 
@@ -30,6 +32,7 @@ async function getDashboardData() {
     intensiveCountRow,
     recentUsers,
     recentIntensive,
+    classOptions,
   ] = await Promise.all([
     db.select({ value: count() }).from(users).get() as Promise<
       CountRow | undefined
@@ -67,6 +70,18 @@ async function getDashboardData() {
       .orderBy(desc(intensiveRegistrations.createdAt))
       .limit(6)
       .all(),
+    listClassesForAdmin().then((items) =>
+      items
+        .filter((c) => c.status !== "archived")
+        .map((c) => ({
+          id: c.id,
+          name: c.name,
+          code: c.code,
+          status: c.status,
+          enrolledCount: c.enrolledCount,
+          maxStudentCapacity: c.maxStudentCapacity,
+        })),
+    ),
   ]);
 
   return {
@@ -75,6 +90,7 @@ async function getDashboardData() {
     totalIntensive: toNumber(intensiveCountRow?.value ?? 0),
     recentUsers,
     recentIntensive,
+    classOptions,
   };
 }
 
@@ -348,6 +364,11 @@ async function AdminDashboardContent() {
                   <div className="mt-2 text-xs text-[var(--muted)]">
                     {formatDate(r.createdAt)}
                   </div>
+                  <AssignIntensiveToClassShortcut
+                    intensiveRegistrationId={r.id}
+                    classes={data.classOptions}
+                    compact
+                  />
                 </div>
               ),
             )}

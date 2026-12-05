@@ -59,9 +59,21 @@ export function LocationDetailView({
     (s) => s.setDialogueResponse,
   );
 
-  const locStatus = hydrated
+  const rawLocStatus = hydrated
     ? resolveLocationStatus(location, progress)
     : location.status;
+  const firstLocationId = world.regions
+    .slice()
+    .sort((a, b) => a.order - b.order)
+    .flatMap((r) => r.locations.slice().sort((a, b) => a.order - b.order))[0]
+    ?.id;
+  const worldAccessible = hydrated
+    ? isWorldAccessible(world, progress, allWorlds ?? [world])
+    : world.status !== "locked";
+  const locStatus =
+    worldAccessible && location.id === firstLocationId && rawLocStatus === "locked"
+      ? "available"
+      : rawLocStatus;
   const locPercent = hydrated
     ? getLocationProgressPercent(location, progress)
     : 0;

@@ -435,6 +435,89 @@ function studentKey(ref: {
     : `intensive:${ref.intensiveRegistrationId}`;
 }
 
+export async function assignIntensiveRegistrationToClass(params: {
+  classId: string;
+  intensiveRegistrationId: string;
+  adminId: string;
+}): Promise<{ ok: true; alreadyAssigned?: boolean }> {
+  const cls = (await db
+    .select()
+    .from(classes)
+    .where(eq(classes.id, params.classId))
+    .get()) as ClassRow | undefined;
+  if (!cls) throw new Error("Class not found");
+  if (cls.status === "archived" || cls.archivedAt) {
+    throw new Error("Cannot assign student to an archived class");
+  }
+
+  const reg = await db
+    .select({
+      id: intensiveRegistrations.id,
+      userId: intensiveRegistrations.userId,
+      fullName: intensiveRegistrations.fullName,
+      phoneNumber: intensiveRegistrations.phoneNumber,
+    })
+    .from(intensiveRegistrations)
+    .where(eq(intensiveRegistrations.id, params.intensiveRegistrationId))
+    .get();
+  if (!reg) throw new Error("Intensive registration not found");
+
+  const existingByReg = await db
+    .select({ id: classStudents.id })
+    .from(classStudents)
+    .where(
+      and(
+        eq(classStudents.classId, params.classId),
+        eq(classStudents.intensiveRegistrationId, params.intensiveRegistrationId),
+      ),
+    )
+    .get();
+  if (existingByReg) return { ok: true, alreadyAssigned: true };
+
+  if (reg.userId) {
+    const existingByUser = await db
+      .select({ id: classStudents.id })
+      .from(classStudents)
+      .where(
+        and(
+          eq(classStudents.classId, params.classId),
+          eq(classStudents.userId, reg.userId),
+        ),
+      )
+      .get();
+    if (existingByUser) {
+      throw new Error(`Student already assigned in this class: ${reg.fullName}`);
+    }
+  }
+
+  const current = await db
+    .select({ id: classStudents.id })
+    .from(classStudents)
+    .where(eq(classStudents.classId, params.classId))
+    .all();
+  if (current.length >= cls.maxStudentCapacity) {
+    throw new Error(`Class is full (${cls.maxStudentCapacity} students)`);
+  }
+
+  await db
+    .insert(classStudents)
+    .values({
+      id: makeId("clsstu"),
+      classId: params.classId,
+      studentType: "intensive_registration",
+      userId: reg.userId ?? null,
+      intensiveRegistrationId: reg.id,
+      studentName: reg.fullName,
+      studentPhone: reg.phoneNumber ?? null,
+      studentEmail: null,
+      assignedByAdminId: params.adminId,
+      createdAt: new Date(),
+    })
+    .run();
+
+  return { ok: true };
+}
+
 async function replaceClassStudents(
   classId: string,
   students: Array<{

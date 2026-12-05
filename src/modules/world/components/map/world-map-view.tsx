@@ -43,6 +43,11 @@ export function WorldMapView({
     ? evaluateWorldUnlock(world, progress, allWorlds)
     : null;
   const regions = world.regions;
+  const firstLocationId = regions
+    .slice()
+    .sort((a, b) => a.order - b.order)
+    .flatMap((r) => r.locations.slice().sort((a, b) => a.order - b.order))[0]
+    ?.id;
 
   return (
     <section className="mx-auto max-w-[1100px] space-y-5">
@@ -177,10 +182,16 @@ export function WorldMapView({
                   const status = hydrated
                     ? resolveLocationStatus(loc, progress)
                     : loc.status;
+                  const effectiveStatus =
+                    worldStatus !== "locked" &&
+                    loc.id === firstLocationId &&
+                    status === "locked"
+                      ? "available"
+                      : status;
                   const pct = hydrated
                     ? getLocationProgressPercent(loc, progress)
                     : 0;
-                  const locked = status === "locked";
+                  const locked = effectiveStatus === "locked";
                   const content = (
                     <div
                       key={loc.id}
@@ -205,7 +216,7 @@ export function WorldMapView({
                           <h3 className="font-black text-[var(--ink)]">
                             {loc.name}
                           </h3>
-                          <WorldStatusBadge status={status} />
+                          <WorldStatusBadge status={effectiveStatus} />
                         </div>
                         <p className="mt-1 text-sm text-[var(--muted)]">
                           {loc.description}
@@ -221,7 +232,7 @@ export function WorldMapView({
                         </div>
                         {!locked && (
                           <div className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-[var(--primary)]">
-                            {status === "completed"
+                            {effectiveStatus === "completed"
                               ? "Review location"
                               : "Enter location"}{" "}
                             <ArrowRight size={15} />

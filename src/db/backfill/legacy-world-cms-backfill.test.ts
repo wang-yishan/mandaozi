@@ -26,18 +26,19 @@ afterEach(() => {
 });
 
 describe("legacy world CMS backfill", () => {
-  it("backfills mock world content into CMS tables idempotently", async () => {
+  it("backfills mock world content into CMS tables idempotently (upsert)", async () => {
     const t = createTestDb();
     dirs.push(t.dir);
     const { db } = t;
 
     const first = await backfillLegacyWorldCms(db as any);
-    expect(first.worlds).toBeGreaterThan(0);
-    expect(first.regions).toBeGreaterThan(0);
-    expect(first.locations).toBeGreaterThan(0);
-    expect(first.scenarios).toBeGreaterThan(0);
-    expect(first.quests).toBeGreaterThan(0);
-    expect(first.activities).toBeGreaterThan(0);
+    expect(first.worlds).toBe(5);
+    expect(first.regions).toBe(10);
+    expect(first.locations).toBe(20);
+    expect(first.scenarios).toBe(20);
+    expect(first.quests).toBe(41);
+    expect(first.objectives).toBe(125);
+    expect(first.activities).toBe(125);
 
     const worlds = db.select().from(schema.cmsWorlds).all();
     expect(worlds.length).toBe(first.worlds);
@@ -50,12 +51,14 @@ describe("legacy world CMS backfill", () => {
     expect(activities.length).toBe(first.activities);
 
     const second = await backfillLegacyWorldCms(db as any);
-    expect(second.worlds).toBe(0);
-    expect(second.quests).toBe(0);
-    expect(second.activities).toBe(0);
+    expect(second).toEqual(first);
 
     const worldsAfter = db.select().from(schema.cmsWorlds).all();
     expect(worldsAfter.length).toBe(worlds.length);
+    const questsAfter = db.select().from(schema.cmsWorldQuests).all();
+    expect(questsAfter.length).toBe(quests.length);
+    const activitiesAfter = db.select().from(schema.cmsWorldActivities).all();
+    expect(activitiesAfter.length).toBe(activities.length);
 
     t.sqlite.close();
   });

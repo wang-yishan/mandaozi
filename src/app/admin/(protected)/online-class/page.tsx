@@ -9,8 +9,10 @@ import {
 import Link from "next/link";
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/shared/page-skeleton";
+import { listClassesForAdmin } from "@/db/repositories/classes.repo";
 import { listIntensiveRegistrationsForAdmin } from "@/db/repositories/intensive.repo";
 import { CATALOG } from "@/modules/catalog/constants/catalog";
+import { AssignIntensiveToClassShortcut } from "@/modules/classes/components/assign-intensive-to-class";
 
 function formatDate(value: Date | number | string | null | undefined) {
   if (!value) return "—";
@@ -64,7 +66,20 @@ export default function AdminOnlineClassPage() {
 }
 
 async function PageContent() {
-  const registrations = await listIntensiveRegistrationsForAdmin();
+  const [registrations, classes] = await Promise.all([
+    listIntensiveRegistrationsForAdmin(),
+    listClassesForAdmin(),
+  ]);
+  const classOptions = classes
+    .filter((c) => c.status !== "archived")
+    .map((c) => ({
+      id: c.id,
+      name: c.name,
+      code: c.code,
+      status: c.status,
+      enrolledCount: c.enrolledCount,
+      maxStudentCapacity: c.maxStudentCapacity,
+    }));
   const intensiveCatalog = CATALOG.filter((item) => item.group === "intensive");
 
   const totalRegistrations = registrations.length;
@@ -165,7 +180,7 @@ async function PageContent() {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[920px] text-left text-sm">
+            <table className="w-full min-w-[1120px] text-left text-sm">
               <thead>
                 <tr className="border-b border-[var(--line)] text-[var(--muted)]">
                   <th className="py-3 pr-3 font-semibold">Pendaftar</th>
@@ -174,7 +189,8 @@ async function PageContent() {
                   <th className="py-3 pr-3 font-semibold">Batch</th>
                   <th className="py-3 pr-3 font-semibold">Referral</th>
                   <th className="py-3 pr-3 font-semibold">Akun</th>
-                  <th className="py-3 font-semibold">Dibuat</th>
+                  <th className="py-3 pr-3 font-semibold">Dibuat</th>
+                  <th className="py-3 font-semibold">Assign Kelas</th>
                 </tr>
               </thead>
               <tbody>
@@ -234,15 +250,21 @@ async function PageContent() {
                         <div className="mt-1 break-all">{r.userId}</div>
                       ) : null}
                     </td>
-                    <td className="py-3 text-[var(--muted)]">
+                    <td className="py-3 pr-3 text-[var(--muted)]">
                       {formatDate(r.createdAt)}
+                    </td>
+                    <td className="py-3 min-w-[220px]">
+                      <AssignIntensiveToClassShortcut
+                        intensiveRegistrationId={r.id}
+                        classes={classOptions}
+                      />
                     </td>
                   </tr>
                 ))}
                 {registrations.length === 0 ? (
                   <tr>
                     <td
-                      colSpan={7}
+                      colSpan={8}
                       className="py-8 text-center text-[var(--muted)]"
                     >
                       Belum ada pendaftaran intensive.

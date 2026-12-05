@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import {
   archiveClassForAdmin,
+  assignIntensiveRegistrationToClass,
   createClassForAdmin,
   getClassDetailForAdmin,
   getClassPreviewDetail,
@@ -75,4 +76,26 @@ export async function listAssignableClassOptionsAction() {
     listAssignableStudents(),
   ]);
   return { admins, students };
+}
+
+export async function assignIntensiveToClassAction(input: {
+  intensiveRegistrationId: string;
+  classId: string;
+}) {
+  const admin = await requireAdmin();
+  const intensiveRegistrationId = String(input?.intensiveRegistrationId ?? "").trim();
+  const classId = String(input?.classId ?? "").trim();
+  if (!intensiveRegistrationId || !classId) {
+    throw new Error("Registration and class are required");
+  }
+
+  const result = await assignIntensiveRegistrationToClass({
+    intensiveRegistrationId,
+    classId,
+    adminId: admin.id,
+  });
+
+  revalidateClasses();
+  revalidatePath("/admin");
+  return result;
 }

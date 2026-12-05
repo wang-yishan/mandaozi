@@ -5,7 +5,7 @@ Mandaozi is a web-first Next.js (App Router) application with a modular structur
 
 ## Modules (`src/modules`)
 - **roadmaps** — roadmap/perjalanan dao: interactive node graph, progress, silabus per roadmap, path selection. Key files: `components/roadmaps-page.tsx`, `types/roadmap.ts`, `utils/roadmap-progress.ts`, `hooks/use-roadmap-progress.ts`.
-- **world** — world/category/lesson experience. Child world (`/world/[categoryId]`) shows `PathSelectedSidebar` for the selected roadmap path.
+- **world** — world/category/lesson experience (global CMS content + per-user progress). Consumption logic follows SOLID ports/adapters/use-cases; see `docs/WORLD-ECOSYSTEM.md`. Child world (`/world/[categoryId]`) shows `PathSelectedSidebar` for the selected roadmap path.
 - **practice**, **dictionary**, **profile**, **home**, **shell**, etc.
 
 ## State

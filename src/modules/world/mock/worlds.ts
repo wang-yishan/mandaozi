@@ -1,4 +1,10 @@
 import type { World } from "../types/world";
+import {
+  SEEDED_WORLD_CONTENT,
+  W1_FAMILY_HOUSE_QUEST_SUMMARIES,
+  W1_MORNING_COURTYARD_LOCATION,
+  W1_VILLAGE_SQUARE_QUEST_SUMMARIES,
+} from "./seeded";
 
 export const MOCK_WORLDS: World[] = [
   {
@@ -14,7 +20,7 @@ export const MOCK_WORLDS: World[] = [
     coverAccent: "#4f46e5",
     icon: "🏘️",
     status: "in_progress",
-    totalExp: 300,
+    totalExp: 780,
     unlockRequirements: [],
     completionRequirements: [
       {
@@ -116,9 +122,9 @@ export const MOCK_WORLDS: World[] = [
                 "The village square is full of life. Mei Lin waits to show you around.",
               goal: "Introduce yourself to villagers.",
               npcIds: ["npc-mei-lin"],
-              questIds: [],
+              questIds: ["quest-meet-the-guide", "quest-count-to-three"],
             },
-            quests: [],
+            quests: W1_VILLAGE_SQUARE_QUEST_SUMMARIES,
           },
         ],
       },
@@ -147,11 +153,12 @@ export const MOCK_WORLDS: World[] = [
               narrative:
                 "A family welcomes you inside. Learn how to talk about people around you.",
               goal: "Learn family words.",
-              npcIds: [],
-              questIds: [],
+              npcIds: ["npc-grandma-lin"],
+              questIds: ["quest-meet-the-family", "quest-family-names"],
             },
-            quests: [],
+            quests: W1_FAMILY_HOUSE_QUEST_SUMMARIES,
           },
+          W1_MORNING_COURTYARD_LOCATION,
         ],
       },
     ],
@@ -169,7 +176,7 @@ export const MOCK_WORLDS: World[] = [
     coverAccent: "#d97706",
     icon: "🏪",
     status: "locked",
-    totalExp: 450,
+    totalExp: 720,
     unlockRequirements: [
       { id: "w2-unlock-w1", type: "complete_world", worldId: "world-1" },
     ],
@@ -180,7 +187,7 @@ export const MOCK_WORLDS: World[] = [
         worldId: "world-2",
       },
     ],
-    regions: [],
+    regions: SEEDED_WORLD_CONTENT[0].regions,
   },
   {
     id: "world-3",
@@ -195,7 +202,7 @@ export const MOCK_WORLDS: World[] = [
     coverAccent: "#0284c7",
     icon: "🏛️",
     status: "locked",
-    totalExp: 600,
+    totalExp: 780,
     unlockRequirements: [
       { id: "w3-unlock-w2", type: "complete_world", worldId: "world-2" },
     ],
@@ -206,7 +213,7 @@ export const MOCK_WORLDS: World[] = [
         worldId: "world-3",
       },
     ],
-    regions: [],
+    regions: SEEDED_WORLD_CONTENT[1].regions,
   },
   {
     id: "world-4",
@@ -221,7 +228,7 @@ export const MOCK_WORLDS: World[] = [
     coverAccent: "#059669",
     icon: "🌆",
     status: "locked",
-    totalExp: 750,
+    totalExp: 850,
     unlockRequirements: [
       { id: "w4-unlock-w3", type: "complete_world", worldId: "world-3" },
     ],
@@ -232,7 +239,7 @@ export const MOCK_WORLDS: World[] = [
         worldId: "world-4",
       },
     ],
-    regions: [],
+    regions: SEEDED_WORLD_CONTENT[2].regions,
   },
   {
     id: "world-5",
@@ -247,7 +254,7 @@ export const MOCK_WORLDS: World[] = [
     coverAccent: "#7c3aed",
     icon: "🌅",
     status: "locked",
-    totalExp: 900,
+    totalExp: 940,
     unlockRequirements: [
       { id: "w5-unlock-w4", type: "complete_world", worldId: "world-4" },
     ],
@@ -258,7 +265,7 @@ export const MOCK_WORLDS: World[] = [
         worldId: "world-5",
       },
     ],
-    regions: [],
+    regions: SEEDED_WORLD_CONTENT[3].regions,
   },
 ];
 

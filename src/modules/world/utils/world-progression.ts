@@ -1,4 +1,3 @@
-import { getWorldById, MOCK_WORLDS } from "../mock/worlds";
 import type { WorldPrototypeProgress } from "../types/progress";
 import type { World, WorldRequirement, WorldStatus } from "../types/world";
 import { resolveQuestStatus } from "./progress";
@@ -12,7 +11,7 @@ export interface RequirementResult {
 }
 
 function getWorld(worldId: string, worlds: World[]): World | undefined {
-  return worlds.find((w) => w.id === worldId) ?? getWorldById(worldId);
+  return worlds.find((w) => w.id === worldId);
 }
 
 function getAllQuests(world: World) {
@@ -26,7 +25,7 @@ function getMainQuests(world: World) {
 export function isWorldCompletedByRequirements(
   world: World,
   progress: WorldPrototypeProgress,
-  worlds: World[] = MOCK_WORLDS,
+  worlds: World[],
 ): boolean {
   if (world.completionRequirements.length === 0) return false;
   return world.completionRequirements.every(
@@ -37,7 +36,7 @@ export function isWorldCompletedByRequirements(
 export function evaluateRequirement(
   req: WorldRequirement,
   progress: WorldPrototypeProgress,
-  worlds: World[] = MOCK_WORLDS,
+  worlds: World[],
 ): RequirementResult {
   const world = getWorld(req.worldId, worlds);
   if (!world) {
@@ -113,7 +112,7 @@ export function evaluateRequirement(
 export function evaluateWorldUnlock(
   world: World,
   progress: WorldPrototypeProgress,
-  worlds: World[] = MOCK_WORLDS,
+  worlds: World[],
 ) {
   const requirements = world.unlockRequirements.map((req) =>
     evaluateRequirement(req, progress, worlds),
@@ -127,7 +126,7 @@ export function evaluateWorldUnlock(
 export function evaluateWorldCompletion(
   world: World,
   progress: WorldPrototypeProgress,
-  worlds: World[] = MOCK_WORLDS,
+  worlds: World[],
 ) {
   const requirements = world.completionRequirements.map((req) =>
     evaluateRequirement(req, progress, worlds),
@@ -147,7 +146,7 @@ export function evaluateWorldCompletion(
 export function deriveWorldStatus(
   world: World,
   progress: WorldPrototypeProgress,
-  worlds: World[] = MOCK_WORLDS,
+  worlds: World[],
 ): WorldStatus {
   const unlock = evaluateWorldUnlock(world, progress, worlds);
   if (!unlock.unlocked) return "locked";
@@ -163,7 +162,7 @@ export function deriveWorldStatus(
   return fallback;
 }
 
-export function getNextWorld(world: World, worlds: World[] = MOCK_WORLDS) {
+export function getNextWorld(world: World, worlds: World[]) {
   return (
     worlds
       .slice()
@@ -190,7 +189,7 @@ export function applyWorldProgression(
   actions: {
     setWorldStatus: (id: string, status: WorldStatus) => void;
   },
-  worlds: World[] = MOCK_WORLDS,
+  worlds: World[],
 ) {
   const ordered = worlds.slice().sort((a, b) => a.order - b.order);
   const startIdx = ordered.findIndex((w) => w.id === worldId);
@@ -237,7 +236,7 @@ export function applyWorldProgression(
 export function isWorldAccessible(
   world: World,
   progress: WorldPrototypeProgress,
-  worlds: World[] = MOCK_WORLDS,
+  worlds: World[],
 ): boolean {
   return evaluateWorldUnlock(world, progress, worlds).unlocked;
 }
@@ -245,7 +244,7 @@ export function isWorldAccessible(
 export function getWorldLockState(
   world: World,
   progress: WorldPrototypeProgress,
-  worlds: World[] = MOCK_WORLDS,
+  worlds: World[],
 ) {
   const unlock = evaluateWorldUnlock(world, progress, worlds);
   const status = deriveWorldStatus(world, progress, worlds);
@@ -263,7 +262,7 @@ export function getWorldLockState(
  */
 export function normalizeWorldProgress(
   progress: WorldPrototypeProgress,
-  worlds: World[] = MOCK_WORLDS,
+  worlds: World[],
 ): WorldPrototypeProgress {
   const worldStatuses: Record<string, WorldStatus> = { ...progress.worlds };
   const locationStatuses: Record<string, WorldStatus> = {
@@ -307,5 +306,50 @@ export function normalizeWorldProgress(
     normalized.worlds[world.id] = status;
   }
 
-  return normalized;
+  // Sequential unlock derivation for unlocked worlds only.
+  const questStatuses: Record<string, WorldStatus> = { ...progress.quests };
+  for (const world of ordered) {
+    const worldStatus = normalized.worlds[world.id] ?? world.status;
+    if (worldStatus === "locked") continue;
+
+    const flatLocations = world.regions
+      .slice()
+      .sort((a, b) => a.order - b.order)
+      .flatMap((r) => r.locations.slice().sort((a, b) => a.order - b.order));
+
+    for (let i = 0; i < flatLocations.length; i += 1) {
+      const loc = flatLocations[i];
+      const prevLoc = flatLocations[i - 1];
+      const locStatus = normalized.locations[loc.id] ?? loc.status;
+
+      if (i === 0) {
+        if (locStatus === "locked") normalized.locations[loc.id] = "available";
+      } else {
+        const prevStatus = normalized.locations[prevLoc.id] ?? prevLoc.status;
+        if (locStatus === "locked" && prevStatus === "completed") {
+          normalized.locations[loc.id] = "available";
+        }
+      }
+
+      const effectiveLocStatus = normalized.locations[loc.id] ?? loc.status;
+      const quests = loc.quests.slice().sort((a, b) => a.order - b.order);
+      for (let qi = 0; qi < quests.length; qi += 1) {
+        const quest = quests[qi];
+        const qStatus = questStatuses[quest.id] ?? quest.status;
+        if (qStatus !== "locked") continue;
+        if (effectiveLocStatus === "locked") continue;
+        if (qi === 0) {
+          questStatuses[quest.id] = "available";
+          continue;
+        }
+        const prevQuest = quests[qi - 1];
+        const prevQuestStatus = questStatuses[prevQuest.id] ?? prevQuest.status;
+        if (prevQuestStatus === "completed") {
+          questStatuses[quest.id] = "available";
+        }
+      }
+    }
+  }
+
+  return { ...normalized, quests: questStatuses };
 }
