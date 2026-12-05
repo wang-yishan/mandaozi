@@ -4,14 +4,14 @@ import { List, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { CatalogSections } from "@/modules/catalog";
-import { useMadaraStore } from "@/store/madara-store";
+import { useLearnerStore } from "@/store/learner-store";
 
 export default function FeaturesPage() {
   const router = useRouter();
   const [query, setQuery] = useState("");
-  const layout = useMadaraStore((s) => s.moreMenuLayout);
-  const setLayout = useMadaraStore((s) => s.setMoreMenuLayout);
-  const intensiveEnrolled = useMadaraStore((s) => s.intensiveEnrolled);
+  const layout = useLearnerStore((s) => s.moreMenuLayout);
+  const setLayout = useLearnerStore((s) => s.setMoreMenuLayout);
+  const intensiveEnrolled = useLearnerStore((s) => s.intensiveEnrolled);
 
   return (
     <section className="max-w-[980px] mx-auto space-y-4">

@@ -1,4 +1,4 @@
-import type { VocabWord } from "@/types/madara";
+import type { VocabWord } from "@/types/app";
 
 export const VOCAB: VocabWord[] = [
   {

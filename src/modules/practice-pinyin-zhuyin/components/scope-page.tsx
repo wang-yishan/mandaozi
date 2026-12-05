@@ -26,7 +26,7 @@ export function ScopePage({
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
           <Link
-            href="/practice/pinyin-zhuyin"
+            href="/dashboard/practice/pinyin-zhuyin"
             className="inline-flex items-center gap-1 text-sm font-bold text-[var(--muted)] hover:text-[var(--ink)]"
           >
             <ArrowLeft size={16} /> Pinyin & Zhuyin
@@ -71,13 +71,13 @@ export function ScopePage({
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <Link
-                    href={`/practice/pinyin-zhuyin/${scope}/${lesson.id}`}
+                    href={`/dashboard/practice/pinyin-zhuyin/${scope}/${lesson.id}`}
                     className="inline-flex items-center gap-2 min-h-[42px] px-4 rounded-full bg-[var(--primary)] text-white font-bold text-sm"
                   >
                     {done ? "Review" : "Learn"} <ArrowRight size={16} />
                   </Link>
                   <Link
-                    href={`/practice/pinyin-zhuyin/${scope}/${lesson.id}/quiz`}
+                    href={`/dashboard/practice/pinyin-zhuyin/${scope}/${lesson.id}/quiz`}
                     className="inline-flex items-center gap-2 min-h-[42px] px-4 rounded-full border border-[var(--line)] bg-[var(--surface)] font-bold text-sm"
                   >
                     Quiz

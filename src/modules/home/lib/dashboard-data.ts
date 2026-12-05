@@ -26,7 +26,7 @@ const MISSION_TEMPLATE: Array<Omit<DailyMission, "completed">> = [
     title: "Complete One Lesson",
     xpReward: 20,
     estimatedMinutes: 10,
-    href: "/world/greetings/lesson",
+    href: "/dashboard/world/greetings/lesson",
     reasonTag: "stage",
   },
   {
@@ -35,7 +35,7 @@ const MISSION_TEMPLATE: Array<Omit<DailyMission, "completed">> = [
     title: "Practice Pronunciation",
     xpReward: 15,
     estimatedMinutes: 8,
-    href: "/practice/tone",
+    href: "/dashboard/practice/tone",
     reasonTag: "weak_skill",
   },
   {
@@ -44,7 +44,7 @@ const MISSION_TEMPLATE: Array<Omit<DailyMission, "completed">> = [
     title: "Review 10 Hanzi",
     xpReward: 15,
     estimatedMinutes: 6,
-    href: "/practice/flashcards",
+    href: "/dashboard/practice/flashcards",
     reasonTag: "review_due",
   },
   {
@@ -53,7 +53,7 @@ const MISSION_TEMPLATE: Array<Omit<DailyMission, "completed">> = [
     title: "Complete Vocabulary Quiz",
     xpReward: 20,
     estimatedMinutes: 7,
-    href: "/practice/vocab-review",
+    href: "/dashboard/practice/vocab-review",
     reasonTag: "history",
   },
 ];
@@ -83,7 +83,7 @@ function buildRecommendation(
     objective:
       "Learn the four Mandarin tones and understand how pitch changes meaning.",
     estimatedMinutes: 10,
-    href: "/world/greetings/lesson",
+    href: "/dashboard/world/greetings/lesson",
   };
 
   const byState: Record<
@@ -142,28 +142,28 @@ function buildRoadmapNodes(source: HomeDashboardSource): RoadmapPreviewNode[] {
       title: "Pinyin Foundation",
       status: completedFoundation ? "completed" : "current",
       progressPercent: completedFoundation ? 100 : 35,
-      href: "/roadmaps",
+      href: "/dashboard/roadmaps",
     },
     {
       id: "pronunciation-tones",
       title: "Pronunciation & Tones",
       status: completedFoundation ? "current" : "available",
       progressPercent: completedFoundation ? 60 : 0,
-      href: "/roadmaps",
+      href: "/dashboard/roadmaps",
     },
     {
       id: "hsk1-vocabulary",
       title: "HSK 1 Vocabulary",
       status: completedFoundation ? "available" : "locked",
       prerequisiteLabel: "Complete Pronunciation & Tones to unlock this stage.",
-      href: "/roadmaps",
+      href: "/dashboard/roadmaps",
     },
     {
       id: "basic-grammar",
       title: "Basic Grammar",
       status: "locked",
       prerequisiteLabel: "Complete HSK 1 Vocabulary to unlock this stage.",
-      href: "/roadmaps",
+      href: "/dashboard/roadmaps",
     },
   ];
 }
@@ -210,7 +210,7 @@ function buildMastery(source: HomeDashboardSource): SkillMastery[] {
       trend: "up",
       recommended: true,
       note: "Tone accuracy needs focused practice before the next stage.",
-      href: "/practice/pinyin-zhuyin",
+      href: "/dashboard/practice/pinyin-zhuyin",
     },
     {
       id: "listening",
@@ -267,7 +267,7 @@ export function getHomeDashboardData(
       title: "Learning Roadmap",
       summary: "A compact view of your current Mandarin journey.",
       nodes: buildRoadmapNodes(source),
-      fullRoadmapHref: "/roadmaps",
+      fullRoadmapHref: "/dashboard/roadmaps",
     },
     missions: {
       completed,
@@ -280,14 +280,14 @@ export function getHomeDashboardData(
         id: "hanzi-library",
         title: "Hanzi Library",
         description: "Explore characters, radicals, and meanings.",
-        href: "/dictionary/all",
+        href: "/dashboard/dictionary/all",
         icon: "hanzi",
       },
       {
         id: "pronunciation-lab",
         title: "Pronunciation Lab",
         description: "Train tones, initials, and finals with feedback.",
-        href: "/practice/tone",
+        href: "/dashboard/practice/tone",
         icon: "pronunciation",
       },
       {
@@ -308,7 +308,7 @@ export function getHomeDashboardData(
         id: "vocabulary-explorer",
         title: "Vocabulary Explorer",
         description: "Discover useful words by topic and HSK level.",
-        href: "/dictionary/hsk1",
+        href: "/dashboard/dictionary/hsk1",
         icon: "vocabulary",
       },
       {
@@ -324,21 +324,21 @@ export function getHomeDashboardData(
         id: "review-due",
         title: "Review due",
         detail: "10 Hanzi are ready for spaced review.",
-        href: "/practice/flashcards",
+        href: "/dashboard/practice/flashcards",
         kind: "review",
       },
       {
         id: "tone-check",
         title: "Skill check",
         detail: "A short pronunciation assessment can update your mastery.",
-        href: "/practice/tone",
+        href: "/dashboard/practice/tone",
         kind: "assessment",
       },
       {
         id: "streak",
         title: "Keep your streak",
         detail: `You're on a ${source.streakDays}-day streak. Complete one mission today.`,
-        href: "/home/missions",
+        href: "/dashboard/missions",
         kind: "streak",
       },
     ],

@@ -1,6 +1,6 @@
 "use client";
 
-import { type ToastVariant, useMadaraStore } from "@/store/madara-store";
+import { type ToastVariant, useLearnerStore } from "@/store/learner-store";
 
 const variantClass: Record<ToastVariant, string> = {
   default: "border-[var(--line,#e3e8f2)]",
@@ -10,7 +10,7 @@ const variantClass: Record<ToastVariant, string> = {
 };
 
 export function Toast() {
-  const toast = useMadaraStore((s) => s.toast);
+  const toast = useLearnerStore((s) => s.toast);
   if (!toast) return null;
   return (
     <output
@@ -29,7 +29,7 @@ type ToastPromiseMessages<T> = {
 };
 
 function show(message: string, variant: ToastVariant = "default") {
-  useMadaraStore.getState().showToast(message, variant);
+  useLearnerStore.getState().showToast(message, variant);
 }
 
 export const toast = {
@@ -37,19 +37,19 @@ export const toast = {
   success: (message: string) => show(message, "success"),
   error: (message: string) => show(message, "error"),
   loading: (message: string) => show(message, "loading"),
-  dismiss: () => useMadaraStore.getState().clearToast(),
+  dismiss: () => useLearnerStore.getState().clearToast(),
   promise: <T,>(
     promise: Promise<T>,
     messages: ToastPromiseMessages<T>,
   ): Promise<T> => {
-    useMadaraStore.getState().showToast(messages.loading, "loading");
+    useLearnerStore.getState().showToast(messages.loading, "loading");
     return promise.then(
       (data) => {
         const message =
           typeof messages.success === "function"
             ? messages.success(data)
             : messages.success;
-        useMadaraStore.getState().showToast(message, "success");
+        useLearnerStore.getState().showToast(message, "success");
         return data;
       },
       (err) => {
@@ -57,7 +57,7 @@ export const toast = {
           typeof messages.error === "function"
             ? messages.error(err)
             : messages.error;
-        useMadaraStore.getState().showToast(message, "error");
+        useLearnerStore.getState().showToast(message, "error");
         throw err;
       },
     );

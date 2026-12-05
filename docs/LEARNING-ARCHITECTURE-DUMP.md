@@ -3,7 +3,7 @@
 **Scope:** Inspection/documentation only. No code, DB, or existing implementation modified.  
 **Date:** 2026-11-27  
 **Evidence base (inspected):**  
-`src/db/schema/content.ts`, `src/db/schema/users.ts`, `src/db/schema/phonics.ts`, `src/db/repositories/{roadmaps,world,user-state}.repo.ts`, `src/db/migrations/0000-0003*.sql`, `src/modules/roadmaps/{types,utils,components,constants}/*`, `src/modules/world/{components,constants}/*`, `src/store/madara-store.ts`, `src/components/shared/user-state-sync.tsx`, `src/app/(app)/{roadmaps,world/**}/page.tsx`, `src/app/api/auth/[...all]/route.ts`, `src/modules/catalog/constants/catalog.ts`, `src/modules/enrollment/components/intensive-gate.tsx`, `docs/ROADMAP-SILABUS.md`, `docs/LEARNING-HIERARCHY.md`.
+`src/db/schema/content.ts`, `src/db/schema/users.ts`, `src/db/schema/phonics.ts`, `src/db/repositories/{roadmaps,world,user-state}.repo.ts`, `src/db/migrations/0000-0003*.sql`, `src/modules/roadmaps/{types,utils,components,constants}/*`, `src/modules/world/{components,constants}/*`, `src/store/learner-store.ts`, `src/components/shared/user-state-sync.tsx`, `src/app/(app)/{roadmaps,world/**}/page.tsx`, `src/app/api/auth/[...all]/route.ts`, `src/modules/catalog/constants/catalog.ts`, `src/modules/enrollment/components/intensive-gate.tsx`, `docs/ROADMAP-SILABUS.md`, `docs/LEARNING-HIERARCHY.md`.
 
 **Legend:** **[EXISTING]** observed in code/DB. **[PARTIAL]** exists but incomplete/inconsistent. **[MISSING]** not found. **[RECOMMENDED]** proposed improvement, not implemented.
 
@@ -33,7 +33,7 @@ Mandaozi currently has **multiple parallel learning structures**, not one unifie
 | **Roadmap** | **[EXISTING]** Visual path with nodes/edges/prerequisites/milestones/categories/positions. ReactFlow canvas. | `roadmap.ts`, `roadmap-canvas.tsx`, `roadmap-progress.ts`, DB roadmap tables |
 | **Section** | **[PARTIAL]** Two forms: `RoadmapSilabusSection {id,title,items[]}` inside syllabus JSON; `world_categories` + `world_category_lessons` as category-section-like grouping. No generic `sections` table. | `roadmap.ts`, `content.ts` |
 | **Section Items** | **[PARTIAL]** Silabus items are plain strings. World has `world_category_lessons` rows. Roadmap nodes have `lessonInfo` (label/kind/href). No unified section-item entity. | `roadmap.ts`, `content.ts`, `world-page.tsx` |
-| **Student Learning Progress** | **[EXISTING/PARTIAL]** Tracked via `user_roadmap_node_progress`, `user_lesson_completions`, `user_progress`, phonics progress tables; Zustand persisted + `/api/user-state` sync (madara/phonics). No unified per-active-path progress model; `roadmapChoiceById` local-only (Fase 1). | `users.ts`, `user-state.repo.ts`, `user-state-sync.tsx`, `madara-store.ts` |
+| **Student Learning Progress** | **[EXISTING/PARTIAL]** Tracked via `user_roadmap_node_progress`, `user_lesson_completions`, `user_progress`, phonics progress tables; Zustand persisted + `/api/user-state` sync (learner/phonics). No unified per-active-path progress model; `roadmapChoiceById` local-only (Fase 1). | `users.ts`, `user-state.repo.ts`, `user-state-sync.tsx`, `learner-store.ts` |
 
 ### 1.3 Business logic alignment (important)
 
@@ -248,7 +248,7 @@ Dao (view, not content source)
 ```mermaid
 flowchart TD
     A[User opens app] --> B{Authenticated / state hydrated?}
-    B -->|Yes| C[UserStateSync hydrates madara + phonics state]
+    B -->|Yes| C[UserStateSync hydrates learner + phonics state]
     B -->|No/Guest| D[Local Zustand persisted state]
 
     C --> E[Explore freely: /world, /roadmaps, /practice, /dictionary]
@@ -275,7 +275,7 @@ flowchart TD
     R -->|Buka/Tandai| S[setRoadmapInProgress; navigate to lesson href if present]
     R -->|Complete lesson flow| T[completeRoadmapNode / world completion flow]
     T --> U[Update roadmapProgressById.completedNodeIds\nDerived completion recalculated]
-    U --> V[UserStateSync saves madara state to DB]
+    U --> V[UserStateSync saves learner state to DB]
 
     G --> W[Select Varian Node choice on roadmap node/detail]
     W --> X[setRoadmapNodeChoice -> roadmapChoiceById (local persisted, Fase 1)]
@@ -294,12 +294,12 @@ flowchart TD
 
 | Aspect | Status | Evidence |
 |---|---|---|
-| Active path field | **[EXISTING]** `selectedPathRoadmapId: string \| null` | `madara-store.ts`, `user_profiles.selected_path_roadmap_id`, migration 0003 |
+| Active path field | **[EXISTING]** `selectedPathRoadmapId: string \| null` | `learner-store.ts`, `user_profiles.selected_path_roadmap_id`, migration 0003 |
 | Selection UI | **[EXISTING]** `RoadmapPathSelectButton` (“Jalani roadmap ini / Ganti path / Path aktif”) | `roadmap-path-select-button.tsx`, used in `roadmaps-page.tsx` |
 | No approval/enrollment | **[EXISTING]** Direct client state set; no API approval workflow | store action `setSelectedPathRoadmapId` |
 | Switch path | **[EXISTING]** User can pick different roadmap; single active ID replaced | same setter; Dao/PathSelected read current ID |
 | Explore without activation | **[EXISTING]** `/roadmaps` can be viewed; Dao handles no-path empty state | `DaoPage` |
-| Persistence | **[EXISTING]** Zustand persist + DB sync through `user-state.repo`/sync | `madara-store.ts` partialize, `user-state-sync.tsx`, `user-state.repo.ts` |
+| Persistence | **[EXISTING]** Zustand persist + DB sync through `user-state.repo`/sync | `learner-store.ts` partialize, `user-state-sync.tsx`, `user-state.repo.ts` |
 | Multi-path simultaneous activation | **[NOT EXISTING]** Only one `selectedPathRoadmapId` | schema/store type |
 | Path history/audit | **[MISSING]** Only current value stored | `user_profiles` |
 
@@ -318,10 +318,10 @@ flowchart TD
 
 | Progress type | Scope | Storage | Source of truth / behavior |
 |---|---|---|---|
-| Roadmap node progress | Per user, per roadmap, per node | `user_roadmap_node_progress` + `madara-store.roadmapProgressById` | `status` completed/in-progress. `completeRoadmapNode`, `setRoadmapInProgress`. |
+| Roadmap node progress | Per user, per roadmap, per node | `user_roadmap_node_progress` + `learner-store.roadmapProgressById` | `status` completed/in-progress. `completeRoadmapNode`, `setRoadmapInProgress`. |
 | Roadmap completion | Derived | computed in `roadmap-progress.ts` | `getRoadmapCompletion`: completed/total/percentage/isCompleted; **not stored**. |
 | Active path | Per user (single) | `user_profiles.selected_path_roadmap_id` + store | Selected path, no approval. |
-| Varian Node choice | Per user, per roadmap, per node | `madara-store.roadmapChoiceById` (Zustand persist only, Fase 1) | **Not in DB/sync repo yet**. Affects Dao conditioning only. |
+| Varian Node choice | Per user, per roadmap, per node | `learner-store.roadmapChoiceById` (Zustand persist only, Fase 1) | **Not in DB/sync repo yet**. Affects Dao conditioning only. |
 | Lesson completion | Per user, global lesson key | `user_lesson_completions` + `completedLessons[]` | Not roadmap-scoped; key string based. |
 | Global gamified progress | Per user global | `user_progress` + store | XP, wordsMastered, lessonsCompleted, streakDays, accuracy. |
 | Task completion | Per user global task | `user_task_completions` + `tasksDone[]` | — |
@@ -329,9 +329,9 @@ flowchart TD
 
 ### 7.2 Data flow
 
-1. **Client interaction** updates Zustand (`madara-store`).
-2. **`UserStateSync`** (`src/components/shared/user-state-sync.tsx`) snapshots selected madara fields and POSTs to `/api/user-state` (debounced 800ms). On login, it loads `/api/user-state` and hydrates if server has data.
-3. **`user-state.repo.ts`** persists `MadaraPersistedState`: replaces favorites/tasks/lessons/roadmap node progress rows (delete + insert in transaction) and upserts profile/progress.
+1. **Client interaction** updates Zustand (`learner-store`).
+2. **`UserStateSync`** (`src/components/shared/user-state-sync.tsx`) snapshots selected learner fields and POSTs to `/api/user-state` (debounced 800ms). On login, it loads `/api/user-state` and hydrates if server has data.
+3. **`user-state.repo.ts`** persists `LearnerPersistedState`: replaces favorites/tasks/lessons/roadmap node progress rows (delete + insert in transaction) and upserts profile/progress.
 4. **Roadmap completion** is derived on read/render, avoiding duplicated “course completed” state. Dao uses filtered roadmap (`buildDaoRoadmap`) for choice-aware completion.
 
 ### 7.3 Tracking gaps
@@ -375,7 +375,7 @@ flowchart TD
 8. **Global progress aggregates are not path-scoped.** `user_progress` totals (xp, lessonsCompleted, accuracy, streak) cannot represent independent learning-path progress cleanly.
 9. **Assessment model missing.** Roadmap nodes can be `assessment`, but there are no attempt/submission/score/pass tables.
 10. **Intensive “enrollment” naming conflicts with business rule.** `intensiveEnrolled`, `EnrollmentModal`, `Enrollment Gate` exist for premium program. This is domain-different but terminology can confuse “no enrollment for learning paths”.
-11. **Write amplification in sync.** `saveMadaraPersistedState` deletes and reinserts favorites/tasks/lessons/roadmap progress on save; simple but not scalable.
+11. **Write amplification in sync.** `saveLearnerPersistedState` deletes and reinserts favorites/tasks/lessons/roadmap progress on save; simple but not scalable.
 12. **No audit/event trail.** Path switches, completion events, and choice changes are not historically recorded.
 
 ### 9.2 Recommendations (prioritized, no implementation done)
@@ -416,7 +416,7 @@ flowchart TD
 | Roadmap UI | `src/modules/roadmaps/components/roadmaps-page.tsx`, `roadmap-canvas.tsx`, `roadmap-node.tsx`, `roadmap-detail-panel.tsx`, `roadmap-node-choice-picker.tsx`, `roadmap-silabus.tsx`, `roadmap-path-select-button.tsx` |
 | Dao | `src/modules/world/components/dao-page.tsx`, `src/app/(app)/world/dao/page.tsx` |
 | World | `src/modules/world/constants/world.ts`, `src/modules/world/components/world-page.tsx`, `path-selected-sidebar.tsx` |
-| Store | `src/store/madara-store.ts` |
+| Store | `src/store/learner-store.ts` |
 | Sync | `src/components/shared/user-state-sync.tsx`, `src/db/repositories/user-state.repo.ts` |
 | DB schema | `src/db/schema/content.ts`, `src/db/schema/users.ts`, `src/db/schema/phonics.ts` |
 | DB repos | `src/db/repositories/roadmaps.repo.ts`, `world.repo.ts`, `user-state.repo.ts` |

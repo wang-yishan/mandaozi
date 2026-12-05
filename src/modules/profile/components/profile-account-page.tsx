@@ -5,18 +5,20 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { PageSubnav } from "@/components/layout/page-subnav";
 import { Card } from "@/components/ui/card";
+import { FullScreenLoading } from "@/components/ui/full-screen-loading";
 import { SaveIndicator } from "@/components/ui/save-indicator";
 import { authClient } from "@/features/auth/client/auth-client";
-import { useMadaraStore } from "@/store/madara-store";
+import { useLearnerStore } from "@/store/learner-store";
 import { getMyReferralCodeAction } from "@/app/actions/intensive";
 
 export function ProfileAccountPage() {
-  const s = useMadaraStore();
+  const s = useLearnerStore();
   const router = useRouter();
   const { data: session } = authClient.useSession();
   const [referralCode, setReferralCode] = useState<string | null>(null);
   const [referralCopied, setReferralCopied] = useState(false);
   const [referralLoading, setReferralLoading] = useState(false);
+  const [isSigningOut, setIsSigningOut] = useState(false);
 
   useEffect(() => {
     if (!session?.user?.id) return;
@@ -51,19 +53,26 @@ export function ProfileAccountPage() {
   }
 
   async function handleSignOut() {
-    await authClient.signOut();
+    if (isSigningOut) return;
+    setIsSigningOut(true);
     try {
-      localStorage.removeItem("madara-modular-v1");
-      localStorage.removeItem("mandaozi-phonics-v1");
-    } catch {
-      // ignore storage errors
+      await authClient.signOut();
+      try {
+        localStorage.removeItem("mandaozi-learner-v1");
+        localStorage.removeItem("mandaozi-phonics-v1");
+      } catch {
+        // ignore storage errors
+      }
+      router.push("/login");
+      router.refresh();
+    } finally {
+      setIsSigningOut(false);
     }
-    router.push("/login");
-    router.refresh();
   }
 
   return (
     <section className="max-w-[760px] mx-auto space-y-4">
+      {isSigningOut ? <FullScreenLoading label="Signing out..." /> : null}
       <div className="flex items-center justify-between gap-3">
         <div>
           <h1 className="text-[28px] font-black">Account & Settings</h1>

@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Route } from "lucide-react";
-import { useMadaraStore } from "@/store/madara-store";
+import { useLearnerStore } from "@/store/learner-store";
 import type { RoadmapDef } from "../types/roadmap";
 
 interface Props {
@@ -15,8 +15,8 @@ export function RoadmapPathSelectButton({
   className = "",
   size = "md",
 }: Props) {
-  const selectedPathRoadmapId = useMadaraStore((s) => s.selectedPathRoadmapId);
-  const setSelectedPathRoadmapId = useMadaraStore(
+  const selectedPathRoadmapId = useLearnerStore((s) => s.selectedPathRoadmapId);
+  const setSelectedPathRoadmapId = useLearnerStore(
     (s) => s.setSelectedPathRoadmapId,
   );
 

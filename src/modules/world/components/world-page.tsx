@@ -15,7 +15,7 @@ import { PageSubnav } from "@/components/layout/page-subnav";
 import { Card } from "@/components/ui/card";
 import type { RoadmapDef } from "@/modules/roadmaps/types/roadmap";
 import type { WorldCategory } from "@/modules/world/constants/world";
-import { useMadaraStore } from "@/store/madara-store";
+import { useLearnerStore } from "@/store/learner-store";
 import { PathSelectedSidebar } from "./path-selected-sidebar";
 
 function speak(text: string) {
@@ -28,7 +28,7 @@ function speak(text: string) {
 }
 
 export function WorldPage({ categories }: { categories: WorldCategory[] }) {
-  const selectCategory = useMadaraStore((s) => s.selectWorldCategory);
+  const selectCategory = useLearnerStore((s) => s.selectWorldCategory);
   const router = useRouter();
 
   return (
@@ -86,7 +86,7 @@ export function WorldPage({ categories }: { categories: WorldCategory[] }) {
                 type="button"
                 onClick={() => {
                   selectCategory(cat.id);
-                  router.push(`/world/${cat.id}`);
+                  router.push(`/dashboard/world/${cat.id}`);
                 }}
                 className="card w-[78%] sm:w-[62%] p-4 text-left pop"
               >
@@ -131,10 +131,10 @@ export function CategoryPage({
   categories: WorldCategory[];
   roadmaps?: RoadmapDef[];
 }) {
-  const storeSelected = useMadaraStore((s) => s.selectedWorldCategoryId);
-  const completedLessons = useMadaraStore((s) => s.completedLessons);
-  const selectCategory = useMadaraStore((s) => s.selectWorldCategory);
-  const startLessonStore = useMadaraStore((s) => s.startWorldLesson);
+  const storeSelected = useLearnerStore((s) => s.selectedWorldCategoryId);
+  const completedLessons = useLearnerStore((s) => s.completedLessons);
+  const selectCategory = useLearnerStore((s) => s.selectWorldCategory);
+  const startLessonStore = useLearnerStore((s) => s.startWorldLesson);
   const router = useRouter();
   const selectedId = categoryId ?? storeSelected;
   const cat = categories.find((c) => c.id === selectedId) ?? categories[0];
@@ -147,7 +147,7 @@ export function CategoryPage({
 
   const startLesson = () => {
     startLessonStore();
-    router.push(`/world/${cat.id}/lesson`);
+    router.push(`/dashboard/world/${cat.id}/lesson`);
   };
 
   return (
@@ -156,7 +156,7 @@ export function CategoryPage({
         <div className="min-w-0">
           <button
             type="button"
-            onClick={() => router.push("/world")}
+            onClick={() => router.push("/dashboard/world")}
             className="flex items-center gap-1 font-bold min-h-[44px]"
           >
             <ArrowLeft size={18} /> Back to World
@@ -262,17 +262,17 @@ export function LessonPage({
   toneOptions: string[];
 }) {
   const router = useRouter();
-  const storeSelected = useMadaraStore((s) => s.selectedWorldCategoryId);
-  const selectCategory = useMadaraStore((s) => s.selectWorldCategory);
-  const step = useMadaraStore((s) => s.lessonStep);
-  const pick = useMadaraStore((s) => s.lessonPick);
-  const result = useMadaraStore((s) => s.lessonResult);
-  const lessonXp = useMadaraStore((s) => s.lessonXp);
-  const matched = useMadaraStore((s) => s.lessonMatched);
-  const matchPick = useMadaraStore((s) => s.lessonMatchPick);
-  const answer = useMadaraStore((s) => s.answerWorldLesson);
-  const pickMatch = useMadaraStore((s) => s.pickWorldMatch);
-  const nextStore = useMadaraStore((s) => s.nextWorldLessonStep);
+  const storeSelected = useLearnerStore((s) => s.selectedWorldCategoryId);
+  const selectCategory = useLearnerStore((s) => s.selectWorldCategory);
+  const step = useLearnerStore((s) => s.lessonStep);
+  const pick = useLearnerStore((s) => s.lessonPick);
+  const result = useLearnerStore((s) => s.lessonResult);
+  const lessonXp = useLearnerStore((s) => s.lessonXp);
+  const matched = useLearnerStore((s) => s.lessonMatched);
+  const matchPick = useLearnerStore((s) => s.lessonMatchPick);
+  const answer = useLearnerStore((s) => s.answerWorldLesson);
+  const pickMatch = useLearnerStore((s) => s.pickWorldMatch);
+  const nextStore = useLearnerStore((s) => s.nextWorldLessonStep);
   const catId = categoryId ?? storeSelected;
 
   useEffect(() => {
@@ -287,7 +287,7 @@ export function LessonPage({
   const next = () => {
     if (step === 4) {
       nextStore();
-      router.push(`/world/${catId}/lesson/complete`);
+      router.push(`/dashboard/world/${catId}/lesson/complete`);
       return;
     }
     nextStore();
@@ -298,7 +298,7 @@ export function LessonPage({
       <div className="flex items-center gap-2">
         <button
           type="button"
-          onClick={() => router.push(`/world/${catId}`)}
+          onClick={() => router.push(`/dashboard/world/${catId}`)}
           aria-label="Close lesson"
           className="w-11 h-11 grid place-items-center rounded-full bg-[var(--surface)] border border-[var(--line)] shrink-0"
         >
@@ -580,12 +580,12 @@ export function CompletePage({
   roadmaps?: RoadmapDef[];
 }) {
   const router = useRouter();
-  const storeSelected = useMadaraStore((s) => s.selectedWorldCategoryId);
-  const lessonXp = useMadaraStore((s) => s.lessonXp);
-  const lessonCorrect = useMadaraStore((s) => s.lessonCorrect);
-  const xp = useMadaraStore((s) => s.xp);
-  const selectedPathRoadmapId = useMadaraStore((s) => s.selectedPathRoadmapId);
-  const completeRoadmapNode = useMadaraStore((s) => s.completeRoadmapNode);
+  const storeSelected = useLearnerStore((s) => s.selectedWorldCategoryId);
+  const lessonXp = useLearnerStore((s) => s.lessonXp);
+  const lessonCorrect = useLearnerStore((s) => s.lessonCorrect);
+  const xp = useLearnerStore((s) => s.xp);
+  const selectedPathRoadmapId = useLearnerStore((s) => s.selectedPathRoadmapId);
+  const completeRoadmapNode = useLearnerStore((s) => s.completeRoadmapNode);
   const earned = lessonXp + 40;
   const catId = categoryId ?? storeSelected;
 
@@ -597,9 +597,9 @@ export function CompletePage({
       const href = n.lessonInfo?.href;
       if (!href) return false;
       return (
-        href === `/world/${catId}` ||
-        href === `/world/${catId}/lesson` ||
-        href.startsWith(`/world/${catId}/`)
+        href === `/dashboard/world/${catId}` ||
+        href === `/dashboard/world/${catId}/lesson` ||
+        href.startsWith(`/dashboard/world/${catId}/`)
       );
     });
     if (match) completeRoadmapNode(roadmap.id, match.id);
@@ -646,14 +646,14 @@ export function CompletePage({
       <div className="mt-5 space-y-2">
         <button
           type="button"
-          onClick={() => router.push("/world")}
+          onClick={() => router.push("/dashboard/world")}
           className="btn-primary"
         >
           Continue journey →
         </button>
         <button
           type="button"
-          onClick={() => router.push(`/world/${catId}`)}
+          onClick={() => router.push(`/dashboard/world/${catId}`)}
           className="btn-ghost w-full"
         >
           Back to category

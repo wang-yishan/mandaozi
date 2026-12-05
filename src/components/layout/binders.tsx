@@ -2,10 +2,10 @@
 
 import { useTheme } from "next-themes";
 import { useEffect, useRef } from "react";
-import { useMadaraStore } from "@/store/madara-store";
+import { useLearnerStore } from "@/store/learner-store";
 
 export function ThemeBinder() {
-  const themeMode = useMadaraStore((s) => s.themeMode);
+  const themeMode = useLearnerStore((s) => s.themeMode);
   const { setTheme, resolvedTheme } = useTheme();
 
   useEffect(() => {
@@ -22,8 +22,8 @@ export function ThemeBinder() {
 }
 
 export function SaveFeedbackBinder() {
-  const markSaving = useMadaraStore((s) => s.markSaving);
-  const markSaved = useMadaraStore((s) => s.markSaved);
+  const markSaving = useLearnerStore((s) => s.markSaving);
+  const markSaved = useLearnerStore((s) => s.markSaved);
   const hydrated = useRef(false);
   useEffect(() => {
     // Skip initial hydration-triggered persist writes.
@@ -35,7 +35,7 @@ export function SaveFeedbackBinder() {
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const unsub = useMadaraStore.subscribe((state, prev) => {
+    const unsub = useLearnerStore.subscribe((state, prev) => {
       if (!hydrated.current) return;
       const keys: (keyof typeof state)[] = [
         "xp",

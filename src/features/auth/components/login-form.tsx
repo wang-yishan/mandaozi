@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, EyeOff, Loader2, MessageCircle } from "lucide-react";
@@ -98,7 +98,7 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
     const target =
       nextPath?.startsWith("/") && !nextPath.startsWith("//")
         ? nextPath
-        : "/home";
+        : "/dashboard";
     router.push(target);
     router.refresh();
   }
@@ -217,3 +217,4 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
     </div>
   );
 }
+

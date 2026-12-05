@@ -1,5 +1,5 @@
 ﻿/**
- * COMPAT SHIM — canonical source: src/features/auth/server/config.ts
+ * COMPAT SHIM — canonical source: src/app/api/auth/auth.ts
  */
-export type { AuthSession } from "@/features/auth/server/config";
-export { auth } from "@/features/auth/server/config";
+export type { AuthSession } from "@/app/api/auth/auth";
+export { auth } from "@/app/api/auth/auth";

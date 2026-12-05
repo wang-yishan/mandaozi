@@ -91,7 +91,7 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Madara modular theme */
+/* App learner theme */
 .app-theme {
   --bg: #f5f7fb;
   --surface: #ffffff;
@@ -171,7 +171,7 @@
   scrollbar-width: none;
 }
 
-/* ver222-compatible utility classes, scoped to madara theme */
+/* ver222-compatible utility classes, scoped to app theme */
 .app-theme .card {
   background: var(--surface);
   border: 1px solid var(--line);

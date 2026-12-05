@@ -39,7 +39,7 @@ import {
   buildRoadmapNodeVMsWithProgression,
   type RoadmapProgressionInput,
 } from "@/modules/roadmaps/utils/roadmap-progression-adapter";
-import { useMadaraStore } from "@/store/madara-store";
+import { useLearnerStore } from "@/store/learner-store";
 
 interface Props {
   roadmaps: RoadmapDef[];
@@ -91,11 +91,11 @@ function StatusIcon({ status }: { status: RoadmapNodeVM["status"] }) {
 
 export function DaoPage({ roadmaps }: Props) {
   const router = useRouter();
-  const selectedPathRoadmapId = useMadaraStore((s) => s.selectedPathRoadmapId);
-  const roadmapProgressById = useMadaraStore((s) => s.roadmapProgressById);
-  const roadmapChoiceById = useMadaraStore((s) => s.roadmapChoiceById);
-  const setRoadmapInProgress = useMadaraStore((s) => s.setRoadmapInProgress);
-  const completeRoadmapNode = useMadaraStore((s) => s.completeRoadmapNode);
+  const selectedPathRoadmapId = useLearnerStore((s) => s.selectedPathRoadmapId);
+  const roadmapProgressById = useLearnerStore((s) => s.roadmapProgressById);
+  const roadmapChoiceById = useLearnerStore((s) => s.roadmapChoiceById);
+  const setRoadmapInProgress = useLearnerStore((s) => s.setRoadmapInProgress);
+  const completeRoadmapNode = useLearnerStore((s) => s.completeRoadmapNode);
 
   const roadmap = useMemo(
     () => roadmaps.find((r) => r.id === selectedPathRoadmapId) ?? null,
@@ -295,7 +295,7 @@ export function DaoPage({ roadmaps }: Props) {
                 diselesaikan.
               </p>
               <Link
-                href="/roadmaps"
+                href="/dashboard/roadmaps"
                 className="btn-primary mt-4 !min-h-[44px] !w-auto px-4 text-sm inline-flex items-center gap-2"
               >
                 Pilih roadmap <ArrowRight size={16} />
@@ -326,7 +326,7 @@ export function DaoPage({ roadmaps }: Props) {
                 </p>
               </div>
               <Link
-                href="/roadmaps"
+                href="/dashboard/roadmaps"
                 className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[14px] border border-[var(--line)] bg-[var(--surface)] px-4 text-sm font-bold text-[var(--ink)] shrink-0"
               >
                 Ganti path <ArrowRight size={15} />
@@ -408,7 +408,7 @@ export function DaoPage({ roadmaps }: Props) {
               <div className="mt-4 rounded-xl border border-dashed border-[var(--line)] bg-[var(--bg)] p-4 text-sm text-[var(--muted)]">
                 Tidak ada node pada jalur Dao ini. Atur pilihan Varian Node di{" "}
                 <Link
-                  href="/roadmaps"
+                  href="/dashboard/roadmaps"
                   className="font-bold text-[var(--primary)]"
                 >
                   Roadmaps
@@ -566,7 +566,7 @@ export function DaoPage({ roadmaps }: Props) {
                     </div>
                   </div>
                   <Link
-                    href="/roadmaps"
+                    href="/dashboard/roadmaps"
                     className="text-xs font-bold text-[var(--primary)] shrink-0"
                   >
                     Open

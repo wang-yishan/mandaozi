@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { PageSubnav } from "@/components/layout/page-subnav";
 import { Card } from "@/components/ui/card";
-import { useMadaraStore } from "@/store/madara-store";
+import { useLearnerStore } from "@/store/learner-store";
 import { scoreExercises, xpForResult } from "../lib/phonics-engine";
 import { buildIncorrectAnswers } from "../lib/progress";
 import { usePhonicsStore } from "../store";
@@ -24,7 +24,7 @@ export function SessionPage({
   const router = useRouter();
   const lessonId = lesson.id;
   const record = usePhonicsStore((s) => s.recordLessonResult);
-  const addXp = useMadaraStore((s) => s.addXp);
+  const addXp = useLearnerStore((s) => s.addXp);
 
   const ids = mode === "quiz" ? lesson.quizExerciseIds : lesson.exerciseIds;
   const exerciseMap = Object.fromEntries(exercises.map((e) => [e.id, e]));
@@ -96,7 +96,7 @@ export function SessionPage({
               mode,
             });
             router.push(
-              `/practice/pinyin-zhuyin/${scope}/${lessonId}/result?${params.toString()}`,
+              `/dashboard/practice/pinyin-zhuyin/${scope}/${lessonId}/result?${params.toString()}`,
             );
           }}
         />

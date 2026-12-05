@@ -1,6 +1,6 @@
 "use client";
 
-import type { VocabWord } from "@/types/madara";
+import type { VocabWord } from "@/types/app";
 import { DictionaryView } from "./dictionary-shared";
 
 export function AllWordsPage({ vocab }: { vocab: VocabWord[] }) {

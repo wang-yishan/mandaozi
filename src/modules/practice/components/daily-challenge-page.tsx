@@ -4,14 +4,14 @@ import { Clock } from "lucide-react";
 import { useEffect, useState } from "react";
 import { PageSubnav } from "@/components/layout/page-subnav";
 import { Card } from "@/components/ui/card";
-import { useMadaraStore } from "@/store/madara-store";
+import { useLearnerStore } from "@/store/learner-store";
 
 export function DailyChallengeContent() {
   const [seconds, setSeconds] = useState(300);
   const [running, setRunning] = useState(false);
   const [done, setDone] = useState(false);
-  const addXp = useMadaraStore((s) => s.addXp);
-  const showToast = useMadaraStore((s) => s.showToast);
+  const addXp = useLearnerStore((s) => s.addXp);
+  const showToast = useLearnerStore((s) => s.showToast);
   useEffect(() => {
     if (!running || seconds <= 0 || done) return;
     const t = setInterval(() => setSeconds((s) => s - 1), 1000);

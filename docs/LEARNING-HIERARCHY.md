@@ -170,7 +170,7 @@ User
 - Roadmap UI: `src/modules/roadmaps/components/roadmaps-page.tsx`, `roadmap-canvas.tsx`, `roadmap-node.tsx`, `roadmap-detail-panel.tsx`, `roadmap-node-choice-picker.tsx`, `roadmap-silabus.tsx`, `roadmap-path-select-button.tsx`
 - Dao: `src/modules/world/components/dao-page.tsx`, route `src/app/(app)/world/dao/page.tsx`
 - World: `src/modules/world/components/world-page.tsx`, `path-selected-sidebar.tsx`, `constants/world.ts`
-- Store: `src/store/madara-store.ts`
+- Store: `src/store/learner-store.ts`
 - Sync/DB (Fase 2 choices): `src/components/shared/user-state-sync.tsx`, `src/db/repositories/user-state.repo.ts`, `src/db/schema/*`
 
 ## 7. Catatan Fase

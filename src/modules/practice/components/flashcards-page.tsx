@@ -3,14 +3,14 @@
 import { useState } from "react";
 import { PageSubnav } from "@/components/layout/page-subnav";
 import { Card } from "@/components/ui/card";
-import type { VocabWord } from "@/types/madara";
-import { useMadaraStore } from "@/store/madara-store";
+import type { VocabWord } from "@/types/app";
+import { useLearnerStore } from "@/store/learner-store";
 
 export function FlashcardsContent({ vocab }: { vocab: VocabWord[] }) {
   const [i, setI] = useState(0);
   const [flip, setFlip] = useState(false);
-  const addXp = useMadaraStore((s) => s.addXp);
-  const showToast = useMadaraStore((s) => s.showToast);
+  const addXp = useLearnerStore((s) => s.addXp);
+  const showToast = useLearnerStore((s) => s.showToast);
   if (vocab.length === 0) {
     return (
       <Card className="p-5 text-center text-[var(--muted)]">

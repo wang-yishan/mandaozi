@@ -44,7 +44,7 @@ export interface RoadmapDef {
 ```
 
 ## State
-- `selectedPathRoadmapId: string | null` di `useMadaraStore` (persisted + synced).
+- `selectedPathRoadmapId: string | null` di `useLearnerStore` (persisted + synced).
 - `setSelectedPathRoadmapId(roadmapId: string | null)` — memilih/mengganti/mengosongkan; **hanya satu**.
 - `roadmapProgressById` tetap sumber kebenaran progress node per user; roadmap-level completed **di-derive**, tidak disimpan duplikat.
 - `inProgressNodeId` (per roadmap) = node sedang dikerjakan; `selectedPathRoadmapId` = roadmap yang dijalani.

@@ -99,7 +99,7 @@ export async function adminCreateRoadmapAction(input: unknown) {
     silabusJson: parsed.silabusJson ?? null,
   });
   revalidatePath("/admin/roadmaps-builder");
-  revalidatePath("/roadmaps");
+  revalidatePath("/dashboard/roadmaps");
   return { ok: true as const };
 }
 
@@ -110,7 +110,7 @@ export async function adminUpdateRoadmapAction(roadmapId: string, input: unknown
   await adminUpdateRoadmap(id, parsed);
   revalidatePath("/admin/roadmaps-builder");
   revalidatePath(`/admin/roadmaps-builder/${id}`);
-  revalidatePath("/roadmaps");
+  revalidatePath("/dashboard/roadmaps");
   return { ok: true as const };
 }
 
@@ -119,7 +119,7 @@ export async function adminDeleteRoadmapAction(roadmapId: string) {
   const id = roadmapIdSchema.parse(roadmapId);
   await adminDeleteRoadmap(id);
   revalidatePath("/admin/roadmaps-builder");
-  revalidatePath("/roadmaps");
+  revalidatePath("/dashboard/roadmaps");
   return { ok: true as const };
 }
 
@@ -142,7 +142,7 @@ export async function adminUpsertNodeAction(input: unknown) {
   });
   revalidatePath("/admin/roadmaps-builder");
   revalidatePath(`/admin/roadmaps-builder/${parsed.roadmapId}`);
-  revalidatePath("/roadmaps");
+  revalidatePath("/dashboard/roadmaps");
   return { ok: true as const };
 }
 
@@ -153,7 +153,7 @@ export async function adminDeleteNodeAction(roadmapId: string, nodeId: string) {
   await adminDeleteRoadmapNode(nid);
   revalidatePath("/admin/roadmaps-builder");
   revalidatePath(`/admin/roadmaps-builder/${rid}`);
-  revalidatePath("/roadmaps");
+  revalidatePath("/dashboard/roadmaps");
   return { ok: true as const };
 }
 
@@ -169,7 +169,7 @@ export async function adminReplacePrerequisitesAction(
   await adminReplaceRoadmapPrerequisites(nid, ids);
   revalidatePath("/admin/roadmaps-builder");
   revalidatePath(`/admin/roadmaps-builder/${rid}`);
-  revalidatePath("/roadmaps");
+  revalidatePath("/dashboard/roadmaps");
   return { ok: true as const };
 }
 
@@ -194,6 +194,6 @@ export async function adminReplaceEdgesAction(roadmapId: string, edges: unknown)
   );
   revalidatePath("/admin/roadmaps-builder");
   revalidatePath(`/admin/roadmaps-builder/${rid}`);
-  revalidatePath("/roadmaps");
+  revalidatePath("/dashboard/roadmaps");
   return { ok: true as const };
 }

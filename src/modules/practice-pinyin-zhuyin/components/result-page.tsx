@@ -78,27 +78,27 @@ export function ResultPage({
         </div>
         <div className="flex flex-wrap justify-center gap-2 mt-6">
           <Link
-            href={`/practice/pinyin-zhuyin/${scope}/${lessonId}/practice`}
+            href={`/dashboard/practice/pinyin-zhuyin/${scope}/${lessonId}/practice`}
             className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full border border-[var(--line)] bg-[var(--surface)] font-bold"
           >
             <RotateCcw size={16} /> Practice Again
           </Link>
           <Link
-            href="/practice/pinyin-zhuyin/progress"
+            href="/dashboard/practice/pinyin-zhuyin/progress"
             className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full border border-[var(--line)] bg-[var(--surface)] font-bold"
           >
             Review Incorrect
           </Link>
           {next ? (
             <Link
-              href={`/practice/pinyin-zhuyin/${scope}/${next.id}`}
+              href={`/dashboard/practice/pinyin-zhuyin/${scope}/${next.id}`}
               className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full bg-[var(--primary)] text-white font-bold"
             >
               Next Lesson <ArrowRight size={16} />
             </Link>
           ) : (
             <Link
-              href={`/practice/pinyin-zhuyin/${scope}`}
+              href={`/dashboard/practice/pinyin-zhuyin/${scope}`}
               className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full bg-[var(--primary)] text-white font-bold"
             >
               Back to Scope <ArrowRight size={16} />

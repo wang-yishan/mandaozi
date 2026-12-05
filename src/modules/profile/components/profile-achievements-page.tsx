@@ -3,10 +3,10 @@
 import { Award, Flame, Star, Target, Trophy } from "lucide-react";
 import { PageSubnav } from "@/components/layout/page-subnav";
 import { Card } from "@/components/ui/card";
-import { useMadaraStore } from "@/store/madara-store";
+import { useLearnerStore } from "@/store/learner-store";
 
 export function ProfileAchievementsPage() {
-  const s = useMadaraStore();
+  const s = useLearnerStore();
   const achievements = [
     {
       id: "first-steps",

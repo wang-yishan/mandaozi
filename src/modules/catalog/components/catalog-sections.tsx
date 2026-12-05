@@ -8,7 +8,7 @@ import {
   type CatalogGroupId,
   type CatalogItem,
 } from "@/modules/catalog/constants/catalog";
-import type { MoreMenuLayout } from "@/store/madara-store";
+import type { MoreMenuLayout } from "@/store/learner-store";
 
 interface CatalogSectionsProps {
   query: string;

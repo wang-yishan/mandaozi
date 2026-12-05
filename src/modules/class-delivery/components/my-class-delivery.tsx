@@ -246,7 +246,7 @@ export function MyClassDelivery({
                   </div>
                 </div>
                 <a
-                  href={`/my-classes/${_classId}/certificate`}
+                  href={`/dashboard/my-classes/${_classId}/certificate`}
                   className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700"
                 >
                   <Award className="size-4" /> View / Download

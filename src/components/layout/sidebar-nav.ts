@@ -1,4 +1,4 @@
-import type { LucideIcon } from "lucide-react";
+﻿import type { LucideIcon } from "lucide-react";
 import {
   BookOpen,
   Dumbbell,
@@ -32,80 +32,80 @@ export interface SidebarNavItem {
 export const SIDEBAR_NAV: SidebarNavItem[] = [
   {
     id: "home",
-    label: "Home",
+    label: "Dashboard",
     icon: Home,
-    href: "/home",
+    href: "/dashboard",
     children: [
-      { id: "home-overview", label: "Overview", href: "/home" },
-      { id: "home-missions", label: "Daily Missions", href: "/home/missions" },
-      { id: "home-stats", label: "Learning Stats", href: "/home/stats" },
-      { id: "home-streak", label: "Streak History", href: "/home/streak" },
+      { id: "home-overview", label: "Overview", href: "/dashboard" },
+      { id: "home-missions", label: "Daily Missions", href: "/dashboard/missions" },
+      { id: "home-stats", label: "Learning Stats", href: "/dashboard/stats" },
+      { id: "home-streak", label: "Streak History", href: "/dashboard/streak" },
     ],
   },
   {
     id: "world",
     label: "World",
     icon: Globe,
-    href: "/world",
+    href: "/dashboard/world",
     children: [
-      { id: "world-explorer", label: "World Explorer", href: "/world" },
+      { id: "world-explorer", label: "World Explorer", href: "/dashboard/world" },
       {
         id: "world-progress",
         label: "World Progress",
-        href: "/world/progress",
+        href: "/dashboard/world/progress",
       },
-      { id: "world-dao", label: "Dao", href: "/world/dao" },
+      { id: "world-dao", label: "Dao", href: "/dashboard/world/dao" },
     ],
   },
   {
     id: "roadmaps",
     label: "Roadmaps",
     icon: MapIcon,
-    href: "/roadmaps",
+    href: "/dashboard/roadmaps",
     children: [
-      { id: "roadmaps-overview", label: "Overview", href: "/roadmaps" },
+      { id: "roadmaps-overview", label: "Overview", href: "/dashboard/roadmaps" },
     ],
   },
   {
     id: "practice",
     label: "Practice",
     icon: Dumbbell,
-    href: "/practice",
+    href: "/dashboard/practice",
     children: [
       {
         id: "practice-flashcards",
         label: "Flashcards",
-        href: "/practice/flashcards",
+        href: "/dashboard/practice/flashcards",
       },
       {
         id: "practice-pinyin-zhuyin",
         label: "Pinyin & Zhuyin",
-        href: "/practice/pinyin-zhuyin",
+        href: "/dashboard/practice/pinyin-zhuyin",
       },
       {
         id: "practice-tone",
         label: "Tone Recognition",
-        href: "/practice/tone",
+        href: "/dashboard/practice/tone",
       },
       {
         id: "practice-vocab-review",
         label: "Vocab Review",
-        href: "/practice/vocab-review",
+        href: "/dashboard/practice/vocab-review",
       },
       {
         id: "practice-listening",
         label: "Listening",
-        href: "/practice/listening",
+        href: "/dashboard/practice/listening",
       },
       {
         id: "practice-daily-challenge",
         label: "Daily Challenge",
-        href: "/practice/daily-challenge",
+        href: "/dashboard/practice/daily-challenge",
       },
       {
         id: "practice-weak-topics",
         label: "Weak Topics",
-        href: "/practice/weak-topics",
+        href: "/dashboard/practice/weak-topics",
       },
     ],
   },
@@ -113,22 +113,22 @@ export const SIDEBAR_NAV: SidebarNavItem[] = [
     id: "mastery",
     label: "Mastery",
     icon: GraduationCap,
-    href: "/mastery",
-    children: [{ id: "mastery-overview", label: "Overview", href: "/mastery" }],
+    href: "/dashboard/mastery",
+    children: [{ id: "mastery-overview", label: "Overview", href: "/dashboard/mastery" }],
   },
   {
     id: "dictionary",
     label: "Dictionary",
     icon: BookOpen,
-    href: "/dictionary",
+    href: "/dashboard/dictionary",
     children: [
-      { id: "dictionary-all", label: "All Words", href: "/dictionary/all" },
-      { id: "dictionary-hsk1", label: "HSK 1", href: "/dictionary/hsk1" },
-      { id: "dictionary-hsk2", label: "HSK 2", href: "/dictionary/hsk2" },
+      { id: "dictionary-all", label: "All Words", href: "/dashboard/dictionary/all" },
+      { id: "dictionary-hsk1", label: "HSK 1", href: "/dashboard/dictionary/hsk1" },
+      { id: "dictionary-hsk2", label: "HSK 2", href: "/dashboard/dictionary/hsk2" },
       {
         id: "dictionary-favorites",
         label: "Favorites",
-        href: "/dictionary/favorites",
+        href: "/dashboard/dictionary/favorites",
       },
     ],
   },
@@ -189,7 +189,7 @@ function flattenChildren(items: SidebarChildNavItem[]): SidebarChildNavItem[] {
 
 export function getSidebarParent(pathname: string): SidebarNavItem | undefined {
   const p = normalize(pathname);
-  if (p.startsWith("/world"))
+  if (p.startsWith("/dashboard/world") || p === "/world" || p.startsWith("/world/"))
     return SIDEBAR_NAV.find((item) => item.id === "world");
   return SIDEBAR_NAV.find(
     (item) =>

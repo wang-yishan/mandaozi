@@ -22,10 +22,10 @@ Idempotent backfill:
 
 ## 3. Server Actions (Zod + auth)
 ### `src/app/actions/user-state.ts`
-- `loadUserStateAction()` - loads Madara/Phonics persisted state.
-- `saveMadaraStateAction(state)` - Zod validated; saves snapshot; syncs `roadmapChoiceById` to `user_roadmap_branch_choices`; syncs `selectedPathRoadmapId` to `user_roadmap_records` (single-selected) and `user_profiles.selected_path_roadmap_id` cache. Roadmap node progress is merged so server-completed nodes are not downgraded by stale client snapshots.
+- `loadUserStateAction()` - loads Learner/Phonics persisted state.
+- `saveLearnerStateAction(state)` - Zod validated; saves snapshot; syncs `roadmapChoiceById` to `user_roadmap_branch_choices`; syncs `selectedPathRoadmapId` to `user_roadmap_records` (single-selected) and `user_profiles.selected_path_roadmap_id` cache. Roadmap node progress is merged so server-completed nodes are not downgraded by stale client snapshots.
 - `savePhonicsStateAction(state)` - Zod validated.
-- `migrateLocalStorageStateAction({madara,phonics})` - Zod validated, migrates only when DB has no state.
+- `migrateLocalStorageStateAction({learner,phonics})` - Zod validated, migrates only when DB has no state.
 
 ### `src/app/actions/roadmap.ts`
 - `setSelectedRoadmapAction({roadmapId})` - sets single selected roadmap.

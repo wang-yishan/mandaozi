@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -39,7 +39,7 @@ type SignupFormProps = {
 function getSafeNext(nextPath?: string) {
   return nextPath?.startsWith("/") && !nextPath.startsWith("//")
     ? nextPath
-    : "/home";
+    : "/dashboard";
 }
 
 function getOtpErrorMessage(message?: string | null) {
@@ -492,3 +492,4 @@ export function SignupForm({
     </div>
   );
 }
+

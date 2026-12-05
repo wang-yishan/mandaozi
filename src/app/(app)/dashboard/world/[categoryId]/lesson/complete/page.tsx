@@ -18,5 +18,5 @@ async function PageContent({
   params: Promise<{ categoryId: string }>;
 }) {
   const { categoryId } = await params;
-  return redirect(`/world/${categoryId}`);
+  return redirect(`/dashboard/world/${categoryId}`);
 }

@@ -5,17 +5,17 @@ import { useRouter } from "next/navigation";
 import { PageSubnav } from "@/components/layout/page-subnav";
 import { Card } from "@/components/ui/card";
 import type { WorldCategory } from "@/modules/world/constants/world";
-import { useMadaraStore } from "@/store/madara-store";
+import { useLearnerStore } from "@/store/learner-store";
 
 export function WorldProgressPage({
   categories,
 }: {
   categories: WorldCategory[];
 }) {
-  const completedLessons = useMadaraStore((s) => s.completedLessons);
-  const selectCategory = useMadaraStore((s) => s.selectWorldCategory);
+  const completedLessons = useLearnerStore((s) => s.completedLessons);
+  const selectCategory = useLearnerStore((s) => s.selectWorldCategory);
   const router = useRouter();
-  const catId = useMadaraStore((s) => s.selectedWorldCategoryId);
+  const catId = useLearnerStore((s) => s.selectedWorldCategoryId);
 
   const totalLessons = categories.reduce((n, c) => n + c.lessons.length, 0);
   const completedCount = categories.reduce(
@@ -116,7 +116,7 @@ export function WorldProgressPage({
                   type="button"
                   onClick={() => {
                     selectCategory(cat.id);
-                    router.push(`/world/${cat.id}`);
+                    router.push(`/dashboard/world/${cat.id}`);
                   }}
                   className="mt-4 min-h-[44px] px-4 rounded-full border border-[var(--line)] font-bold text-sm inline-flex items-center gap-2"
                 >
@@ -137,7 +137,7 @@ export function WorldProgressPage({
         </div>
         <button
           type="button"
-          onClick={() => router.push(`/world/${catId}/lesson`)}
+          onClick={() => router.push(`/dashboard/world/${catId}/lesson`)}
           className="min-h-[44px] px-4 rounded-full bg-[var(--primary)] text-white font-bold text-sm"
         >
           Buka Lesson

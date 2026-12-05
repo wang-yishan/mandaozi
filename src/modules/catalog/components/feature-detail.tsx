@@ -5,12 +5,12 @@ import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { getCatalogItem } from "@/modules/catalog/constants/catalog";
 import { getP3Placeholder } from "@/modules/catalog/constants/p3";
-import { useMadaraStore } from "@/store/madara-store";
+import { useLearnerStore } from "@/store/learner-store";
 
 export function FeatureDetailView({ featureId }: { featureId: string }) {
   const router = useRouter();
-  const intensiveEnrolled = useMadaraStore((s) => s.intensiveEnrolled);
-  const setEnrollmentModalOpen = useMadaraStore(
+  const intensiveEnrolled = useLearnerStore((s) => s.intensiveEnrolled);
+  const setEnrollmentModalOpen = useLearnerStore(
     (s) => s.setEnrollmentModalOpen,
   );
 

@@ -52,20 +52,26 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { FullScreenLoading } from "@/components/ui/full-screen-loading";
 import { SaveIndicator } from "@/components/ui/save-indicator";
 import { Toast } from "@/components/ui/toast";
 import { authClient } from "@/features/auth/client/auth-client";
 
 import { EnrollmentModal } from "@/modules/enrollment";
 import { HomeRightSection } from "@/modules/home";
-import { useMadaraStore } from "@/store/madara-store";
+import { useLearnerStore } from "@/store/learner-store";
 
 const MOBILE_NAV = [
-  { href: "/home", label: "Home", icon: Home, parent: "home" },
-  { href: "/world", label: "World", icon: Globe, parent: "world" },
-  { href: "/practice", label: "Practice", icon: Dumbbell, parent: "practice" },
+  { href: "/dashboard", label: "Dashboard", icon: Home, parent: "home" },
+  { href: "/dashboard/world", label: "World", icon: Globe, parent: "world" },
   {
-    href: "/dictionary/all",
+    href: "/dashboard/practice",
+    label: "Practice",
+    icon: Dumbbell,
+    parent: "practice",
+  },
+  {
+    href: "/dashboard/dictionary/all",
     label: "Dictionary",
     icon: BookOpen,
     parent: "dictionary",
@@ -79,18 +85,18 @@ function OnboardingGuard({
   children: React.ReactNode;
   bypass?: boolean;
 }) {
-  const onboardingDone = useMadaraStore((s) => s.onboardingDone);
+  const onboardingDone = useLearnerStore((s) => s.onboardingDone);
   const pathname = usePathname();
   const router = useRouter();
   const [hydrated, setHydrated] = useState(() =>
-    useMadaraStore.persist.hasHydrated(),
+    useLearnerStore.persist.hasHydrated(),
   );
 
   useEffect(() => {
-    const unsubFinish = useMadaraStore.persist.onFinishHydration(() => {
+    const unsubFinish = useLearnerStore.persist.onFinishHydration(() => {
       setHydrated(true);
     });
-    setHydrated(useMadaraStore.persist.hasHydrated());
+    setHydrated(useLearnerStore.persist.hasHydrated());
     return () => {
       unsubFinish();
     };
@@ -102,7 +108,7 @@ function OnboardingGuard({
     if (!onboardingDone && !onOnboarding) {
       router.replace("/onboarding");
     } else if (onboardingDone && onOnboarding) {
-      router.replace("/home");
+      router.replace("/dashboard");
     }
   }, [bypass, hydrated, onboardingDone, pathname, router]);
 
@@ -125,9 +131,9 @@ export function AppShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const sidebarExpanded = useMadaraStore((s) => s.sidebarExpanded);
-  const toggleSidebarGroup = useMadaraStore((s) => s.toggleSidebarGroup);
-  const setSidebarGroupExpanded = useMadaraStore(
+  const sidebarExpanded = useLearnerStore((s) => s.sidebarExpanded);
+  const toggleSidebarGroup = useLearnerStore((s) => s.toggleSidebarGroup);
+  const setSidebarGroupExpanded = useLearnerStore(
     (s) => s.setSidebarGroupExpanded,
   );
   const [moreOpen, setMoreOpen] = useState(false);
@@ -135,21 +141,28 @@ export function AppShell({
   const moreDraggingRef = useRef(false);
   const moreStartYRef = useRef(0);
   const { resolvedTheme, setTheme } = useTheme();
-  const setThemeMode = useMadaraStore((s) => s.setThemeMode);
+  const setThemeMode = useLearnerStore((s) => s.setThemeMode);
   const { data: session } = authClient.useSession();
   const [mounted, setMounted] = useState(false);
+  const [isSigningOut, setIsSigningOut] = useState(false);
 
   const handleSignOut = useCallback(async () => {
-    await authClient.signOut();
+    if (isSigningOut) return;
+    setIsSigningOut(true);
     try {
-      localStorage.removeItem("madara-modular-v1");
-      localStorage.removeItem("mandaozi-phonics-v1");
-    } catch {
-      // ignore storage errors
+      await authClient.signOut();
+      try {
+        localStorage.removeItem("mandaozi-learner-v1");
+        localStorage.removeItem("mandaozi-phonics-v1");
+      } catch {
+        // ignore storage errors
+      }
+      router.push("/login");
+      router.refresh();
+    } finally {
+      setIsSigningOut(false);
     }
-    router.push("/login");
-    router.refresh();
-  }, [router]);
+  }, [router, isSigningOut]);
 
   useEffect(() => {
     setMounted(true);
@@ -238,11 +251,12 @@ export function AppShell({
 
   return (
     <OnboardingGuard bypass={isAdmin}>
-      <UserStateSync />
+      {!isAdmin ? <UserStateSync /> : null}
       {onOnboarding ? (
         children
       ) : (
         <div className="app-theme min-h-[100dvh] overflow-x-clip bg-[var(--bg)]">
+          {isSigningOut ? <FullScreenLoading label="Signing out..." /> : null}
           <ThemeBinder />
           <SaveFeedbackBinder />
           <Toast />
@@ -261,7 +275,7 @@ export function AppShell({
               >
                 <div className="max-w-[1280px] mx-auto px-4 h-[64px] flex items-center gap-3">
                   <Link
-                    href="/home"
+                    href="/dashboard"
                     className="flex items-center gap-2 min-h-[44px] lg:hidden"
                   >
                     <span className="hanzi text-[28px] font-black leading-none">
@@ -398,16 +412,19 @@ export function AppShell({
 
               <main
                 className={`flex-1 w-full min-w-0 max-w-full overflow-x-clip mx-auto px-4 py-5 pb-[96px] lg:pb-8 ${
-                  pathname === "/home" ? "max-w-[1440px]" : "max-w-[1280px]"
+                  pathname === "/dashboard"
+                    ? "max-w-[1440px]"
+                    : "max-w-[1280px]"
                 }`}
               >
                 <div className="flex gap-4">
                   <div className="flex-1 min-w-0">{children}</div>
-                  {pathname !== "/home" && !pathname.startsWith("/admin") && (
-                    <aside className="w-[320px] hidden xl:block">
-                      <HomeRightSection />
-                    </aside>
-                  )}
+                  {pathname !== "/dashboard" &&
+                    !pathname.startsWith("/admin") && (
+                      <aside className="w-[320px] hidden xl:block">
+                        <HomeRightSection />
+                      </aside>
+                    )}
                 </div>
               </main>
             </div>

@@ -53,7 +53,7 @@ export default function LandingPage() {
               <div className="size-9 animate-pulse rounded-full bg-[var(--line)]" />
             ) : session?.user ? (
               <Link
-                href="/home"
+                href="/dashboard"
                 aria-label="Buka dashboard"
                 className="rounded-full transition hover:opacity-90"
               >
@@ -571,3 +571,4 @@ function PreviewRow({
     </div>
   );
 }
+

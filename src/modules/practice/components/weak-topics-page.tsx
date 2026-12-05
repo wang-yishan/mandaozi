@@ -3,11 +3,11 @@
 import { useRouter } from "next/navigation";
 import { PageSubnav } from "@/components/layout/page-subnav";
 import { Card } from "@/components/ui/card";
-import { useMadaraStore } from "@/store/madara-store";
+import { useLearnerStore } from "@/store/learner-store";
 
 export function WeakTopicsContent() {
   const router = useRouter();
-  const catId = useMadaraStore((s) => s.selectedWorldCategoryId);
+  const catId = useLearnerStore((s) => s.selectedWorldCategoryId);
   const items = [
     { name: "Numbers", pct: 42 },
     { name: "Tone 3", pct: 48 },
@@ -33,7 +33,7 @@ export function WeakTopicsContent() {
             </div>
             <button
               type="button"
-              onClick={() => router.push(`/world/${catId}/lesson`)}
+              onClick={() => router.push(`/dashboard/world/${catId}/lesson`)}
               className="mt-2 text-sm font-bold text-[var(--primary)]"
             >
               Latihan {it.name} →

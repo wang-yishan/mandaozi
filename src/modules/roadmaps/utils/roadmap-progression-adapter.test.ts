@@ -186,7 +186,7 @@ describe("roadmap progression adapter", () => {
     const x1 = vms[0];
     expect(x1.learningItemId).toBe("li:node:x1");
     expect(x1.masteryHref).toBe(
-      "/mastery/li%3Anode%3Ax1?roadmapId=rm2&nodeId=x1",
+      "/dashboard/mastery/li%3Anode%3Ax1?roadmapId=rm2&nodeId=x1",
     );
     expect(x1.unlocked).toBe(true);
     expect(x1.canOpen).toBe(true);
@@ -197,7 +197,7 @@ describe("roadmap progression adapter", () => {
       primaryLearningItemByNodeId: {
         a: {
           learningItemId: "li-custom-a",
-          sourceRef: "/practice/source-a",
+          sourceRef: "/dashboard/practice/source-a",
           sourceType: "internal_route",
           kind: "practice",
           title: "A",
@@ -206,10 +206,10 @@ describe("roadmap progression adapter", () => {
     });
     const a = vms.find((n) => n.id === "a");
     expect(a?.learningItemId).toBe("li-custom-a");
-    expect(a?.masteryHref).toContain("/mastery/li-custom-a");
+    expect(a?.masteryHref).toContain("/dashboard/mastery/li-custom-a");
     expect(a?.masteryHref).toContain("roadmapId=r1");
     expect(a?.masteryHref).toContain("nodeId=a");
-    expect(a?.sourceHref).toBe("/practice/source-a");
+    expect(a?.sourceHref).toBe("/dashboard/practice/source-a");
     expect(a?.lessonInfo?.href).toBeUndefined();
   });
 });

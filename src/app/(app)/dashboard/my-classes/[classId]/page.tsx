@@ -42,7 +42,7 @@ async function PageContent({
               </p>
             </div>
             <Link
-              href="/my-classes"
+              href="/dashboard/my-classes"
               className="inline-flex h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--bg)]/80 px-4 text-sm font-bold text-[var(--ink)] hover:bg-[var(--bg)]"
             >
               <ArrowLeft className="size-4" /> Back
@@ -67,7 +67,7 @@ async function PageContent({
     return (
       <div className="space-y-4 pb-8">
         <Link
-          href="/my-classes"
+          href="/dashboard/my-classes"
           className="inline-flex items-center gap-2 text-sm font-bold text-[var(--primary)] hover:underline"
         >
           <ArrowLeft className="size-4" /> Back to My Classes

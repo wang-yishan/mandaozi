@@ -3,7 +3,7 @@
 import { Target } from "lucide-react";
 import { PageSubnav } from "@/components/layout/page-subnav";
 import { Card } from "@/components/ui/card";
-import { useMadaraStore } from "@/store/madara-store";
+import { useLearnerStore } from "@/store/learner-store";
 
 const TASKS = [
   { id: "words", label: "Belajar 5 kata baru", xp: 20 },
@@ -14,7 +14,7 @@ const TASKS = [
 ];
 
 export function HomeMissionsPage() {
-  const s = useMadaraStore();
+  const s = useLearnerStore();
   const allDone = s.tasksDone.length >= 5;
   return (
     <section className="max-w-[980px] mx-auto space-y-4">

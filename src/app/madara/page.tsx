@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { legacyPageToHref } from "@/lib/legacy-redirect";
 
-export default function MadaraPage(props: {
+export default function LegacyLearnerRedirectPage(props: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   return (

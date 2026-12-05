@@ -3,11 +3,11 @@
 import { useRouter } from "next/navigation";
 import { PageSubnav } from "@/components/layout/page-subnav";
 import { Card } from "@/components/ui/card";
-import type { VocabWord } from "@/types/madara";
-import { useMadaraStore } from "@/store/madara-store";
+import type { VocabWord } from "@/types/app";
+import { useLearnerStore } from "@/store/learner-store";
 
 export function VocabReviewContent({ vocab }: { vocab: VocabWord[] }) {
-  const favorites = useMadaraStore((s) => s.favorites);
+  const favorites = useLearnerStore((s) => s.favorites);
   const router = useRouter();
   const words = vocab.filter((w) => favorites.includes(w.hanzi)).slice(0, 6);
   const list = words.length ? words : vocab.slice(0, 4);
@@ -35,7 +35,7 @@ export function VocabReviewContent({ vocab }: { vocab: VocabWord[] }) {
       </div>
       <button
         type="button"
-        onClick={() => router.push("/dictionary/all")}
+        onClick={() => router.push("/dashboard/dictionary/all")}
         className="mt-4 min-h-[44px] px-4 rounded-full border border-[var(--line)] font-bold"
       >
         Buka Dictionary

@@ -9,8 +9,8 @@ Mandaozi is a web-first Next.js (App Router) application with a modular structur
 - **practice**, **dictionary**, **profile**, **home**, **shell**, etc.
 
 ## State
-- `src/store/madara-store.ts` (Zustand, persisted) holds client progress/settings/UI. `roadmapProgressById` is per-user node progress; `selectedPathRoadmapId` is the single active roadmap path.
-- `src/components/shared/user-state-sync.tsx` syncs persisted Madara/Phonics state to DB via server actions.
+- `src/store/learner-store.ts` (Zustand, persisted) holds client progress/settings/UI. `roadmapProgressById` is per-user node progress; `selectedPathRoadmapId` is the single active roadmap path.
+- `src/components/shared/user-state-sync.tsx` syncs persisted Learner/Phonics state to DB via server actions.
 
 ## Data
 - SQLite + Drizzle ORM. Schema in `src/db/schema/*.ts`, repos in `src/db/repositories/*`, migrations in `src/db/migrations`.

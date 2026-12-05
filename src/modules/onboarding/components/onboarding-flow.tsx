@@ -1,7 +1,7 @@
 "use client";
 
 import { Check } from "lucide-react";
-import { type Goal, type Level, useMadaraStore } from "@/store/madara-store";
+import { type Goal, type Level, useLearnerStore } from "@/store/learner-store";
 
 const GOALS: { id: Goal; desc: string; emoji: string }[] = [
   { id: "Travel", desc: "Untuk perjalanan, makanan, dan arah", emoji: "🧳" },
@@ -21,15 +21,15 @@ const LEVELS: Level[] = [
 ];
 
 export function OnboardingFlow() {
-  const step = useMadaraStore((s) => s.onboardingStep);
-  const setStep = useMadaraStore((s) => s.setOnboardingStep);
-  const goal = useMadaraStore((s) => s.goal);
-  const level = useMadaraStore((s) => s.level);
-  const dailyGoal = useMadaraStore((s) => s.dailyGoal);
-  const setGoal = useMadaraStore((s) => s.setGoal);
-  const setLevel = useMadaraStore((s) => s.setLevel);
-  const setDailyGoal = useMadaraStore((s) => s.setDailyGoal);
-  const complete = useMadaraStore((s) => s.completeOnboarding);
+  const step = useLearnerStore((s) => s.onboardingStep);
+  const setStep = useLearnerStore((s) => s.setOnboardingStep);
+  const goal = useLearnerStore((s) => s.goal);
+  const level = useLearnerStore((s) => s.level);
+  const dailyGoal = useLearnerStore((s) => s.dailyGoal);
+  const setGoal = useLearnerStore((s) => s.setGoal);
+  const setLevel = useLearnerStore((s) => s.setLevel);
+  const setDailyGoal = useLearnerStore((s) => s.setDailyGoal);
+  const complete = useLearnerStore((s) => s.completeOnboarding);
 
   return (
     <div
@@ -43,7 +43,7 @@ export function OnboardingFlow() {
               你<span style={{ color: "#C83C3C" }}>·</span>
             </span>
             <span className="font-black tracking-[0.28em] text-[13px]">
-              MADARA
+              MANDAOZI
             </span>
           </div>
           <button

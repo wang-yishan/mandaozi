@@ -41,7 +41,7 @@ import {
   Volume2,
   Wallet,
 } from "lucide-react";
-import type { FeatureId } from "@/types/madara";
+import type { FeatureId } from "@/types/app";
 
 export interface CatalogItem {
   id: FeatureId;
@@ -74,7 +74,7 @@ export const CATALOG_GROUPS: CatalogGroup[] = [
   { id: "progression", label: "Progression & Rewards" },
   { id: "community", label: "Community" },
   { id: "resources", label: "Learning Resources" },
-  { id: "intensive", label: "Intensive Learning • Premium", premium: true },
+  { id: "intensive", label: "Intensive Learning â€¢ Premium", premium: true },
   { id: "account", label: "Account & Preferences" },
 ];
 
@@ -86,7 +86,7 @@ export const CATALOG: CatalogItem[] = [
     desc: "Kumpulan kosakata yang kamu pelajari, tersusun rapi untuk ditinjau kembali kapan pun.",
     icon: Library,
     action: "Buka Kamus",
-    actionHref: "/dictionary/all",
+    actionHref: "/dashboard/dictionary/all",
   },
   {
     id: "flashcards",
@@ -95,7 +95,7 @@ export const CATALOG: CatalogItem[] = [
     desc: "Latih ingatan kosakata dengan kartu bolak-balik yang cepat dan fokus.",
     icon: LayoutGrid,
     action: "Latihan Flashcards",
-    actionHref: "/practice/flashcards",
+    actionHref: "/dashboard/practice/flashcards",
   },
   {
     id: "listening-center",
@@ -104,7 +104,7 @@ export const CATALOG: CatalogItem[] = [
     desc: "Ruang khusus untuk melatih pendengaran Mandarin dari pelafalan dasar.",
     icon: Headphones,
     action: "Latihan Listening",
-    actionHref: "/practice/listening",
+    actionHref: "/dashboard/practice/listening",
   },
   {
     id: "pronunciation-lab",
@@ -113,7 +113,7 @@ export const CATALOG: CatalogItem[] = [
     desc: "Latih nada dan pelafalan dengan panduan langkah demi langkah.",
     icon: Mic,
     action: "Latihan Nada",
-    actionHref: "/practice/tone",
+    actionHref: "/dashboard/practice/tone",
   },
   {
     id: "pinyin-zhuyin",
@@ -122,7 +122,7 @@ export const CATALOG: CatalogItem[] = [
     desc: "Belajar bunyi Mandarin lewat Pinyin dan Zhuyin: initials, finals, syllable, audio Putonghua/Guoyu, dan latihan interaktif.",
     icon: Languages,
     action: "Mulai Belajar",
-    actionHref: "/practice/pinyin-zhuyin",
+    actionHref: "/dashboard/practice/pinyin-zhuyin",
   },
   {
     id: "grammar-guide",
@@ -131,7 +131,7 @@ export const CATALOG: CatalogItem[] = [
     desc: "Panduan struktur kalimat dasar untuk membangun kalimat Mandarin yang benar.",
     icon: BookOpen,
     action: "Mulai dari Dunia",
-    actionHref: "/world",
+    actionHref: "/dashboard/world",
   },
   {
     id: "roadmaps",
@@ -140,7 +140,7 @@ export const CATALOG: CatalogItem[] = [
     desc: "Peta belajar interaktif untuk melihat jalur Mandarin-mu, progres topik, dan langkah berikutnya yang direkomendasikan.",
     icon: MapIcon,
     action: "Buka Roadmap",
-    actionHref: "/roadmaps",
+    actionHref: "/dashboard/roadmaps",
   },
   {
     id: "learning-history",
@@ -149,7 +149,7 @@ export const CATALOG: CatalogItem[] = [
     desc: "Riwayat aktivitas belajar yang sudah kamu selesaikan di Mandaozi.",
     icon: History,
     action: "Kembali ke Beranda",
-    actionHref: "/home/streak",
+    actionHref: "/dashboard/streak",
   },
   {
     id: "review-queue",
@@ -158,7 +158,7 @@ export const CATALOG: CatalogItem[] = [
     desc: "Daftar materi yang siap diulas ulang agar tidak mudah lupa.",
     icon: RefreshCw,
     action: "Review di Practice",
-    actionHref: "/practice/vocab-review",
+    actionHref: "/dashboard/practice/vocab-review",
   },
   {
     id: "saved-lessons",
@@ -167,7 +167,7 @@ export const CATALOG: CatalogItem[] = [
     desc: "Pelajaran yang kamu simpan untuk dipelajari lagi nanti.",
     icon: Bookmark,
     action: "Jelajahi Dunia",
-    actionHref: "/world",
+    actionHref: "/dashboard/world",
   },
   {
     id: "mistake-review",
@@ -176,7 +176,7 @@ export const CATALOG: CatalogItem[] = [
     desc: "Tinjau kembali jawaban yang belum tepat dan perbaiki pemahamanmu.",
     icon: RotateCcw,
     action: "Latihan Ulang",
-    actionHref: "/practice/weak-topics",
+    actionHref: "/dashboard/practice/weak-topics",
   },
 
   {
@@ -195,7 +195,7 @@ export const CATALOG: CatalogItem[] = [
     desc: "Misi harian yang membantumu konsisten belajar sedikit setiap hari.",
     icon: CalendarCheck,
     action: "Kerjakan Tugas Hari Ini",
-    actionHref: "/home/missions",
+    actionHref: "/dashboard/missions",
   },
   {
     id: "weekly-challenges",
@@ -204,7 +204,7 @@ export const CATALOG: CatalogItem[] = [
     desc: "Tantangan mingguan untuk menguji konsistensi dan kosakata baru.",
     icon: Flame,
     action: "Coba Daily Challenge",
-    actionHref: "/practice/daily-challenge",
+    actionHref: "/dashboard/practice/daily-challenge",
   },
   {
     id: "leaderboard",
@@ -213,7 +213,7 @@ export const CATALOG: CatalogItem[] = [
     desc: "Peringkat belajar berdasarkan aktivitas dan XP yang dikumpulkan.",
     icon: Trophy,
     action: "Lihat Peringkat Mini",
-    actionHref: "/home/stats",
+    actionHref: "/dashboard/stats",
   },
   {
     id: "cultivation-ranking",
@@ -222,7 +222,7 @@ export const CATALOG: CatalogItem[] = [
     desc: "Jalur kultivasi dari Qi Refining menuju tahap berikutnya, selangkah demi selangkah.",
     icon: Sparkles,
     action: "Lihat Kultivasi",
-    actionHref: "/home/stats",
+    actionHref: "/dashboard/stats",
   },
   {
     id: "rewards-shop",
@@ -231,7 +231,7 @@ export const CATALOG: CatalogItem[] = [
     desc: "Tukar pencapaian belajar dengan hadiah pendukung perjalananmu.",
     icon: ShoppingBag,
     action: "Klaim Hadiah",
-    actionHref: "/home/missions",
+    actionHref: "/dashboard/missions",
   },
   {
     id: "learning-stats",
@@ -240,7 +240,7 @@ export const CATALOG: CatalogItem[] = [
     desc: "Ringkasan statistik belajar yang membantumu melihat progres dari waktu ke waktu.",
     icon: BarChart3,
     action: "Lihat Grafik Mingguan",
-    actionHref: "/home/stats",
+    actionHref: "/dashboard/stats",
   },
   {
     id: "milestones",
@@ -249,7 +249,7 @@ export const CATALOG: CatalogItem[] = [
     desc: "Tanda penting dalam perjalanan belajar Mandarin-mu.",
     icon: Flag,
     action: "Lanjutkan Belajar",
-    actionHref: "/world/progress",
+    actionHref: "/dashboard/world/progress",
   },
   {
     id: "streak-history",
@@ -258,7 +258,7 @@ export const CATALOG: CatalogItem[] = [
     desc: "Riwayat streak belajarmu dari hari ke hari.",
     icon: Flame,
     action: "Lihat Kalender Streak",
-    actionHref: "/home/streak",
+    actionHref: "/dashboard/streak",
   },
 
   {
@@ -268,7 +268,7 @@ export const CATALOG: CatalogItem[] = [
     desc: "Ruang diskusi untuk bertanya dan berbagi tips belajar Mandarin.",
     icon: MessageSquare,
     action: "Kembali ke Beranda",
-    actionHref: "/home",
+    actionHref: "/dashboard",
   },
   {
     id: "study-groups",
@@ -277,7 +277,7 @@ export const CATALOG: CatalogItem[] = [
     desc: "Belajar bersama dalam kelompok kecil dengan tujuan yang sama.",
     icon: Users,
     action: "Jelajahi Dunia",
-    actionHref: "/world",
+    actionHref: "/dashboard/world",
   },
   {
     id: "friends",
@@ -295,7 +295,7 @@ export const CATALOG: CatalogItem[] = [
     desc: "Tantangan bersama komunitas untuk tetap konsisten.",
     icon: Trophy,
     action: "Coba Daily Challenge",
-    actionHref: "/practice/daily-challenge",
+    actionHref: "/dashboard/practice/daily-challenge",
   },
   {
     id: "student-rankings",
@@ -304,7 +304,7 @@ export const CATALOG: CatalogItem[] = [
     desc: "Peringkat pelajar berdasarkan perjalanan belajar mereka.",
     icon: BarChart3,
     action: "Lihat Peringkat",
-    actionHref: "/home/stats",
+    actionHref: "/dashboard/stats",
   },
   {
     id: "shared-vocab",
@@ -313,7 +313,7 @@ export const CATALOG: CatalogItem[] = [
     desc: "Kosakata yang dibagikan komunitas untuk dipelajari bersama.",
     icon: Library,
     action: "Buka Kamus",
-    actionHref: "/dictionary/all",
+    actionHref: "/dashboard/dictionary/all",
   },
 
   {
@@ -323,16 +323,16 @@ export const CATALOG: CatalogItem[] = [
     desc: "Materi pendukung untuk memperdalam Mandarin di luar pelajaran inti.",
     icon: FileText,
     action: "Buka Kamus",
-    actionHref: "/dictionary/all",
+    actionHref: "/dashboard/dictionary/all",
   },
   {
     id: "songs",
     group: "resources",
     title: "Mandarin Songs",
-    desc: "Belajar Mandarin lewat lagu — pelafalan, nada, dan kosakata terasa lebih hidup.",
+    desc: "Belajar Mandarin lewat lagu â€” pelafalan, nada, dan kosakata terasa lebih hidup.",
     icon: Music,
     action: "Latihan Listening",
-    actionHref: "/practice/listening",
+    actionHref: "/dashboard/practice/listening",
   },
   {
     id: "reading-library",
@@ -341,7 +341,7 @@ export const CATALOG: CatalogItem[] = [
     desc: "Bacaan bertingkat untuk melatih membaca karakter dan kalimat.",
     icon: BookOpen,
     action: "Buka Kamus",
-    actionHref: "/dictionary/all",
+    actionHref: "/dashboard/dictionary/all",
   },
   {
     id: "culture",
@@ -350,7 +350,7 @@ export const CATALOG: CatalogItem[] = [
     desc: "Jelajahi konteks budaya di balik bahasa Mandarin.",
     icon: Sparkles,
     action: "Jelajahi Dunia",
-    actionHref: "/world",
+    actionHref: "/dashboard/world",
   },
   {
     id: "tips",
@@ -359,7 +359,7 @@ export const CATALOG: CatalogItem[] = [
     desc: "Tips praktis untuk belajar lebih konsisten dan percaya diri.",
     icon: Star,
     action: "Mulai Practice",
-    actionHref: "/practice",
+    actionHref: "/dashboard/practice",
   },
   {
     id: "help",
@@ -377,7 +377,7 @@ export const CATALOG: CatalogItem[] = [
     desc: "Jawaban atas pertanyaan yang sering ditanyakan seputar Mandaozi.",
     icon: MessageSquare,
     action: "Kembali ke Beranda",
-    actionHref: "/home",
+    actionHref: "/dashboard",
   },
 
   {
@@ -596,10 +596,10 @@ export const CATALOG: CatalogItem[] = [
     id: "about",
     group: "account",
     title: "About Application",
-    desc: "Mandaozi — Mandarin Daily Rank. Perjalanan personalmu, selangkah demi selangkah.",
+    desc: "Mandaozi â€” Mandarin Daily Rank. Perjalanan personalmu, selangkah demi selangkah.",
     icon: Info,
     action: "Kembali ke Beranda",
-    actionHref: "/home",
+    actionHref: "/dashboard",
   },
 ];
 
@@ -610,3 +610,4 @@ export function getCatalogItem(id: FeatureId): CatalogItem | undefined {
 export function getCatalogByGroup(group: CatalogGroupId): CatalogItem[] {
   return CATALOG.filter((item) => item.group === group);
 }
+

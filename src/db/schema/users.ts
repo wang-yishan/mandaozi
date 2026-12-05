@@ -87,6 +87,19 @@ export const verifications = sqliteTable(
   (t) => [index("verifications_identifier_idx").on(t.identifier)],
 );
 
+export const jwks = sqliteTable("jwks", {
+  id: text("id").primaryKey(),
+  publicKey: text("public_key").notNull(),
+  privateKey: text("private_key").notNull(),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  expiresAt: integer("expires_at", { mode: "timestamp_ms" }),
+  alg: text("alg"),
+  crv: text("crv"),
+});
+
+// better-auth drizzle adapter with usePlural may look up the pluralized name.
+export const jwkss = jwks;
+
 export const userProfiles = sqliteTable("user_profiles", {
   userId: text("user_id")
     .primaryKey()

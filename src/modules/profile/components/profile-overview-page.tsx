@@ -4,10 +4,10 @@ import { Award, Flame, Star, Target } from "lucide-react";
 import { PageSubnav } from "@/components/layout/page-subnav";
 import { Card } from "@/components/ui/card";
 import { SaveIndicator } from "@/components/ui/save-indicator";
-import { useMadaraStore } from "@/store/madara-store";
+import { useLearnerStore } from "@/store/learner-store";
 
 export function ProfileOverviewPage() {
-  const s = useMadaraStore();
+  const s = useLearnerStore();
   return (
     <section className="max-w-[760px] mx-auto space-y-4">
       <div className="flex items-center justify-between gap-3">

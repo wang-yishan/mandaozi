@@ -4,7 +4,7 @@ import { Volume2 } from "lucide-react";
 import { useState } from "react";
 import { PageSubnav } from "@/components/layout/page-subnav";
 import { Card } from "@/components/ui/card";
-import { useMadaraStore } from "@/store/madara-store";
+import { useLearnerStore } from "@/store/learner-store";
 
 function speak(text: string, sound: boolean, toast: (m: string) => void) {
   if (!sound) {
@@ -23,8 +23,8 @@ function speak(text: string, sound: boolean, toast: (m: string) => void) {
 }
 
 export function ListeningContent() {
-  const sound = useMadaraStore((s) => s.sound);
-  const showToast = useMadaraStore((s) => s.showToast);
+  const sound = useLearnerStore((s) => s.sound);
+  const showToast = useLearnerStore((s) => s.showToast);
   const [ans, setAns] = useState<string | null>(null);
   return (
     <Card className="p-5">

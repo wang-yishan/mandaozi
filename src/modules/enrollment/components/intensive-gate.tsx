@@ -1,13 +1,13 @@
 "use client";
 
 import { X } from "lucide-react";
-import { useMadaraStore } from "@/store/madara-store";
+import { useLearnerStore } from "@/store/learner-store";
 
 export function EnrollmentModal() {
-  const open = useMadaraStore((s) => s.enrollmentModalOpen);
-  const detail = useMadaraStore((s) => s.enrollmentDetailOpen);
-  const setOpen = useMadaraStore((s) => s.setEnrollmentModalOpen);
-  const setDetail = useMadaraStore((s) => s.setEnrollmentDetailOpen);
+  const open = useLearnerStore((s) => s.enrollmentModalOpen);
+  const detail = useLearnerStore((s) => s.enrollmentDetailOpen);
+  const setOpen = useLearnerStore((s) => s.setEnrollmentModalOpen);
+  const setDetail = useLearnerStore((s) => s.setEnrollmentDetailOpen);
   if (!open && !detail) return null;
 
   const close = () => {
@@ -72,7 +72,7 @@ export function EnrollmentModal() {
                 </li>
               </ul>
               <p>
-                Enrollment is not completed inside this app. Contact MADARA
+                Enrollment is not completed inside this app. Contact Mandaozi
                 support through your usual enrollment channel for pricing,
                 batches, and availability.
               </p>
@@ -81,7 +81,7 @@ export function EnrollmentModal() {
             <div className="mt-3 space-y-3 text-sm text-[var(--muted)]">
               <p>You are not currently enrolled in the Intensive Program.</p>
               <p>
-                To enroll or ask about availability, contact MADARA support
+                To enroll or ask about availability, contact Mandaozi support
                 through your usual enrollment channel. No checkout, payment, or
                 enrollment is created by this demo.
               </p>
@@ -104,8 +104,8 @@ export function EnrollmentModal() {
 }
 
 export function IntensiveGateCard() {
-  const setModal = useMadaraStore((s) => s.setEnrollmentModalOpen);
-  const setDetail = useMadaraStore((s) => s.setEnrollmentDetailOpen);
+  const setModal = useLearnerStore((s) => s.setEnrollmentModalOpen);
+  const setDetail = useLearnerStore((s) => s.setEnrollmentDetailOpen);
   return (
     <div className="rounded-[20px] border border-[#F3C2C2] bg-[#FDECEC] p-5 mt-4">
       <div className="flex justify-between items-start gap-2">

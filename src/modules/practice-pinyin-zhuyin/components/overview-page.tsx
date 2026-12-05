@@ -127,13 +127,13 @@ export function PhonicsOverviewPage({
           <p className="text-[var(--muted)] mt-1">{continueLesson.summary}</p>
           <div className="flex flex-wrap gap-2 mt-4">
             <Link
-              href={`/practice/pinyin-zhuyin/${continueLesson.scope}/${continueLesson.id}`}
+              href={`/dashboard/practice/pinyin-zhuyin/${continueLesson.scope}/${continueLesson.id}`}
               className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full bg-[var(--primary)] text-white font-bold"
             >
               Continue <ArrowRight size={16} />
             </Link>
             <Link
-              href="/practice/pinyin-zhuyin/progress"
+              href="/dashboard/practice/pinyin-zhuyin/progress"
               className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full border border-[var(--line)] bg-[var(--surface)] font-bold"
             >
               <RotateCcw size={16} /> Review Mistakes
@@ -146,14 +146,14 @@ export function PhonicsOverviewPage({
           </div>
           <div className="mt-3 space-y-2">
             <Link
-              href="/practice/pinyin-zhuyin/pinyin/py-l1"
+              href="/dashboard/practice/pinyin-zhuyin/pinyin/py-l1"
               className="flex items-center justify-between rounded-xl border border-[var(--line)] p-3 hover:border-[var(--primary)]"
             >
               <span className="font-bold">Pinyin Initials</span>
               <ArrowRight size={16} className="text-[var(--muted)]" />
             </Link>
             <Link
-              href="/practice/pinyin-zhuyin/zhuyin/zy-l1"
+              href="/dashboard/practice/pinyin-zhuyin/zhuyin/zy-l1"
               className="flex items-center justify-between rounded-xl border border-[var(--line)] p-3 hover:border-[var(--primary)]"
             >
               <span className="font-bold">Zhuyin Initials</span>
@@ -210,13 +210,13 @@ export function PhonicsOverviewPage({
               </div>
               <div className="flex flex-wrap gap-2 mt-4">
                 <Link
-                  href={`/practice/pinyin-zhuyin/${scope.id}`}
+                  href={`/dashboard/practice/pinyin-zhuyin/${scope.id}`}
                   className="inline-flex items-center gap-2 min-h-[42px] px-4 rounded-full bg-[var(--primary)] text-white font-bold text-sm"
                 >
                   <BookOpen size={16} /> Open Scope
                 </Link>
                 <Link
-                  href={`/practice/pinyin-zhuyin/${scope.id}/${lessonsByScope[scope.id][0]?.id}`}
+                  href={`/dashboard/practice/pinyin-zhuyin/${scope.id}/${lessonsByScope[scope.id][0]?.id}`}
                   className="inline-flex items-center gap-2 min-h-[42px] px-4 rounded-full border border-[var(--line)] bg-[var(--surface)] font-bold text-sm"
                 >
                   <Target size={16} /> Start Lesson

@@ -77,8 +77,8 @@ async function MasteryDetailContent({ params, searchParams }: Props) {
     typeof sp.returnTo === "string" && sp.returnTo.startsWith("/")
       ? sp.returnTo
       : sp.roadmapId
-        ? "/roadmaps"
-        : "/mastery";
+        ? "/dashboard/roadmaps"
+        : "/dashboard/mastery";
   const sourceHref = isSafeSourceHref(card.sourceHref)
     ? card.sourceHref
     : undefined;

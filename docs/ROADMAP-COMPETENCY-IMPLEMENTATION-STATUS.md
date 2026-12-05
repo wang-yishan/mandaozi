@@ -8,7 +8,7 @@
 - **Mastery (individual learning cards)**: `/mastery` lists active learning items AND emits a card for **every roadmap node** (keyed by canonical learning item, `li:node:<nodeId>` fallback synthesized when no active item backs the node, independent of backfill); `/mastery/[learningItemId]` renders card, source action, roadmap context/prerequisites, occurrences, and completion button. No new table; reuses `learning_items`. Node-backed fallback ids resolve on the detail page and `completeMasteryNodeInDb` creates the canonical `learning_items` row when missing.
 - **Navigation**: Roadmaps/Dao/RecommendedNext/DetailPanel open `masteryHref` (not raw `lessonInfo.href`). Original source preserved as `sourceHref`.
 - **Server-authoritative completion**: `completeMasteryCardAction` (Zod+auth) verifies node/resource ownership, checks unlock server-side, upserts `user_learning_item_progress`, completes `user_roadmap_node_progress` only when unlocked and required assessments pass; idempotent by natural DB state. No manual review.
-- **State sync safety**: `saveMadaraPersistedState` merges roadmap progress so server-completed nodes are not downgraded by stale client snapshots.
+- **State sync safety**: `saveLearnerPersistedState` merges roadmap progress so server-completed nodes are not downgraded by stale client snapshots.
 - **Backfill**: `bun run db:backfill` now backfills unlock rules, primary learning items/resources for **every** node (including nodes without `lessonLabel/lessonHref`), competencies/assessments/mappings, and `user_roadmap_records`. Idempotent.
 - **No manual review active flow**: legacy `review_required` mapped to learning/retry; completion and unlock are automatic when requirements pass.
 

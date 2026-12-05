@@ -1,14 +1,14 @@
 export const worldRoutes = {
-  explorer: () => "/world",
-  world: (worldId: string) => `/world/${worldId}`,
+  explorer: () => "/dashboard/world",
+  world: (worldId: string) => `/dashboard/world/${worldId}`,
   location: (worldId: string, locationId: string) =>
-    `/world/${worldId}/locations/${locationId}`,
+    `/dashboard/world/${worldId}/locations/${locationId}`,
   quest: (worldId: string, questId: string) =>
-    `/world/${worldId}/quests/${questId}`,
+    `/dashboard/world/${worldId}/quests/${questId}`,
   questPlay: (worldId: string, questId: string) =>
-    `/world/${worldId}/quests/${questId}/play`,
+    `/dashboard/world/${worldId}/quests/${questId}/play`,
   questComplete: (worldId: string, questId: string) =>
-    `/world/${worldId}/quests/${questId}/complete`,
-  progress: () => "/world/progress",
-  dao: () => "/world/dao",
+    `/dashboard/world/${worldId}/quests/${questId}/complete`,
+  progress: () => "/dashboard/world/progress",
+  dao: () => "/dashboard/world/dao",
 };

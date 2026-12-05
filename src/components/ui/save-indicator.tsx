@@ -1,8 +1,8 @@
 "use client";
-import { useMadaraStore } from "@/store/madara-store";
+import { useLearnerStore } from "@/store/learner-store";
 
 export function SaveIndicator() {
-  const status = useMadaraStore((s) => s.saveStatus);
+  const status = useLearnerStore((s) => s.saveStatus);
   if (status === "idle") return null;
   const label =
     status === "saving"

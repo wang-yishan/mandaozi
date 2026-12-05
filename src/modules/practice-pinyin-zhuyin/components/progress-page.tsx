@@ -116,7 +116,7 @@ export function PhonicsProgressPage({
                       </div>
                     </div>
                     <Link
-                      href={`/practice/pinyin-zhuyin/${lesson.scope}/${lesson.id}`}
+                      href={`/dashboard/practice/pinyin-zhuyin/${lesson.scope}/${lesson.id}`}
                       className="text-sm font-bold text-[var(--primary)]"
                     >
                       Open
@@ -177,7 +177,7 @@ export function PhonicsProgressPage({
                 </div>
                 <div className="flex items-center gap-2 mt-2">
                   <Link
-                    href={`/practice/pinyin-zhuyin/${a.scope}/${a.lessonId}/practice`}
+                    href={`/dashboard/practice/pinyin-zhuyin/${a.scope}/${a.lessonId}/practice`}
                     className="inline-flex items-center gap-1 text-xs font-bold text-[var(--primary)]"
                   >
                     <RotateCcw size={12} /> Practice again

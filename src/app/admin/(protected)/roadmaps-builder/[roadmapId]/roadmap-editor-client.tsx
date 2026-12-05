@@ -479,7 +479,7 @@ export function RoadmapEditorClient({ roadmap: initial }: { roadmap: RoadmapDef 
                     className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 py-2 text-sm"
                     value={nodeForm.lessonHref}
                     onChange={(e) => setNodeForm((f) => (f ? { ...f, lessonHref: e.target.value } : f))}
-                    placeholder="/practice/..."
+                    placeholder="/dashboard/practice/..."
                   />
                 </label>
                 <label className="block">

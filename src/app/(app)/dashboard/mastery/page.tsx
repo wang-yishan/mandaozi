@@ -72,7 +72,7 @@ async function MasteryPageContent({ searchParams }: Props) {
           {cards.map((card) => {
             const href =
               card.roadmapOccurrences[0]?.masteryHref ??
-              `/mastery/${encodeURIComponent(card.learningItemId)}`;
+              `/dashboard/mastery/${encodeURIComponent(card.learningItemId)}`;
             const status = card.progress?.status ?? "not_started";
             return (
               <Link

@@ -4,7 +4,7 @@ import { Check, RotateCcw, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { PageSubnav } from "@/components/layout/page-subnav";
 import { Card } from "@/components/ui/card";
-import { useMadaraStore } from "@/store/madara-store";
+import { useLearnerStore } from "@/store/learner-store";
 
 export function ToneQuizContent() {
   const questions = useMemo(
@@ -31,8 +31,8 @@ export function ToneQuizContent() {
   const [pick, setPick] = useState<string | null>(null);
   const [score, setScore] = useState(0);
   const [done, setDone] = useState(false);
-  const addXp = useMadaraStore((s) => s.addXp);
-  const showToast = useMadaraStore((s) => s.showToast);
+  const addXp = useLearnerStore((s) => s.addXp);
+  const showToast = useLearnerStore((s) => s.showToast);
   const q = questions[idx];
   const choose = (o: string) => {
     if (pick) return;

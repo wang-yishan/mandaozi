@@ -4,7 +4,7 @@ import { Bell, Globe, Palette, Target, Volume2 } from "lucide-react";
 import { PageSubnav } from "@/components/layout/page-subnav";
 import { Card } from "@/components/ui/card";
 import { SaveIndicator } from "@/components/ui/save-indicator";
-import { type Level, useMadaraStore } from "@/store/madara-store";
+import { type Level, useLearnerStore } from "@/store/learner-store";
 
 function Toggle({
   checked,
@@ -40,7 +40,7 @@ const LEVELS: Level[] = [
 ];
 
 export function ProfilePreferencesPage() {
-  const s = useMadaraStore();
+  const s = useLearnerStore();
   return (
     <section className="max-w-[760px] mx-auto space-y-4">
       <div className="flex items-center justify-between gap-3">

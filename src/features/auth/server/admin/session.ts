@@ -13,29 +13,68 @@ import { isAdminRole, upsertAdminUserFromLegacy } from "./helpers";
 export { isAdminRole } from "./helpers";
 
 export async function getAdminAuthState() {
-  const cookieStore = await cookies();
-  const hasAdminCookie = isAdminCookieValid(
-    cookieStore.get(ADMIN_COOKIE_NAME)?.value,
-  );
-
+  // Primary: require a Better Auth session (cookie or JWT/bearer) for admin.
   try {
     const session = await auth.api.getSession({ headers: await headers() });
-    if (session?.user?.id) {
-      const row = await db
-        .select({ role: users.role })
-        .from(users)
-        .where(eq(users.id, session.user.id))
-        .get();
-      return isAdminRole(row?.role);
-    }
+    if (!session?.user?.id) return false;
+    const row = await db
+      .select({ role: users.role })
+      .from(users)
+      .where(eq(users.id, session.user.id))
+      .get();
+    return isAdminRole(row?.role);
   } catch {
-    return hasAdminCookie;
+    // Legacy fallback: if session/role lookup is unavailable, fall back to admin cookie.
+    const cookieStore = await cookies();
+    return isAdminCookieValid(cookieStore.get(ADMIN_COOKIE_NAME)?.value);
   }
-
-  return hasAdminCookie;
 }
 
 export async function getCurrentAdmin() {
+  // Primary: Better Auth session (supports cookie session and JWT/bearer token).
+  // This makes the JWT/session the source of truth for "admin is logged in".
+  try {
+    const session = await auth.api.getSession({ headers: await headers() });
+    if (!session?.user?.id) {
+      return null;
+    }
+    try {
+      const row = await db
+        .select({
+          id: users.id,
+          username: users.username,
+          displayName: users.name,
+          role: users.role,
+          mustChangePassword: users.mustChangePassword,
+        })
+        .from(users)
+        .where(eq(users.id, session.user.id))
+        .get();
+      if (row && isAdminRole(row.role)) {
+        return {
+          id: row.id,
+          username: row.username ?? "",
+          displayName: row.displayName,
+          role: row.role,
+          mustChangePassword: Boolean(row.mustChangePassword),
+        };
+      }
+      // Valid session but not an admin role.
+      return null;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      const missingUserCols =
+        message.includes("no such column: users.username") ||
+        message.includes("no such column: users.role") ||
+        message.includes("no such column: users.must_change_password");
+      if (!missingUserCols) throw error;
+      // Missing columns (legacy DB) -> fall through to cookie fallback.
+    }
+  } catch {
+    // Session lookup failed -> fall through to cookie fallback.
+  }
+
+  // Fallback: legacy admin cookie
   const cookieStore = await cookies();
   const adminId = getAdminIdFromSessionCookie(
     cookieStore.get(ADMIN_COOKIE_NAME)?.value,

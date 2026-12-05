@@ -23,7 +23,7 @@ import {
   SIDEBAR_NAV,
   type SidebarNavItem,
 } from "@/components/layout/sidebar-nav";
-import { useMadaraStore } from "@/store/madara-store";
+import { useLearnerStore } from "@/store/learner-store";
 
 export const ADMIN_NAV_ITEM: SidebarNavItem = {
   id: "admin",
@@ -104,11 +104,11 @@ export function DesktopSidebar({
   onOpenMore?: () => void;
 }) {
   const pathname = usePathname();
-  const collapsed = useMadaraStore((s) => s.sidebarCollapsed);
-  const sidebarExpanded = useMadaraStore((s) => s.sidebarExpanded);
-  const toggle = useMadaraStore((s) => s.toggleSidebar);
-  const toggleGroup = useMadaraStore((s) => s.toggleSidebarGroup);
-  const setGroupExpanded = useMadaraStore((s) => s.setSidebarGroupExpanded);
+  const collapsed = useLearnerStore((s) => s.sidebarCollapsed);
+  const sidebarExpanded = useLearnerStore((s) => s.sidebarExpanded);
+  const toggle = useLearnerStore((s) => s.toggleSidebar);
+  const toggleGroup = useLearnerStore((s) => s.toggleSidebarGroup);
+  const setGroupExpanded = useLearnerStore((s) => s.setSidebarGroupExpanded);
   const activeParent = getSidebarParent(pathname);
   const navItems = isAdmin ? [ADMIN_NAV_ITEM] : SIDEBAR_NAV;
 
@@ -123,7 +123,7 @@ export function DesktopSidebar({
     >
       <div className="h-[64px] px-3 flex items-center border-b border-[var(--line)] shrink-0">
         <Link
-          href="/home"
+          href="/dashboard"
           onClick={() => setGroupExpanded("home", true)}
           className="flex items-center gap-2 min-h-[44px] w-full overflow-hidden"
           title="Mandaozi"
@@ -387,3 +387,4 @@ export function DesktopSidebar({
     </aside>
   );
 }
+

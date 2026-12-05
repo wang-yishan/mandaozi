@@ -1,4 +1,4 @@
-import { redirect } from "next/navigation";
+﻿import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LoginForm } from "@/features/auth/components/login-form";
@@ -44,12 +44,12 @@ async function LoginContent({
       : undefined;
 
   if (!isAuthSystemActive()) {
-    redirect(nextPath ?? "/home");
+    redirect(nextPath ?? "/dashboard");
   }
 
   const state = await getAuthRegistrationState();
   if (state.authenticated && state.registrationComplete) {
-    redirect(nextPath ?? "/home");
+    redirect(nextPath ?? "/dashboard");
   }
   if (state.authenticated && !state.registrationComplete) {
     const signupPath = nextPath
@@ -60,3 +60,4 @@ async function LoginContent({
 
   return <LoginForm nextPath={nextPath} />;
 }
+

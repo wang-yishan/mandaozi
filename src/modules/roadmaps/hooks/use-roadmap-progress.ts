@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { getRoadmapProgressionContextAction } from "@/app/actions/roadmap";
-import { useMadaraStore } from "@/store/madara-store";
+import { useLearnerStore } from "@/store/learner-store";
 import type { RoadmapDef, RoadmapNodeVM } from "../types/roadmap";
 import {
   getCurrentLearningStage,
@@ -15,9 +15,9 @@ import {
 } from "../utils/roadmap-progression-adapter";
 
 export function useRoadmapProgress(roadmap: RoadmapDef) {
-  const progress = useMadaraStore((s) => s.roadmapProgressById[roadmap.id]);
-  const roadmapChoiceById = useMadaraStore((s) => s.roadmapChoiceById);
-  const setRoadmapInProgress = useMadaraStore((s) => s.setRoadmapInProgress);
+  const progress = useLearnerStore((s) => s.roadmapProgressById[roadmap.id]);
+  const roadmapChoiceById = useLearnerStore((s) => s.roadmapChoiceById);
+  const setRoadmapInProgress = useLearnerStore((s) => s.setRoadmapInProgress);
   const [progressionInput, setProgressionInput] =
     useState<RoadmapProgressionInput | null>(null);
 

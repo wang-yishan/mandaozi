@@ -4,43 +4,21 @@ import { useEffect, useRef } from "react";
 import {
   loadUserStateAction,
   migrateLocalStorageStateAction,
-  saveMadaraStateAction,
+  saveLearnerStateAction,
   savePhonicsStateAction,
 } from "@/app/actions/user-state";
 import type {
-  MadaraPersistedState,
+  LearnerPersistedState,
   PhonicsPersistedState,
 } from "@/db/repositories/user-state.repo";
 import { usePhonicsStore } from "@/modules/practice-pinyin-zhuyin/store";
-import { useMadaraStore } from "@/store/madara-store";
+import {
+  selectLearnerPersistedState,
+  useLearnerStore,
+} from "@/store/learner-store";
 
-function getMadaraSnapshot(): MadaraPersistedState {
-  const s = useMadaraStore.getState();
-  return {
-    xp: s.xp,
-    wordsMastered: s.wordsMastered,
-    lessonsCompleted: s.lessonsCompleted,
-    streakDays: s.streakDays,
-    accuracy: s.accuracy,
-    favorites: s.favorites,
-    tasksDone: s.tasksDone,
-    claimedDailyReward: s.claimedDailyReward,
-    completedLessons: s.completedLessons,
-    themeMode: s.themeMode,
-    goal: s.goal,
-    level: s.level,
-    dailyGoal: s.dailyGoal,
-    reminders: s.reminders,
-    sound: s.sound,
-    language: s.language,
-    onboardingDone: s.onboardingDone,
-    intensiveEnrolled: s.intensiveEnrolled,
-    sidebarCollapsed: s.sidebarCollapsed,
-    moreMenuLayout: s.moreMenuLayout,
-    roadmapProgressById: s.roadmapProgressById,
-    selectedPathRoadmapId: s.selectedPathRoadmapId,
-    roadmapChoiceById: s.roadmapChoiceById,
-  };
+function getLearnerSnapshot(): LearnerPersistedState {
+  return selectLearnerPersistedState(useLearnerStore.getState());
 }
 
 function getPhonicsSnapshot(): PhonicsPersistedState {
@@ -56,9 +34,13 @@ function getPhonicsSnapshot(): PhonicsPersistedState {
   };
 }
 
-function readLocalMadara(): MadaraPersistedState | null {
+const LEGACY_LEARNER_STORAGE_KEY = "madara-modular-v1";
+
+function readLocalLearner(): LearnerPersistedState | null {
   try {
-    const raw = localStorage.getItem("madara-modular-v1");
+    const raw =
+      localStorage.getItem("mandaozi-learner-v1") ??
+      localStorage.getItem(LEGACY_LEARNER_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     const state = parsed?.state ?? parsed;
@@ -136,17 +118,27 @@ function readLocalPhonics(): PhonicsPersistedState | null {
 
 export function UserStateSync() {
   const hydratingRef = useRef(true);
-  const madaraTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const learnerTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const phonicsTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     let cancelled = false;
+    const pathname =
+      typeof window !== "undefined" ? window.location.pathname : "";
+    const isAdminPath = pathname === "/admin" || pathname.startsWith("/admin/");
+
+    // Admin shell uses a separate admin-cookie auth flow (no regular user session).
+    // Skip user-state sync/redirect logic on admin routes.
+    if (isAdminPath) {
+      hydratingRef.current = false;
+      return;
+    }
 
     (async () => {
       try {
-        if (!useMadaraStore.persist.hasHydrated()) {
+        if (!useLearnerStore.persist.hasHydrated()) {
           await new Promise<void>((resolve) => {
-            const unsub = useMadaraStore.persist.onFinishHydration(() => {
+            const unsub = useLearnerStore.persist.onFinishHydration(() => {
               unsub();
               resolve();
             });
@@ -174,11 +166,11 @@ export function UserStateSync() {
         }
 
         if (!loaded.hasState) {
-          const localMadara = readLocalMadara();
+          const localLearner = readLocalLearner();
           const localPhonics = readLocalPhonics();
-          if (localMadara || localPhonics) {
+          if (localLearner || localPhonics) {
             await migrateLocalStorageStateAction({
-              madara: localMadara,
+              learner: localLearner,
               phonics: localPhonics,
             });
             if (cancelled) return;
@@ -187,7 +179,7 @@ export function UserStateSync() {
             return;
           }
           // No DB state, no local state: persist current defaults to DB
-          await saveMadaraStateAction(getMadaraSnapshot());
+          await saveLearnerStateAction(getLearnerSnapshot());
           await savePhonicsStateAction(getPhonicsSnapshot());
           if (cancelled) return;
           hydratingRef.current = false;
@@ -195,22 +187,22 @@ export function UserStateSync() {
         }
 
         // Hydrate from DB (DB is canonical)
-        if (loaded.madara) {
-          const local = useMadaraStore.getState();
-          const mergedMadara = {
-            ...loaded.madara,
+        if (loaded.learner) {
+          const local = useLearnerStore.getState();
+          const mergedLearner = {
+            ...loaded.learner,
             // Preserve monotonic onboarding completion if it happened during hydration.
             onboardingDone:
-              loaded.madara.onboardingDone || local.onboardingDone,
+              loaded.learner.onboardingDone || local.onboardingDone,
           };
-          useMadaraStore.setState(mergedMadara);
-          if (mergedMadara.onboardingDone && !loaded.madara.onboardingDone) {
-            void saveMadaraStateAction(getMadaraSnapshot()).catch((err) =>
+          useLearnerStore.setState(mergedLearner);
+          if (mergedLearner.onboardingDone && !loaded.learner.onboardingDone) {
+            void saveLearnerStateAction(getLearnerSnapshot()).catch((err) =>
               console.error("Failed to persist onboarding completion", err),
             );
           }
         } else {
-          await saveMadaraStateAction(getMadaraSnapshot());
+          await saveLearnerStateAction(getLearnerSnapshot());
         }
         if (loaded.phonics) {
           usePhonicsStore.setState(loaded.phonics);
@@ -224,12 +216,12 @@ export function UserStateSync() {
       }
     })();
 
-    const unsubMadara = useMadaraStore.subscribe(() => {
+    const unsubLearner = useLearnerStore.subscribe(() => {
       if (hydratingRef.current) return;
-      if (madaraTimer.current) clearTimeout(madaraTimer.current);
-      madaraTimer.current = setTimeout(() => {
-        void saveMadaraStateAction(getMadaraSnapshot()).catch((err) =>
-          console.error("Failed to save madara state", err),
+      if (learnerTimer.current) clearTimeout(learnerTimer.current);
+      learnerTimer.current = setTimeout(() => {
+        void saveLearnerStateAction(getLearnerSnapshot()).catch((err) =>
+          console.error("Failed to save learner state", err),
         );
       }, 500);
     });
@@ -246,9 +238,9 @@ export function UserStateSync() {
 
     return () => {
       cancelled = true;
-      unsubMadara();
+      unsubLearner();
       unsubPhonics();
-      if (madaraTimer.current) clearTimeout(madaraTimer.current);
+      if (learnerTimer.current) clearTimeout(learnerTimer.current);
       if (phonicsTimer.current) clearTimeout(phonicsTimer.current);
     };
   }, []);

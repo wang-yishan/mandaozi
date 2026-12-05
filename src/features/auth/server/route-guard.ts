@@ -35,20 +35,27 @@ export function handleAuthProxy(request: NextRequest) {
 
   if (isAdminPath) {
     if (isAdminLoginPath) {
-      if (isAdminCookieValid(adminCookie)) {
-        return NextResponse.redirect(new URL("/admin", request.url));
-      }
       return NextResponse.next();
     }
-    if (!isAdminCookieValid(adminCookie)) {
-      return NextResponse.redirect(new URL("/admin/login", request.url));
+    // Admin area requires a Better Auth session (cookie or JWT/bearer token).
+    const sessionToken =
+      request.cookies.get(BETTER_AUTH_SESSION_COOKIE)?.value ??
+      request.cookies.get(BETTER_AUTH_SESSION_COOKIE_SECURE)?.value;
+    const authHeader = request.headers.get("authorization");
+    const hasBearerToken =
+      typeof authHeader === "string" &&
+      authHeader.toLowerCase().startsWith("bearer ") &&
+      authHeader.slice(7).trim().length > 0;
+    if (!sessionToken && !hasBearerToken) {
+      const adminLoginUrl = new URL("/admin/login", request.url);
+      return NextResponse.redirect(adminLoginUrl);
     }
     return NextResponse.next();
   }
 
   if (!isAuthSystemActive()) {
     if (pathname === "/login" || pathname === "/signup") {
-      return NextResponse.redirect(new URL("/home", request.url));
+      return NextResponse.redirect(new URL("/dashboard", request.url));
     }
     return NextResponse.next();
   }
@@ -56,14 +63,19 @@ export function handleAuthProxy(request: NextRequest) {
   const sessionToken =
     request.cookies.get(BETTER_AUTH_SESSION_COOKIE)?.value ??
     request.cookies.get(BETTER_AUTH_SESSION_COOKIE_SECURE)?.value;
+  const authHeader = request.headers.get("authorization");
+  const hasBearerToken =
+    typeof authHeader === "string" &&
+    authHeader.toLowerCase().startsWith("bearer ") &&
+    authHeader.slice(7).trim().length > 0;
 
   const isPublic = isPublicPath(pathname);
   const hasAdminAccess = isAdminCookieValid(adminCookie);
 
-  if (!sessionToken && !isPublic && !hasAdminAccess) {
+  if (!sessionToken && !hasBearerToken && !isPublic && !hasAdminAccess) {
     const loginUrl = new URL("/login", request.url);
     const next = `${pathname}${request.nextUrl.search}`;
-    if (next && next !== "/home") {
+    if (next && next !== "/dashboard" && next !== "/dashboard") {
       loginUrl.searchParams.set("next", next);
     }
     return NextResponse.redirect(loginUrl);

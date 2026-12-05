@@ -80,7 +80,7 @@ export const ROADMAPS: RoadmapDef[] = [
         lessonInfo: {
           label: "Pinyin practice",
           kind: "practice",
-          href: "/practice/pinyin-zhuyin",
+          href: "/dashboard/practice/pinyin-zhuyin",
         },
         choices: [
           {
@@ -112,7 +112,7 @@ export const ROADMAPS: RoadmapDef[] = [
         lessonInfo: {
           label: "Zhuyin practice",
           kind: "practice",
-          href: "/practice/pinyin-zhuyin",
+          href: "/dashboard/practice/pinyin-zhuyin",
         },
         choices: [
           {
@@ -144,7 +144,7 @@ export const ROADMAPS: RoadmapDef[] = [
         lessonInfo: {
           label: "Tone recognition",
           kind: "practice",
-          href: "/practice/tone",
+          href: "/dashboard/practice/tone",
         },
         choices: [
           {
@@ -207,7 +207,7 @@ export const ROADMAPS: RoadmapDef[] = [
         lessonInfo: {
           label: "Vocabulary collection",
           kind: "lesson",
-          href: "/dictionary/all",
+          href: "/dashboard/dictionary/all",
         },
         choices: [
           {
@@ -277,7 +277,7 @@ export const ROADMAPS: RoadmapDef[] = [
         lessonInfo: {
           label: "Listening center",
           kind: "practice",
-          href: "/practice/listening",
+          href: "/dashboard/practice/listening",
         },
         choices: [
           {
@@ -602,7 +602,7 @@ export const ROADMAPS: RoadmapDef[] = [
         category: "foundation",
         estimatedDuration: "15 min",
         prerequisiteIds: ["mp-pronunciation"],
-        lessonInfo: { label: "Pinyin practice", kind: "practice", href: "/practice/pinyin-zhuyin" },
+        lessonInfo: { label: "Pinyin practice", kind: "practice", href: "/dashboard/practice/pinyin-zhuyin" },
         choices: [
           { id: "mp-pinyin-standar", label: "Standar", description: "Varian node standar untuk jalur utama." },
           { id: "mp-pinyin-pendalaman", label: "Pendalaman", description: "Varian node dengan pendalaman materi di Dao.", variant: { title: "Pinyin (Pendalaman)", estimatedDuration: "15 min" } },
@@ -616,7 +616,7 @@ export const ROADMAPS: RoadmapDef[] = [
         category: "foundation",
         estimatedDuration: "15 min",
         prerequisiteIds: ["mp-pronunciation"],
-        lessonInfo: { label: "Tone practice", kind: "practice", href: "/practice/tone" },
+        lessonInfo: { label: "Tone practice", kind: "practice", href: "/dashboard/practice/tone" },
         choices: [
           { id: "mp-tones-standar", label: "Standar", description: "Varian node standar untuk jalur utama." },
           { id: "mp-tones-pendalaman", label: "Pendalaman", description: "Varian node dengan pendalaman materi di Dao.", variant: { title: "Tones (Pendalaman)", estimatedDuration: "15 min" } },
@@ -630,7 +630,7 @@ export const ROADMAPS: RoadmapDef[] = [
         category: "foundation",
         estimatedDuration: "15 min",
         prerequisiteIds: ["mp-pronunciation"],
-        lessonInfo: { label: "Zhuyin practice", kind: "practice", href: "/practice/pinyin-zhuyin" },
+        lessonInfo: { label: "Zhuyin practice", kind: "practice", href: "/dashboard/practice/pinyin-zhuyin" },
         choices: [
           { id: "mp-zhuyin-standar", label: "Standar", description: "Varian node standar untuk jalur utama." },
           { id: "mp-zhuyin-pendalaman", label: "Pendalaman", description: "Varian node dengan pendalaman materi di Dao.", variant: { title: "Zhuyin (Pendalaman)", estimatedDuration: "15 min" } },
@@ -644,7 +644,7 @@ export const ROADMAPS: RoadmapDef[] = [
         category: "practice",
         estimatedDuration: "10 min",
         prerequisiteIds: ["mp-pinyin"],
-        lessonInfo: { label: "Initials practice", kind: "practice", href: "/practice/pinyin-zhuyin" },
+        lessonInfo: { label: "Initials practice", kind: "practice", href: "/dashboard/practice/pinyin-zhuyin" },
         choices: [
           { id: "mp-initials-standar", label: "Standar", description: "Varian node standar untuk jalur utama." },
           { id: "mp-initials-pendalaman", label: "Pendalaman", description: "Varian node dengan pendalaman materi di Dao.", variant: { title: "Initials (Pendalaman)", estimatedDuration: "10 min" } },
@@ -658,7 +658,7 @@ export const ROADMAPS: RoadmapDef[] = [
         category: "practice",
         estimatedDuration: "10 min",
         prerequisiteIds: ["mp-pinyin"],
-        lessonInfo: { label: "Finals practice", kind: "practice", href: "/practice/pinyin-zhuyin" },
+        lessonInfo: { label: "Finals practice", kind: "practice", href: "/dashboard/practice/pinyin-zhuyin" },
         choices: [
           { id: "mp-finals-standar", label: "Standar", description: "Varian node standar untuk jalur utama." },
           { id: "mp-finals-pendalaman", label: "Pendalaman", description: "Varian node dengan pendalaman materi di Dao.", variant: { title: "Finals (Pendalaman)", estimatedDuration: "10 min" } },
@@ -672,7 +672,7 @@ export const ROADMAPS: RoadmapDef[] = [
         category: "practice",
         estimatedDuration: "10 min",
         prerequisiteIds: ["mp-tones"],
-        lessonInfo: { label: "Tone recognition", kind: "practice", href: "/practice/tone" },
+        lessonInfo: { label: "Tone recognition", kind: "practice", href: "/dashboard/practice/tone" },
         choices: [
           { id: "mp-tone-recognition-standar", label: "Standar", description: "Varian node standar untuk jalur utama." },
           { id: "mp-tone-recognition-pendalaman", label: "Pendalaman", description: "Varian node dengan pendalaman materi di Dao.", variant: { title: "Tone Recognition (Pendalaman)", estimatedDuration: "10 min" } },
@@ -686,7 +686,7 @@ export const ROADMAPS: RoadmapDef[] = [
         category: "practice",
         estimatedDuration: "10 min",
         prerequisiteIds: ["mp-tones"],
-        lessonInfo: { label: "Tone combination", kind: "practice", href: "/practice/tone" },
+        lessonInfo: { label: "Tone combination", kind: "practice", href: "/dashboard/practice/tone" },
         choices: [
           { id: "mp-tone-combination-standar", label: "Standar", description: "Varian node standar untuk jalur utama." },
           { id: "mp-tone-combination-pendalaman", label: "Pendalaman", description: "Varian node dengan pendalaman materi di Dao.", variant: { title: "Tone Combination (Pendalaman)", estimatedDuration: "10 min" } },
@@ -700,7 +700,7 @@ export const ROADMAPS: RoadmapDef[] = [
         category: "practice",
         estimatedDuration: "10 min",
         prerequisiteIds: ["mp-zhuyin"],
-        lessonInfo: { label: "Zhuyin symbols", kind: "practice", href: "/practice/pinyin-zhuyin" },
+        lessonInfo: { label: "Zhuyin symbols", kind: "practice", href: "/dashboard/practice/pinyin-zhuyin" },
         choices: [
           { id: "mp-zhuyin-symbols-standar", label: "Standar", description: "Varian node standar untuk jalur utama." },
           { id: "mp-zhuyin-symbols-pendalaman", label: "Pendalaman", description: "Varian node dengan pendalaman materi di Dao.", variant: { title: "Zhuyin Symbols (Pendalaman)", estimatedDuration: "10 min" } },
@@ -798,7 +798,7 @@ export const ROADMAPS: RoadmapDef[] = [
         category: "practice",
         estimatedDuration: "10 min",
         prerequisiteIds: ["mp-learning-structure"],
-        lessonInfo: { label: "Listening practice", kind: "practice", href: "/practice/listening" },
+        lessonInfo: { label: "Listening practice", kind: "practice", href: "/dashboard/practice/listening" },
         choices: [
           { id: "mp-listening-standar", label: "Standar", description: "Varian node standar untuk jalur utama." },
           { id: "mp-listening-pendalaman", label: "Pendalaman", description: "Varian node dengan pendalaman materi di Dao.", variant: { title: "Listening (Pendalaman)", estimatedDuration: "10 min" } },
@@ -883,7 +883,7 @@ export const ROADMAPS: RoadmapDef[] = [
         category: "vocabulary",
         estimatedDuration: "20 min",
         prerequisiteIds: ["mp-foundation-hub"],
-        lessonInfo: { label: "Vocabulary", kind: "lesson", href: "/dictionary/all" },
+        lessonInfo: { label: "Vocabulary", kind: "lesson", href: "/dashboard/dictionary/all" },
         choices: [
           { id: "mp-basic-vocabulary-standar", label: "Standar", description: "Varian node standar untuk jalur utama." },
           { id: "mp-basic-vocabulary-pendalaman", label: "Pendalaman", description: "Varian node dengan pendalaman materi di Dao.", variant: { title: "Basic Vocabulary (Pendalaman)", estimatedDuration: "20 min" } },
@@ -1261,7 +1261,7 @@ export const ROADMAPS: RoadmapDef[] = [
         category: "practice",
         estimatedDuration: "10 min",
         prerequisiteIds: ["mp-fundamental-integration"],
-        lessonInfo: { label: "Listening practice", kind: "practice", href: "/practice/listening" },
+        lessonInfo: { label: "Listening practice", kind: "practice", href: "/dashboard/practice/listening" },
         choices: [
           { id: "mp-integration-listening-standar", label: "Standar", description: "Varian node standar untuk jalur utama." },
           { id: "mp-integration-listening-pendalaman", label: "Pendalaman", description: "Varian node dengan pendalaman materi di Dao.", variant: { title: "Listening Practice (Pendalaman)", estimatedDuration: "10 min" } },
@@ -1331,7 +1331,7 @@ export const ROADMAPS: RoadmapDef[] = [
         category: "milestone",
         estimatedDuration: "Ongoing",
         prerequisiteIds: ["mp-completion"],
-        lessonInfo: { label: "Go to HSK 1", kind: "lesson", href: "/roadmaps/mandarin-beginner-foundation" },
+        lessonInfo: { label: "Go to HSK 1", kind: "lesson", href: "/dashboard/roadmaps/mandarin-beginner-foundation" },
         choices: [
           { id: "mp-next-hsk1-standar", label: "Standar", description: "Varian node standar untuk jalur utama." },
           { id: "mp-next-hsk1-pendalaman", label: "Pendalaman", description: "Varian node dengan pendalaman materi di Dao.", variant: { title: "HSK 1 Roadmap (Pendalaman)", estimatedDuration: "Ongoing" } },

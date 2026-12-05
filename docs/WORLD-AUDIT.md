@@ -12,7 +12,7 @@ World saat ini adalah **fitur navigasi/kategori pembelajaran** dengan 3 tabel co
 **Status nyata:**
 - **World catalog** (kategori/daftar lesson/tone options) sudah server-read dari DB.
 - **World lesson player** (`/world/[categoryId]/lesson`) masih **hardcoded 5-step prototype**; belum data-driven dari content/learning item.
-- **Progress/XP World** masih **client-authoritative** (dihitung di Zustand, disimpan via snapshot `saveMadaraStateAction`).
+- **Progress/XP World** masih **client-authoritative** (dihitung di Zustand, disimpan via snapshot `saveLearnerStateAction`).
 - **Integrasi progression yang paling matang** ada di **Dao/Path Selected/Mastery** (`buildRoadmapNodeVMsWithProgression`, `completeMasteryCardAction`), bukan di World lesson flow.
 - **Tidak ada API route World**; tidak ada backend service/domain layer World; `src/modules/world/services|hooks|types|utils|sections` kosong.
 
@@ -69,7 +69,7 @@ src/modules/world/
 
 - **RSC tipis, client tebal:** page RSC hanya fetch dan pass props; semua komponen World `"use client"`.
 - **Monolith:** `world-page.tsx` berisi 4 komponen besar + helper `speak()`.
-- **State:** Zustand `useMadaraStore` (`madara-modular-v1`, persist localStorage). Menyimpan selected category, lesson step/pick/result/xp, completedLessons, roadmap progress/choices, dll.
+- **State:** Zustand `useLearnerStore` (`mandaozi-learner-v1`, persist localStorage). Menyimpan selected category, lesson step/pick/result/xp, completedLessons, roadmap progress/choices, dll.
 - **Data fetching:** tidak ada TanStack Query di World. Dao memakai `useEffect` + server actions imperatif.
 - **UI:** pakai `Card`, `PageSubnav`, lucide, class global `.btn-*`, `.chip`, `.hanzi/.pinyin`. Banyak button/progress bar raw, bukan komponen UI reusable.
 - **Bahasa:** campur EN/ID.
@@ -79,7 +79,7 @@ src/modules/world/
 
 | Komponen | Peran | Ketergantungan utama | Catatan |
 |---|---|---|---|
-| `WorldPage` | World explorer/journey | `useMadaraStore`, `PageSubnav`, `Card` | Hardcoded World 1-3, HSK 4/6, status by index. |
+| `WorldPage` | World explorer/journey | `useLearnerStore`, `PageSubnav`, `Card` | Hardcoded World 1-3, HSK 4/6, status by index. |
 | `CategoryPage` | Detail kategori + sidebar path | `list` data, `PathSelectedSidebar`, store | `current=idx2`, `locked=idx3`, XP 120/180 hardcoded, CTA Lesson 3 hardcoded. |
 | `LessonPage` | Lesson player prototype | local store lesson state, `speechSynthesis` | 5 step fixed, content fixed, hanya `toneOptions` prop DB. |
 | `CompletePage` | Ringkasan lesson | store xp/lesson, `completeRoadmapNode` | Tidak server-authoritative; matching node by `lessonInfo.href`. |
@@ -99,7 +99,7 @@ src/modules/world/
 
 | Action | File | Dipakai World | Temuan |
 |---|---|---:|---|
-| `loadUserStateAction`, `saveMadaraStateAction`, `migrateLocalStorageStateAction` | `src/app/actions/user-state.ts` | Tidak langsung oleh komponen World, tapi oleh sync flow | Auth + zod shape; **menyimpan XP/progress client-supplied**. |
+| `loadUserStateAction`, `saveLearnerStateAction`, `migrateLocalStorageStateAction` | `src/app/actions/user-state.ts` | Tidak langsung oleh komponen World, tapi oleh sync flow | Auth + zod shape; **menyimpan XP/progress client-supplied**. |
 | `getRoadmapProgressionContextAction`, `listUserRoadmapRecordsAction`, `setSelectedRoadmapAction`, `setRoadmapBranchChoiceAction` | `src/app/actions/roadmap.ts` | Dao pakai 2 action pertama | `setSelectedRoadmapAction`/`setRoadmapBranchChoiceAction` tidak terlihat dipakai UI World. |
 | `completeMasteryCardAction` | `src/app/actions/mastery.ts` | Dao | Server-check lock, ownership, required assessment; jalur completion paling aman saat ini. |
 
@@ -119,8 +119,8 @@ src/modules/world/
 | World catalog read | **OK/cukup** | Data DB dibaca server-side di RSC. |
 | Auth | **OK dasar** | `proxy.ts`, `(app)/layout` `requireServerSession`, action `requireUserId`. |
 | Lesson correctness/scoring | **Tidak OK** | Jawaban benar dikirim client (`answerWorldLesson(pick, correct)`), pasangan match hardcoded. |
-| XP/lesson completion | **Tidak OK** | XP +40/+20/+10/+40 dihitung client; `saveMadaraStateAction` persist snapshot. |
-| Roadmap node completion | **Campuran** | `completeMasteryCardAction` aman; `CompletePage` bisa `completeRoadmapNode` client-only; `saveMadaraPersistedState` merge completed IDs tanpa revalidasi unlock/assessment. |
+| XP/lesson completion | **Tidak OK** | XP +40/+20/+10/+40 dihitung client; `saveLearnerStateAction` persist snapshot. |
+| Roadmap node completion | **Campuran** | `completeMasteryCardAction` aman; `CompletePage` bisa `completeRoadmapNode` client-only; `saveLearnerPersistedState` merge completed IDs tanpa revalidasi unlock/assessment. |
 
 ## 6. Audit Database dan Relasi Tabel
 
@@ -189,7 +189,7 @@ Tidak ada tabel bernama `world`. World memakai 3 tabel content:
 - **`review_required` inert:** ada di type/context, engine tidak emit; banyak branch dead.
 - **Rule types/fields belum terpakai penuh:** `recommend/review`, `priority`, `active=0` semantics, `unlock_rule_json`, `passScoreOverride`, assessment passScore enforcement, `assessmentCompetencies.minScore`, competency weights.
 - **Dual progression logic:** `roadmap-progress.ts` hardcoded masih hidup berdampingan dengan adapter.
-- **Bypass authority:** `saveMadaraStateAction` dapat menulis `completedNodeIds` client; `CompletePage` memanggil `completeRoadmapNode` langsung.
+- **Bypass authority:** `saveLearnerStateAction` dapat menulis `completedNodeIds` client; `CompletePage` memanggil `completeRoadmapNode` langsung.
 - **Roadmap completion record** tidak otomatis derived runtime; `markRoadmapCompleted` no caller.
 - **DB setup:** `db:backfill` terpisah dari seed/reset; duplicate migration 0005/0006.
 
@@ -264,7 +264,7 @@ Tidak ada tabel bernama `world`. World memakai 3 tabel content:
 | `roadmaps.world_category_id` soft link | **Refactor** | Berguna tapi tidak enforce integrity. | Tambah FK/junction/index sesuai model baru. |
 | `user_lesson_completions.lesson_key` title-based | **Replace** | Identity rapuh. | Gunakan stable content/learning item/attempt ID. |
 | Zustand World XP/progress authority | **Replace** | Tidak server-authoritative. | Client cache saja; server jadi authority. |
-| `saveMadaraStateAction` snapshot authority | **Replace/Refactor keras** | Menerima progress/XP client. | Pisah preference sync vs authoritative progression events. |
+| `saveLearnerStateAction` snapshot authority | **Replace/Refactor keras** | Menerima progress/XP client. | Pisah preference sync vs authoritative progression events. |
 | `completeMasteryCardAction` | **Reusable** | Server-authoritative terbaik saat ini. | Jadikan gerbang completion utama. |
 | `modules/progression` | **Reusable** | Pure/tested/extensible. | Isi rule data nyata, matikan dead path bertahap. |
 | `roadmap-progression-adapter` | **Reusable** | VM adapter penting. | Jadikan single source node status UI. |
@@ -288,7 +288,7 @@ Tidak ada tabel bernama `world`. World memakai 3 tabel content:
 ### P1 — Jadikan server authoritative
 1. Semua completion/reward/progression lewat server action/service tervalidasi.
 2. Hentikan bypass `completeRoadmapNode` client-only untuk flow belajar.
-3. Ubah `saveMadaraStateAction` agar tidak menjadi authority XP/node completion.
+3. Ubah `saveLearnerStateAction` agar tidak menjadi authority XP/node completion.
 
 ### P2 — Ganti World lesson prototype
 1. Rancang lesson/player data-driven berbasis learning item.
@@ -307,6 +307,6 @@ Tidak ada tabel bernama `world`. World memakai 3 tabel content:
 - Data/repo: `src/db/repositories/world.repo.ts`, `src/db/repositories/roadmap-progression.repo.ts`, `src/db/repositories/mastery.repo.ts`, `src/db/repositories/user-state.repo.ts`
 - Schema/migrations: `src/db/schema/content.ts`, `src/db/schema/users.ts`, `src/db/schema/roadmap-competency.ts`, `src/db/migrations/0000_clever_mongoose.sql`, `src/db/migrations/0003_gifted_nicolaos.sql`, `src/db/migrations/0005_mastery_primary_learning_item.sql`, `src/db/migrations/0006_tearful_landau.sql`
 - Seed: `src/db/seed/world.seed.ts`, `src/db/seed/index.ts`
-- State/actions: `src/store/madara-store.ts`, `src/app/actions/user-state.ts`, `src/app/actions/roadmap.ts`, `src/app/actions/mastery.ts`
+- State/actions: `src/store/learner-store.ts`, `src/app/actions/user-state.ts`, `src/app/actions/roadmap.ts`, `src/app/actions/mastery.ts`
 - Progression/learning: `src/modules/progression/*`, `src/modules/roadmaps/utils/roadmap-progression-adapter.ts`, `src/modules/roadmaps/utils/roadmap-progress.ts`, `src/modules/guided-learning/engine.ts`, `src/modules/mastery/*`
 - Practice: `src/modules/practice/components/*`, `src/modules/practice-pinyin-zhuyin/*`

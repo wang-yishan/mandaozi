@@ -48,7 +48,7 @@ async function PageContent({
     return (
       <div className="space-y-4 p-6">
         <Link
-          href={`/my-classes/${classId}`}
+          href={`/dashboard/my-classes/${classId}`}
           className="text-sm font-bold text-[var(--primary)] underline"
         >
           Back
@@ -64,7 +64,7 @@ async function PageContent({
     <div className="space-y-4 p-6">
       <div className="flex items-center justify-between gap-3 print:hidden">
         <Link
-          href={`/my-classes/${classId}`}
+          href={`/dashboard/my-classes/${classId}`}
           className="text-sm font-bold text-[var(--primary)] underline"
         >
           Back

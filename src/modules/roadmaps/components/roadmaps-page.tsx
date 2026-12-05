@@ -9,7 +9,7 @@ import { completeMasteryCardAction } from "@/app/actions/mastery";
 import { listUserRoadmapRecordsAction } from "@/app/actions/roadmap";
 import { PageSubnav } from "@/components/layout/page-subnav";
 import { Card } from "@/components/ui/card";
-import { useMadaraStore } from "@/store/madara-store";
+import { useLearnerStore } from "@/store/learner-store";
 import { useRoadmapProgress } from "../hooks/use-roadmap-progress";
 import type { RoadmapDef, RoadmapNodeVM } from "../types/roadmap";
 import { getRoadmapCompletion } from "../utils/roadmap-progress";
@@ -77,11 +77,11 @@ export function RoadmapsPage({
     [nodes, selectedNodeId],
   );
 
-  const roadmapProgressById = useMadaraStore((s) => s.roadmapProgressById);
-  const selectedPathRoadmapId = useMadaraStore((s) => s.selectedPathRoadmapId);
-  const roadmapChoiceById = useMadaraStore((s) => s.roadmapChoiceById);
-  const setRoadmapNodeChoice = useMadaraStore((s) => s.setRoadmapNodeChoice);
-  const completeRoadmapNode = useMadaraStore((s) => s.completeRoadmapNode);
+  const roadmapProgressById = useLearnerStore((s) => s.roadmapProgressById);
+  const selectedPathRoadmapId = useLearnerStore((s) => s.selectedPathRoadmapId);
+  const roadmapChoiceById = useLearnerStore((s) => s.roadmapChoiceById);
+  const setRoadmapNodeChoice = useLearnerStore((s) => s.setRoadmapNodeChoice);
+  const completeRoadmapNode = useLearnerStore((s) => s.completeRoadmapNode);
 
   const choiceSelection = useMemo(
     () => roadmapChoiceById[roadmap.id] ?? {},
@@ -292,7 +292,7 @@ export function RoadmapsPage({
                     </div>
                   </div>
                   <Link
-                    href="/roadmaps"
+                    href="/dashboard/roadmaps"
                     className="text-xs font-bold text-[var(--primary)] shrink-0"
                   >
                     Open

@@ -29,16 +29,10 @@ export const PUBLIC_PATH_PREFIXES = [
  * (Kept as reference; the proxy guards everything except public paths.)
  */
 export const PROTECTED_APP_PREFIXES = [
-  "/home",
-  "/dictionary",
+  "/dashboard",
   "/features",
-  "/mastery",
-  "/my-classes",
   "/onboarding",
-  "/practice",
   "/profile",
-  "/roadmaps",
-  "/world",
 ] as const;
 
 export const ADMIN_ROLES = ["admin", "owner"] as const;

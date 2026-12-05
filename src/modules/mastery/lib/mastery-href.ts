@@ -10,7 +10,7 @@ export function buildMasteryHref(
   learningItemId: string,
   ctx: MasteryHrefContext = {},
 ): string {
-  const base = `/mastery/${encodeURIComponent(learningItemId)}`;
+  const base = `/dashboard/mastery/${encodeURIComponent(learningItemId)}`;
   const params = new URLSearchParams();
   if (ctx.roadmapId) params.set("roadmapId", ctx.roadmapId);
   if (ctx.nodeId) params.set("nodeId", ctx.nodeId);

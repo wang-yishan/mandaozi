@@ -3,10 +3,10 @@
 import { BarChart3, BookOpen, Flame, Star, Target } from "lucide-react";
 import { PageSubnav } from "@/components/layout/page-subnav";
 import { Card } from "@/components/ui/card";
-import { useMadaraStore } from "@/store/madara-store";
+import { useLearnerStore } from "@/store/learner-store";
 
 export function HomeStatsPage() {
-  const s = useMadaraStore();
+  const s = useLearnerStore();
   const stats = [
     { label: "Total XP", value: s.xp.toLocaleString(), icon: Star },
     { label: "Kata Dikuasai", value: String(s.wordsMastered), icon: BookOpen },

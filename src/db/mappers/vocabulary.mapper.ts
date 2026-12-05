@@ -1,4 +1,4 @@
-import type { VocabWord } from "@/types/madara";
+import type { VocabWord } from "@/types/app";
 import type { vocabularyWords } from "../schema";
 
 type VocabWordRow = typeof vocabularyWords.$inferSelect;

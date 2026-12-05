@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { PageSubnav } from "@/components/layout/page-subnav";
 import { Card } from "@/components/ui/card";
-import type { VocabWord } from "@/types/madara";
-import { useMadaraStore } from "@/store/madara-store";
+import type { VocabWord } from "@/types/app";
+import { useLearnerStore } from "@/store/learner-store";
 
 function toneNumber(pinyin: string): number {
   const map: Record<string, number> = {
@@ -69,16 +69,16 @@ export function DictionaryView({
   subtitle: string;
   vocab: VocabWord[];
 }) {
-  const q = useMadaraStore((s) => s.dictionaryQuery);
-  const filter = useMadaraStore((s) => s.dictionaryFilter);
-  const setQ = useMadaraStore((s) => s.setDictionaryQuery);
-  const setFilter = useMadaraStore((s) => s.setDictionaryFilter);
-  const favorites = useMadaraStore((s) => s.favorites);
-  const toggleFav = useMadaraStore((s) => s.toggleFavorite);
-  const sound = useMadaraStore((s) => s.sound);
-  const showToast = useMadaraStore((s) => s.showToast);
+  const q = useLearnerStore((s) => s.dictionaryQuery);
+  const filter = useLearnerStore((s) => s.dictionaryFilter);
+  const setQ = useLearnerStore((s) => s.setDictionaryQuery);
+  const setFilter = useLearnerStore((s) => s.setDictionaryFilter);
+  const favorites = useLearnerStore((s) => s.favorites);
+  const toggleFav = useLearnerStore((s) => s.toggleFavorite);
+  const sound = useLearnerStore((s) => s.sound);
+  const showToast = useLearnerStore((s) => s.showToast);
   const router = useRouter();
-  const setPracticeTab = useMadaraStore((s) => s.setPracticeTab);
+  const setPracticeTab = useLearnerStore((s) => s.setPracticeTab);
   const [selected, setSelected] = useState<VocabWord | null>(null);
 
   useEffect(() => {
@@ -327,7 +327,7 @@ export function DictionaryView({
                   onClick={() => {
                     setSelected(null);
                     setPracticeTab("Flashcards");
-                    router.push("/practice/flashcards");
+                    router.push("/dashboard/practice/flashcards");
                   }}
                   className="min-h-[48px] rounded-full bg-[var(--primary)] text-white font-bold text-sm flex items-center justify-center gap-2"
                 >

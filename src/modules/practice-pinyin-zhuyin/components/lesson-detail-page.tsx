@@ -31,7 +31,7 @@ export function LessonDetailPage({
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
           <Link
-            href={`/practice/pinyin-zhuyin/${scope}`}
+            href={`/dashboard/practice/pinyin-zhuyin/${scope}`}
             className="inline-flex items-center gap-1 text-sm font-bold text-[var(--muted)] hover:text-[var(--ink)]"
           >
             <ArrowLeft size={16} /> Back to {scope}
@@ -59,13 +59,13 @@ export function LessonDetailPage({
           </ul>
           <div className="flex flex-wrap gap-2 mt-4">
             <Link
-              href={`/practice/pinyin-zhuyin/${scope}/${lesson.id}/practice`}
+              href={`/dashboard/practice/pinyin-zhuyin/${scope}/${lesson.id}/practice`}
               className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full bg-[var(--primary)] text-white font-bold"
             >
               <PlayCircle size={16} /> Start Practice
             </Link>
             <Link
-              href={`/practice/pinyin-zhuyin/${scope}/${lesson.id}/quiz`}
+              href={`/dashboard/practice/pinyin-zhuyin/${scope}/${lesson.id}/quiz`}
               className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full border border-[var(--line)] bg-[var(--surface)] font-bold"
             >
               <BookOpen size={16} /> Take Quiz

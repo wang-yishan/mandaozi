@@ -1,19 +1,19 @@
 "use client";
 
 import { useMemo } from "react";
-import { useMadaraStore } from "@/store/madara-store";
+import { useLearnerStore } from "@/store/learner-store";
 import { getHomeDashboardData } from "../lib/dashboard-data";
 
 export function useHomeDashboard() {
-  const xp = useMadaraStore((s) => s.xp);
-  const streakDays = useMadaraStore((s) => s.streakDays);
-  const accuracy = useMadaraStore((s) => s.accuracy);
-  const wordsMastered = useMadaraStore((s) => s.wordsMastered);
-  const lessonsCompleted = useMadaraStore((s) => s.lessonsCompleted);
-  const tasksDone = useMadaraStore((s) => s.tasksDone);
-  const completedLessons = useMadaraStore((s) => s.completedLessons);
-  const level = useMadaraStore((s) => s.level);
-  const goal = useMadaraStore((s) => s.goal);
+  const xp = useLearnerStore((s) => s.xp);
+  const streakDays = useLearnerStore((s) => s.streakDays);
+  const accuracy = useLearnerStore((s) => s.accuracy);
+  const wordsMastered = useLearnerStore((s) => s.wordsMastered);
+  const lessonsCompleted = useLearnerStore((s) => s.lessonsCompleted);
+  const tasksDone = useLearnerStore((s) => s.tasksDone);
+  const completedLessons = useLearnerStore((s) => s.completedLessons);
+  const level = useLearnerStore((s) => s.level);
+  const goal = useLearnerStore((s) => s.goal);
 
   return useMemo(
     () =>

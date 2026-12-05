@@ -1,4 +1,4 @@
-﻿# Auth Flow (User + Admin)
+# Auth Flow (User + Admin)
 
 Dokumen ini menjelaskan alur autentikasi/otorisasi yang dipakai aplikasi saat ini.
 Source of truth code: `src/features/auth/` (lihat juga `src/features/auth/README.md`).
@@ -96,7 +96,7 @@ flowchart TD
 ## 3) Alur Logout User
 
 - UI (`app-shell`, profile account) memanggil `authClient.signOut()`.
-- Client membersihkan local storage app (`madara-modular-v1`, `mandaozi-phonics-v1`).
+- Client membersihkan local storage app (`mandaozi-learner-v1`, `mandaozi-phonics-v1`).
 - Redirect ke `/login`.
 
 ## 4) Route Guard (proxy)

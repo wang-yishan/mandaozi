@@ -15,7 +15,7 @@ import {
   userTaskCompletions,
 } from "../schema";
 
-export interface MadaraPersistedState {
+export interface LearnerPersistedState {
   xp: number;
   wordsMastered: number;
   lessonsCompleted: number;
@@ -100,9 +100,9 @@ export function ensureUserRows(userId: string) {
     .run();
 }
 
-export function getMadaraPersistedState(
+export function getLearnerPersistedState(
   userId: string,
-): MadaraPersistedState | null {
+): LearnerPersistedState | null {
   const profile = db
     .select()
     .from(userProfiles)
@@ -160,7 +160,7 @@ export function getMadaraPersistedState(
       .all(),
   );
 
-  const roadmapProgressById: MadaraPersistedState["roadmapProgressById"] = {};
+  const roadmapProgressById: LearnerPersistedState["roadmapProgressById"] = {};
   for (const r of roadmapRows) {
     const entry = roadmapProgressById[r.roadmapId] ?? {
       completedNodeIds: [],
@@ -175,7 +175,7 @@ export function getMadaraPersistedState(
     roadmapProgressById[r.roadmapId] = entry;
   }
 
-  const roadmapChoiceById: MadaraPersistedState["roadmapChoiceById"] = {};
+  const roadmapChoiceById: LearnerPersistedState["roadmapChoiceById"] = {};
   for (const c of choiceRows) {
     const byRoadmap = roadmapChoiceById[c.roadmapId] ?? {};
     byRoadmap[c.choiceNodeId] = c.choiceId;
@@ -193,22 +193,22 @@ export function getMadaraPersistedState(
     claimedDailyReward: progress?.claimedDailyReward ?? false,
     completedLessons: lessonRows.map((r: any) => r.lessonKey),
     themeMode:
-      (profile?.themeMode as MadaraPersistedState["themeMode"]) ?? "light",
-    goal: (profile?.goal as MadaraPersistedState["goal"]) ?? "Conversation",
+      (profile?.themeMode as LearnerPersistedState["themeMode"]) ?? "light",
+    goal: (profile?.goal as LearnerPersistedState["goal"]) ?? "Conversation",
     level:
-      (profile?.level as MadaraPersistedState["level"]) ?? "Beginner · HSK 1–2",
+      (profile?.level as LearnerPersistedState["level"]) ?? "Beginner · HSK 1–2",
     dailyGoal:
-      (profile?.dailyGoalMin as MadaraPersistedState["dailyGoal"]) ?? 10,
+      (profile?.dailyGoalMin as LearnerPersistedState["dailyGoal"]) ?? 10,
     reminders: profile?.reminders ?? true,
     sound: profile?.sound ?? true,
     language:
-      (profile?.language as MadaraPersistedState["language"]) ??
+      (profile?.language as LearnerPersistedState["language"]) ??
       "Indonesian / English",
     onboardingDone: profile?.onboardingDone ?? false,
     intensiveEnrolled: profile?.intensiveEnrolled ?? false,
     sidebarCollapsed: profile?.sidebarCollapsed ?? false,
     moreMenuLayout:
-      (profile?.moreMenuLayout as MadaraPersistedState["moreMenuLayout"]) ??
+      (profile?.moreMenuLayout as LearnerPersistedState["moreMenuLayout"]) ??
       "grid-2",
     roadmapProgressById,
     selectedPathRoadmapId: profile?.selectedPathRoadmapId ?? null,
@@ -216,9 +216,9 @@ export function getMadaraPersistedState(
   };
 }
 
-export function saveMadaraPersistedState(
+export function saveLearnerPersistedState(
   userId: string,
-  state: MadaraPersistedState,
+  state: LearnerPersistedState,
 ) {
   const now = new Date();
 

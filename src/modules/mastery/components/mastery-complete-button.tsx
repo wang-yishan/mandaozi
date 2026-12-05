@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { completeMasteryCardAction } from "@/app/actions/mastery";
-import { useMadaraStore } from "@/store/madara-store";
+import { useLearnerStore } from "@/store/learner-store";
 
 interface Props {
   learningItemId: string;
@@ -26,7 +26,7 @@ export function MasteryCompleteButton({
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const completeRoadmapNode = useMadaraStore((s) => s.completeRoadmapNode);
+  const completeRoadmapNode = useLearnerStore((s) => s.completeRoadmapNode);
 
   const onComplete = () => {
     setError(null);

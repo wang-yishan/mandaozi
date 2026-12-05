@@ -7,16 +7,16 @@ import { RoadmapPathSelectButton } from "@/modules/roadmaps/components/roadmap-p
 import type { RoadmapDef } from "@/modules/roadmaps/types/roadmap";
 import { getRoadmapCompletion } from "@/modules/roadmaps/utils/roadmap-progress";
 import { buildRoadmapNodeVMsWithProgression } from "@/modules/roadmaps/utils/roadmap-progression-adapter";
-import { useMadaraStore } from "@/store/madara-store";
+import { useLearnerStore } from "@/store/learner-store";
 
 interface Props {
   roadmaps: RoadmapDef[];
 }
 
 export function PathSelectedSidebar({ roadmaps }: Props) {
-  const selectedPathRoadmapId = useMadaraStore((s) => s.selectedPathRoadmapId);
-  const roadmapProgressById = useMadaraStore((s) => s.roadmapProgressById);
-  const roadmapChoiceById = useMadaraStore((s) => s.roadmapChoiceById);
+  const selectedPathRoadmapId = useLearnerStore((s) => s.selectedPathRoadmapId);
+  const roadmapProgressById = useLearnerStore((s) => s.roadmapProgressById);
+  const roadmapChoiceById = useLearnerStore((s) => s.roadmapChoiceById);
 
   const activeRoadmap =
     roadmaps.find((r) => r.id === selectedPathRoadmapId) ?? null;
@@ -70,7 +70,7 @@ export function PathSelectedSidebar({ roadmaps }: Props) {
               tampil di sini.
             </p>
             <Link
-              href="/roadmaps"
+              href="/dashboard/roadmaps"
               className="btn-primary mt-3 !min-h-[40px] !w-auto px-4 text-sm inline-flex items-center gap-2"
             >
               Pilih roadmap <ArrowRight size={15} />
@@ -162,7 +162,7 @@ export function PathSelectedSidebar({ roadmaps }: Props) {
                 className="w-full"
               />
               <Link
-                href="/roadmaps"
+                href="/dashboard/roadmaps"
                 className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-[14px] border border-[var(--line)] bg-[var(--surface)] px-3 text-sm font-bold text-[var(--ink)]"
               >
                 Buka roadmap <ArrowRight size={15} />

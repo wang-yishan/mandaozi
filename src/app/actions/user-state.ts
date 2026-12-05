@@ -4,12 +4,12 @@ import { headers } from "next/headers";
 import { z } from "zod";
 import {
   ensureUserRows,
-  getMadaraPersistedState,
+  getLearnerPersistedState,
   getPhonicsPersistedState,
   hasAnyUserState,
-  type MadaraPersistedState,
+  type LearnerPersistedState,
   type PhonicsPersistedState,
-  saveMadaraPersistedState,
+  saveLearnerPersistedState,
   savePhonicsPersistedState,
 } from "@/db/repositories/user-state.repo";
 import { auth } from "@/features/auth/server/config";
@@ -19,7 +19,7 @@ const roadmapProgressSchema = z.object({
   inProgressNodeId: z.string().nullable(),
 });
 
-const madaraStateSchema = z.object({
+const learnerStateSchema = z.object({
   xp: z.number().int().nonnegative(),
   wordsMastered: z.number().int().nonnegative(),
   lessonsCompleted: z.number().int().nonnegative(),
@@ -101,21 +101,21 @@ export async function loadUserStateAction() {
     return { ok: false as const, error: "UNAUTHORIZED" as const };
   }
   ensureUserRows(userId);
-  const [madara, phonics, hasState] = [
-    getMadaraPersistedState(userId),
+  const [learner, phonics, hasState] = [
+    getLearnerPersistedState(userId),
     getPhonicsPersistedState(userId),
     hasAnyUserState(userId),
   ];
-  return { ok: true as const, madara, phonics, hasState };
+  return { ok: true as const, learner, phonics, hasState };
 }
 
-export async function saveMadaraStateAction(state: MadaraPersistedState) {
+export async function saveLearnerStateAction(state: LearnerPersistedState) {
   const userId = await requireUserId();
   if (!userId) {
     return { ok: false as const, error: "UNAUTHORIZED" as const };
   }
-  const parsed = madaraStateSchema.parse(state);
-  saveMadaraPersistedState(userId, parsed);
+  const parsed = learnerStateSchema.parse(state);
+  saveLearnerPersistedState(userId, parsed);
   return { ok: true as const };
 }
 
@@ -130,7 +130,7 @@ export async function savePhonicsStateAction(state: PhonicsPersistedState) {
 }
 
 export async function migrateLocalStorageStateAction(input: {
-  madara?: MadaraPersistedState | null;
+  learner?: LearnerPersistedState | null;
   phonics?: PhonicsPersistedState | null;
 }) {
   const userId = await requireUserId();
@@ -141,9 +141,9 @@ export async function migrateLocalStorageStateAction(input: {
     return { migrated: false as const, reason: "db-has-state" as const };
   }
 
-  if (input.madara) {
-    const parsed = madaraStateSchema.parse(input.madara);
-    saveMadaraPersistedState(userId, parsed);
+  if (input.learner) {
+    const parsed = learnerStateSchema.parse(input.learner);
+    saveLearnerPersistedState(userId, parsed);
   }
   if (input.phonics) {
     const parsed = phonicsStateSchema.parse(input.phonics);

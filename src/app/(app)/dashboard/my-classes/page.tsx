@@ -100,7 +100,7 @@ async function PageContent() {
           return (
             <Link
               key={e?.id ?? row.classId}
-              href={`/my-classes/${row.classId}`}
+              href={`/dashboard/my-classes/${row.classId}`}
               className="group relative overflow-hidden rounded-[24px] border border-[var(--line)] bg-[var(--surface)] p-5 transition hover:-translate-y-0.5 hover:border-[var(--primary)]/40 hover:shadow-lg hover:shadow-black/5"
             >
               <div className="flex items-start justify-between gap-4">
