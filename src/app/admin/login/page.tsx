@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { AdminLoginForm } from "@/features/admin/components/admin-login-form";
-import { getAdminAuthState } from "@/features/admin/server/actions";
+import { AdminLoginForm } from "@/features/auth/components/admin-login-form";
+import { getAdminAuthState } from "@/features/auth/server/admin/session";
 
 export default function AdminLoginPage() {
   return (

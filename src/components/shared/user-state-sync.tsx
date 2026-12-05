@@ -157,6 +157,22 @@ export function UserStateSync() {
         const loaded = await loadUserStateAction();
         if (cancelled) return;
 
+        if (!loaded.ok) {
+          if (loaded.error === "UNAUTHORIZED") {
+            // Not logged in as regular user; don't spam errors, just stop syncing.
+            if (typeof window !== "undefined") {
+              // Avoid redirect loop on login page
+              if (!window.location.pathname.startsWith("/login")) {
+                window.location.href = "/login";
+              }
+            }
+          } else {
+            console.error("UserStateSync load failed", loaded);
+          }
+          hydratingRef.current = false;
+          return;
+        }
+
         if (!loaded.hasState) {
           const localMadara = readLocalMadara();
           const localPhonics = readLocalPhonics();

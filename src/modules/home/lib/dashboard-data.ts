@@ -210,6 +210,7 @@ function buildMastery(source: HomeDashboardSource): SkillMastery[] {
       trend: "up",
       recommended: true,
       note: "Tone accuracy needs focused practice before the next stage.",
+      href: "/practice/pinyin-zhuyin",
     },
     {
       id: "listening",

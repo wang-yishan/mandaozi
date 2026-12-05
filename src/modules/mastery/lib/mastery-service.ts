@@ -168,20 +168,20 @@ function buildSyntheticNodeCard(
   };
 }
 
-export function listMasteryCards(args?: {
+export async function listMasteryCards(args?: {
   userId?: string | null;
   roadmapId?: string | null;
-}): MasteryCardVM[] {
+}): Promise<MasteryCardVM[]> {
   const userId = args?.userId ?? null;
   const roadmapId = args?.roadmapId ?? null;
 
-  const items = listAllLearningItems();
+  const items = await listAllLearningItems();
   const itemById = new Map(items.map((i) => [i.id, i]));
 
-  const nodes = listAllRoadmapNodes();
+  const nodes = await listAllRoadmapNodes();
   const nodeById = new Map(nodes.map((n) => [n.nodeId, n]));
 
-  const resources = listAllNodeResources();
+  const resources = await listAllNodeResources();
   const resourcesByNode = new Map<string, MasteryNodeResourceRow[]>();
   for (const r of resources) {
     const list = resourcesByNode.get(r.nodeId) ?? [];
@@ -249,7 +249,7 @@ export function listMasteryCards(args?: {
     if (roadmapId && filtered.length === 0) continue;
 
     const progress = userId
-      ? getUserLearningItemProgress({
+      ? await getUserLearningItemProgress({
           userId,
           learningItemId: rest.learningItemId,
         })
@@ -284,8 +284,8 @@ export async function getMasteryCardDetail(args: {
   roadmapId?: string | null;
   nodeId?: string | null;
 }): Promise<MasteryCardDetailResult | null> {
-  const rawItem = getLearningItemById(args.learningItemId);
-  let occurrences = listLearningItemOccurrences(args.learningItemId);
+  const rawItem = await getLearningItemById(args.learningItemId);
+  let occurrences = await listLearningItemOccurrences(args.learningItemId);
   let item: MasteryLearningItemRow | null = rawItem;
 
   // Every roadmap node is a mastery card. Node-backed fallback cards
@@ -298,7 +298,7 @@ export async function getMasteryCardDetail(args: {
     const nodeId =
       args.nodeId ?? fallbackNodeId ?? occurrences[0]?.nodeId ?? null;
     const nodeRow = nodeId
-      ? listAllRoadmapNodes().find(
+      ? (await listAllRoadmapNodes()).find(
           (n) =>
             n.nodeId === nodeId &&
             (!args.roadmapId || n.roadmapId === args.roadmapId),
@@ -353,7 +353,7 @@ export async function getMasteryCardDetail(args: {
 
   if (!item || !item.active) return null;
   const progress = args.userId
-    ? getUserLearningItemProgress({
+    ? await getUserLearningItemProgress({
         userId: args.userId,
         learningItemId: item.id,
       })
@@ -416,7 +416,7 @@ export async function getMasteryCardDetail(args: {
             );
           if (belongs) {
             const progressState = args.userId
-              ? getUserRoadmapProgress({
+              ? await getUserRoadmapProgress({
                   userId: args.userId,
                   roadmapId: roadmap.id,
                 })

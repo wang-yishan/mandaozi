@@ -11,6 +11,7 @@ import {
   Minus,
   PenLine,
 } from "lucide-react";
+import Link from "next/link";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import type { MasterySkillId, SkillMastery } from "../../types/dashboard";
 
@@ -85,11 +86,8 @@ export function LearningMasteryOverview({
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
         {skills.map((skill) => {
           const Icon = SKILL_ICON[skill.id];
-          return (
-            <article
-              key={skill.id}
-              className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-4"
-            >
+          const content = (
+            <>
               <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-3">
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--surface)] text-[var(--primary)] border border-[var(--line)]">
@@ -130,6 +128,27 @@ export function LearningMasteryOverview({
                   Recommended area for improvement
                 </p>
               )}
+              {skill.href && (
+                <p className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-[var(--primary)]">
+                  Open Pinyin &amp; Zhuyin practice <ArrowUpRight size={14} />
+                </p>
+              )}
+            </>
+          );
+
+          const className =
+            "rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-4" +
+            (skill.href
+              ? " block transition hover:border-[var(--primary)] hover:bg-[var(--surface)] focus-visible:outline-none focus-visible:[box-shadow:var(--focus-ring)]"
+              : "");
+
+          return skill.href ? (
+            <Link key={skill.id} href={skill.href} className={className}>
+              {content}
+            </Link>
+          ) : (
+            <article key={skill.id} className={className}>
+              {content}
             </article>
           );
         })}

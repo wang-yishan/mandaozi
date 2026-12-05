@@ -12,7 +12,7 @@ import {
   saveMadaraPersistedState,
   savePhonicsPersistedState,
 } from "@/db/repositories/user-state.repo";
-import { auth } from "@/lib/auth";
+import { auth } from "@/features/auth/server/config";
 
 const roadmapProgressSchema = z.object({
   completedNodeIds: z.array(z.string()),
@@ -87,27 +87,33 @@ const phonicsStateSchema = z.object({
   totalXp: z.number(),
 });
 
-async function requireUserId() {
+async function requireUserId(): Promise<string | null> {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session?.user?.id) {
-    throw new Error("UNAUTHORIZED");
+    return null;
   }
   return session.user.id;
 }
 
 export async function loadUserStateAction() {
   const userId = await requireUserId();
+  if (!userId) {
+    return { ok: false as const, error: "UNAUTHORIZED" as const };
+  }
   ensureUserRows(userId);
   const [madara, phonics, hasState] = [
     getMadaraPersistedState(userId),
     getPhonicsPersistedState(userId),
     hasAnyUserState(userId),
   ];
-  return { madara, phonics, hasState };
+  return { ok: true as const, madara, phonics, hasState };
 }
 
 export async function saveMadaraStateAction(state: MadaraPersistedState) {
   const userId = await requireUserId();
+  if (!userId) {
+    return { ok: false as const, error: "UNAUTHORIZED" as const };
+  }
   const parsed = madaraStateSchema.parse(state);
   saveMadaraPersistedState(userId, parsed);
   return { ok: true as const };
@@ -115,6 +121,9 @@ export async function saveMadaraStateAction(state: MadaraPersistedState) {
 
 export async function savePhonicsStateAction(state: PhonicsPersistedState) {
   const userId = await requireUserId();
+  if (!userId) {
+    return { ok: false as const, error: "UNAUTHORIZED" as const };
+  }
   const parsed = phonicsStateSchema.parse(state);
   savePhonicsPersistedState(userId, parsed);
   return { ok: true as const };
@@ -125,6 +134,9 @@ export async function migrateLocalStorageStateAction(input: {
   phonics?: PhonicsPersistedState | null;
 }) {
   const userId = await requireUserId();
+  if (!userId) {
+    return { migrated: false as const, reason: "UNAUTHORIZED" as const };
+  }
   if (hasAnyUserState(userId)) {
     return { migrated: false as const, reason: "db-has-state" as const };
   }

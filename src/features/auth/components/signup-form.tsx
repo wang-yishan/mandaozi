@@ -13,15 +13,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { type Resolver, useForm } from "react-hook-form";
+import { authClient } from "@/features/auth/client/auth-client";
+import { completePhoneSignupAction } from "@/features/auth/server/registration";
 import {
   otpSchema,
   type SignupCompleteInput,
   type SignupPhoneInput,
   signupCompleteSchema,
   signupPhoneSchema,
-} from "@/features/auth/schemas";
-import { completePhoneSignupAction } from "@/features/auth/server/actions";
-import { authClient } from "@/lib/auth-client";
+} from "@/features/auth/shared/schemas";
 
 function normalizePhone(value: string) {
   return value.replace(/[\s()-]/g, "");

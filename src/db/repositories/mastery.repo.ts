@@ -37,8 +37,8 @@ export interface MasteryOccurrenceRow {
   sortOrder: number;
 }
 
-export function listActiveLearningItems(): MasteryLearningItemRow[] {
-  return db
+export async function listActiveLearningItems(): Promise<MasteryLearningItemRow[]> {
+  return await db
     .select({
       id: learningItems.id,
       kind: learningItems.kind,
@@ -54,8 +54,8 @@ export function listActiveLearningItems(): MasteryLearningItemRow[] {
     .all();
 }
 
-export function listAllLearningItems(): MasteryLearningItemRow[] {
-  return db
+export async function listAllLearningItems(): Promise<MasteryLearningItemRow[]> {
+  return await db
     .select({
       id: learningItems.id,
       kind: learningItems.kind,
@@ -70,8 +70,10 @@ export function listAllLearningItems(): MasteryLearningItemRow[] {
     .all();
 }
 
-export function getLearningItemById(id: string): MasteryLearningItemRow | null {
-  const row = db
+export async function getLearningItemById(
+  id: string,
+): Promise<MasteryLearningItemRow | null> {
+  const row = await db
     .select({
       id: learningItems.id,
       kind: learningItems.kind,
@@ -87,10 +89,10 @@ export function getLearningItemById(id: string): MasteryLearningItemRow | null {
   return row ?? null;
 }
 
-export function listLearningItemOccurrences(
+export async function listLearningItemOccurrences(
   learningItemId: string,
-): MasteryOccurrenceRow[] {
-  return db
+): Promise<MasteryOccurrenceRow[]> {
+  return await db
     .select({
       roadmapId: roadmaps.id,
       roadmapTitle: roadmaps.title,
@@ -129,8 +131,8 @@ export interface MasteryNodeRow {
   roadmapSortOrder: number;
 }
 
-export function listAllRoadmapNodes(): MasteryNodeRow[] {
-  return db
+export async function listAllRoadmapNodes(): Promise<MasteryNodeRow[]> {
+  return await db
     .select({
       roadmapId: roadmaps.id,
       roadmapTitle: roadmaps.title,
@@ -159,8 +161,8 @@ export interface MasteryNodeResourceRow {
   isPrimary: boolean;
 }
 
-export function listAllNodeResources(): MasteryNodeResourceRow[] {
-  return db
+export async function listAllNodeResources(): Promise<MasteryNodeResourceRow[]> {
+  return await db
     .select({
       nodeId: roadmapNodeResources.nodeId,
       learningItemId: roadmapNodeResources.learningItemId,
@@ -173,14 +175,14 @@ export function listAllNodeResources(): MasteryNodeResourceRow[] {
     .all();
 }
 
-export function getUserLearningItemProgress(args: {
+export async function getUserLearningItemProgress(args: {
   userId: string;
   learningItemId: string;
-}): {
+}): Promise<{
   status: "not_started" | "in_progress" | "completed";
   completedAt: Date | null;
-} | null {
-  const row = db
+} | null> {
+  const row = await db
     .select()
     .from(userLearningItemProgress)
     .where(
@@ -200,14 +202,15 @@ export function getUserLearningItemProgress(args: {
   return { status, completedAt: row.completedAt ?? null };
 }
 
-export function upsertUserLearningItemProgress(args: {
+export async function upsertUserLearningItemProgress(args: {
   userId: string;
   learningItemId: string;
   status: "not_started" | "in_progress" | "completed";
   completedAt?: Date | null;
-}): void {
+}): Promise<void> {
   const now = new Date();
-  db.insert(userLearningItemProgress)
+  await db
+    .insert(userLearningItemProgress)
     .values({
       userId: args.userId,
       learningItemId: args.learningItemId,
@@ -231,11 +234,11 @@ export function upsertUserLearningItemProgress(args: {
     .run();
 }
 
-export function listLearningItemsByIds(
+export async function listLearningItemsByIds(
   ids: string[],
-): MasteryLearningItemRow[] {
+): Promise<MasteryLearningItemRow[]> {
   if (ids.length === 0) return [];
-  return db
+  return await db
     .select({
       id: learningItems.id,
       kind: learningItems.kind,
@@ -250,11 +253,11 @@ export function listLearningItemsByIds(
     .all();
 }
 
-export function getUserRoadmapProgress(args: {
+export async function getUserRoadmapProgress(args: {
   userId: string;
   roadmapId: string;
-}): { completedNodeIds: string[]; inProgressNodeId: string | null } {
-  const rows = db
+}): Promise<{ completedNodeIds: string[]; inProgressNodeId: string | null }> {
+  const rows = await db
     .select()
     .from(userRoadmapNodeProgress)
     .where(

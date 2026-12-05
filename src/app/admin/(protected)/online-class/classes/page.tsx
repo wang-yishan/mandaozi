@@ -7,7 +7,7 @@ import {
 } from "@/db/repositories/classes.repo";
 import { listCurricula } from "@/db/repositories/curriculum.repo";
 import { listBatches, listPrograms } from "@/db/repositories/programs.repo";
-import { getCurrentAdmin } from "@/features/admin/server/actions";
+import { getCurrentAdmin } from "@/features/auth/server/admin/session";
 import { ClassesManager } from "@/modules/classes/components/classes-manager";
 
 export default function AdminClassBatchPage() {

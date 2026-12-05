@@ -1,4 +1,4 @@
-export function isAuthSystemActive() {
-  // Unset/anything except NONACTIVE means active.
-  return process.env.AUTH_SYSTEM !== "NONACTIVE";
-}
+﻿/**
+ * COMPAT SHIM — canonical source: src/features/auth/server/auth-system.ts
+ */
+export { isAuthSystemActive } from "@/features/auth/server/auth-system";

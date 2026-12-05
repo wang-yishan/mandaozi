@@ -31,10 +31,10 @@ mock.module("@/db", () => ({
 }));
 mock.module("next/cache", () => ({ revalidatePath: () => undefined }));
 mock.module("next/headers", () => ({ headers: async () => new Headers() }));
-mock.module("@/features/admin/server/actions", () => ({
+mock.module("@/features/auth/server/admin/session", () => ({
   getCurrentAdmin: async () => currentAdmin,
 }));
-mock.module("@/lib/auth", () => ({
+mock.module("@/features/auth/server/config", () => ({
   auth: {
     api: {
       getSession: async () => (currentUser ? { user: currentUser } : null),

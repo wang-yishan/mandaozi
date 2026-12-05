@@ -8,7 +8,7 @@ import {
   setSelectedRoadmap,
   setUserRoadmapBranchChoice,
 } from "@/db/repositories/user-roadmap-records.repo";
-import { auth } from "@/lib/auth";
+import { auth } from "@/features/auth/server/config";
 
 const setSelectedRoadmapSchema = z.object({
   roadmapId: z.string().min(1).nullable(),

@@ -1,6 +1,6 @@
 "use server";
 
-import { getCurrentAdmin } from "@/features/admin/server/actions";
+import { getCurrentAdmin } from "@/features/auth/server/admin/session";
 
 const UPLOADS_DISABLED_MESSAGE =
   "File uploads are disabled in this deployment. Configure external storage to enable uploads.";

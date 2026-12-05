@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { AppShell } from "@/components/layout/app-shell";
-import { getAdminAuthState } from "@/features/admin/server/actions";
-import { requireServerSession } from "@/lib/auth-session";
+import { getAdminAuthState } from "@/features/auth/server/admin/session";
+import { requireServerSession } from "@/features/auth/server/session";
 
 export default function AppLayout({
   children,

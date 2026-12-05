@@ -3,7 +3,7 @@ import Link from "next/link";
 import { BookOpen, GraduationCap } from "lucide-react";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { auth } from "@/lib/auth";
+import { auth } from "@/features/auth/server/config";
 import { listMasteryCards } from "@/modules/mastery/lib/mastery-service";
 
 type Props = {
@@ -41,7 +41,10 @@ async function MasteryPageContent({ searchParams }: Props) {
     .getSession({ headers: await headers() })
     .catch(() => null);
   const userId = session?.user?.id ?? null;
-  const cards = listMasteryCards({ userId, roadmapId: sp.roadmapId ?? null });
+  const cards = await listMasteryCards({
+    userId,
+    roadmapId: sp.roadmapId ?? null,
+  });
 
   return (
     <section className="max-w-[980px] mx-auto space-y-4">

@@ -1,10 +1,7 @@
-"use client";
+﻿"use client";
 
-import { phoneNumberClient } from "better-auth/client/plugins";
-import { createAuthClient } from "better-auth/react";
-
-export const authClient = createAuthClient({
-  plugins: [phoneNumberClient()],
-});
-
-export type AuthClientSession = typeof authClient.$Infer.Session;
+export type { AuthClientSession } from "@/features/auth/client/auth-client";
+/**
+ * COMPAT SHIM — canonical source: src/features/auth/client/auth-client.ts
+ */
+export { authClient } from "@/features/auth/client/auth-client";

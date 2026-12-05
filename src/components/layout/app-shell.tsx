@@ -54,7 +54,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { SaveIndicator } from "@/components/ui/save-indicator";
 import { Toast } from "@/components/ui/toast";
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/features/auth/client/auth-client";
 
 import { EnrollmentModal } from "@/modules/enrollment";
 import { HomeRightSection } from "@/modules/home";

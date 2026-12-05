@@ -18,7 +18,7 @@ import Link from "next/link";
 import { CurrentYear } from "@/components/current-year";
 import { ThemeBinder } from "@/components/layout/binders";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/features/auth/client/auth-client";
 
 /**
  * Landing page placeholder (/).

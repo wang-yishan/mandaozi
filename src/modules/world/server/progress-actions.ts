@@ -5,7 +5,7 @@ import {
   hasWorldPlayerEvent,
   recordWorldPlayerEvent,
 } from "@/db/repositories/world-progress.repo";
-import { getServerSession } from "@/lib/auth-session";
+import { getServerSession } from "@/features/auth/server/session";
 import {
   isWorldAccessible,
   normalizeWorldProgress,

@@ -2,7 +2,7 @@ import "server-only";
 
 import { redirect } from "next/navigation";
 import { getPlayerWorldProgress } from "@/db/repositories/world-progress.repo";
-import { getServerSession } from "@/lib/auth-session";
+import { getServerSession } from "@/features/auth/server/session";
 import type { WorldPrototypeProgress } from "../types/progress";
 import type { World } from "../types/world";
 import { worldRoutes } from "../utils/routes";

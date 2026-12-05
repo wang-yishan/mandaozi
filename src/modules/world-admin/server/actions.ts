@@ -15,7 +15,7 @@ import {
   setCmsWorldStatus,
   updateCmsWorld,
 } from "@/db/repositories/world-cms.repo";
-import { getCurrentAdmin } from "@/features/admin/server/actions";
+import { getCurrentAdmin } from "@/features/auth/server/admin/session";
 import {
   activitySchema,
   locationSchema,

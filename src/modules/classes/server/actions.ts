@@ -11,7 +11,7 @@ import {
   listClassesForAdmin,
   updateClassForAdmin,
 } from "@/db/repositories/classes.repo";
-import { getCurrentAdmin } from "@/features/admin/server/actions";
+import { getCurrentAdmin } from "@/features/auth/server/admin/session";
 import { classFormSchema } from "../schemas/class.schema";
 import type { ClassLevel, ClassStatus } from "../types";
 

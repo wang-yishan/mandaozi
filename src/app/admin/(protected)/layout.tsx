@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AppShell } from "@/components/layout/app-shell";
-import { getCurrentAdmin } from "@/features/admin/server/actions";
+import { getCurrentAdmin } from "@/features/auth/server/admin/session";
 
 export default function AdminProtectedLayout({
   children,

@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { auth } from "@/lib/auth";
+import { auth } from "@/features/auth/server/config";
 import {
   getMasteryCardDetail,
   isSafeSourceHref,

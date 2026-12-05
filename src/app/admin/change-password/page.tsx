@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { AdminChangePasswordForm } from "@/features/admin/components/admin-change-password-form";
-import { getCurrentAdmin } from "@/features/admin/server/actions";
+import { AdminChangePasswordForm } from "@/features/auth/components/admin-change-password-form";
+import { getCurrentAdmin } from "@/features/auth/server/admin/session";
 
 export default function AdminChangePasswordPage() {
   return (

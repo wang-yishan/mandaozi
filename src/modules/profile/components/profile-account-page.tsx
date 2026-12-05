@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { PageSubnav } from "@/components/layout/page-subnav";
 import { Card } from "@/components/ui/card";
 import { SaveIndicator } from "@/components/ui/save-indicator";
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/features/auth/client/auth-client";
 import { useMadaraStore } from "@/store/madara-store";
 import { getMyReferralCodeAction } from "@/app/actions/intensive";
 

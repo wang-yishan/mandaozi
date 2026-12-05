@@ -13,7 +13,7 @@ import {
   adminUpsertRoadmapNode,
   getRoadmapById,
 } from "@/db/repositories/roadmaps.repo";
-import { getCurrentAdmin } from "@/features/admin/server/actions";
+import { getCurrentAdmin } from "@/features/auth/server/admin/session";
 
 async function requireAdmin() {
   const admin = await getCurrentAdmin();

@@ -11,10 +11,8 @@ import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { db } from "@/db";
 import { intensiveRegistrations, users } from "@/db/schema";
-import {
-  adminLogoutAction,
-  getCurrentAdmin,
-} from "@/features/admin/server/actions";
+import { adminLogoutAction } from "@/features/auth/server/admin/actions";
+import { getCurrentAdmin } from "@/features/auth/server/admin/session";
 
 type CountRow = { value: number | string | bigint | null };
 

@@ -2,8 +2,8 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LoginForm } from "@/features/auth/components/login-form";
-import { getAuthRegistrationState } from "@/features/auth/server/actions";
-import { isAuthSystemActive } from "@/lib/auth-system";
+import { getAuthRegistrationState } from "@/features/auth/server/registration";
+import { isAuthSystemActive } from "@/features/auth/server/auth-system";
 
 function LoginSkeleton() {
   return (

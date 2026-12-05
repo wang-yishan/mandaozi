@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import { getClassDetailForAdmin } from "@/db/repositories/classes.repo";
 import { getActiveEnrollmentForUserClass } from "@/db/repositories/enrollments.repo";
 import { listCertificatesByClass } from "@/db/repositories/progress.repo";
-import { auth } from "@/lib/auth";
+import { auth } from "@/features/auth/server/config";
 import { requireActiveEnrollmentAccess } from "@/modules/class-delivery/server/access";
 
 export default function Page(props: {

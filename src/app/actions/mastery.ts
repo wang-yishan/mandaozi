@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers";
 import { z } from "zod";
-import { auth } from "@/lib/auth";
+import { auth } from "@/features/auth/server/config";
 import {
   completeMasteryNodeInDb,
   getUserRoadmapProgress,
@@ -37,7 +37,7 @@ export async function completeMasteryCardAction(
     const { upsertUserLearningItemProgress } = await import(
       "@/db/repositories/mastery.repo"
     );
-    upsertUserLearningItemProgress({
+    await upsertUserLearningItemProgress({
       userId,
       learningItemId: parsed.learningItemId,
       status: "completed",
@@ -65,7 +65,7 @@ export async function completeMasteryCardAction(
     roadmapId,
     nodeIds,
   });
-  const progressState = getUserRoadmapProgress({ userId, roadmapId });
+  const progressState = await getUserRoadmapProgress({ userId, roadmapId });
   const vmsBefore = buildRoadmapNodeVMsWithProgression(
     roadmap,
     progressState,
@@ -86,7 +86,7 @@ export async function completeMasteryCardAction(
     };
   }
 
-  const result = completeMasteryNodeInDb({
+  const result = await completeMasteryNodeInDb({
     userId,
     learningItemId: parsed.learningItemId,
     roadmapId,
@@ -94,7 +94,7 @@ export async function completeMasteryCardAction(
   });
 
   // Recompute after persistence
-  const progressAfter = getUserRoadmapProgress({ userId, roadmapId });
+  const progressAfter = await getUserRoadmapProgress({ userId, roadmapId });
   const progressionAfter = loadRoadmapProgressionContext({
     userId,
     roadmapId,

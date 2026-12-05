@@ -17,7 +17,7 @@ import {
   refreshEnrollmentProgress,
 } from "@/db/repositories/progress.repo";
 import { listSessionsByClass } from "@/db/repositories/sessions.repo";
-import { auth } from "@/lib/auth";
+import { auth } from "@/features/auth/server/config";
 import { requireActiveEnrollmentAccess } from "./access";
 
 async function requireUser() {

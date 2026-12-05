@@ -73,6 +73,7 @@ export interface SkillMastery {
   trend: "up" | "down" | "stable";
   recommended?: boolean;
   note: string;
+  href?: string;
 }
 
 export interface CultivationProfile {

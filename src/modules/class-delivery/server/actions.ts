@@ -59,7 +59,7 @@ import {
   listSessionsByClass,
   markAttendance,
 } from "@/db/repositories/sessions.repo";
-import { getCurrentAdmin } from "@/features/admin/server/actions";
+import { getCurrentAdmin } from "@/features/auth/server/admin/session";
 
 async function requireAdmin() {
   const admin = await getCurrentAdmin();
@@ -234,7 +234,7 @@ export async function backfillEnrollmentsAction() {
 }
 
 export async function getStudentClassAccessAction(classId: string) {
-  const { auth } = await import("@/lib/auth");
+  const { auth } = await import("@/features/auth/server/config");
   const { headers } = await import("next/headers");
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session?.user?.id) throw new Error("UNAUTHORIZED");
@@ -357,7 +357,7 @@ export async function setMaterialStatusAction(
 }
 
 export async function listPublishedMaterialsForStudentAction(classId: string) {
-  const { auth } = await import("@/lib/auth");
+  const { auth } = await import("@/features/auth/server/config");
   const { headers } = await import("next/headers");
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session?.user?.id) throw new Error("UNAUTHORIZED");
@@ -422,7 +422,7 @@ export async function reviewSubmissionAction(input: unknown) {
   return r;
 }
 export async function submitAssignmentAction(input: unknown) {
-  const { auth } = await import("@/lib/auth");
+  const { auth } = await import("@/features/auth/server/config");
   const { headers } = await import("next/headers");
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session?.user?.id) throw new Error("UNAUTHORIZED");

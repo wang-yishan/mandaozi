@@ -6,7 +6,7 @@ import {
   listUserAssessmentAttempts,
   submitAndPersistAssessmentAttempt,
 } from "@/db/repositories/assessment-attempts.repo";
-import { auth } from "@/lib/auth";
+import { auth } from "@/features/auth/server/config";
 
 const submitAssessmentSchema = z.object({
   attemptId: z.string().min(1),

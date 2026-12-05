@@ -3,7 +3,7 @@
 import { Loader2, ShieldCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { adminChangePasswordAction } from "@/features/admin/server/actions";
+import { adminChangePasswordAction } from "@/features/auth/server/admin/actions";
 
 export function AdminChangePasswordForm({ username }: { username: string }) {
   const router = useRouter();

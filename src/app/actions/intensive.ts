@@ -18,7 +18,7 @@ import {
   intensiveRegistrationSchema,
   normalizePhoneNumber,
 } from "@/features/intensive/schemas";
-import { auth } from "@/lib/auth";
+import { auth } from "@/features/auth/server/config";
 
 function generateReferralCode(): string {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
