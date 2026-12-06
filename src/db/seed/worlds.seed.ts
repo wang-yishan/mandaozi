@@ -12,10 +12,10 @@ import {
   cmsWorldScenarios,
   cmsWorlds,
 } from "../schema";
-import { MOCK_ACTIVITIES } from "@/modules/world/mock/activities";
-import { MOCK_NPCS } from "@/modules/world/mock/npcs";
-import { MOCK_QUESTS } from "@/modules/world/mock/quests";
-import { MOCK_WORLDS } from "@/modules/world/mock/worlds";
+import { MOCK_ACTIVITIES } from "@/modules/world-client/mock/activities";
+import { MOCK_NPCS } from "@/modules/world-client/mock/npcs";
+import { MOCK_QUESTS } from "@/modules/world-client/mock/quests";
+import { MOCK_WORLDS } from "@/modules/world-client/mock/worlds";
 
 type WorldSeedCounts = {
   worlds: number;

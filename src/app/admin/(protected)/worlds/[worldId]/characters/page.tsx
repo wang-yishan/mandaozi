@@ -2,7 +2,7 @@ import { PageSkeleton } from "@/components/shared/page-skeleton";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getCmsWorldAggregate } from "@/db/repositories/world-cms.repo";
-import { NpcsEditor } from "@/modules/world-admin/components/characters/npcs-editor";
+import { NpcsEditor } from "@/modules/world-management/components/characters/npcs-editor";
 
 
 export default function WorldCharactersPage(props: {

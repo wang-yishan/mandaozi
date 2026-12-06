@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCmsWorldAggregate } from "@/db/repositories/world-cms.repo";
-import { WORLD_BUILDER_SECTIONS } from "@/modules/world-admin/components/builder-shell/builder-sections";
+import { WORLD_BUILDER_SECTIONS } from "@/modules/world-management/components/builder-shell/builder-sections";
 
 export default function WorldBuilderOverviewPage(props: {
   params: Promise<{ worldId: string }>;

@@ -2,7 +2,7 @@ import { PageSkeleton } from "@/components/shared/page-skeleton";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getCmsWorldAggregate } from "@/db/repositories/world-cms.repo";
-import { WorldPreviewPanel } from "@/modules/world-admin/components/preview/world-preview-panel";
+import { WorldPreviewPanel } from "@/modules/world-management/components/preview/world-preview-panel";
 
 
 export default function WorldPreviewPage(props: {

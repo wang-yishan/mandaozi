@@ -1,9 +1,9 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/shared/page-skeleton";
-import { WorldExplorerView } from "@/modules/world/components/explorer/world-explorer-view";
-import { WorldProgressHydrator } from "@/modules/world/components/world-progress-hydrator";
-import { getWorldAccessContext } from "@/modules/world/server/world-access";
+import { WorldExplorerView } from "@/modules/world-client/ui/components/explorer/world-explorer-view";
+import { WorldProgressHydrator } from "@/modules/world-client/ui/components/world-progress-hydrator";
+import { getWorldAccessContext } from "@/modules/world-client/composition/world-access";
 
 export default function Page() {
   return (

@@ -2,7 +2,7 @@ import { PageSkeleton } from "@/components/shared/page-skeleton";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getCmsWorldAggregate } from "@/db/repositories/world-cms.repo";
-import { LocationsEditor } from "@/modules/world-admin/components/locations/locations-editor";
+import { LocationsEditor } from "@/modules/world-management/components/locations/locations-editor";
 
 
 export default function WorldLocationsPage(props: {

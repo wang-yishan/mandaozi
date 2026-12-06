@@ -2,7 +2,7 @@ import { PageSkeleton } from "@/components/shared/page-skeleton";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getCmsWorldAggregate } from "@/db/repositories/world-cms.repo";
-import { RewardsEditor } from "@/modules/world-admin/components/rewards/rewards-editor";
+import { RewardsEditor } from "@/modules/world-management/components/rewards/rewards-editor";
 
 
 export default function WorldRewardsPage(props: {

@@ -2,7 +2,7 @@ import { PageSkeleton } from "@/components/shared/page-skeleton";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getCmsWorldAggregate } from "@/db/repositories/world-cms.repo";
-import { ScenariosEditor } from "@/modules/world-admin/components/scenarios/scenarios-editor";
+import { ScenariosEditor } from "@/modules/world-management/components/scenarios/scenarios-editor";
 
 
 export default function WorldScenariosPage(props: {

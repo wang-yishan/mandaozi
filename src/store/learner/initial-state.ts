@@ -1,8 +1,4 @@
-import type {
-  LearnerProgress,
-  LearnerSettings,
-  LearnerUIState,
-} from "./types";
+import type { LearnerProgress, LearnerSettings, LearnerUIState } from "./types";
 
 export const initialProgress: LearnerProgress = {
   xp: 1240,
@@ -13,7 +9,8 @@ export const initialProgress: LearnerProgress = {
   favorites: ["你好", "谢谢"],
   tasksDone: [],
   claimedDailyReward: false,
-  completedLessons: ["Nǐ hǎo", "Zàijiàn"],
+  // P3: store stable lesson refs (e.g. /dashboard/world/<categoryId>/lesson); legacy title strings tolerated by readers
+  completedLessons: [],
 };
 
 export const initialSettings: LearnerSettings = {

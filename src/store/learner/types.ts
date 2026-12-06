@@ -120,6 +120,7 @@ export interface WorldLessonActions {
   answerWorldLesson: (pick: string, correct: string) => void;
   pickWorldMatch: (item: string) => void;
   nextWorldLessonStep: () => void;
+  markWorldLessonCompletedByRef: (ref: string) => void;
 }
 
 export interface RoadmapActions {

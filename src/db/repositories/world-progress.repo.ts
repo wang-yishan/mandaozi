@@ -1,6 +1,6 @@
 import { and, desc, eq, sql } from "drizzle-orm";
-import type { WorldPrototypeProgress } from "@/modules/world/types/progress";
-import { EMPTY_WORLD_PROGRESS } from "@/modules/world/types/progress";
+import type { WorldPrototypeProgress } from "@/modules/world-client/types/progress";
+import { EMPTY_WORLD_PROGRESS } from "@/modules/world-client/types/progress";
 import { db } from "../index";
 import { cmsWorldPlayerEvents } from "../schema";
 

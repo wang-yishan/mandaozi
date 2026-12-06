@@ -11,7 +11,7 @@ import type {
   CmsWorld,
   CmsWorldAggregate,
   ContentStatus,
-} from "@/modules/world-admin/types/cms";
+} from "@/modules/world-management/types/cms";
 import { db } from "../index";
 import {
   cmsWorldActivities,

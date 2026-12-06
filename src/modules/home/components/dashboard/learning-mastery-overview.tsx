@@ -130,7 +130,7 @@ export function LearningMasteryOverview({
               )}
               {skill.href && (
                 <p className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-[var(--primary)]">
-                  Open Pinyin &amp; Zhuyin practice <ArrowUpRight size={14} />
+                  Open practice <ArrowUpRight size={14} />
                 </p>
               )}
             </>

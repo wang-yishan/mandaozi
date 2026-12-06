@@ -114,6 +114,13 @@ export async function saveLearnerStateAction(state: LearnerPersistedState) {
   if (!userId) {
     return { ok: false as const, error: "UNAUTHORIZED" as const };
   }
+  // P1-A (legacy for authoritative progression): Learner snapshot persistence is legacy
+  // for authoritative progression. World/lesson/mastery completion should be server-authoritative
+  // via learning-item/progression actions (e.g. completeLearningItemBySourceAction / mastery flows).
+  // Snapshot may still carry UI/preferences/cache-like fields during migration; do not treat
+  // completedLessons or XP/lesson progression writes here as source of truth for mastery/completion.
+  // TODO(P3): completedLessons should use stable refs (e.g. /dashboard/world/<catId>/lesson).
+  // Legacy title strings may still appear from older clients; keep accepting strings.
   const parsed = learnerStateSchema.parse(state);
   saveLearnerPersistedState(userId, parsed);
   return { ok: true as const };

@@ -2,7 +2,8 @@
 
 import { useMemo } from "react";
 import { useLearnerStore } from "@/store/learner-store";
-import { getHomeDashboardData } from "../lib/dashboard-data";
+import { buildHomeDashboard } from "../domain/dashboard";
+import type { HomeDashboardSource } from "../domain/dashboard";
 
 export function useHomeDashboard() {
   const xp = useLearnerStore((s) => s.xp);
@@ -15,20 +16,8 @@ export function useHomeDashboard() {
   const level = useLearnerStore((s) => s.level);
   const goal = useLearnerStore((s) => s.goal);
 
-  return useMemo(
-    () =>
-      getHomeDashboardData({
-        xp,
-        streakDays,
-        accuracy,
-        wordsMastered,
-        lessonsCompleted,
-        tasksDone,
-        completedLessons,
-        level,
-        goal,
-      }),
-    [
+  return useMemo(() => {
+    const source: HomeDashboardSource = {
       xp,
       streakDays,
       accuracy,
@@ -38,6 +27,18 @@ export function useHomeDashboard() {
       completedLessons,
       level,
       goal,
-    ],
-  );
+    };
+
+    return buildHomeDashboard(source);
+  }, [
+    xp,
+    streakDays,
+    accuracy,
+    wordsMastered,
+    lessonsCompleted,
+    tasksDone,
+    completedLessons,
+    level,
+    goal,
+  ]);
 }

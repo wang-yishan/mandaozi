@@ -1,15 +1,15 @@
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/shared/page-skeleton";
-import { QuestCompleteView } from "@/modules/world/components/quest/quest-complete-view";
-import { WorldProgressHydrator } from "@/modules/world/components/world-progress-hydrator";
-import { getWorldAccessContext } from "@/modules/world/server/world-access";
+import { QuestCompleteView } from "@/modules/world-client/ui/components/quest/quest-complete-view";
+import { WorldProgressHydrator } from "@/modules/world-client/ui/components/world-progress-hydrator";
+import { getWorldAccessContext } from "@/modules/world-client/composition/world-access";
 import {
   getPlayerQuestById,
   getPlayerQuestsByLocationId,
-} from "@/modules/world/server/world-data";
-import { worldRoutes } from "@/modules/world/utils/routes";
-import { isWorldAccessible } from "@/modules/world/utils/world-progression";
+} from "@/modules/world-client/composition/world-data";
+import { worldRoutes } from "@/modules/world-client/utils/routes";
+import { isWorldAccessible } from "@/modules/world-client/utils/world-progression";
 
 export default function Page(props: {
   params: Promise<{ categoryId: string; questId: string }>;

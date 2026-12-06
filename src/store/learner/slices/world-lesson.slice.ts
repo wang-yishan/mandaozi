@@ -1,5 +1,6 @@
 import type { StateCreator } from "zustand";
 import {
+  addCompletedWorldLessonRef,
   advanceWorldLessonStep,
   answerWorldLesson,
   createInitialWorldLessonSession,
@@ -20,8 +21,12 @@ export const createWorldLessonSlice: StateCreator<
   answerWorldLesson: (pick, correct) =>
     set((state) => answerWorldLesson(state, pick, correct) ?? {}),
 
-  pickWorldMatch: (item) =>
-    set((state) => pickWorldMatch(state, item) ?? {}),
+  pickWorldMatch: (item) => set((state) => pickWorldMatch(state, item) ?? {}),
 
   nextWorldLessonStep: () => set((state) => advanceWorldLessonStep(state)),
+
+  markWorldLessonCompletedByRef: (ref) =>
+    set((state) => ({
+      completedLessons: addCompletedWorldLessonRef(state.completedLessons, ref),
+    })),
 });

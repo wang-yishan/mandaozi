@@ -2,7 +2,7 @@ import { PageSkeleton } from "@/components/shared/page-skeleton";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getCmsWorldAggregate } from "@/db/repositories/world-cms.repo";
-import { RegionsEditor } from "@/modules/world-admin/components/map-regions/regions-editor";
+import { RegionsEditor } from "@/modules/world-management/components/map-regions/regions-editor";
 
 
 export default function WorldMapPage(props: {

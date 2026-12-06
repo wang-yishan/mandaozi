@@ -37,7 +37,9 @@ export interface MasteryOccurrenceRow {
   sortOrder: number;
 }
 
-export async function listActiveLearningItems(): Promise<MasteryLearningItemRow[]> {
+export async function listActiveLearningItems(): Promise<
+  MasteryLearningItemRow[]
+> {
   return await db
     .select({
       id: learningItems.id,
@@ -54,7 +56,9 @@ export async function listActiveLearningItems(): Promise<MasteryLearningItemRow[
     .all();
 }
 
-export async function listAllLearningItems(): Promise<MasteryLearningItemRow[]> {
+export async function listAllLearningItems(): Promise<
+  MasteryLearningItemRow[]
+> {
   return await db
     .select({
       id: learningItems.id,
@@ -161,7 +165,9 @@ export interface MasteryNodeResourceRow {
   isPrimary: boolean;
 }
 
-export async function listAllNodeResources(): Promise<MasteryNodeResourceRow[]> {
+export async function listAllNodeResources(): Promise<
+  MasteryNodeResourceRow[]
+> {
   return await db
     .select({
       nodeId: roadmapNodeResources.nodeId,
@@ -251,6 +257,31 @@ export async function listLearningItemsByIds(
     .from(learningItems)
     .where(inArray(learningItems.id, ids))
     .all();
+}
+
+export async function getLearningItemBySource(
+  sourceType: string,
+  sourceRef: string,
+): Promise<MasteryLearningItemRow | null> {
+  const row = await db
+    .select({
+      id: learningItems.id,
+      kind: learningItems.kind,
+      title: learningItems.title,
+      sourceType: learningItems.sourceType,
+      sourceRef: learningItems.sourceRef,
+      estimatedMin: learningItems.estimatedMin,
+      active: learningItems.active,
+    })
+    .from(learningItems)
+    .where(
+      and(
+        eq(learningItems.sourceType, sourceType),
+        eq(learningItems.sourceRef, sourceRef),
+      ),
+    )
+    .get();
+  return row ?? null;
 }
 
 export async function getUserRoadmapProgress(args: {

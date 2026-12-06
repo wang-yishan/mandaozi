@@ -4,9 +4,9 @@ import { ChevronLeft, Globe } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCmsWorldAggregate } from "@/db/repositories/world-cms.repo";
-import { WorldBuilderHeaderActions } from "@/modules/world-admin/components/builder-shell/world-builder-header-actions";
-import { WorldBuilderMobileNav } from "@/modules/world-admin/components/builder-shell/world-builder-mobile-nav";
-import { WorldBuilderNav } from "@/modules/world-admin/components/builder-shell/world-builder-nav";
+import { WorldBuilderHeaderActions } from "@/modules/world-management/components/builder-shell/world-builder-header-actions";
+import { WorldBuilderMobileNav } from "@/modules/world-management/components/builder-shell/world-builder-mobile-nav";
+import { WorldBuilderNav } from "@/modules/world-management/components/builder-shell/world-builder-nav";
 
 function statusClass(status: string) {
   switch (status) {

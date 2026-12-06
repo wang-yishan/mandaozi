@@ -3,6 +3,7 @@
 import { CalendarCheck, CheckCircle2, Flame } from "lucide-react";
 import { PageSubnav } from "@/components/layout/page-subnav";
 import { Card } from "@/components/ui/card";
+import { resolveCompletedLessonDisplay } from "@/modules/world-client/utils/completed-lesson-label";
 import { useLearnerStore } from "@/store/learner-store";
 
 export function HomeStreakPage() {
@@ -80,7 +81,9 @@ export function HomeStreakPage() {
                 key={lesson}
                 className="flex items-center justify-between p-3 rounded-2xl bg-[var(--bg)] border border-[var(--line)]"
               >
-                <span className="font-semibold">{lesson}</span>
+                <span className="font-semibold">
+                  {resolveCompletedLessonDisplay(lesson).label}
+                </span>
                 <span className="text-xs font-bold text-[#1D7A52] bg-[#EAF6F0] px-2 py-1 rounded-full">
                   Selesai
                 </span>

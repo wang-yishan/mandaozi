@@ -123,3 +123,11 @@ export function advanceWorldLessonStep(
     completedLessons,
   };
 }
+
+export function addCompletedWorldLessonRef(
+  completedLessons: string[],
+  ref: string,
+): string[] {
+  if (completedLessons.includes(ref)) return completedLessons;
+  return [...completedLessons, ref];
+}

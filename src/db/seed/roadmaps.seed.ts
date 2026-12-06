@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { ROADMAPS } from "../../modules/roadmaps/constants/roadmap-data";
 import { db } from "../index";
+import { upsertLearningItem } from "../repositories/learning-resources.repo";
 import {
   roadmapEdges,
   roadmapNodePrerequisites,
@@ -16,7 +17,8 @@ export async function seedRoadmaps() {
   for (let ri = 0; ri < ROADMAPS.length; ri++) {
     const roadmap = ROADMAPS[ri];
 
-    await db.insert(roadmaps)
+    await db
+      .insert(roadmaps)
       .values({
         id: roadmap.id,
         title: roadmap.title,
@@ -35,7 +37,8 @@ export async function seedRoadmaps() {
 
     for (let ni = 0; ni < roadmap.nodes.length; ni++) {
       const node = roadmap.nodes[ni];
-      await db.insert(roadmapNodes)
+      await db
+        .insert(roadmapNodes)
         .values({
           id: node.id,
           roadmapId: roadmap.id,
@@ -71,12 +74,14 @@ export async function seedRoadmaps() {
     }
 
     for (const node of roadmap.nodes) {
-      await db.delete(roadmapNodePrerequisites)
+      await db
+        .delete(roadmapNodePrerequisites)
         .where(eq(roadmapNodePrerequisites.nodeId, node.id))
         .run();
 
       for (const prereqId of node.prerequisiteIds) {
-        await db.insert(roadmapNodePrerequisites)
+        await db
+          .insert(roadmapNodePrerequisites)
           .values({ nodeId: node.id, prerequisiteNodeId: prereqId })
           .onConflictDoNothing()
           .run();
@@ -85,7 +90,8 @@ export async function seedRoadmaps() {
     }
 
     for (const edge of roadmap.edges) {
-      await db.insert(roadmapEdges)
+      await db
+        .insert(roadmapEdges)
         .values({
           id: edge.id,
           roadmapId: roadmap.id,
@@ -107,5 +113,61 @@ export async function seedRoadmaps() {
     }
   }
 
-  return { roadmaps: ROADMAPS.length, nodes: nodeCount, edges: edgeCount, prereqs: prereqCount };
+  // P2: seed learning items for world lesson categories (server-authoritative completion targets)
+  const worldLessonSeeds = [
+    {
+      id: "li-world-greetings-lesson",
+      title: "Greetings (World Lesson)",
+      sourceRef: "/dashboard/world/greetings/lesson",
+      metaJson: { categoryId: "greetings" },
+      estimatedMin: 8,
+    },
+    {
+      id: "li-world-basic-vocab-lesson",
+      title: "Basic Vocabulary (World Lesson)",
+      sourceRef: "/dashboard/world/basic-vocab/lesson",
+      metaJson: { categoryId: "basic-vocab" },
+      estimatedMin: 10,
+    },
+    {
+      id: "li-world-numbers-lesson",
+      title: "Numbers (World Lesson)",
+      sourceRef: "/dashboard/world/numbers/lesson",
+      metaJson: { categoryId: "numbers" },
+      estimatedMin: 8,
+    },
+    {
+      id: "li-world-pronunciation-lesson",
+      title: "Pronunciation (World Lesson)",
+      sourceRef: "/dashboard/world/pronunciation/lesson",
+      metaJson: { categoryId: "pronunciation" },
+      estimatedMin: 10,
+    },
+    {
+      id: "li-world-basic-sentences-lesson",
+      title: "Basic Sentences (World Lesson)",
+      sourceRef: "/dashboard/world/basic-sentences/lesson",
+      metaJson: { categoryId: "basic-sentences" },
+      estimatedMin: 12,
+    },
+  ];
+  for (const li of worldLessonSeeds) {
+    upsertLearningItem({
+      id: li.id,
+      kind: "lesson",
+      title: li.title,
+      sourceType: "world_lesson",
+      sourceRef: li.sourceRef,
+      estimatedMin: li.estimatedMin,
+      metaJson: li.metaJson,
+      active: true,
+    });
+  }
+
+  return {
+    roadmaps: ROADMAPS.length,
+    nodes: nodeCount,
+    edges: edgeCount,
+    prereqs: prereqCount,
+  };
 }

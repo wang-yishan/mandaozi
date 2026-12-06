@@ -3,9 +3,9 @@
 import { Globe } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { ColorInput } from "@/modules/world-admin/components/shared/color-input";
-import { CoverGradientPicker } from "@/modules/world-admin/components/shared/cover-gradient-picker";
-import { createWorldAdminAction } from "@/modules/world-admin/server/actions";
+import { ColorInput } from "@/modules/world-management/components/shared/color-input";
+import { CoverGradientPicker } from "@/modules/world-management/components/shared/cover-gradient-picker";
+import { createWorldAdminAction } from "@/modules/world-management/server/actions";
 
 function slugify(value: string) {
   return value

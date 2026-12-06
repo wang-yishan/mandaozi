@@ -2,7 +2,7 @@ import { PageSkeleton } from "@/components/shared/page-skeleton";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getCmsWorldAggregate } from "@/db/repositories/world-cms.repo";
-import { ActivitiesEditor } from "@/modules/world-admin/components/activities/activities-editor";
+import { ActivitiesEditor } from "@/modules/world-management/components/activities/activities-editor";
 
 
 export default function WorldActivitiesPage(props: {

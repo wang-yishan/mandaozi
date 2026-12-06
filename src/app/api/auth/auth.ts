@@ -17,6 +17,7 @@ function tempEmailFromPhone(phoneNumber: string) {
 
 export const auth = betterAuth({
   appName: "Mandaozi",
+  secret: process.env.BETTER_AUTH_SECRET,
   baseURL: process.env.BETTER_AUTH_URL,
   trustedOrigins: [
     process.env.BETTER_AUTH_URL,
