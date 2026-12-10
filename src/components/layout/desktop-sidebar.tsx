@@ -270,8 +270,9 @@ export function DesktopSidebar({
             : navItems.map((item) => {
                 const Icon = item.icon;
                 const isActiveParent = activeParent?.id === item.id;
+                const hasChildren = item.children.length > 0;
                 const isExpanded = sidebarExpanded[item.id] ?? true;
-                const showChildren = !collapsed && isExpanded;
+                const showChildren = !collapsed && hasChildren && isExpanded;
 
                 return (
                   <div key={item.id}>
@@ -287,7 +288,7 @@ export function DesktopSidebar({
                         title={item.label}
                         aria-current={isActiveParent ? "page" : undefined}
                         onClick={() => {
-                          if (!collapsed) setGroupExpanded(item.id, true);
+                          if (!collapsed && hasChildren) setGroupExpanded(item.id, true);
                         }}
                         className="flex-1 flex items-center gap-3 px-3 min-h-[44px] text-left min-w-0"
                       >
@@ -298,7 +299,7 @@ export function DesktopSidebar({
                           </span>
                         )}
                       </Link>
-                      {!collapsed && (
+                      {!collapsed && hasChildren && (
                         <button
                           type="button"
                           aria-label={`${isExpanded ? "Collapse" : "Expand"} ${item.label}`}

@@ -40,9 +40,11 @@ export function getLocationProgressPercent(
   location: Location,
   progress: WorldPrototypeProgress,
 ) {
-  const total = location.quests.length;
+  const mainQuests = location.quests.filter((q) => q.type === "main");
+  const tracked = mainQuests.length > 0 ? mainQuests : location.quests;
+  const total = tracked.length;
   if (!total) return 0;
-  const done = location.quests.filter(
+  const done = tracked.filter(
     (q) => resolveQuestStatus(q, progress) === "completed",
   ).length;
   return Math.round((done / total) * 100);

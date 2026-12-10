@@ -4,8 +4,6 @@ import { ArrowLeft, ArrowRight, Lock, MapPin, Route } from "lucide-react";
 import Link from "next/link";
 import { PageSubnav } from "@/components/layout/page-subnav";
 import { Card } from "@/components/ui/card";
-import { useHydrated } from "../../hooks/use-hydrated";
-import { useWorldPrototypeProgress } from "../../hooks/use-world-prototype-progress";
 import type { World } from "../../../types/world";
 import { coverGradientToStyle } from "../../../utils/cover-gradient";
 import {
@@ -18,6 +16,8 @@ import {
   deriveWorldStatus,
   evaluateWorldUnlock,
 } from "../../../utils/world-progression";
+import { useHydrated } from "../../hooks/use-hydrated";
+import { useWorldPrototypeProgress } from "../../hooks/use-world-prototype-progress";
 import { ProgressBar } from "../shared/progress-bar";
 import { WorldStatusBadge } from "../shared/status-badge";
 
@@ -224,7 +224,13 @@ export function WorldMapView({
                         </p>
                         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[var(--muted)]">
                           <span className="inline-flex items-center gap-1">
-                            <MapPin size={13} /> {loc.quests.length} quests
+                            <MapPin size={13} />{" "}
+                            {loc.quests.filter((q) => q.type === "main").length}{" "}
+                            main quest
+                          </span>
+                          <span className="inline-flex items-center gap-1">
+                            {loc.quests.filter((q) => q.type !== "main").length}{" "}
+                            other quest
                           </span>
                           <span>{pct}% complete</span>
                         </div>

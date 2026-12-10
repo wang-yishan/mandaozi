@@ -269,19 +269,22 @@ export function normalizeWorldProgress(
     ...progress.locations,
   };
 
-  // Derive location completion from quests.
+  // Derive location completion from MAIN quests only.
+  // Side quests are optional and do not block location/world progression.
   for (const world of worlds) {
     for (const region of world.regions) {
       for (const loc of region.locations) {
-        const total = loc.quests.length;
+        const mainQuests = loc.quests.filter((q) => q.type === "main");
+        const tracked = mainQuests.length > 0 ? mainQuests : loc.quests;
+        const total = tracked.length;
         if (total > 0) {
-          const allDone = loc.quests.every(
+          const allDone = tracked.every(
             (q) => (progress.quests[q.id] ?? q.status) === "completed",
           );
           if (allDone) locationStatuses[loc.id] = "completed";
           else if (
             locationStatuses[loc.id] !== "completed" &&
-            loc.quests.some((q) => {
+            tracked.some((q) => {
               const s = progress.quests[q.id] ?? q.status;
               return s === "in_progress" || s === "completed";
             })
@@ -307,6 +310,8 @@ export function normalizeWorldProgress(
   }
 
   // Sequential unlock derivation for unlocked worlds only.
+  // Main quests unlock sequentially and gate location progression.
+  // Side quests are available when the location is available (not locked), but never block progression.
   const questStatuses: Record<string, WorldStatus> = { ...progress.quests };
   for (const world of ordered) {
     const worldStatus = normalized.worlds[world.id] ?? world.status;
@@ -333,18 +338,27 @@ export function normalizeWorldProgress(
 
       const effectiveLocStatus = normalized.locations[loc.id] ?? loc.status;
       const quests = loc.quests.slice().sort((a, b) => a.order - b.order);
-      for (let qi = 0; qi < quests.length; qi += 1) {
-        const quest = quests[qi];
+      const mainQuests = quests.filter((q) => q.type === "main");
+
+      for (const quest of quests) {
         const qStatus = questStatuses[quest.id] ?? quest.status;
         if (qStatus !== "locked") continue;
         if (effectiveLocStatus === "locked") continue;
-        if (qi === 0) {
+
+        if (quest.type !== "main") {
+          // Side/challenge quests: available when location is available, no main-quest gating.
           questStatuses[quest.id] = "available";
           continue;
         }
-        const prevQuest = quests[qi - 1];
-        const prevQuestStatus = questStatuses[prevQuest.id] ?? prevQuest.status;
-        if (prevQuestStatus === "completed") {
+
+        const mainIndex = mainQuests.findIndex((q) => q.id === quest.id);
+        if (mainIndex <= 0) {
+          questStatuses[quest.id] = "available";
+          continue;
+        }
+        const prevMain = mainQuests[mainIndex - 1];
+        const prevMainStatus = questStatuses[prevMain.id] ?? prevMain.status;
+        if (prevMainStatus === "completed") {
           questStatuses[quest.id] = "available";
         }
       }

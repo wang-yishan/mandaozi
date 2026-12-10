@@ -1,13 +1,16 @@
+import { and, eq, inArray } from "drizzle-orm";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/shared/page-skeleton";
-import { LocationDetailView } from "@/modules/world-client/ui/components/location/location-detail-view";
-import { WorldProgressHydrator } from "@/modules/world-client/ui/components/world-progress-hydrator";
+import { db } from "@/db";
+import { userQuests } from "@/db/schema";
 import { getWorldAccessContext } from "@/modules/world-client/composition/world-access";
 import {
   getPlayerLocationById,
   getPlayerNpcById,
 } from "@/modules/world-client/composition/world-data";
+import { LocationDetailView } from "@/modules/world-client/ui/components/location/location-detail-view";
+import { WorldProgressHydrator } from "@/modules/world-client/ui/components/world-progress-hydrator";
 import { worldRoutes } from "@/modules/world-client/utils/routes";
 import { isWorldAccessible } from "@/modules/world-client/utils/world-progression";
 

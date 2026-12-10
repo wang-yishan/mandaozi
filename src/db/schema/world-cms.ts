@@ -4,7 +4,9 @@ import {
   real,
   sqliteTable,
   text,
+  uniqueIndex,
 } from "drizzle-orm/sqlite-core";
+import { users } from "./users";
 
 export const cmsWorlds = sqliteTable(
   "cms_worlds",
@@ -240,7 +242,6 @@ export const cmsWorldActivities = sqliteTable(
   ],
 );
 
-
 export const cmsWorldPlayerEvents = sqliteTable(
   "cms_world_player_events",
   {
@@ -261,5 +262,60 @@ export const cmsWorldPlayerEvents = sqliteTable(
     index("cms_world_player_events_user_idx").on(t.userId),
     index("cms_world_player_events_quest_idx").on(t.questId),
     index("cms_world_player_events_type_idx").on(t.eventType),
+  ],
+);
+
+export const userQuests = sqliteTable(
+  "user_quests",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    questId: text("quest_id")
+      .notNull()
+      .references(() => cmsWorldQuests.id, { onDelete: "cascade" }),
+    npcId: text("npc_id").references(() => cmsWorldNpcs.id, {
+      onDelete: "set null",
+    }),
+    status: text("status").notNull().default("available"), // locked|available|in_progress|completed
+    startedAt: integer("started_at", { mode: "timestamp_ms" }),
+    completedAt: integer("completed_at", { mode: "timestamp_ms" }),
+    xpAwarded: integer("xp_awarded").notNull().default(0),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [
+    uniqueIndex("user_quests_user_quest_uq").on(t.userId, t.questId),
+    index("user_quests_user_idx").on(t.userId),
+    index("user_quests_quest_idx").on(t.questId),
+    index("user_quests_status_idx").on(t.status),
+  ],
+);
+
+export const userQuestObjectives = sqliteTable(
+  "user_quest_objectives",
+  {
+    id: text("id").primaryKey(),
+    userQuestId: text("user_quest_id")
+      .notNull()
+      .references(() => userQuests.id, { onDelete: "cascade" }),
+    objectiveId: text("objective_id")
+      .notNull()
+      .references(() => cmsWorldObjectives.id, { onDelete: "cascade" }),
+    completed: integer("completed", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    completedAt: integer("completed_at", { mode: "timestamp_ms" }),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [
+    uniqueIndex("user_quest_objectives_uq_uqobj").on(
+      t.userQuestId,
+      t.objectiveId,
+    ),
+    index("user_quest_objectives_user_quest_idx").on(t.userQuestId),
+    index("user_quest_objectives_objective_idx").on(t.objectiveId),
   ],
 );

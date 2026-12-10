@@ -1,4 +1,9 @@
-import type { LearnerProgress, LearnerSettings, LearnerUIState } from "./types";
+import type {
+  LearnerProgress,
+  LearnerSettings,
+  LearnerUIState,
+  QuestUiState,
+} from "./types";
 
 export const initialProgress: LearnerProgress = {
   xp: 1240,
@@ -58,8 +63,18 @@ export const initialUI: LearnerUIState = {
   roadmapChoiceById: {},
 };
 
+export const initialQuestUi: QuestUiState = {
+  activeNpcId: null,
+  npcInteraction: null,
+  npcInteractionLoading: false,
+  npcInteractionError: null,
+  activeUserQuestId: null,
+  activeUserQuestProgress: null,
+};
+
 export const initialLearnerState = {
   ...initialProgress,
   ...initialSettings,
   ...initialUI,
+  ...initialQuestUi,
 };

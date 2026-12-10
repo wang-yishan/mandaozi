@@ -10,6 +10,7 @@ import {
 } from "./persist";
 import { createOnboardingSlice } from "./slices/onboarding.slice";
 import { createProgressSlice } from "./slices/progress.slice";
+import { createQuestSlice } from "./slices/quests.slice";
 import { createRoadmapSlice } from "./slices/roadmap.slice";
 import { createSettingsSlice } from "./slices/settings.slice";
 import { createUiSlice } from "./slices/ui.slice";
@@ -26,11 +27,17 @@ export type {
   LessonResult,
   Level,
   MoreMenuLayout,
+  NpcInteractionState,
+  NpcQuestUserStatus,
+  NpcQuestViewState,
+  QuestActions,
+  QuestUiState,
   RoadmapProgressById,
   RoadmapProgressState,
   SaveStatus,
   ThemeMode,
   ToastVariant,
+  UserQuestProgressState,
 } from "./types";
 
 export {
@@ -50,6 +57,7 @@ export const useLearnerStore = create<LearnerState>()(
       ...createUiSlice(...args),
       ...createWorldLessonSlice(...args),
       ...createRoadmapSlice(...args),
+      ...createQuestSlice(...args),
     }),
     {
       name: LEARNER_PERSIST_NAME,

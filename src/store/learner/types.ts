@@ -134,16 +134,111 @@ export interface RoadmapActions {
   ) => void;
 }
 
+export type NpcQuestUserStatus =
+  | "locked"
+  | "available"
+  | "in_progress"
+  | "completed"
+  | "not_taken";
+
+export interface NpcQuestViewState {
+  id: string;
+  scenarioId: string;
+  type: "main" | "side" | "challenge";
+  order: number;
+  title: string;
+  description: string;
+  story: string;
+  rewardExp: number;
+  objectiveCount: number;
+  userStatus: NpcQuestUserStatus;
+  userQuestId: string | null;
+}
+
+export interface NpcInteractionState {
+  npc: {
+    id: string;
+    worldId: string;
+    name: string;
+    role: string;
+    avatar: string;
+    personality: string;
+  };
+  dialogue: {
+    id: string;
+    lines: Array<{
+      id: string;
+      speaker: "npc" | "narrator";
+      text: string;
+      hanzi?: string;
+      pinyin?: string;
+      translation?: string;
+      audioText?: string;
+    }>;
+    responses: Array<{
+      id: string;
+      text: string;
+      hanzi?: string;
+      pinyin?: string;
+      feedback: string;
+      isRecommended?: boolean;
+    }>;
+  };
+  scenario: { id: string; title: string; goal: string } | null;
+  quests: { main: NpcQuestViewState[]; side: NpcQuestViewState[] };
+}
+
+export interface UserQuestProgressState {
+  userQuest: {
+    id: string;
+    questId: string;
+    npcId: string | null;
+    status: "locked" | "available" | "in_progress" | "completed";
+    startedAt: string | null;
+    completedAt: string | null;
+    xpAwarded: number;
+  };
+  objectives: Array<{
+    id: string;
+    objectiveId: string;
+    completed: boolean;
+    completedAt: string | null;
+  }>;
+}
+
+export interface QuestUiState {
+  activeNpcId: string | null;
+  npcInteraction: NpcInteractionState | null;
+  npcInteractionLoading: boolean;
+  npcInteractionError: string | null;
+  activeUserQuestId: string | null;
+  activeUserQuestProgress: UserQuestProgressState | null;
+}
+
+export interface QuestActions {
+  setActiveNpcId: (npcId: string | null) => void;
+  setNpcInteractionLoading: (loading: boolean) => void;
+  setNpcInteractionError: (error: string | null) => void;
+  setNpcInteraction: (interaction: NpcInteractionState | null) => void;
+  setActiveUserQuestProgress: (progress: UserQuestProgressState | null) => void;
+  markQuestAcceptedLocal: (questId: string, userQuestId: string) => void;
+  markObjectiveCompletedLocal: (objectiveId: string) => void;
+  markActiveQuestCompletedLocal: (xpAwarded: number) => void;
+  clearNpcInteraction: () => void;
+}
+
 export interface LearnerState
   extends LearnerProgress,
     LearnerSettings,
     LearnerUIState,
+    QuestUiState,
     OnboardingActions,
     SettingsActions,
     ProgressActions,
     PracticeUiActions,
     WorldLessonActions,
-    RoadmapActions {}
+    RoadmapActions,
+    QuestActions {}
 
 export type LearnerPersistedStateShape = Pick<
   LearnerState,

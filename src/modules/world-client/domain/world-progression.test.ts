@@ -14,7 +14,7 @@ function makeWorld(overrides: Partial<World> = {}): World {
     description: "test",
     coverGradient: "from-[#000] to-[#fff]",
     coverAccent: "#000",
-    icon: "🌍",
+    icon: "dYO?",
     status: "available",
     totalExp: 100,
     unlockRequirements: [],
@@ -117,40 +117,41 @@ function makeWorld(overrides: Partial<World> = {}): World {
 }
 
 describe("normalizeWorldProgress", () => {
-  it("unlocks first location and first quest for an unlocked world (fresh progress)", () => {
+  it("unlocks first location and first main quest for an unlocked world (fresh progress); side quests are available but optional", () => {
     const world = makeWorld();
     const out = normalizeWorldProgress(EMPTY_WORLD_PROGRESS, [world]);
     expect(out.worlds["world-1"]).toBe("available");
     expect(out.locations["l1"]).toBe("available");
     expect(out.locations["l2"] ?? "locked").toBe("locked");
-    expect(out.quests["q1"]).toBe("available");
-    expect(out.quests["q2"] ?? "locked").toBe("locked");
+    expect(out.quests["q1"]).toBe("available"); // main
+    expect(out.quests["q2"]).toBe("available"); // side quest available but does not gate progression
     expect(out.quests["q3"] ?? "locked").toBe("locked");
   });
 
-  it("unlocks quest N+1 when quest N is completed, but not next location", () => {
+  it("completes location and unlocks next location when all MAIN quests are completed (side quests not required)", () => {
     const world = makeWorld();
     const out = normalizeWorldProgress(
-      { ...EMPTY_WORLD_PROGRESS, quests: { q1: "completed" } },
-      [world],
-    );
-    expect(out.locations["l1"]).toBe("in_progress");
-    expect(out.quests["q2"]).toBe("available");
-    expect(out.locations["l2"] ?? "locked").toBe("locked");
-  });
-
-  it("unlocks next location and its first quest when previous location is completed", () => {
-    const world = makeWorld();
-    const out = normalizeWorldProgress(
-      {
-        ...EMPTY_WORLD_PROGRESS,
-        quests: { q1: "completed", q2: "completed" },
-      },
+      { ...EMPTY_WORLD_PROGRESS, quests: { q1: "completed" } }, // only main quest completed; q2 side not completed
       [world],
     );
     expect(out.locations["l1"]).toBe("completed");
     expect(out.locations["l2"]).toBe("available");
+    expect(out.quests["q2"]).toBe("available"); // side still optional/available
     expect(out.quests["q3"]).toBe("available");
+  });
+
+  it("does not unlock next location while a main quest is still incomplete (even if side quest is completed)", () => {
+    const world = makeWorld();
+    const out = normalizeWorldProgress(
+      {
+        ...EMPTY_WORLD_PROGRESS,
+        quests: { q2: "completed" }, // side completed, main not completed
+      },
+      [world],
+    );
+    expect(out.locations["l1"]).toBe("available");
+    expect(out.locations["l2"] ?? "locked").toBe("locked");
+    expect(out.quests["q1"]).toBe("available");
   });
 
   it("does not promote anything inside a locked world", () => {

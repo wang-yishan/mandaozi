@@ -1,6 +1,7 @@
 ﻿import type { LucideIcon } from "lucide-react";
 import {
   BookOpen,
+  CircleUser,
   Dumbbell,
   Globe,
   GraduationCap,
@@ -115,6 +116,13 @@ export const SIDEBAR_NAV: SidebarNavItem[] = [
     icon: GraduationCap,
     href: "/dashboard/mastery",
     children: [{ id: "mastery-overview", label: "Overview", href: "/dashboard/mastery" }],
+  },
+  {
+    id: "player-avatar",
+    label: "Player Avatar",
+    icon: CircleUser,
+    href: "/dashboard/player-avatar",
+    children: [],
   },
   {
     id: "dictionary",

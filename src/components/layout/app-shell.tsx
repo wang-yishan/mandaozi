@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   BookOpen,
   ChevronDown,
+  CircleUser,
   Dumbbell,
   Globe,
   Home,
@@ -80,6 +81,12 @@ const MOBILE_NAV = [
     label: "Dictionary",
     icon: BookOpen,
     parent: "dictionary",
+  },
+  {
+    href: "/dashboard/player-avatar",
+    label: "Avatar",
+    icon: CircleUser,
+    parent: "player-avatar",
   },
 ] as const;
 
@@ -629,6 +636,7 @@ export function AppShell({
                     {overflowNavItems.map((item) => {
                       const Icon = item.icon;
                       const isActiveParent = activeParent?.id === item.id;
+                      const hasChildren = item.children.length > 0;
                       const isExpanded = sidebarExpanded[item.id] ?? true;
 
                       return (
@@ -644,7 +652,7 @@ export function AppShell({
                               href={item.href}
                               aria-current={isActiveParent ? "page" : undefined}
                               onClick={() => {
-                                setSidebarGroupExpanded(item.id, true);
+                                if (hasChildren) setSidebarGroupExpanded(item.id, true);
                                 closeMore();
                               }}
                               className="flex-1 flex items-center gap-3 px-3 min-h-[44px] text-left min-w-0"
@@ -654,7 +662,8 @@ export function AppShell({
                                 {item.label}
                               </span>
                             </Link>
-                            <button
+                            {hasChildren && (
+                              <button
                               type="button"
                               aria-label={`${isExpanded ? "Collapse" : "Expand"} ${item.label}`}
                               aria-expanded={isExpanded}
@@ -671,9 +680,10 @@ export function AppShell({
                                 }}
                               />
                             </button>
+                            )}
                           </div>
 
-                          {isExpanded && (
+                          {hasChildren && isExpanded && (
                             <div className="mt-1 ml-4 pl-3 border-l border-[var(--line)] space-y-1">
                               {item.children.map((child) => {
                                 const active = pathname === child.href;
@@ -736,7 +746,7 @@ export function AppShell({
               className="lg:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--line)] bg-[var(--nav)] backdrop-blur"
               style={{ paddingBottom: "var(--safe-area-inset-bottom)" }}
             >
-              <div className="grid grid-cols-5 max-w-[720px] mx-auto">
+              <div className="grid grid-cols-6 max-w-[720px] mx-auto">
                 {mobileNav.map((n) => {
                   const Icon = n.icon;
                   const active = activeParent?.id === n.parent;

@@ -1,5 +1,6 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import {
   ArrowLeft,
   ArrowRight,
@@ -9,10 +10,10 @@ import {
   Volume2,
 } from "lucide-react";
 import Link from "next/link";
+import { useMemo, useState } from "react";
 import { PageSubnav } from "@/components/layout/page-subnav";
 import { Card } from "@/components/ui/card";
-import { useHydrated } from "../../hooks/use-hydrated";
-import { useWorldPrototypeProgress } from "../../hooks/use-world-prototype-progress";
+import { getAcceptedQuestIdsAction } from "@/modules/world-management/server/quest-actions";
 import type { Npc } from "../../../types/npc";
 import type { Location, Region, World } from "../../../types/world";
 import {
@@ -22,6 +23,9 @@ import {
 } from "../../../utils/progress";
 import { worldRoutes } from "../../../utils/routes";
 import { isWorldAccessible } from "../../../utils/world-progression";
+import { useHydrated } from "../../hooks/use-hydrated";
+import { useWorldPrototypeProgress } from "../../hooks/use-world-prototype-progress";
+import { NpcInteractionDialog } from "../npc/npc-interaction-dialog";
 import { ProgressBar } from "../shared/progress-bar";
 import { RewardChip } from "../shared/reward-chip";
 import { QuestTypeBadge, WorldStatusBadge } from "../shared/status-badge";
@@ -57,6 +61,28 @@ export function LocationDetailView({
   const progress = useWorldPrototypeProgress();
   const setDialogueResponse = useWorldPrototypeProgress(
     (s) => s.setDialogueResponse,
+  );
+  const [activeNpc, setActiveNpc] = useState<Npc | null>(null);
+
+  const questIds = useMemo(
+    () => location.quests.map((q) => q.id),
+    [location.quests],
+  );
+  const acceptedQuestsQuery = useQuery({
+    queryKey: ["accepted-quest-ids", location.id, questIds],
+    queryFn: () => getAcceptedQuestIdsAction(questIds),
+    staleTime: 15_000,
+  });
+  const acceptedQuestIds = useMemo(
+    () => new Set(acceptedQuestsQuery.data ?? []),
+    [acceptedQuestsQuery.data],
+  );
+  const visibleQuests = useMemo(
+    () =>
+      acceptedQuestsQuery.data === undefined
+        ? [] // wait for query; avoids flashing locked/unaccepted quests
+        : location.quests.filter((q) => acceptedQuestIds.has(q.id)),
+    [acceptedQuestsQuery.data, location.quests, acceptedQuestIds],
   );
 
   const rawLocStatus = hydrated
@@ -198,16 +224,26 @@ export function LocationDetailView({
                   : undefined;
                 return (
                   <Card key={npc.id} className="p-5">
-                    <div className="flex items-start gap-3">
-                      <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[var(--primary-soft)] text-2xl">
-                        {npc.avatar}
-                      </div>
-                      <div>
-                        <div className="font-black">{npc.name}</div>
-                        <div className="text-xs text-[var(--muted)]">
-                          {npc.role} · {npc.personality}
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-start gap-3">
+                        <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[var(--primary-soft)] text-2xl">
+                          {npc.avatar}
+                        </div>
+                        <div>
+                          <div className="font-black">{npc.name}</div>
+                          <div className="text-xs text-[var(--muted)]">
+                            {npc.role} · {npc.personality}
+                          </div>
                         </div>
                       </div>
+                      <button
+                        type="button"
+                        onClick={() => setActiveNpc(npc)}
+                        className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 py-2 text-xs font-bold text-[var(--ink)] hover:bg-[var(--surface)]"
+                      >
+                        <MessageCircle size={14} />
+                        Talk / Quests
+                      </button>
                     </div>
                     <div className="mt-4 space-y-3">
                       {npc.dialogue.lines.map((line) => (
@@ -305,12 +341,13 @@ export function LocationDetailView({
               Complete objectives to earn EXP and unlock new locations.
             </p>
             <div className="mt-4 space-y-3">
-              {location.quests.length === 0 ? (
+              {visibleQuests.length === 0 ? (
                 <div className="rounded-xl border border-dashed border-[var(--line)] p-4 text-sm text-[var(--muted)]">
-                  Quests for this location are coming soon.
+                  No quests accepted yet. Talk to an NPC above to receive
+                  quests.
                 </div>
               ) : (
-                location.quests.map((q) => {
+                visibleQuests.map((q) => {
                   const status = hydrated
                     ? resolveQuestStatus(q, progress)
                     : q.status;
@@ -380,6 +417,14 @@ export function LocationDetailView({
           </Card>
         </div>
       </div>
+
+      {activeNpc && (
+        <NpcInteractionDialog
+          npc={activeNpc}
+          open={Boolean(activeNpc)}
+          onClose={() => setActiveNpc(null)}
+        />
+      )}
     </section>
   );
 }

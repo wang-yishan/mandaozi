@@ -12,8 +12,6 @@ import Link from "next/link";
 import { PageSubnav } from "@/components/layout/page-subnav";
 import { Card } from "@/components/ui/card";
 import { recordWorldEventAction } from "@/modules/world-client/composition/progress-actions";
-import { useHydrated } from "../../hooks/use-hydrated";
-import { useWorldPrototypeProgress } from "../../hooks/use-world-prototype-progress";
 import type { Quest } from "../../../types/quest";
 import type { World } from "../../../types/world";
 import {
@@ -22,6 +20,8 @@ import {
 } from "../../../utils/progress";
 import { worldRoutes } from "../../../utils/routes";
 import { isWorldAccessible } from "../../../utils/world-progression";
+import { useHydrated } from "../../hooks/use-hydrated";
+import { useWorldPrototypeProgress } from "../../hooks/use-world-prototype-progress";
 import { ProgressBar } from "../shared/progress-bar";
 import { RewardChip } from "../shared/reward-chip";
 import { QuestTypeBadge, WorldStatusBadge } from "../shared/status-badge";
@@ -195,8 +195,11 @@ export function QuestDetailView({
             </div>
             <div className="mt-2 space-y-2">
               {quest.objectives.map((obj) => {
+                const questCompleted =
+                  (progress.quests[quest.id] ?? quest.status) === "completed";
                 const done = hydrated
-                  ? !!(
+                  ? questCompleted ||
+                    !!(
                       obj.targetActivityId &&
                       progress.activities[obj.targetActivityId]?.completed
                     )

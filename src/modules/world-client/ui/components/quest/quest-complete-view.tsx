@@ -12,8 +12,6 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { Card } from "@/components/ui/card";
 import { recordWorldEventAction } from "@/modules/world-client/composition/progress-actions";
-import { useHydrated } from "../../hooks/use-hydrated";
-import { useWorldPrototypeProgress } from "../../hooks/use-world-prototype-progress";
 import type { Quest } from "../../../types/quest";
 import type { World } from "../../../types/world";
 import { worldRoutes } from "../../../utils/routes";
@@ -23,6 +21,8 @@ import {
   getNextWorld,
   isWorldAccessible,
 } from "../../../utils/world-progression";
+import { useHydrated } from "../../hooks/use-hydrated";
+import { useWorldPrototypeProgress } from "../../hooks/use-world-prototype-progress";
 import { RewardChip } from "../shared/reward-chip";
 
 export function QuestCompleteView({
@@ -63,18 +63,19 @@ export function QuestCompleteView({
         eventType: "quest_completed",
         exp: quest.reward.exp,
       });
-    // Unlock next quests in same location (simple prototype rule)
+    // Unlock next MAIN quests in same location (side quests do not gate progression)
     const siblings = locationQuests;
-    for (const s of siblings) {
-      if (
-        s.order === quest.order + 1 &&
-        (progress.quests[s.id] ?? s.status) === "locked"
-      ) {
-        setQuestStatus(s.id, "available");
-      }
+    const mainSiblings = siblings.filter((s) => s.type === "main");
+    const nextMain = mainSiblings.find((s) => s.order > quest.order);
+    if (
+      nextMain &&
+      (progress.quests[nextMain.id] ?? nextMain.status) === "locked"
+    ) {
+      setQuestStatus(nextMain.id, "available");
     }
-    // If all quests in location completed/this makes it complete, mark location completed (simple check)
-    const allDone = siblings.every(
+    // Mark location completed when all MAIN quests are completed (side quests optional).
+    const tracked = mainSiblings.length > 0 ? mainSiblings : siblings;
+    const allDone = tracked.every(
       (s) =>
         s.id === quest.id ||
         (progress.quests[s.id] ?? s.status) === "completed",
@@ -115,9 +116,14 @@ export function QuestCompleteView({
   ]);
 
   const nextQuest = locationQuests.find((q) => q.order === quest.order + 1);
-  const doneCount = quest.objectives.filter(
-    (o) => progress.activities[o.targetActivityId ?? ""]?.completed,
-  ).length;
+  const questCompleted =
+    (progress.quests[quest.id] ?? quest.status) === "completed" ||
+    awardedRef.current;
+  const doneCount = quest.objectives.filter((o) => {
+    if (questCompleted) return true;
+    const actId = o.targetActivityId ?? "";
+    return actId ? !!progress.activities[actId]?.completed : false;
+  }).length;
   const world = allWorlds.find((w) => w.id === worldId);
   const worldStatus = world
     ? deriveWorldStatus(world, progress, allWorlds)
