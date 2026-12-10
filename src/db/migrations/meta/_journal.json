@@ -78,6 +78,20 @@
       "when": 1796200000000,
       "tag": "0010_add_intensive_interested_class",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1796300000000,
+      "tag": "0011_add_class_program_batch_curriculum",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1796400000000,
+      "tag": "0012_add_missing_schema_tables",
+      "breakpoints": true
     }
   ]
 }

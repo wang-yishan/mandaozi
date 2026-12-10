@@ -2,8 +2,9 @@
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LoginForm } from "@/features/auth/components/login-form";
-import { getAuthRegistrationState } from "@/features/auth/server/registration";
+import { getAdminAuthState } from "@/features/auth/server/admin/session";
 import { isAuthSystemActive } from "@/features/auth/server/auth-system";
+import { getAuthRegistrationState } from "@/features/auth/server/registration";
 
 function LoginSkeleton() {
   return (
@@ -42,6 +43,12 @@ async function LoginContent({
     typeof next === "string" && next.startsWith("/") && !next.startsWith("//")
       ? next
       : undefined;
+
+  // Admin and user roles are mutually exclusive per browser. An active admin
+  // session must never see the user login form — send it to the admin area.
+  if (await getAdminAuthState()) {
+    redirect("/admin");
+  }
 
   if (!isAuthSystemActive()) {
     redirect(nextPath ?? "/dashboard");

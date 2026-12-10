@@ -12,11 +12,9 @@ import {
 } from "@/db/repositories/assignments.repo";
 import {
   createCurriculum,
-  createLesson,
-  createModule,
+  deleteCurriculum,
+  getCurriculumById,
   listCurricula,
-  listLessons,
-  listModules,
   updateCurriculum,
 } from "@/db/repositories/curriculum.repo";
 import {
@@ -86,20 +84,9 @@ const batchSchema = z.object({
 const curriculumSchema = z.object({
   name: z.string().trim().min(1),
   description: z.string().trim().optional(),
+  content: z.string().optional(),
+  contentFormat: z.enum(["md", "html", "text"]).optional(),
   status: z.string().trim().optional(),
-});
-const moduleSchema = z.object({
-  curriculumId: z.string().trim().min(1),
-  title: z.string().trim().min(1),
-  description: z.string().trim().optional(),
-  sequence: z.coerce.number().int().optional(),
-});
-const lessonSchema = z.object({
-  moduleId: z.string().trim().min(1),
-  title: z.string().trim().min(1),
-  content: z.string().trim().optional(),
-  sequence: z.coerce.number().int().optional(),
-  estimatedMinutes: z.coerce.number().int().nullable().optional(),
 });
 
 export async function listProgramsAction() {
@@ -144,6 +131,10 @@ export async function listCurriculaAction() {
   await requireAdmin();
   return listCurricula();
 }
+export async function getCurriculumByIdAction(id: string) {
+  await requireAdmin();
+  return getCurriculumById(id);
+}
 export async function createCurriculumAction(input: unknown) {
   const admin = await requireAdmin();
   const p = curriculumSchema.parse(input);
@@ -158,27 +149,11 @@ export async function updateCurriculumAction(id: string, input: unknown) {
   revalidatePath("/admin/online-class/curriculum");
   return r;
 }
-export async function listModulesAction(curriculumId: string) {
+export async function deleteCurriculumAction(id: string) {
   await requireAdmin();
-  return listModules(curriculumId);
-}
-export async function createModuleAction(input: unknown) {
-  await requireAdmin();
-  const p = moduleSchema.parse(input);
-  const r = await createModule(p);
+  await deleteCurriculum(id);
   revalidatePath("/admin/online-class/curriculum");
-  return r;
-}
-export async function listLessonsAction(moduleId: string) {
-  await requireAdmin();
-  return listLessons(moduleId);
-}
-export async function createLessonAction(input: unknown) {
-  await requireAdmin();
-  const p = lessonSchema.parse(input);
-  const r = await createLesson(p);
-  revalidatePath("/admin/online-class/curriculum");
-  return r;
+  return { ok: true as const };
 }
 
 export async function listEnrollmentsByClassAction(classId: string) {

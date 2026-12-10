@@ -1,30 +1,24 @@
 "use client";
 
-import { BookOpen, ChevronRight, Pencil, Plus } from "lucide-react";
+import { BookOpen, Eye, Pencil, Plus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import {
   createCurriculumAction,
-  createLessonAction,
-  createModuleAction,
-  listLessonsAction,
-  listModulesAction,
+  deleteCurriculumAction,
   updateCurriculumAction,
 } from "../server/actions";
+import { RichTextEditor } from "./rich-text-editor";
 
 type Curriculum = {
   id: string;
   name: string;
   description: string | null;
+  content: string | null;
+  contentFormat: string | null;
   status: string;
 };
-type Mod = {
-  id: string;
-  curriculumId: string;
-  title: string;
-  sequence: number;
-};
-type Lesson = { id: string; moduleId: string; title: string; sequence: number };
+
 const inputCls =
   "w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 py-2.5 text-sm text-[var(--ink)] outline-none transition focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary)]/20";
 const statusTone: Record<string, string> = {
@@ -33,46 +27,56 @@ const statusTone: Record<string, string> = {
   archived: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
 };
 
+const emptyForm = {
+  name: "",
+  description: "",
+  content: "",
+  contentFormat: "md" as const,
+  status: "draft",
+};
+
 export function CurriculumManager({ initial }: { initial: Curriculum[] }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [items, setItems] = useState(initial);
   const [editing, setEditing] = useState<Curriculum | null>(null);
-  const [form, setForm] = useState({
-    name: "",
-    description: "",
-    status: "draft",
-  });
+  const [form, setForm] = useState(emptyForm);
   const [sel, setSel] = useState<Curriculum | null>(null);
-  const [modules, setModules] = useState<Mod[]>([]);
-  const [lessons, setLessons] = useState<Record<string, Lesson[]>>({});
-  const [modTitle, setModTitle] = useState("");
-  const [lessonTitle, setLessonTitle] = useState<Record<string, string>>({});
   const [err, setErr] = useState<string | null>(null);
+  const [preview, setPreview] = useState(false);
 
   function openNew() {
     setEditing(null);
-    setForm({ name: "", description: "", status: "draft" });
+    setForm(emptyForm);
+    setPreview(false);
   }
+
   function openEdit(c: Curriculum) {
     setEditing(c);
+    setSel(c);
     setForm({
       name: c.name,
       description: c.description ?? "",
+      content: c.content ?? "",
+      contentFormat: (c.contentFormat as "md") ?? "md",
       status: c.status,
     });
+    setPreview(false);
   }
-  async function loadCurriculum(c: Curriculum) {
+
+  function openView(c: Curriculum) {
     setSel(c);
-    const mods = (await listModulesAction(c.id)) as any;
-    setModules(mods);
-    const entries = await Promise.all(
-      mods.map(
-        async (m: any) => [m.id, await listLessonsAction(m.id)] as const,
-      ),
-    );
-    setLessons(Object.fromEntries(entries));
+    setEditing(null);
+    setForm({
+      name: c.name,
+      description: c.description ?? "",
+      content: c.content ?? "",
+      contentFormat: (c.contentFormat as "md") ?? "md",
+      status: c.status,
+    });
+    setPreview(true);
   }
+
   function submit() {
     setErr(null);
     start(async () => {
@@ -80,45 +84,40 @@ export function CurriculumManager({ initial }: { initial: Curriculum[] }) {
         const r = editing
           ? await updateCurriculumAction(editing.id, form)
           : await createCurriculumAction(form);
+        const saved = r as Curriculum;
         setItems((prev) => {
-          const i = prev.findIndex((x) => x.id === (r as any).id);
-          if (i === -1) return [r as any, ...prev];
+          const i = prev.findIndex((x) => x.id === saved.id);
+          if (i === -1) return [saved, ...prev];
           const n = [...prev];
-          n[i] = r as any;
+          n[i] = { ...n[i], ...saved };
           return n;
         });
-        openNew();
+        setSel(saved);
+        setPreview(true);
+        setEditing(null);
         router.refresh();
       } catch (e) {
         setErr(e instanceof Error ? e.message : "Failed");
       }
     });
   }
-  function addModule() {
-    if (!sel || !modTitle.trim()) return;
+
+  function remove(c: Curriculum) {
+    if (!confirm(`Hapus curriculum "${c.name}"?`)) return;
+    setErr(null);
     start(async () => {
-      await createModuleAction({
-        curriculumId: sel.id,
-        title: modTitle,
-        sequence: modules.length,
-      });
-      setModTitle("");
-      await loadCurriculum(sel);
-      router.refresh();
-    });
-  }
-  function addLesson(moduleId: string) {
-    const t = (lessonTitle[moduleId] || "").trim();
-    if (!t) return;
-    start(async () => {
-      await createLessonAction({
-        moduleId,
-        title: t,
-        sequence: (lessons[moduleId] || []).length,
-      });
-      setLessonTitle((p) => ({ ...p, [moduleId]: "" }));
-      if (sel) await loadCurriculum(sel);
-      router.refresh();
+      try {
+        await deleteCurriculumAction(c.id);
+        setItems((prev) => prev.filter((x) => x.id !== c.id));
+        if (sel?.id === c.id) {
+          setSel(null);
+          setPreview(false);
+        }
+        if (editing?.id === c.id) openNew();
+        router.refresh();
+      } catch (e) {
+        setErr(e instanceof Error ? e.message : "Failed");
+      }
     });
   }
 
@@ -135,7 +134,7 @@ export function CurriculumManager({ initial }: { initial: Curriculum[] }) {
               Curriculum
             </h1>
             <p className="mt-2 text-sm text-[var(--muted)]">
-              Build curricula, modules, and lessons for your intensive classes.
+              Kelola curriculum dengan konten MDX langsung di halaman ini.
             </p>
           </div>
           <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)]/80 p-4">
@@ -155,7 +154,7 @@ export function CurriculumManager({ initial }: { initial: Curriculum[] }) {
         </div>
       )}
 
-      <div className="grid gap-4 xl:grid-cols-[380px_1fr]">
+      <div className="grid gap-4 xl:grid-cols-[360px_1fr]">
         <div className="space-y-4">
           <div className="rounded-[24px] border border-[var(--line)] bg-[var(--surface)] p-5 space-y-4">
             <div>
@@ -163,7 +162,7 @@ export function CurriculumManager({ initial }: { initial: Curriculum[] }) {
                 {editing ? "Edit Curriculum" : "Create Curriculum"}
               </h2>
               <p className="text-sm text-[var(--muted)]">
-                Top-level curriculum container.
+                Curriculum dengan konten MDX.
               </p>
             </div>
             <input
@@ -173,8 +172,8 @@ export function CurriculumManager({ initial }: { initial: Curriculum[] }) {
               onChange={(e) => setForm({ ...form, name: e.target.value })}
             />
             <textarea
-              className={`${inputCls} min-h-[90px]`}
-              placeholder="Description"
+              className={`${inputCls} min-h-[80px]`}
+              placeholder="Short description"
               value={form.description}
               onChange={(e) =>
                 setForm({ ...form, description: e.target.value })
@@ -224,7 +223,7 @@ export function CurriculumManager({ initial }: { initial: Curriculum[] }) {
                   <div className="flex items-start justify-between gap-3">
                     <button
                       type="button"
-                      onClick={() => loadCurriculum(c)}
+                      onClick={() => openView(c)}
                       className="min-w-0 text-left flex-1"
                     >
                       <div className="font-semibold text-[var(--ink)]">
@@ -241,17 +240,19 @@ export function CurriculumManager({ initial }: { initial: Curriculum[] }) {
                     <div className="flex shrink-0 gap-2">
                       <button
                         type="button"
-                        onClick={() => loadCurriculum(c)}
+                        onClick={() => openEdit(c)}
                         className="inline-flex items-center gap-1 rounded-lg border border-[var(--line)] px-2.5 py-1.5 text-xs font-semibold"
+                        title="Edit"
                       >
-                        Open <ChevronRight className="size-3.5" />
+                        <Pencil className="size-3.5" />
                       </button>
                       <button
                         type="button"
-                        onClick={() => openEdit(c)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[var(--line)] px-2.5 py-1.5 text-xs font-semibold"
+                        onClick={() => remove(c)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-red-500/30 px-2.5 py-1.5 text-xs font-semibold text-red-600 dark:text-red-300"
+                        title="Delete"
                       >
-                        <Pencil className="size-3.5" />
+                        <Trash2 className="size-3.5" />
                       </button>
                     </div>
                   </div>
@@ -267,7 +268,7 @@ export function CurriculumManager({ initial }: { initial: Curriculum[] }) {
         </div>
 
         <div className="rounded-[24px] border border-[var(--line)] bg-[var(--surface)] p-5 sm:p-6">
-          {!sel ? (
+          {!sel && !editing ? (
             <div className="flex min-h-[280px] flex-col items-center justify-center text-center">
               <div className="flex size-14 items-center justify-center rounded-2xl bg-[var(--bg)] text-[var(--muted)]">
                 <BookOpen className="size-6" />
@@ -276,91 +277,81 @@ export function CurriculumManager({ initial }: { initial: Curriculum[] }) {
                 Select a curriculum
               </h2>
               <p className="mt-1 text-sm text-[var(--muted)]">
-                Open a curriculum to manage modules and lessons.
+                Pilih curriculum untuk melihat atau edit konten MDX.
               </p>
             </div>
           ) : (
-            <div className="space-y-5">
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--primary)]">
-                  Curriculum Structure
-                </p>
-                <h2 className="mt-2 text-2xl font-black text-[var(--ink)]">
-                  {sel.name}
-                </h2>
-                <p className="text-sm text-[var(--muted)]">
-                  {sel.description || "No description"}
-                </p>
-              </div>
-              <div className="flex gap-2">
-                <input
-                  className={inputCls}
-                  placeholder="New module title"
-                  value={modTitle}
-                  onChange={(e) => setModTitle(e.target.value)}
-                />
-                <button
-                  type="button"
-                  disabled={pending}
-                  onClick={addModule}
-                  className="h-11 shrink-0 rounded-xl bg-[var(--primary)] px-4 text-sm font-bold text-white disabled:opacity-50"
-                >
-                  Add Module
-                </button>
-              </div>
-              <div className="space-y-3">
-                {modules.map((m) => (
-                  <div
-                    key={m.id}
-                    className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-4"
+            <div className="space-y-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--muted)]">
+                    Curriculum Content (MDX)
+                  </p>
+                  <h2 className="mt-1 text-2xl font-black text-[var(--ink)]">
+                    {editing ? form.name || "Untitled" : sel?.name}
+                  </h2>
+                  <p className="mt-1 text-sm text-[var(--muted)]">
+                    {editing
+                      ? "Edit konten MDX dengan Tiptap editor di bawah."
+                      : "Preview konten curriculum."}
+                  </p>
+                </div>
+                {sel && !editing && (
+                  <button
+                    type="button"
+                    onClick={() => openEdit(sel)}
+                    className="inline-flex items-center gap-2 rounded-xl border border-[var(--line)] px-3 py-2 text-sm font-semibold"
                   >
-                    <div className="font-bold text-[var(--ink)]">
-                      {m.sequence + 1}. {m.title}
-                    </div>
-                    <div className="mt-3 space-y-2">
-                      {(lessons[m.id] || []).map((l) => (
-                        <div
-                          key={l.id}
-                          className="rounded-xl bg-[var(--surface)] px-3 py-2 text-sm text-[var(--ink)] border border-[var(--line)]"
-                        >
-                          {l.sequence + 1}. {l.title}
-                        </div>
-                      ))}
-                      {(lessons[m.id] || []).length === 0 && (
-                        <div className="text-sm text-[var(--muted)]">
-                          No lessons yet.
-                        </div>
-                      )}
-                    </div>
-                    <div className="mt-3 flex gap-2">
-                      <input
-                        className={inputCls}
-                        placeholder="New lesson title"
-                        value={lessonTitle[m.id] ?? ""}
-                        onChange={(e) =>
-                          setLessonTitle((p) => ({
-                            ...p,
-                            [m.id]: e.target.value,
-                          }))
-                        }
-                      />
-                      <button
-                        type="button"
-                        disabled={pending}
-                        onClick={() => addLesson(m.id)}
-                        className="h-11 shrink-0 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 text-sm font-bold"
-                      >
-                        Add Lesson
-                      </button>
-                    </div>
-                  </div>
-                ))}
-                {modules.length === 0 && (
-                  <div className="rounded-2xl border border-dashed border-[var(--line)] px-4 py-8 text-center text-sm text-[var(--muted)]">
-                    No modules yet. Add the first module above.
-                  </div>
+                    <Pencil className="size-4" /> Edit
+                  </button>
                 )}
               </div>
+
+              {editing ? (
+                <div className="space-y-3">
+                  <RichTextEditor
+                    value={form.content}
+                    onChange={(md) => setForm((p) => ({ ...p, content: md }))}
+                    placeholder="Tulis konten curriculum (MDX/Markdown)..."
+                    minHeightClass="min-h-[320px]"
+                  />
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      disabled={pending}
+                      onClick={submit}
+                      className="inline-flex h-11 items-center gap-2 rounded-xl bg-[var(--primary)] px-4 text-sm font-bold text-white disabled:opacity-50"
+                    >
+                      {pending ? "Saving..." : "Save Content"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditing(null);
+                        if (sel) openView(sel);
+                      }}
+                      className="h-11 rounded-xl border border-[var(--line)] px-4 text-sm font-bold"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-[var(--muted)]">
+                    <Eye className="size-3.5" /> Preview
+                  </div>
+                  {sel?.content ? (
+                    <article className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-4 text-sm leading-relaxed text-[var(--ink)] whitespace-pre-wrap">
+                      {sel.content}
+                    </article>
+                  ) : (
+                    <div className="rounded-xl border border-dashed border-[var(--line)] bg-[var(--bg)] px-4 py-8 text-center text-sm text-[var(--muted)]">
+                      Belum ada konten MDX. Klik Edit untuk menambahkan konten.
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           )}
         </div>

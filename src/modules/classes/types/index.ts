@@ -106,27 +106,12 @@ export interface ClassFormValues {
   }>;
 }
 
-export interface ClassPreviewLesson {
-  id: string;
-  title: string;
-  content: string;
-  sequence: number;
-  estimatedMinutes: number | null;
-}
-
-export interface ClassPreviewModule {
-  id: string;
-  title: string;
-  description: string;
-  sequence: number;
-  lessons: ClassPreviewLesson[];
-}
-
 export interface ClassPreviewCurriculum {
   id: string;
   name: string;
   description: string;
-  modules: ClassPreviewModule[];
+  content: string;
+  contentFormat: string;
 }
 
 export interface ClassPreviewDetail {

@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
   CheckCircle2,
@@ -14,7 +15,9 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { type Resolver, useForm } from "react-hook-form";
 import { authClient } from "@/features/auth/client/auth-client";
+import { invalidateAppSession } from "@/features/auth/client/session-query";
 import { completePhoneSignupAction } from "@/features/auth/server/registration";
+import { revokeAdminSessionForCurrentBrowser } from "@/features/auth/server/session-actions";
 import {
   otpSchema,
   type SignupCompleteInput,
@@ -64,6 +67,7 @@ export function SignupForm({
   initialName = "",
 }: SignupFormProps) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [step, setStep] = useState<Step>(initialStep);
   const [phoneNumber, setPhoneNumber] = useState(
     normalizePhone(initialPhoneNumber),
@@ -138,6 +142,10 @@ export function SignupForm({
 
     setPending(true);
     try {
+      // Mutually exclusive roles per browser: verifying a new user session
+      // revokes an active admin session instead of silently overwriting it.
+      await revokeAdminSessionForCurrentBrowser().catch(() => undefined);
+
       const verify = await authClient.phoneNumber.verify({
         phoneNumber: parsed.data.phoneNumber,
         code: parsed.data.code,
@@ -147,6 +155,9 @@ export function SignupForm({
         setOtpError(getOtpErrorMessage(verify.error.message));
         return;
       }
+
+      // A session now exists after OTP verification.
+      await invalidateAppSession(queryClient);
 
       setStep("complete");
       setInfo(
@@ -208,6 +219,7 @@ export function SignupForm({
         return;
       }
 
+      await invalidateAppSession(queryClient);
       router.push(getSafeNext(nextPath));
       router.refresh();
     } finally {
@@ -492,4 +504,3 @@ export function SignupForm({
     </div>
   );
 }
-

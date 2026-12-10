@@ -29,6 +29,16 @@ export const auth = betterAuth({
     schema,
     usePlural: true,
   }),
+  user: {
+    additionalFields: {
+      role: {
+        type: "string",
+        required: false,
+        defaultValue: "user",
+        input: false,
+      },
+    },
+  },
   plugins: [
     nextCookies(),
     bearer(),

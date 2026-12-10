@@ -1,12 +1,15 @@
 ﻿"use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useQueryClient } from "@tanstack/react-query";
 import { Eye, EyeOff, Loader2, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { type Resolver, useForm } from "react-hook-form";
 import { authClient } from "@/features/auth/client/auth-client";
+import { invalidateAppSession } from "@/features/auth/client/session-query";
+import { revokeAdminSessionForCurrentBrowser } from "@/features/auth/server/session-actions";
 import { type LoginInput, loginSchema } from "@/features/auth/shared/schemas";
 
 function normalizePhone(value: string) {
@@ -62,6 +65,7 @@ function getLoginErrorMessage(error: {
 
 export function LoginForm({ nextPath }: { nextPath?: string }) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [showSignupLink, setShowSignupLink] = useState(false);
@@ -82,6 +86,10 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
     setShowSignupLink(false);
     const phoneNumber = normalizePhone(values.phoneNumber);
 
+    // Mutually exclusive roles per browser: a user login revokes an active
+    // admin session instead of only overwriting its cookie.
+    await revokeAdminSessionForCurrentBrowser().catch(() => undefined);
+
     const { error } = await authClient.signIn.phoneNumber({
       phoneNumber,
       password: values.password,
@@ -94,6 +102,8 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
       setShowSignupLink(mapped.showSignupLink);
       return;
     }
+
+    await invalidateAppSession(queryClient);
 
     const target =
       nextPath?.startsWith("/") && !nextPath.startsWith("//")
@@ -217,4 +227,3 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
     </div>
   );
 }
-

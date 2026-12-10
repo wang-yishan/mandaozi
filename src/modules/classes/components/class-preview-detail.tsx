@@ -1,5 +1,3 @@
-"use client";
-
 import {
   BookOpen,
   Calendar,
@@ -11,6 +9,7 @@ import {
   Users,
 } from "lucide-react";
 import type { ReactNode } from "react";
+import { CurriculumContent } from "@/modules/class-delivery/components/curriculum-content";
 import type { ClassPreviewDetail as ClassPreviewDetailData } from "../types";
 
 function formatDate(value: string) {
@@ -73,8 +72,6 @@ export function ClassPreviewDetail({
     .split(/\r?\n/)
     .map((s) => s.trim())
     .filter(Boolean);
-  const totalLessons =
-    data.curriculum?.modules.reduce((n, m) => n + m.lessons.length, 0) ?? 0;
 
   return (
     <div className="space-y-5">
@@ -176,21 +173,14 @@ export function ClassPreviewDetail({
       </section>
 
       <section className="rounded-[24px] border border-[var(--line)] bg-[var(--surface)] p-5 sm:p-6">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <div className="flex items-center gap-2 text-sm font-black text-[var(--ink)]">
-              <BookOpen size={16} className="text-[var(--primary)]" />
-              Silabus / Arah Materi
-            </div>
-            <p className="mt-1 text-sm text-[var(--muted)]">
-              Struktur modul dan pelajaran yang akan dipelajari selama program.
-            </p>
+        <div>
+          <div className="flex items-center gap-2 text-sm font-black text-[var(--ink)]">
+            <BookOpen size={16} className="text-[var(--primary)]" />
+            Silabus / Arah Materi
           </div>
-          {data.curriculum ? (
-            <div className="text-xs font-semibold text-[var(--muted)]">
-              {data.curriculum.modules.length} modul · {totalLessons} pelajaran
-            </div>
-          ) : null}
+          <p className="mt-1 text-sm text-[var(--muted)]">
+            Konten kurikulum yang akan dipelajari selama program.
+          </p>
         </div>
 
         {!data.curriculum ? (
@@ -199,7 +189,8 @@ export function ClassPreviewDetail({
               Silabus belum terhubung
             </div>
             <p className="mt-1 text-sm text-[var(--muted)]">
-              Hubungkan curriculum ke kelas ini untuk menampilkan arah pembelajaran.
+              Hubungkan curriculum ke kelas ini untuk menampilkan arah
+              pembelajaran.
             </p>
           </div>
         ) : (
@@ -212,74 +203,18 @@ export function ClassPreviewDetail({
                 {data.curriculum.name}
               </div>
               {data.curriculum.description ? (
-                <p className="mt-1 text-sm text-[var(--muted)]">
+                <p className="mt-1 text-sm text-[var(--muted)] whitespace-pre-wrap">
                   {data.curriculum.description}
                 </p>
               ) : null}
             </div>
-
-            {data.curriculum.modules.length > 0 ? (
-              <div className="space-y-3">
-                {data.curriculum.modules.map((mod, idx) => (
-                  <div
-                    key={mod.id}
-                    className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-4"
-                  >
-                    <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="inline-flex h-7 min-w-7 items-center justify-center rounded-full bg-[var(--primary)]/12 px-2 text-xs font-black text-[var(--primary)]">
-                            {idx + 1}
-                          </span>
-                          <h3 className="font-bold text-[var(--ink)]">
-                            {mod.title}
-                          </h3>
-                        </div>
-                        {mod.description ? (
-                          <p className="mt-2 text-sm text-[var(--muted)]">
-                            {mod.description}
-                          </p>
-                        ) : null}
-                      </div>
-                      <div className="text-xs font-semibold text-[var(--muted)]">
-                        {mod.lessons.length} pelajaran
-                      </div>
-                    </div>
-
-                    {mod.lessons.length > 0 ? (
-                      <ul className="mt-3 space-y-2">
-                        {mod.lessons.map((lesson, lidx) => (
-                          <li
-                            key={lesson.id}
-                            className="flex items-start gap-3 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2.5"
-                          >
-                            <span className="mt-0.5 text-xs font-bold text-[var(--muted)]">
-                              {idx + 1}.{lidx + 1}
-                            </span>
-                            <div className="min-w-0 flex-1">
-                              <div className="text-sm font-semibold text-[var(--ink)]">
-                                {lesson.title}
-                              </div>
-                              {lesson.estimatedMinutes ? (
-                                <div className="mt-0.5 text-xs text-[var(--muted)]">
-                                  ~{lesson.estimatedMinutes} menit
-                                </div>
-                              ) : null}
-                            </div>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <p className="mt-3 text-sm text-[var(--muted)]">
-                        Belum ada pelajaran di modul ini.
-                      </p>
-                    )}
-                  </div>
-                ))}
+            {data.curriculum.content ? (
+              <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-4">
+                <CurriculumContent source={data.curriculum.content} />
               </div>
             ) : (
               <div className="rounded-xl border border-dashed border-[var(--line)] bg-[var(--bg)] px-4 py-6 text-sm text-[var(--muted)]">
-                Curriculum belum memiliki modul.
+                Curriculum belum memiliki konten.
               </div>
             )}
           </div>

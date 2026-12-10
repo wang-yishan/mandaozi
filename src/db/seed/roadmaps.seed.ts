@@ -14,6 +14,7 @@ export async function seedRoadmaps() {
   let edgeCount = 0;
   let prereqCount = 0;
 
+  // Pass 1: upsert roadmaps and nodes so all FK targets exist before relations.
   for (let ri = 0; ri < ROADMAPS.length; ri++) {
     const roadmap = ROADMAPS[ri];
 
@@ -72,7 +73,10 @@ export async function seedRoadmaps() {
         .run();
       nodeCount++;
     }
+  }
 
+  // Pass 2: relations after all nodes exist (avoids FK issues across/within roadmaps).
+  for (const roadmap of ROADMAPS) {
     for (const node of roadmap.nodes) {
       await db
         .delete(roadmapNodePrerequisites)

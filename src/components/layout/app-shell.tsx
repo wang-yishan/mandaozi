@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import {
   BookOpen,
   ChevronDown,
@@ -54,8 +55,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { FullScreenLoading } from "@/components/ui/full-screen-loading";
 import { SaveIndicator } from "@/components/ui/save-indicator";
-import { Toast } from "@/components/ui/toast";
+import { Toast, toast } from "@/components/ui/toast";
 import { authClient } from "@/features/auth/client/auth-client";
+import {
+  clearAppSession,
+  useAppSession,
+} from "@/features/auth/client/session-query";
 
 import { EnrollmentModal } from "@/modules/enrollment";
 import { HomeRightSection } from "@/modules/home";
@@ -142,7 +147,8 @@ export function AppShell({
   const moreStartYRef = useRef(0);
   const { resolvedTheme, setTheme } = useTheme();
   const setThemeMode = useLearnerStore((s) => s.setThemeMode);
-  const { data: session } = authClient.useSession();
+  const queryClient = useQueryClient();
+  const { data: session } = useAppSession();
   const [mounted, setMounted] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
 
@@ -150,7 +156,15 @@ export function AppShell({
     if (isSigningOut) return;
     setIsSigningOut(true);
     try {
-      await authClient.signOut();
+      // Real logout: revoke the server session + clear the session cookie.
+      // Only clear the client cache when logout actually succeeded.
+      const { error } = await authClient.signOut();
+      if (error) {
+        toast.error("Gagal keluar. Silahkan coba logout lagi.");
+        return;
+      }
+
+      clearAppSession(queryClient);
       try {
         localStorage.removeItem("mandaozi-learner-v1");
         localStorage.removeItem("mandaozi-phonics-v1");
@@ -162,7 +176,7 @@ export function AppShell({
     } finally {
       setIsSigningOut(false);
     }
-  }, [router, isSigningOut]);
+  }, [queryClient, router, isSigningOut]);
 
   useEffect(() => {
     setMounted(true);

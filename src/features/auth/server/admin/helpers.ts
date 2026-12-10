@@ -2,7 +2,7 @@
 import { eq } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { db } from "@/db";
-import { userProfiles, userProgress, users } from "@/db/schema";
+import { sessions, userProfiles, userProgress, users } from "@/db/schema";
 import { auth } from "../config";
 
 export async function ensureUserRows(userId: string, now: Date) {
@@ -22,7 +22,19 @@ export function isAdminRole(role: string | null | undefined) {
   return role === "admin" || role === "owner";
 }
 
-export async function createBetterAuthSession(userId: string) {
+/**
+ * Revoke every session belonging to a user.
+ * Used to enforce "single active admin session": a new admin login invalidates
+ * any session created earlier (other browser/device).
+ */
+export async function revokeAllSessionsForUser(userId: string) {
+  await db.delete(sessions).where(eq(sessions.userId, userId)).run();
+}
+
+export async function createBetterAuthSession(
+  userId: string,
+  options?: { expiresInSeconds?: number },
+) {
   const ctx = await auth.$context;
   const session = await ctx.internalAdapter.createSession(userId, false);
   const signedToken = `${session.token}.${await makeSignature(session.token, ctx.secret)}`;
@@ -33,11 +45,25 @@ export async function createBetterAuthSession(userId: string) {
     typeof sameSiteRaw === "string"
       ? (sameSiteRaw.toLowerCase() as "lax" | "strict" | "none")
       : sameSiteRaw;
+  const maxAge =
+    options?.expiresInSeconds ?? cookie.attributes.maxAge ?? 60 * 60 * 24 * 7;
   cookieStore.set(cookie.name, signedToken, {
     ...cookie.attributes,
     sameSite,
-    maxAge: cookie.attributes.maxAge ?? 60 * 60 * 24 * 7,
+    maxAge,
   });
+  // Keep the DB expiry in sync with the (possibly shorter) admin TTL so a
+  // bearer session token cannot outlive the cookie.
+  if (options?.expiresInSeconds) {
+    await db
+      .update(sessions)
+      .set({
+        expiresAt: new Date(Date.now() + options.expiresInSeconds * 1000),
+        updatedAt: new Date(),
+      })
+      .where(eq(sessions.id, session.id))
+      .run();
+  }
   return session;
 }
 

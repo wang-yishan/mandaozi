@@ -15,6 +15,7 @@ import {
   Map as MapIcon,
   MoreHorizontal,
   Shield,
+  ShieldCheck,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -92,6 +93,12 @@ export const ADMIN_NAV_ITEM: SidebarNavItem = {
       label: "Dictionary Management",
       href: "/admin/dictionary",
       icon: BookOpen,
+    },
+    {
+      id: "admin-rbac",
+      label: "Role Access (RBAC)",
+      href: "/admin/rbac",
+      icon: ShieldCheck,
     },
   ],
 };

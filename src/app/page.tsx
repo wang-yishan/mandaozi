@@ -18,7 +18,7 @@ import Link from "next/link";
 import { CurrentYear } from "@/components/current-year";
 import { ThemeBinder } from "@/components/layout/binders";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { authClient } from "@/features/auth/client/auth-client";
+import { useAppSession } from "@/features/auth/client/session-query";
 
 /**
  * Landing page placeholder (/).
@@ -32,7 +32,7 @@ import { authClient } from "@/features/auth/client/auth-client";
  *   bg-[var(--surface)], text-[var(--ink)]/text-[var(--muted)].
  */
 export default function LandingPage() {
-  const { data: session, isPending } = authClient.useSession();
+  const { data: session, isPending } = useAppSession();
 
   return (
     <main className="app-theme min-h-[100dvh] bg-[var(--bg)] text-[var(--ink)]">

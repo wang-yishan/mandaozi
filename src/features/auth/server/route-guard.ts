@@ -4,7 +4,6 @@ import {
   BETTER_AUTH_SESSION_COOKIE_SECURE,
   PUBLIC_PATH_PREFIXES,
 } from "../shared/constants";
-import { ADMIN_COOKIE_NAME, isAdminCookieValid } from "./admin/crypto";
 import { isAuthSystemActive } from "./auth-system";
 
 function isPublicPath(pathname: string) {
@@ -29,7 +28,6 @@ export function handleAuthProxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const adminCookie = request.cookies.get(ADMIN_COOKIE_NAME)?.value;
   const isAdminPath = pathname === "/admin" || pathname.startsWith("/admin/");
   const isAdminLoginPath = pathname === "/admin/login";
 
@@ -70,9 +68,8 @@ export function handleAuthProxy(request: NextRequest) {
     authHeader.slice(7).trim().length > 0;
 
   const isPublic = isPublicPath(pathname);
-  const hasAdminAccess = isAdminCookieValid(adminCookie);
 
-  if (!sessionToken && !hasBearerToken && !isPublic && !hasAdminAccess) {
+  if (!sessionToken && !hasBearerToken && !isPublic) {
     const loginUrl = new URL("/login", request.url);
     const next = `${pathname}${request.nextUrl.search}`;
     if (next && next !== "/dashboard" && next !== "/dashboard") {

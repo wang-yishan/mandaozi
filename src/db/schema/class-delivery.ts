@@ -1,7 +1,6 @@
 import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 import { classes } from "./classes";
 import { classEnrollments } from "./enrollments";
-import { lessons } from "./curriculum";
 import { users } from "./users";
 
 export const classSchedules = sqliteTable(
@@ -81,7 +80,7 @@ export const classAssignments = sqliteTable(
     classId: text("class_id")
       .notNull()
       .references(() => classes.id, { onDelete: "cascade" }),
-    lessonId: text("lesson_id").references(() => lessons.id, { onDelete: "set null" }),
+    lessonId: text("lesson_id"),
     sessionId: text("session_id").references(() => classSessions.id, { onDelete: "set null" }),
     title: text("title").notNull(),
     instructions: text("instructions").notNull().default(""),
@@ -134,7 +133,7 @@ export const classMaterials = sqliteTable(
     classId: text("class_id")
       .notNull()
       .references(() => classes.id, { onDelete: "cascade" }),
-    lessonId: text("lesson_id").references(() => lessons.id, { onDelete: "set null" }),
+    lessonId: text("lesson_id"),
     uploadedBy: text("uploaded_by").references(() => users.id, { onDelete: "set null" }),
     title: text("title").notNull(),
     fileUrl: text("file_url").notNull(),

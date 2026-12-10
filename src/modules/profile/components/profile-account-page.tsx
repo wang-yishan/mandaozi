@@ -1,20 +1,27 @@
 "use client";
 
-import { ChevronRight, Copy, Check, Lock, LogOut, RotateCcw, User, Wallet } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Check, ChevronRight, Copy, Lock, LogOut, RotateCcw, User, Wallet } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { getMyReferralCodeAction } from "@/app/actions/intensive";
 import { PageSubnav } from "@/components/layout/page-subnav";
 import { Card } from "@/components/ui/card";
 import { FullScreenLoading } from "@/components/ui/full-screen-loading";
 import { SaveIndicator } from "@/components/ui/save-indicator";
+import { toast } from "@/components/ui/toast";
 import { authClient } from "@/features/auth/client/auth-client";
+import {
+  clearAppSession,
+  useAppSession,
+} from "@/features/auth/client/session-query";
 import { useLearnerStore } from "@/store/learner-store";
-import { getMyReferralCodeAction } from "@/app/actions/intensive";
 
 export function ProfileAccountPage() {
   const s = useLearnerStore();
   const router = useRouter();
-  const { data: session } = authClient.useSession();
+  const queryClient = useQueryClient();
+  const { data: session } = useAppSession();
   const [referralCode, setReferralCode] = useState<string | null>(null);
   const [referralCopied, setReferralCopied] = useState(false);
   const [referralLoading, setReferralLoading] = useState(false);
@@ -56,7 +63,15 @@ export function ProfileAccountPage() {
     if (isSigningOut) return;
     setIsSigningOut(true);
     try {
-      await authClient.signOut();
+      // Real logout: revoke the server session + clear the session cookie.
+      // Only clear the client cache when logout actually succeeded.
+      const { error } = await authClient.signOut();
+      if (error) {
+        toast.error("Gagal keluar. Silahkan coba logout lagi.");
+        return;
+      }
+
+      clearAppSession(queryClient);
       try {
         localStorage.removeItem("mandaozi-learner-v1");
         localStorage.removeItem("mandaozi-phonics-v1");

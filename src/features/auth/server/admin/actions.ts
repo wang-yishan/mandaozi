@@ -5,15 +5,13 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
 import { adminUsers, users } from "@/db/schema";
+import { ADMIN_SESSION_TTL_SECONDS } from "../../shared/constants";
 import { auth } from "../config";
-import {
-  ADMIN_COOKIE_NAME,
-  getAdminSessionToken,
-  hashAdminPassword,
-} from "./crypto";
+import { ADMIN_COOKIE_NAME, hashAdminPassword } from "./crypto";
 import {
   createBetterAuthSession,
   isAdminRole,
+  revokeAllSessionsForUser,
   upsertAdminUserFromLegacy,
 } from "./helpers";
 import { getCurrentAdmin } from "./session";
@@ -129,29 +127,48 @@ export async function adminLoginAction(username: string, password: string) {
     return { ok: false as const, error: "Username atau password salah." };
   }
 
-  await createBetterAuthSession(resolvedUserId);
+  // Admin and regular users are mutually exclusive on one browser: end whatever
+  // session is currently active here before starting the admin session.
+  try {
+    const existing = await auth.api.getSession({ headers: await headers() });
+    if (existing?.user?.id) {
+      await auth.api.signOut({ headers: await headers() });
+    }
+  } catch {
+    // Ignore; the new admin session replaces the cookie anyway.
+  }
 
-  const cookieStore = await cookies();
-  cookieStore.set(ADMIN_COOKIE_NAME, getAdminSessionToken(resolvedUserId), {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: 60 * 60 * 24 * 7,
+  // Single active admin session: revoke every previous session for this admin so
+  // a login on another browser/device invalidates the earlier one.
+  await revokeAllSessionsForUser(resolvedUserId);
+
+  await createBetterAuthSession(resolvedUserId, {
+    expiresInSeconds: ADMIN_SESSION_TTL_SECONDS,
   });
+
+  // Clean up the legacy HMAC cookie (no longer an authorization source).
+  const cookieStore = await cookies();
+  cookieStore.delete(ADMIN_COOKIE_NAME);
 
   return { ok: true as const, mustChangePassword };
 }
 
 export async function adminLogoutAction(_formData?: FormData) {
   const cookieStore = await cookies();
-  cookieStore.delete(ADMIN_COOKIE_NAME);
-  try {
-    await auth.api.signOut({ headers: await headers() });
-  } catch {
-    cookieStore.delete("better-auth.session_token");
-    cookieStore.delete("__Secure-better-auth.session_token");
+
+  // Only end the session when it actually belongs to an admin. This prevents an
+  // admin logout from killing a regular user session on the same browser.
+  const admin = await getCurrentAdmin();
+  if (admin) {
+    try {
+      await auth.api.signOut({ headers: await headers() });
+    } catch {
+      cookieStore.delete("better-auth.session_token");
+      cookieStore.delete("__Secure-better-auth.session_token");
+    }
   }
+
+  cookieStore.delete(ADMIN_COOKIE_NAME);
   redirect("/admin/login");
 }
 

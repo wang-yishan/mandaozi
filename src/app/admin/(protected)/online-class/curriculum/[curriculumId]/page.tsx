@@ -1,0 +1,47 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getCurriculumById } from "@/db/repositories/curriculum.repo";
+import { CurriculumContentMdx } from "@/modules/class-delivery/components/curriculum-content-mdx";
+
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ curriculumId: string }>;
+}) {
+  const { curriculumId } = await params;
+  const curriculum = await getCurriculumById(curriculumId);
+  if (!curriculum) notFound();
+
+  return (
+    <div className="min-w-0 max-w-full space-y-6 pb-8">
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--muted)]">
+            Curriculum
+          </p>
+          <h1 className="mt-1 text-3xl font-black tracking-tight text-[var(--ink)]">
+            {curriculum.name}
+          </h1>
+          {curriculum.description ? (
+            <p className="mt-2 text-sm text-[var(--muted)] whitespace-pre-wrap">
+              {curriculum.description}
+            </p>
+          ) : null}
+        </div>
+        <Link
+          href="/admin/online-class/curriculum"
+          className="inline-flex h-10 items-center rounded-xl border border-[var(--line)] px-4 text-sm font-semibold"
+        >
+          Back
+        </Link>
+      </div>
+
+      <section className="rounded-[24px] border border-[var(--line)] bg-[var(--surface)] p-5 sm:p-6">
+        <div className="mb-4 text-xs font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
+          MDX Content
+        </div>
+        <CurriculumContentMdx source={curriculum.content ?? ""} />
+      </section>
+    </div>
+  );
+}

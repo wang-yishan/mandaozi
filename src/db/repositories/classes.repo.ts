@@ -9,8 +9,6 @@ import {
   curricula,
   intensivePrograms,
   intensiveRegistrations,
-  learningModules,
-  lessons,
   users,
 } from "@/db/schema";
 import type {
@@ -468,7 +466,10 @@ export async function assignIntensiveRegistrationToClass(params: {
     .where(
       and(
         eq(classStudents.classId, params.classId),
-        eq(classStudents.intensiveRegistrationId, params.intensiveRegistrationId),
+        eq(
+          classStudents.intensiveRegistrationId,
+          params.intensiveRegistrationId,
+        ),
       ),
     )
     .get();
@@ -486,7 +487,9 @@ export async function assignIntensiveRegistrationToClass(params: {
       )
       .get();
     if (existingByUser) {
-      throw new Error(`Student already assigned in this class: ${reg.fullName}`);
+      throw new Error(
+        `Student already assigned in this class: ${reg.fullName}`,
+      );
     }
   }
 
@@ -810,6 +813,8 @@ export async function getClassPreviewDetail(
               id: curricula.id,
               name: curricula.name,
               description: curricula.description,
+              content: curricula.content,
+              contentFormat: curricula.contentFormat,
             })
             .from(curricula)
             .where(eq(curricula.id, row.curriculumId))
@@ -817,61 +822,15 @@ export async function getClassPreviewDetail(
         : Promise.resolve(null),
     ]);
 
-  let curriculum: ClassPreviewDetail["curriculum"] = null;
-  if (curriculumRow) {
-    const modules = await db
-      .select({
-        id: learningModules.id,
-        title: learningModules.title,
-        description: learningModules.description,
-        sequence: learningModules.sequence,
-      })
-      .from(learningModules)
-      .where(eq(learningModules.curriculumId, curriculumRow.id))
-      .orderBy(asc(learningModules.sequence), asc(learningModules.createdAt))
-      .all();
-    const moduleIds = modules.map((m: any) => m.id);
-    const lessonRows =
-      moduleIds.length > 0
-        ? await db
-            .select({
-              id: lessons.id,
-              moduleId: lessons.moduleId,
-              title: lessons.title,
-              content: lessons.content,
-              sequence: lessons.sequence,
-              estimatedMinutes: lessons.estimatedMinutes,
-            })
-            .from(lessons)
-            .where(inArray(lessons.moduleId, moduleIds))
-            .orderBy(asc(lessons.sequence), asc(lessons.createdAt))
-            .all()
-        : [];
-    const lessonsByModule = new Map<string, typeof lessonRows>();
-    for (const l of lessonRows) {
-      const arr = lessonsByModule.get(l.moduleId) ?? [];
-      arr.push(l);
-      lessonsByModule.set(l.moduleId, arr);
-    }
-    curriculum = {
-      id: curriculumRow.id,
-      name: curriculumRow.name,
-      description: curriculumRow.description ?? "",
-      modules: modules.map((m: any) => ({
-        id: m.id,
-        title: m.title,
-        description: m.description ?? "",
-        sequence: m.sequence,
-        lessons: (lessonsByModule.get(m.id) ?? []).map((l: any) => ({
-          id: l.id,
-          title: l.title,
-          content: l.content ?? "",
-          sequence: l.sequence,
-          estimatedMinutes: l.estimatedMinutes ?? null,
-        })),
-      })),
-    };
-  }
+  const curriculum: ClassPreviewDetail["curriculum"] = curriculumRow
+    ? {
+        id: curriculumRow.id,
+        name: curriculumRow.name,
+        description: curriculumRow.description ?? "",
+        content: curriculumRow.content ?? "",
+        contentFormat: curriculumRow.contentFormat ?? "md",
+      }
+    : null;
 
   return {
     id: row.id,

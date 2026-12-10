@@ -1,5 +1,5 @@
-import { PageSkeleton } from "@/components/shared/page-skeleton";
 import { Suspense } from "react";
+import { PageSkeleton } from "@/components/shared/page-skeleton";
 import { listCurricula } from "@/db/repositories/curriculum.repo";
 import { CurriculumManager } from "@/modules/class-delivery/components/curriculum-manager";
 

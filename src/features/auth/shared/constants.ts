@@ -3,9 +3,16 @@
  * Keep this file free of Next/React/DB imports.
  */
 
+/**
+ * Legacy admin HMAC cookie. It is no longer an authorization source; it is only
+ * kept so old browsers can have the stale cookie deleted on login/logout.
+ */
 export const ADMIN_COOKIE_NAME = "mandaozi_admin";
 
 export const ADMIN_SESSION_SCOPE = "mandaozi-admin-session-v1";
+
+/** Admin sessions expire faster than regular user sessions (stateful). */
+export const ADMIN_SESSION_TTL_SECONDS = 60 * 60 * 12;
 
 export const BETTER_AUTH_SESSION_COOKIE = "better-auth.session_token";
 export const BETTER_AUTH_SESSION_COOKIE_SECURE =

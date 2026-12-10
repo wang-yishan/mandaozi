@@ -18,6 +18,7 @@ const MOBILE_LABELS: Record<string, string> = {
   "admin-curriculum": "Curriculum",
   "admin-roadmaps-builder": "Roadmaps",
   "admin-dictionary": "Dictionary",
+  "admin-rbac": "RBAC",
 };
 
 export function AdminMobileNav({
