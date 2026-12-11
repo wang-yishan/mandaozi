@@ -212,3 +212,39 @@ export async function listIntensiveWishlistEntries(): Promise<
       r.createdAt instanceof Date ? r.createdAt : new Date(r.createdAt),
   }));
 }
+
+export type IntensiveRegistrationDetail = {
+  id: string;
+  fullName: string;
+  batchNumber: number;
+  interestedClass: string;
+  createdAt: Date;
+};
+
+export async function getIntensiveRegistrationById(
+  id: string,
+): Promise<IntensiveRegistrationDetail | null> {
+  const row = await db
+    .select({
+      id: intensiveRegistrations.id,
+      fullName: intensiveRegistrations.fullName,
+      batchNumber: intensiveRegistrations.batchNumber,
+      interestedClass: intensiveRegistrations.interestedClass,
+      interestedClassName: classes.name,
+      createdAt: intensiveRegistrations.createdAt,
+    })
+    .from(intensiveRegistrations)
+    .leftJoin(classes, eq(intensiveRegistrations.interestedClass, classes.id))
+    .where(eq(intensiveRegistrations.id, id))
+    .get();
+
+  if (!row) return null;
+  return {
+    id: row.id,
+    fullName: row.fullName,
+    batchNumber: row.batchNumber,
+    interestedClass: row.interestedClassName ?? row.interestedClass ?? "-",
+    createdAt:
+      row.createdAt instanceof Date ? row.createdAt : new Date(row.createdAt),
+  };
+}

@@ -3,6 +3,7 @@
 import { Download } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { renderQrToCanvas } from "../lib/qrcode";
+import { makeRegistrationCode } from "../lib/registration-code";
 import type { IntensiveRegistrationSuccess } from "./IntensiveRegistrationForm";
 
 type Props = {
@@ -18,11 +19,6 @@ function formatDate(iso: string) {
   }).format(d);
 }
 
-function makeRegistrationCode(id: string, batchNumber: number) {
-  const clean = id.replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
-  const part = (clean.slice(0, 4) + clean.slice(-4)).padEnd(8, "X");
-  return `MDZ-B${batchNumber}-${part.slice(0, 4)}-${part.slice(4, 8)}`;
-}
 
 function drawRoundRect(
   ctx: CanvasRenderingContext2D,
@@ -44,6 +40,7 @@ function drawRoundRect(
 function drawRegistrationCard(
   data: IntensiveRegistrationSuccess,
   code: string,
+  detailUrl: string,
 ): HTMLCanvasElement {
   const W = 1080;
   const H = 1040;
@@ -169,7 +166,7 @@ function drawRegistrationCard(
   const qrTop = y + rows.length * rowH + 28;
   const qrX = cardX + (cardW - qrSize) / 2;
   const qrCanvas = document.createElement("canvas");
-  renderQrToCanvas(qrCanvas, code, {
+  renderQrToCanvas(qrCanvas, detailUrl, {
     size: qrSize,
     margin: 2,
     dark: "#1f2937",
@@ -196,7 +193,7 @@ function drawRegistrationCard(
   ctx.font = "14px Arial, Helvetica, sans-serif";
   ctx.fillStyle = "#6b7280";
   ctx.textAlign = "center";
-  ctx.fillText("Scan QR untuk melihat kode pendaftaran", cardX + cardW / 2, qrTop + qrSize + 36);
+  ctx.fillText("Scan QR untuk lihat detail pendaftaran", cardX + cardW / 2, qrTop + qrSize + 36);
   ctx.font = "bold 15px Arial, Helvetica, sans-serif";
   ctx.fillStyle = "#374151";
   ctx.fillText(code, cardX + cardW / 2, qrTop + qrSize + 58);
@@ -218,21 +215,27 @@ export function IntensiveRegistrationCard({ data }: Props) {
   const [downloading, setDownloading] = useState(false);
   const qrRef = useRef<HTMLCanvasElement>(null);
   const code = makeRegistrationCode(data.id, data.batchNumber);
+  const detailPath = `/kelas-mandarin/peserta/${encodeURIComponent(data.id)}`;
+  const [detailUrl, setDetailUrl] = useState(detailPath);
+
+  useEffect(() => {
+    setDetailUrl(`${window.location.origin}${detailPath}`);
+  }, [detailPath]);
 
   useEffect(() => {
     if (!qrRef.current) return;
-    renderQrToCanvas(qrRef.current, code, {
+    renderQrToCanvas(qrRef.current, detailUrl, {
       size: 180,
       margin: 2,
       dark: "#1f2937",
       light: "#ffffff",
     });
-  }, [code]);
+  }, [detailUrl]);
 
   function handleDownload() {
     try {
       setDownloading(true);
-      const canvas = drawRegistrationCard(data, code);
+      const canvas = drawRegistrationCard(data, code, detailUrl);
       const link = document.createElement("a");
       link.download = `kartu-pendaftaran-${code}.png`;
       link.href = canvas.toDataURL("image/png");
@@ -279,7 +282,7 @@ export function IntensiveRegistrationCard({ data }: Props) {
             <div className="registration-card__qr-frame">
               <canvas ref={qrRef} className="registration-card__qr-canvas" aria-label="QR kode pendaftaran" />
             </div>
-            <span className="registration-card__qr-label">Scan QR untuk melihat kode pendaftaran</span>
+            <span className="registration-card__qr-label">Scan QR untuk lihat detail pendaftaran</span>
             <span className="registration-card__qr-code">{code}</span>
           </div>
         </div>
