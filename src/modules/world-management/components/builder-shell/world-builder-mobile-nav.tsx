@@ -2,10 +2,10 @@
 
 import { List, X } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { WorldBuilderNav } from "./world-builder-nav";
 
-export function WorldBuilderMobileNav({ worldId }: { worldId: string }) {
+function WorldBuilderMobileNavInner({ worldId }: { worldId: string }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [dragY, setDragY] = useState(0);
@@ -140,4 +140,8 @@ export function WorldBuilderMobileNav({ worldId }: { worldId: string }) {
       )}
     </>
   );
+}
+
+export function WorldBuilderMobileNav(props: { worldId: string }) {
+  return (<Suspense fallback={null}><WorldBuilderMobileNavInner {...props} /></Suspense>);
 }

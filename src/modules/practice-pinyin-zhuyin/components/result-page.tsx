@@ -3,13 +3,13 @@
 import { ArrowRight, RotateCcw, Trophy } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useMemo } from "react";
+import { Suspense, useMemo } from "react";
 import { PageSubnav } from "@/components/layout/page-subnav";
 import { Card } from "@/components/ui/card";
 import { usePhonicsStore } from "../store";
 import type { PhonicsLesson, PhonicsScope } from "../types";
 
-export function ResultPage({
+function ResultPageInner({
   scope,
   lesson,
   lessons,
@@ -134,4 +134,8 @@ export function ResultPage({
       )}
     </section>
   );
+}
+
+export function ResultPage(props: { scope: PhonicsScope; lesson: PhonicsLesson; lessons: PhonicsLesson[] }) {
+  return (<Suspense fallback={null}><ResultPageInner {...props} /></Suspense>);
 }

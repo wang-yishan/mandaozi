@@ -3,6 +3,7 @@
 import { MoreHorizontal } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { ADMIN_NAV_ITEM } from "@/components/layout/desktop-sidebar";
 
 export const ADMIN_MOBILE_NAV_LIMIT = 4;
@@ -21,7 +22,7 @@ const MOBILE_LABELS: Record<string, string> = {
   "admin-rbac": "RBAC",
 };
 
-export function AdminMobileNav({
+function AdminMobileNavInner({
   onOpenMore,
   moreActive = false,
 }: {
@@ -112,4 +113,8 @@ export function AdminMobileNav({
       </div>
     </nav>
   );
+}
+
+export function AdminMobileNav(props: { onOpenMore?: () => void; moreActive?: boolean }) {
+  return (<Suspense fallback={null}><AdminMobileNavInner {...props} /></Suspense>);
 }

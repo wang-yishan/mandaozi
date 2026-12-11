@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 import {
   getSidebarParent,
   SIDEBAR_NAV,
@@ -103,7 +104,7 @@ export const ADMIN_NAV_ITEM: SidebarNavItem = {
   ],
 };
 
-export function DesktopSidebar({
+function DesktopSidebarInner({
   isAdmin = false,
   onOpenMore,
 }: {
@@ -396,3 +397,6 @@ export function DesktopSidebar({
   );
 }
 
+export function DesktopSidebar(props: { isAdmin?: boolean; onOpenMore?: () => void }) {
+  return (<Suspense fallback={null}><DesktopSidebarInner {...props} /></Suspense>);
+}

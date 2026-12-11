@@ -1,13 +1,13 @@
-"use client";
+﻿"use client";
 
 import { List, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { getSidebarParent } from "@/components/layout/sidebar-nav";
 
-export function PageSubnav() {
+function PageSubnavInner() {
   const pathname = usePathname();
   const parent = getSidebarParent(pathname);
   const [open, setOpen] = useState(false);
@@ -121,5 +121,13 @@ export function PageSubnav() {
         </AnimatePresence>
       </div>
     </>
+  );
+}
+
+export function PageSubnav() {
+  return (
+    <Suspense fallback={null}>
+      <PageSubnavInner />
+    </Suspense>
   );
 }

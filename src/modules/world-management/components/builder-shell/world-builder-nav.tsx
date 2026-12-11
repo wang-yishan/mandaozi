@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 import { WORLD_BUILDER_SECTIONS } from "./builder-sections";
 
-export function WorldBuilderNav({
+function WorldBuilderNavInner({
   worldId,
   className,
   onNavigate,
@@ -44,4 +45,8 @@ export function WorldBuilderNav({
       })}
     </nav>
   );
+}
+
+export function WorldBuilderNav(props: { worldId: string; className?: string; onNavigate?: () => void }) {
+  return (<Suspense fallback={null}><WorldBuilderNavInner {...props} /></Suspense>);
 }

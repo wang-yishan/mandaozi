@@ -24,6 +24,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import {
   type TouchEvent,
+  Suspense,
   useCallback,
   useEffect,
   useRef,
@@ -90,7 +91,7 @@ const MOBILE_NAV = [
   },
 ] as const;
 
-function OnboardingGuard({
+function OnboardingGuardInner({
   children,
   bypass = false,
 }: {
@@ -134,7 +135,11 @@ function OnboardingGuard({
   return <>{children}</>;
 }
 
-export function AppShell({
+function OnboardingGuard(props: { children: React.ReactNode; bypass?: boolean }) {
+  return (<Suspense fallback={<div className="min-h-[100dvh] bg-[#FAF8F2]" />}><OnboardingGuardInner {...props} /></Suspense>);
+}
+
+function AppShellInner({
   children,
   isAdmin = false,
 }: {
@@ -826,3 +831,8 @@ export function AppShell({
     </OnboardingGuard>
   );
 }
+
+export function AppShell(props: { children: React.ReactNode; isAdmin?: boolean }) {
+  return (<Suspense fallback={<div className="min-h-[100dvh] bg-[#FAF8F2]" />}><AppShellInner {...props} /></Suspense>);
+}
+
