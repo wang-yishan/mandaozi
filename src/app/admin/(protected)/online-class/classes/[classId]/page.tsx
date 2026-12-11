@@ -9,6 +9,7 @@ import {
   Users,
 } from "lucide-react";
 import Link from "next/link";
+import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { listAssignmentsByClass } from "@/db/repositories/assignments.repo";
@@ -72,6 +73,7 @@ async function PageContent({
 }: {
   params: Promise<{ classId: string }>;
 }) {
+  await connection();
   const { classId } = await params;
   const [
     cls,
