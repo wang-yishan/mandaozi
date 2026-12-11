@@ -7,6 +7,7 @@ import {
   Users,
 } from "lucide-react";
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/shared/page-skeleton";
 import { listClassesForAdmin } from "@/db/repositories/classes.repo";
@@ -66,6 +67,7 @@ export default function AdminOnlineClassPage() {
 }
 
 async function PageContent() {
+  await connection();
   const [registrations, classes] = await Promise.all([
     listIntensiveRegistrationsForAdmin(),
     listClassesForAdmin(),

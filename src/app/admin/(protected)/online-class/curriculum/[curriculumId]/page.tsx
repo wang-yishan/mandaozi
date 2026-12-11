@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { getCurriculumById } from "@/db/repositories/curriculum.repo";
 import { CurriculumContentMdx } from "@/modules/class-delivery/components/curriculum-content-mdx";
@@ -8,6 +9,7 @@ export default async function Page({
 }: {
   params: Promise<{ curriculumId: string }>;
 }) {
+  await connection();
   const { curriculumId } = await params;
   const curriculum = await getCurriculumById(curriculumId);
   if (!curriculum) notFound();
