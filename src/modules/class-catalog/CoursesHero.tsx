@@ -19,7 +19,7 @@ export function CoursesHero() {
             Jelajahi Kelas
           </Link>
           <Link
-            href="/kelas-intensive"
+            href="/kelas-mandarin"
             prefetch={false}
             className="courses-button-secondary"
           >

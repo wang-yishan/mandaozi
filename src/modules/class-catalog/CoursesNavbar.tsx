@@ -3,7 +3,7 @@ import Link from "next/link";
 
 const NAV_ITEMS = [
   { href: "/courses", label: "Katalog" },
-  { href: "/kelas-intensive", label: "Program Intensive" },
+  { href: "/kelas-mandarin", label: "Program Intensive" },
   { href: "#rekomendasi", label: "Rekomendasi" },
 ] as const;
 

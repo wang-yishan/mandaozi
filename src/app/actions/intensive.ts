@@ -197,6 +197,6 @@ export async function registerIntensiveAction(input: unknown): Promise<
     createdAt: now,
   });
 
-  revalidatePath("/kelas-intensive");
+  revalidatePath("/kelas-mandarin");
   return { ok: true, registrationId: id, batchNumber };
 }

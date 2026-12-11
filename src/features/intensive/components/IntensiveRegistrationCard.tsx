@@ -1,0 +1,331 @@
+﻿"use client";
+
+import { Download } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { renderQrToCanvas } from "../lib/qrcode";
+import type { IntensiveRegistrationSuccess } from "./IntensiveRegistrationForm";
+
+type Props = {
+  data: IntensiveRegistrationSuccess;
+};
+
+function formatDate(iso: string) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "-";
+  return new Intl.DateTimeFormat("id-ID", {
+    dateStyle: "long",
+    timeStyle: "short",
+  }).format(d);
+}
+
+function makeRegistrationCode(id: string, batchNumber: number) {
+  const clean = id.replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
+  const part = (clean.slice(0, 4) + clean.slice(-4)).padEnd(8, "X");
+  return `MDZ-B${batchNumber}-${part.slice(0, 4)}-${part.slice(4, 8)}`;
+}
+
+function drawRoundRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function drawRegistrationCard(
+  data: IntensiveRegistrationSuccess,
+  code: string,
+): HTMLCanvasElement {
+  const W = 1080;
+  const H = 1040;
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return canvas;
+
+  // background
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, "#f7f8fc");
+  bg.addColorStop(1, "#eef2ff");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // decorative circles
+  ctx.fillStyle = "rgba(99,102,241,0.08)";
+  ctx.beginPath();
+  ctx.arc(W - 80, 80, 220, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "rgba(16,185,129,0.07)";
+  ctx.beginPath();
+  ctx.arc(120, H - 60, 180, 0, Math.PI * 2);
+  ctx.fill();
+
+  // outer card
+  const pad = 56;
+  const cardX = pad;
+  const cardY = pad;
+  const cardW = W - pad * 2;
+  const cardH = H - pad * 2;
+  const r = 28;
+  ctx.save();
+  drawRoundRect(ctx, cardX, cardY, cardW, cardH, r);
+  ctx.fillStyle = "#ffffff";
+  ctx.shadowColor = "rgba(15, 23, 42, 0.10)";
+  ctx.shadowBlur = 24;
+  ctx.shadowOffsetY = 8;
+  ctx.fill();
+  ctx.restore();
+
+  // border
+  ctx.save();
+  drawRoundRect(ctx, cardX, cardY, cardW, cardH, r);
+  ctx.strokeStyle = "#e5e7eb";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.restore();
+
+  // header accent
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(cardX + r, cardY);
+  ctx.arcTo(cardX + cardW, cardY, cardX + cardW, cardY + 120, r);
+  ctx.lineTo(cardX + cardW, cardY + 120);
+  ctx.lineTo(cardX, cardY + 120);
+  ctx.lineTo(cardX, cardY + r);
+  ctx.arcTo(cardX, cardY, cardX + cardW, cardY, r);
+  ctx.closePath();
+  ctx.fillStyle = "#4f46e5";
+  ctx.fill();
+  ctx.restore();
+
+  // brand
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 28px Arial, Helvetica, sans-serif";
+  ctx.fillText("mandaozi", cardX + 36, cardY + 52);
+  ctx.font = "16px Arial, Helvetica, sans-serif";
+  ctx.fillStyle = "rgba(255,255,255,0.85)";
+  ctx.fillText("Kelas Mandarin", cardX + 36, cardY + 82);
+
+  // badge
+  const badge = "KARTU PENDAFTARAN";
+  ctx.font = "bold 16px Arial, Helvetica, sans-serif";
+  const badgeW = ctx.measureText(badge).width + 32;
+  const badgeX = cardX + cardW - badgeW - 36;
+  const badgeY = cardY + 40;
+  ctx.fillStyle = "rgba(255,255,255,0.18)";
+  drawRoundRect(ctx, badgeX, badgeY, badgeW, 40, 20);
+  ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,0.35)";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(badge, badgeX + 16, badgeY + 26);
+
+  // content rows (no ID, no crucial data)
+  const left = cardX + 44;
+  let y = cardY + 170;
+  const labelX = left;
+  const valueX = left + 280;
+  const rowH = 62;
+
+  const rows: Array<[string, string]> = [
+    ["Nama", data.fullName],
+    ["Kelas Diminati", data.interestedClass],
+    ["Batch", `Batch ${data.batchNumber}`],
+    ["Tanggal Daftar", formatDate(data.registeredAt)],
+    ["Kode Pendaftaran", code],
+  ];
+
+  rows.forEach(([label, value], i) => {
+    const rowY = y + i * rowH;
+    if (i > 0) {
+      ctx.strokeStyle = "#eef0f4";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(left, rowY - 18);
+      ctx.lineTo(cardX + cardW - 44, rowY - 18);
+      ctx.stroke();
+    }
+    ctx.font = "16px Arial, Helvetica, sans-serif";
+    ctx.fillStyle = "#6b7280";
+    ctx.fillText(label, labelX, rowY + 8);
+    ctx.font = "bold 22px Arial, Helvetica, sans-serif";
+    ctx.fillStyle = "#111827";
+    ctx.fillText(String(value), valueX, rowY + 8);
+  });
+
+  // QR code (below data)
+  const qrSize = 240;
+  const qrTop = y + rows.length * rowH + 28;
+  const qrX = cardX + (cardW - qrSize) / 2;
+  const qrCanvas = document.createElement("canvas");
+  renderQrToCanvas(qrCanvas, code, {
+    size: qrSize,
+    margin: 2,
+    dark: "#1f2937",
+    light: "#ffffff",
+  });
+
+  // divider above QR
+  ctx.strokeStyle = "#eef0f4";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(left, qrTop - 18);
+  ctx.lineTo(cardX + cardW - 44, qrTop - 18);
+  ctx.stroke();
+
+  // QR frame
+  ctx.fillStyle = "#fafbff";
+  drawRoundRect(ctx, qrX - 18, qrTop - 10, qrSize + 36, qrSize + 78, 18);
+  ctx.fill();
+  ctx.strokeStyle = "#e5e7eb";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.drawImage(qrCanvas, qrX, qrTop + 8, qrSize, qrSize);
+
+  ctx.font = "14px Arial, Helvetica, sans-serif";
+  ctx.fillStyle = "#6b7280";
+  ctx.textAlign = "center";
+  ctx.fillText("Scan QR untuk melihat kode pendaftaran", cardX + cardW / 2, qrTop + qrSize + 36);
+  ctx.font = "bold 15px Arial, Helvetica, sans-serif";
+  ctx.fillStyle = "#374151";
+  ctx.fillText(code, cardX + cardW / 2, qrTop + qrSize + 58);
+  ctx.textAlign = "start";
+
+  // footer note
+  ctx.font = "14px Arial, Helvetica, sans-serif";
+  ctx.fillStyle = "#9ca3af";
+  ctx.fillText(
+    "Simpan kartu ini sebagai bukti pendaftaran. Info jadwal akan dikirim via WhatsApp.",
+    left,
+    cardY + cardH - 28,
+  );
+
+  return canvas;
+}
+
+export function IntensiveRegistrationCard({ data }: Props) {
+  const [downloading, setDownloading] = useState(false);
+  const qrRef = useRef<HTMLCanvasElement>(null);
+  const code = makeRegistrationCode(data.id, data.batchNumber);
+
+  useEffect(() => {
+    if (!qrRef.current) return;
+    renderQrToCanvas(qrRef.current, code, {
+      size: 180,
+      margin: 2,
+      dark: "#1f2937",
+      light: "#ffffff",
+    });
+  }, [code]);
+
+  function handleDownload() {
+    try {
+      setDownloading(true);
+      const canvas = drawRegistrationCard(data, code);
+      const link = document.createElement("a");
+      link.download = `kartu-pendaftaran-${code}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    } finally {
+      setDownloading(false);
+    }
+  }
+
+  return (
+    <div className="panel registration-card-panel">
+      <div className="panel-heading">
+        <div className="step" aria-hidden="true">
+          ✓
+        </div>
+        <div>
+          <h2>Pendaftaran berhasil</h2>
+          <p className="sub">
+            Simpan kartu pendaftaranmu sebagai bukti. Detail jadwal akan
+            dikirim melalui WhatsApp.
+          </p>
+        </div>
+      </div>
+
+      <div className="registration-card">
+        <div className="registration-card__header">
+          <div>
+            <div className="registration-card__brand">mandaozi</div>
+            <div className="registration-card__program">Kelas Mandarin</div>
+          </div>
+          <span className="registration-card__badge">Kartu Pendaftaran</span>
+        </div>
+
+        <div className="registration-card__body">
+          <div className="registration-card__rows">
+            <Row label="Nama" value={data.fullName} />
+            <Row label="Kelas Diminati" value={data.interestedClass} />
+            <Row label="Batch" value={`Batch ${data.batchNumber}`} />
+            <Row label="Tanggal Daftar" value={formatDate(data.registeredAt)} />
+            <Row label="Kode Pendaftaran" value={code} mono />
+          </div>
+
+          <div className="registration-card__qr">
+            <div className="registration-card__qr-frame">
+              <canvas ref={qrRef} className="registration-card__qr-canvas" aria-label="QR kode pendaftaran" />
+            </div>
+            <span className="registration-card__qr-label">Scan QR untuk melihat kode pendaftaran</span>
+            <span className="registration-card__qr-code">{code}</span>
+          </div>
+        </div>
+
+        <div className="registration-card__footer">
+          Simpan kartu ini sebagai bukti pendaftaran.
+        </div>
+      </div>
+
+      <button
+        type="button"
+        className="registration-card__download-btn"
+        onClick={handleDownload}
+        disabled={downloading}
+      >
+        <span className="registration-card__download-icon" aria-hidden="true">
+          <Download size={20} />
+        </span>
+        <span className="registration-card__download-text">
+          <span className="registration-card__download-title">
+            {downloading ? "Menyiapkan kartu..." : "Download Kartu Pendaftaran"}
+          </span>
+          <span className="registration-card__download-sub">
+            Simpan sebagai gambar PNG
+          </span>
+        </span>
+      </button>
+    </div>
+  );
+}
+
+function Row({
+  label,
+  value,
+  mono,
+}: {
+  label: string;
+  value: string;
+  mono?: boolean;
+}) {
+  return (
+    <div className="registration-card__row">
+      <span className="registration-card__label">{label}</span>
+      <span className={`registration-card__value${mono ? " is-mono" : ""}`}>
+        {value}
+      </span>
+    </div>
+  );
+}

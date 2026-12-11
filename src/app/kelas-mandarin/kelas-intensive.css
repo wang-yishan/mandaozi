@@ -829,3 +829,263 @@
     text-align: center;
   }
 }
+
+/* Registration card (replaces wishlist) */
+.kelas-intensive-page .registration-card-panel {
+  padding: 24px;
+}
+.kelas-intensive-page .registration-card {
+  margin-top: 16px;
+  border: 1px solid #dbe3f0;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+}
+.kelas-intensive-page .registration-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px;
+  background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+  color: #fff;
+}
+.kelas-intensive-page .registration-card__brand {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.kelas-intensive-page .registration-card__program {
+  margin-top: 4px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.86);
+}
+.kelas-intensive-page .registration-card__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.14);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.kelas-intensive-page .registration-card__body {
+  padding: 8px 20px;
+}
+.kelas-intensive-page .registration-card__row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid #eef0f4;
+}
+.kelas-intensive-page .registration-card__row:last-child {
+  border-bottom: 0;
+}
+.kelas-intensive-page .registration-card__label {
+  font-size: 12px;
+  color: #6b7280;
+  flex-shrink: 0;
+}
+.kelas-intensive-page .registration-card__value {
+  font-size: 14px;
+  font-weight: 700;
+  color: #111827;
+  text-align: right;
+  word-break: break-word;
+}
+.kelas-intensive-page .registration-card__value.is-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: #4b5563;
+}
+.kelas-intensive-page .registration-card__footer {
+  padding: 12px 20px 16px;
+  font-size: 11px;
+  color: #9ca3af;
+  border-top: 1px solid #eef0f4;
+  background: #fafbff;
+}
+.kelas-intensive-page .registration-card__download {
+  margin-top: 16px;
+  gap: 10px;
+}
+.kelas-intensive-page .registration-card-placeholder {
+  padding: 28px 24px;
+  text-align: center;
+  border-style: dashed;
+}
+.kelas-intensive-page .registration-card-placeholder__icon {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 12px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: #eef2ff;
+  color: #4f46e5;
+  font-size: 22px;
+  font-weight: 800;
+}
+.kelas-intensive-page .registration-card-placeholder__text {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #6b7280;
+}
+
+@media (max-width: 600px) {
+  .kelas-intensive-page .registration-card__header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .kelas-intensive-page .registration-card__row {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .kelas-intensive-page .registration-card__value {
+    text-align: left;
+  }
+}
+
+.kelas-intensive-page .registration-card__body--with-qr {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 180px;
+  gap: 16px;
+  align-items: start;
+}
+.kelas-intensive-page .registration-card__rows {
+  min-width: 0;
+}
+.kelas-intensive-page .registration-card__qr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #eef0f4;
+  border-radius: 16px;
+  background: #fafbff;
+}
+.kelas-intensive-page .registration-card__qr-canvas {
+  width: 156px;
+  height: 156px;
+  display: block;
+}
+.kelas-intensive-page .registration-card__qr-label {
+  font-size: 11px;
+  color: #6b7280;
+  text-align: center;
+}
+
+/* overridden by later QR styles */
+
+/* QR always below data (override) */
+.kelas-intensive-page .registration-card__body--with-qr {
+  display: block;
+}
+.kelas-intensive-page .registration-card__qr {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 20px 16px 16px;
+  border: 1px solid #e7eaf2;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #fbfcff 0%, #f4f7ff 100%);
+}
+.kelas-intensive-page .registration-card__qr-frame {
+  padding: 10px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+}
+.kelas-intensive-page .registration-card__qr-canvas {
+  width: 168px;
+  height: 168px;
+  display: block;
+}
+.kelas-intensive-page .registration-card__qr-label {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #6b7280;
+  text-align: center;
+}
+.kelas-intensive-page .registration-card__qr-code {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #374151;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Nice download button */
+.kelas-intensive-page .registration-card__download-btn {
+  margin-top: 18px;
+  width: 100%;
+  min-height: 58px;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  border: 0;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+  color: #ffffff;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(79, 70, 229, 0.28);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+  text-align: left;
+}
+.kelas-intensive-page .registration-card__download-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 30px rgba(79, 70, 229, 0.34);
+  filter: saturate(1.03);
+}
+.kelas-intensive-page .registration-card__download-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+.kelas-intensive-page .registration-card__download-btn:disabled {
+  opacity: 0.75;
+  cursor: wait;
+}
+.kelas-intensive-page .registration-card__download-btn:focus-visible {
+  outline: 3px solid rgba(99, 102, 241, 0.28);
+  outline-offset: 2px;
+}
+.kelas-intensive-page .registration-card__download-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  flex-shrink: 0;
+}
+.kelas-intensive-page .registration-card__download-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+.kelas-intensive-page .registration-card__download-title {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.kelas-intensive-page .registration-card__download-sub {
+  margin-top: 4px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.84);
+  font-weight: 500;
+}

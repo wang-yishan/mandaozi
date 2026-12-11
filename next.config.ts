@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["better-sqlite3", "@libsql/client", "libsql"],
   async redirects() {
     return [
+      { source: "/kelas-intensive/:path*", destination: "/kelas-mandarin/:path*", permanent: false },
+      { source: "/kelas-intensive", destination: "/kelas-mandarin", permanent: false },
       { source: "/home/:path*", destination: "/dashboard/:path*", permanent: false },
       { source: "/home", destination: "/dashboard", permanent: false },
       { source: "/world/:path*", destination: "/dashboard/world/:path*", permanent: false },

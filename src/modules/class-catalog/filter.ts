@@ -173,7 +173,7 @@ export function getEnrollmentHref(course: CatalogCourse): string {
   const query = course.enrollmentClassId
     ? `?class=${encodeURIComponent(course.enrollmentClassId)}`
     : "";
-  return `/kelas-intensive${query}#daftar`;
+  return `/kelas-mandarin${query}#daftar`;
 }
 
 export function isCourseTopic(value: string | null): value is CourseTopic {

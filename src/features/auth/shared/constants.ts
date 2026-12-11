@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Auth constants shared across server guard and admin cookie logic.
  * Keep this file free of Next/React/DB imports.
  */
@@ -27,7 +27,7 @@ export const PUBLIC_PATH_PREFIXES = [
   "/signup",
   "/api/auth",
   "/class",
-  "/kelas-intensive",
+  "/kelas-mandarin",
   "/courses",
 ] as const;
 

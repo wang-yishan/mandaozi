@@ -50,7 +50,7 @@ export function ProfileAccountPage() {
   async function handleCopyReferralLink() {
     if (!referralCode) return;
     try {
-      const url = `${window.location.origin}/kelas-intensive?ref=${encodeURIComponent(referralCode)}`;
+      const url = `${window.location.origin}/kelas-mandarin?ref=${encodeURIComponent(referralCode)}`;
       await navigator.clipboard.writeText(url);
       setReferralCopied(true);
       window.setTimeout(() => setReferralCopied(false), 1500);

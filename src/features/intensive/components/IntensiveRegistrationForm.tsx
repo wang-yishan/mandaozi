@@ -20,7 +20,10 @@ export type IntensiveRegistrationSuccess = {
   id: string;
   fullName: string;
   age: number;
+  phoneNumber: string;
+  interestedClass: string;
   batchNumber: number;
+  registeredAt: string;
 };
 
 type Props = {
@@ -148,6 +151,9 @@ export function IntensiveRegistrationForm({
         },
       );
 
+      const selectedClass = upcomingClasses.find(
+        (c) => c.id === values.interestedClass,
+      );
       form.reset();
       setReferralStatus("idle");
       setReferralHelper(REFERRAL_DEFAULT_HELPER);
@@ -155,7 +161,10 @@ export function IntensiveRegistrationForm({
         id: res.registrationId,
         fullName: values.fullName,
         age: values.age,
+        phoneNumber: values.phoneNumber,
+        interestedClass: selectedClass?.name ?? values.interestedClass,
         batchNumber: res.batchNumber,
+        registeredAt: new Date().toISOString(),
       });
     } catch (err) {
       if (err && typeof err === "object" && "ok" in err) {

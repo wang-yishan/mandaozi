@@ -1,45 +1,34 @@
 ﻿"use client";
 
 import { useState } from "react";
-import type { IntensiveWishlistEntryView } from "@/app/actions/intensive";
 import type { UpcomingClassOption } from "@/modules/classes/types";
 import {
   IntensiveRegistrationForm,
   type IntensiveRegistrationSuccess,
 } from "./IntensiveRegistrationForm";
-import { IntensiveWishlistList } from "./IntensiveWishlistList";
+import { IntensiveRegistrationCard } from "./IntensiveRegistrationCard";
 
 type Props = {
   initialReferralCode?: string;
   initialInterestedClassId?: string;
-  initialEntries: IntensiveWishlistEntryView[];
   upcomingClasses: UpcomingClassOption[];
 };
 
 export function IntensiveRegistrationSection({
   initialReferralCode,
   initialInterestedClassId,
-  initialEntries,
   upcomingClasses,
 }: Props) {
-  const [entries, setEntries] =
-    useState<IntensiveWishlistEntryView[]>(initialEntries);
-  const [highlightId, setHighlightId] = useState<string | null>(null);
+  const [registration, setRegistration] =
+    useState<IntensiveRegistrationSuccess | null>(null);
 
   function handleRegistered(entry: IntensiveRegistrationSuccess) {
-    const nextEntry: IntensiveWishlistEntryView = {
-      id: entry.id,
-      fullName: entry.fullName,
-      age: entry.age,
-      batchNumber: entry.batchNumber,
-    };
-    setEntries((prev) => [nextEntry, ...prev]);
-    setHighlightId(entry.id);
+    setRegistration(entry);
 
     if (window.matchMedia("(max-width: 800px)").matches) {
       window.setTimeout(() => {
         document
-          .getElementById("intensive-wishlist")
+          .getElementById("registration-card")
           ?.scrollIntoView({ behavior: "smooth", block: "start" });
       }, 150);
     }
@@ -57,7 +46,7 @@ export function IntensiveRegistrationSection({
         />
       </div>
 
-      <aside className="side" id="intensive-wishlist">
+      <aside className="side" id="registration-card">
         <div className="panel benefit-panel">
           <h3 className="side-title">Kenapa ikut kelas intensive?</h3>
           <div className="benefit">
@@ -91,7 +80,20 @@ export function IntensiveRegistrationSection({
           </div>
         </div>
 
-        <IntensiveWishlistList entries={entries} highlightId={highlightId} />
+        {registration ? (
+          <IntensiveRegistrationCard data={registration} />
+        ) : (
+          <div className="panel registration-card-placeholder">
+            <div className="registration-card-placeholder__icon" aria-hidden="true">
+              文
+            </div>
+            <h3 className="side-title">Kartu pendaftaran</h3>
+            <p className="registration-card-placeholder__text">
+              Setelah kamu mendaftar, kartu pendaftaranmu akan muncul di sini
+              dan bisa diunduh sebagai gambar.
+            </p>
+          </div>
+        )}
       </aside>
     </section>
   );

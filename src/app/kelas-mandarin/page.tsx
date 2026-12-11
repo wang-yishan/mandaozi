@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { DM_Sans, Plus_Jakarta_Sans } from "next/font/google";
 import Link from "next/link";
 import { Suspense } from "react";
-import { listIntensiveWishlistEntriesAction } from "@/app/actions/intensive";
 import { PageSkeleton } from "@/components/shared/page-skeleton";
 import { Toast } from "@/components/ui/toast";
 import { listUpcomingClassesForRegistration } from "@/db/repositories/classes.repo";
@@ -26,7 +25,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   title: "Daftar Kelas Intensive — Mandaozi",
   description:
-    "Daftar kelas intensive Mandarin Mandaozi. Masuk wishlist, data tersimpan aman, tanggal belajar dibagikan setelah pembayaran.",
+    "Daftar kelas Mandarin Mandaozi. Isi data pendaftaran, simpan kartu pendaftaran, dan tim kami akan menghubungi lewat WhatsApp.",
 };
 
 export const viewport = {
@@ -39,7 +38,7 @@ const HERO_POINTS = [
   "Terstruktur",
 ];
 
-export default function KelasIntensivePage(props: {
+export default function KelasMandarinPage(props: {
   searchParams: Promise<{ ref?: string; class?: string }>;
 }) {
   return (
@@ -54,12 +53,10 @@ async function PageContent({
 }: {
   searchParams: Promise<{ ref?: string; class?: string }>;
 }) {
-  const [{ ref, class: classId }, wishlistEntries, upcomingClasses] =
-    await Promise.all([
-      searchParams,
-      listIntensiveWishlistEntriesAction(),
-      listUpcomingClassesForRegistration(),
-    ]);
+  const [{ ref, class: classId }, upcomingClasses] = await Promise.all([
+    searchParams,
+    listUpcomingClassesForRegistration(),
+  ]);
   const initialReferralCode = typeof ref === "string" ? ref : undefined;
   const initialInterestedClassId =
     typeof classId === "string" &&
@@ -143,7 +140,6 @@ async function PageContent({
         <IntensiveRegistrationSection
           initialReferralCode={initialReferralCode}
           initialInterestedClassId={initialInterestedClassId}
-          initialEntries={wishlistEntries}
           upcomingClasses={upcomingClasses}
         />
       </main>

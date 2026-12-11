@@ -61,7 +61,7 @@ export const QUICK_TOPICS = [
   label: string;
 }>;
 
-export const SUPPORT_URL = "/kelas-intensive#daftar";
+export const SUPPORT_URL = "/kelas-mandarin#daftar";
 
 export const DEMO_COURSES: readonly CatalogCourse[] = [
   {

@@ -224,10 +224,10 @@ describe("getEnrollmentHref", () => {
       ...sample[0],
       enrollmentClassId: "class-seed-2",
     });
-    expect(href).toBe("/kelas-intensive?class=class-seed-2#daftar");
+    expect(href).toBe("/kelas-mandarin?class=class-seed-2#daftar");
   });
 
   it("falls back to the enrollment page", () => {
-    expect(getEnrollmentHref(sample[0])).toBe("/kelas-intensive#daftar");
+    expect(getEnrollmentHref(sample[0])).toBe("/kelas-mandarin#daftar");
   });
 });

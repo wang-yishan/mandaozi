@@ -65,7 +65,7 @@ export function CoursesFooter() {
             <Link href="/courses" prefetch={false}>
               Katalog
             </Link>
-            <Link href="/kelas-intensive" prefetch={false}>
+            <Link href="/kelas-mandarin" prefetch={false}>
               Program Intensive
             </Link>
             <Link href="/profile" prefetch={false}>
