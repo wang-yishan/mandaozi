@@ -2,8 +2,8 @@
 
 import { Map as MapIcon } from "lucide-react";
 import dynamic from "next/dynamic";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { Link, useRouter } from "@/i18n/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { completeMasteryCardAction } from "@/app/actions/mastery";
 import { listUserRoadmapRecordsAction } from "@/app/actions/roadmap";
@@ -13,6 +13,8 @@ import { useLearnerStore } from "@/store/learner-store";
 import { useRoadmapProgress } from "../hooks/use-roadmap-progress";
 import type { RoadmapDef, RoadmapNodeVM } from "../types/roadmap";
 import { getRoadmapCompletion } from "../utils/roadmap-progress";
+import { toIntlLocale } from "@/i18n/formatters";
+import type { AppLocale } from "@/i18n/routing";
 import { RoadmapDetailPanel } from "./roadmap-detail-panel";
 import { RoadmapLegend } from "./roadmap-legend";
 import { RoadmapPathSelectButton } from "./roadmap-path-select-button";
@@ -37,6 +39,9 @@ export function RoadmapsPage({
   roadmaps: RoadmapDef[];
   defaultRoadmapId: string;
 }) {
+  const t = useTranslations("dashboard");
+  const locale = useLocale() as AppLocale;
+  const intlLocale = toIntlLocale(locale);
   const router = useRouter();
   const [selectedRoadmapId, setSelectedRoadmapId] = useState(defaultRoadmapId);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
@@ -156,7 +161,7 @@ export function RoadmapsPage({
               )}
               {selectedPathRoadmapId === roadmap.id && (
                 <span className="rounded-full border border-[var(--primary)] px-2 py-0.5 text-[11px] font-black text-[var(--primary)]">
-                  Path aktif
+                  {t("activePath")}
                 </span>
               )}
             </div>
@@ -166,7 +171,7 @@ export function RoadmapsPage({
           </div>
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
             <label className="block w-full sm:w-[320px]">
-              <span className="sr-only">Select roadmap</span>
+              <span className="sr-only">{t("selectRoadmap")}</span>
               <select
                 value={selectedRoadmapId}
                 onChange={(e) => {
@@ -183,7 +188,7 @@ export function RoadmapsPage({
                   const isPath = selectedPathRoadmapId === item.id;
                   const suffix = [
                     itemCompletion.isCompleted ? "selesai" : null,
-                    isPath ? "path aktif" : null,
+                    isPath ? t("activePathSuffix") : null,
                   ]
                     .filter(Boolean)
                     .join(", ");
@@ -203,7 +208,7 @@ export function RoadmapsPage({
         </p>
         {completion.isCompleted && (
           <p className="mt-2 text-sm font-bold text-[var(--primary)]">
-            Perjalanan dao selesai — roadmap ini telah dikuasai.
+            {t("journeyCompleted")}
           </p>
         )}
       </Card>
@@ -270,7 +275,7 @@ export function RoadmapsPage({
         </div>
         {completedRecords.length === 0 ? (
           <p className="mt-3 text-sm text-[var(--muted)]">
-            Belum ada roadmap selesai.
+            {t("noCompletedRoadmaps")}
           </p>
         ) : (
           <ul className="mt-3 space-y-2">

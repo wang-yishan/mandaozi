@@ -17,9 +17,9 @@ import {
   Shield,
   ShieldCheck,
 } from "lucide-react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { Suspense } from "react";
+import { useTranslations } from "next-intl";
 import {
   getSidebarParent,
   SIDEBAR_NAV,
@@ -111,6 +111,7 @@ function DesktopSidebarInner({
   isAdmin?: boolean;
   onOpenMore?: () => void;
 }) {
+  const t = useTranslations("nav");
   const pathname = usePathname();
   const collapsed = useLearnerStore((s) => s.sidebarCollapsed);
   const sidebarExpanded = useLearnerStore((s) => s.sidebarExpanded);
@@ -122,7 +123,7 @@ function DesktopSidebarInner({
 
   return (
     <aside
-      aria-label="Desktop sidebar"
+      aria-label={t("moreMenu")}
       className="hidden lg:flex flex-col sticky top-0 h-dvh border-r border-[var(--line)] bg-[var(--sidebar)] shrink-0 transition-[width] duration-200"
       style={{
         width: collapsed ? 72 : 260,
@@ -148,7 +149,7 @@ function DesktopSidebarInner({
       </div>
 
       <nav
-        aria-label="Sidebar navigation"
+        aria-label={t("menu")}
         className="flex-1 overflow-y-auto overscroll-contain px-2 py-3"
       >
         <div className="space-y-1">
@@ -175,7 +176,7 @@ function DesktopSidebarInner({
                     <Link
                       key={child.id}
                       href={child.href}
-                      title={child.label}
+                      title={t.has(child.id) ? t(child.id) : child.label}
                       aria-current={active ? "page" : undefined}
                       className={`flex items-center gap-3 rounded-xl min-h-[44px] px-3 text-left transition ${
                         active
@@ -186,7 +187,7 @@ function DesktopSidebarInner({
                       {Icon ? <Icon size={20} className="shrink-0" /> : null}
                       {!collapsed && (
                         <span className="font-semibold text-sm truncate">
-                          {child.label}
+                          {t.has(child.id) ? t(child.id) : child.label}
                         </span>
                       )}
                     </Link>
@@ -204,7 +205,7 @@ function DesktopSidebarInner({
                     >
                       <Link
                         href={child.href}
-                        title={child.label}
+                        title={t.has(child.id) ? t(child.id) : child.label}
                         aria-current={active ? "page" : undefined}
                         onClick={() => {
                           if (!collapsed) setGroupExpanded(child.id, true);
@@ -214,14 +215,14 @@ function DesktopSidebarInner({
                         {Icon ? <Icon size={20} className="shrink-0" /> : null}
                         {!collapsed && (
                           <span className="font-semibold text-sm truncate">
-                            {child.label}
+                            {t.has(child.id) ? t(child.id) : child.label}
                           </span>
                         )}
                       </Link>
                       {!collapsed && (
                         <button
                           type="button"
-                          aria-label={`${isExpanded ? "Collapse" : "Expand"} ${child.label}`}
+                          aria-label={`${isExpanded ? t("collapse") : t("expand")} ${t.has(child.id) ? t(child.id) : child.label}`}
                           aria-expanded={isExpanded}
                           onClick={() => toggleGroup(child.id)}
                           className="w-9 h-9 mr-1 grid place-items-center rounded-lg hover:bg-black/5 dark:hover:bg-white/10"
@@ -259,7 +260,7 @@ function DesktopSidebarInner({
                               {SubIcon ? (
                                 <SubIcon size={16} className="shrink-0" />
                               ) : null}
-                              <span className="truncate">{sub.label}</span>
+                              <span className="truncate">{t.has(sub.id) ? t(sub.id) : sub.label}</span>
                             </Link>
                           );
                         })}
@@ -286,7 +287,7 @@ function DesktopSidebarInner({
                     >
                       <Link
                         href={item.href}
-                        title={item.label}
+                        title={t.has(item.id) ? t(item.id) : item.label}
                         aria-current={isActiveParent ? "page" : undefined}
                         onClick={() => {
                           if (!collapsed && hasChildren) setGroupExpanded(item.id, true);
@@ -296,14 +297,14 @@ function DesktopSidebarInner({
                         <Icon size={20} className="shrink-0" />
                         {!collapsed && (
                           <span className="font-semibold text-sm truncate">
-                            {item.label}
+                            {t.has(item.id) ? t(item.id) : item.label}
                           </span>
                         )}
                       </Link>
                       {!collapsed && hasChildren && (
                         <button
                           type="button"
-                          aria-label={`${isExpanded ? "Collapse" : "Expand"} ${item.label}`}
+                          aria-label={`${isExpanded ? t("collapse") : t("expand")} ${t.has(item.id) ? t(item.id) : item.label}`}
                           aria-expanded={isExpanded}
                           onClick={() => toggleGroup(item.id)}
                           className="w-9 h-9 mr-1 grid place-items-center rounded-lg hover:bg-black/5 dark:hover:bg-white/10"
@@ -334,7 +335,7 @@ function DesktopSidebarInner({
                                   : "text-[var(--muted)] hover:bg-[var(--bg)] hover:text-[var(--ink)]"
                               }`}
                             >
-                              <span className="truncate">{child.label}</span>
+                              <span className="truncate">{t.has(child.id) ? t(child.id) : child.label}</span>
                             </Link>
                           );
                         })}
@@ -383,7 +384,7 @@ function DesktopSidebarInner({
           type="button"
           onClick={toggle}
           aria-expanded={!collapsed}
-          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-label={collapsed ? t("expand") : t("collapse")}
           title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           className="w-full flex items-center justify-center gap-2 min-h-[44px] rounded-xl hover:bg-[var(--bg)] text-[var(--muted)]"
         >

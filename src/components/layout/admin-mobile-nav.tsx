@@ -1,26 +1,12 @@
 "use client";
 
 import { MoreHorizontal } from "lucide-react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
+import { Link, usePathname } from "@/i18n/navigation";
+import { Suspense } from "react";
 import { ADMIN_NAV_ITEM } from "@/components/layout/desktop-sidebar";
 
 export const ADMIN_MOBILE_NAV_LIMIT = 4;
-
-const MOBILE_LABELS: Record<string, string> = {
-  "admin-dashboard": "Dashboard",
-  "admin-worlds": "Worlds",
-  "admin-online-class": "Classes",
-  "admin-online-class-registrations": "Registrations",
-  "admin-class-batch": "Class & Batch",
-  "admin-programs": "Programs",
-  "admin-batches": "Batches",
-  "admin-curriculum": "Curriculum",
-  "admin-roadmaps-builder": "Roadmaps",
-  "admin-dictionary": "Dictionary",
-  "admin-rbac": "RBAC",
-};
 
 function AdminMobileNavInner({
   onOpenMore,
@@ -29,6 +15,7 @@ function AdminMobileNavInner({
   onOpenMore?: () => void;
   moreActive?: boolean;
 }) {
+  const t = useTranslations("nav");
   const pathname = usePathname();
   const items = ADMIN_NAV_ITEM.children.slice(0, ADMIN_MOBILE_NAV_LIMIT);
 
@@ -77,7 +64,7 @@ function AdminMobileNavInner({
                   color: active ? "var(--primary)" : "var(--muted)",
                 }}
               >
-                {MOBILE_LABELS[item.id] ?? item.label}
+                {t.has(item.id) ? t(item.id) : item.label}
               </span>
             </Link>
           );
@@ -87,7 +74,7 @@ function AdminMobileNavInner({
             type="button"
             onClick={onOpenMore}
             className="flex flex-col items-center justify-center min-h-[72px] gap-0.5"
-            aria-label="More menu"
+            aria-label={t("moreMenu")}
           >
             <span
               className="w-[48px] h-[28px] rounded-full grid place-items-center"
@@ -106,7 +93,7 @@ function AdminMobileNavInner({
                 color: moreActive ? "var(--primary)" : "var(--muted)",
               }}
             >
-              More
+              {t("more")}
             </span>
           </button>
         )}

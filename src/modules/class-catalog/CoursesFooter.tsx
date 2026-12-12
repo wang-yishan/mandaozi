@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
-import Link from "next/link";
-import { COURSE_LEVEL_LABELS, DEMO_COURSES, SUPPORT_URL } from "./data";
+import { getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
+import { DEMO_COURSES, SUPPORT_URL } from "./data";
 import { formatPrice, getEnrollmentHref } from "./filter";
 
 const recommended = DEMO_COURSES.filter(
@@ -13,15 +14,16 @@ const recommended = DEMO_COURSES.filter(
   )
   .slice(0, 3);
 
-export function CoursesFooter() {
+export async function CoursesFooter() {
+  const t = await getTranslations("courses");
   return (
     <footer className="courses-footer">
       <section className="courses-footer-recommendations" id="rekomendasi">
         <div className="courses-footer-inner">
           <div className="courses-footer-heading">
-            <span>Rekomendasi belajar</span>
-            <h2>Belum yakin mulai dari mana?</h2>
-            <p>Tiga pilihan yang cocok untuk pemula hingga lanjutan.</p>
+            <span>{t("footerRecommendEyebrow")}</span>
+            <h2>{t("footerRecommendTitle")}</h2>
+            <p>{t("footerRecommendDesc")}</p>
           </div>
           <div className="recommendation-grid">
             {recommended.map((course) => (
@@ -32,7 +34,7 @@ export function CoursesFooter() {
                 className="recommendation-card"
               >
                 <span className="recommendation-level">
-                  {COURSE_LEVEL_LABELS[course.level]}
+                  {t(("level_" + course.level) as any)}
                 </span>
                 <strong>{course.name}</strong>
                 <span className="recommendation-price">
@@ -49,32 +51,32 @@ export function CoursesFooter() {
         <div className="courses-footer-inner courses-footer-bottom">
           <div>
             <span className="courses-brand-mark" lang="zh" aria-hidden="true">
-              文
+              �-�
             </span>
             <strong>mandaozi</strong>
-            <p>Belajar Mandarin dengan kelas yang terstruktur.</p>
+            <p>{t("footerBrandDesc")}</p>
           </div>
           <div className="courses-footer-support-copy">
-            <h3>Butuh bantuan memilih kelas?</h3>
-            <p>Tim Mandaozi siap membantu saat pendaftaran.</p>
+            <h3>{t("footerHelpTitle")}</h3>
+            <p>{t("footerHelpDesc")}</p>
             <Link href={SUPPORT_URL} prefetch={false}>
-              Hubungi tim Mandaozi
+              {t("footerContact")}
             </Link>
           </div>
           <nav aria-label="Footer">
             <Link href="/courses" prefetch={false}>
-              Katalog
+              {t("footerCatalog")}
             </Link>
             <Link href="/kelas-mandarin" prefetch={false}>
-              Program Intensive
+              {t("footerIntensive")}
             </Link>
             <Link href="/profile" prefetch={false}>
-              Profil
+              {t("profile")}
             </Link>
           </nav>
         </div>
         <div className="courses-footer-inner courses-footer-copy">
-          © Mandaozi. Belajar Mandarin, langkah demi langkah.
+          {t("footerCopyright")}
         </div>
       </section>
     </footer>

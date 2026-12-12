@@ -1,5 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import {
   issueCertificateAction,
@@ -43,6 +44,7 @@ export function ClassProgressManager({
   initialRows: ProgressRow[];
   initialCerts: Cert[];
 }) {
+  const t = useTranslations("classes");
   const router = useRouter();
   const [pending, start] = useTransition();
   const [rows, setRows] = useState(initialRows);
@@ -60,10 +62,10 @@ export function ClassProgressManager({
     start(async () => {
       try {
         await upsertGraduationRequirementsAction({ classId, ...req });
-        setMsg("Requirements saved");
+        setMsg(t("requirementsSaved"));
         router.refresh();
       } catch (e) {
-        setMsg(e instanceof Error ? e.message : "Failed");
+        setMsg(e instanceof Error ? e.message : t("failed"));
       }
     });
   }
@@ -84,7 +86,7 @@ export function ClassProgressManager({
         );
         router.refresh();
       } catch (e) {
-        setMsg(e instanceof Error ? e.message : "Failed");
+        setMsg(e instanceof Error ? e.message : t("failed"));
       }
     });
   }
@@ -92,12 +94,8 @@ export function ClassProgressManager({
   return (
     <div className="space-y-4 rounded-[20px] border border-[var(--line)] bg-[var(--surface)] p-4">
       <div>
-        <h2 className="text-lg font-black text-[var(--ink)]">
-          Progress, Graduation & Certificates
-        </h2>
-        <p className="text-sm text-[var(--muted)]">
-          Track eligibility and issue certificates.
-        </p>
+        <h2 className="text-lg font-black text-[var(--ink)]">{t("progressTitle")}</h2>
+        <p className="text-sm text-[var(--muted)]">{t("progressDesc")}</p>
       </div>
       {msg && (
         <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--ink)]">
@@ -106,45 +104,30 @@ export function ClassProgressManager({
       )}
       <div className="grid gap-3 rounded-xl border border-[var(--line)] p-3 sm:grid-cols-4">
         <label className="text-sm">
-          <span className="font-semibold text-[var(--ink)]">
-            Min Attendance %
-          </span>
+          <span className="font-semibold text-[var(--ink)]">{t("minAttendance")}</span>
           <input
             className={inputCls}
             type="number"
             value={req.minAttendanceRate}
-            onChange={(e) =>
-              setReq({ ...req, minAttendanceRate: Number(e.target.value) })
-            }
+            onChange={(e) => setReq({ ...req, minAttendanceRate: Number(e.target.value) })}
           />
         </label>
         <label className="text-sm">
-          <span className="font-semibold text-[var(--ink)]">
-            Min Assignment %
-          </span>
+          <span className="font-semibold text-[var(--ink)]">{t("minAssignment")}</span>
           <input
             className={inputCls}
             type="number"
             value={req.minAssignmentCompletion}
-            onChange={(e) =>
-              setReq({
-                ...req,
-                minAssignmentCompletion: Number(e.target.value),
-              })
-            }
+            onChange={(e) => setReq({ ...req, minAssignmentCompletion: Number(e.target.value) })}
           />
         </label>
         <label className="text-sm">
-          <span className="font-semibold text-[var(--ink)]">
-            Min Assessment %
-          </span>
+          <span className="font-semibold text-[var(--ink)]">{t("minAssessment")}</span>
           <input
             className={inputCls}
             type="number"
             value={req.minAssessmentScore}
-            onChange={(e) =>
-              setReq({ ...req, minAssessmentScore: Number(e.target.value) })
-            }
+            onChange={(e) => setReq({ ...req, minAssessmentScore: Number(e.target.value) })}
           />
         </label>
         <div className="flex items-end">
@@ -154,7 +137,7 @@ export function ClassProgressManager({
             onClick={saveReq}
             className="h-11 w-full rounded-xl bg-[var(--primary)] px-4 text-sm font-bold text-white disabled:opacity-50"
           >
-            Save Rules
+            {t("saveRules")}
           </button>
         </div>
       </div>
@@ -162,39 +145,24 @@ export function ClassProgressManager({
         <table className="min-w-full text-left text-sm">
           <thead className="bg-[var(--bg)] text-[var(--muted)]">
             <tr>
-              <th className="px-3 py-2">Student</th>
-              <th className="px-3 py-2">Attendance</th>
-              <th className="px-3 py-2">Assignments</th>
-              <th className="px-3 py-2">Assessment</th>
-              <th className="px-3 py-2">Overall</th>
-              <th className="px-3 py-2">Eligible</th>
-              <th className="px-3 py-2">Action</th>
+              <th className="px-3 py-2">{t("student")}</th>
+              <th className="px-3 py-2">{t("attendance")}</th>
+              <th className="px-3 py-2">{t("assignments")}</th>
+              <th className="px-3 py-2">{t("assessment")}</th>
+              <th className="px-3 py-2">{t("overall")}</th>
+              <th className="px-3 py-2">{t("eligible")}</th>
+              <th className="px-3 py-2">{t("action")}</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr
-                key={r.enrollment.id}
-                className="border-t border-[var(--line)]"
-              >
-                <td className="px-3 py-2 font-semibold text-[var(--ink)]">
-                  {r.enrollment.studentName}
-                </td>
-                <td className="px-3 py-2 text-[var(--muted)]">
-                  {r.progress.attendanceRate}%
-                </td>
-                <td className="px-3 py-2 text-[var(--muted)]">
-                  {r.progress.assignmentCompletionRate}%
-                </td>
-                <td className="px-3 py-2 text-[var(--muted)]">
-                  {r.progress.assessmentScore}%
-                </td>
-                <td className="px-3 py-2 text-[var(--muted)]">
-                  {r.progress.overallProgress}%
-                </td>
-                <td className="px-3 py-2 text-[var(--muted)]">
-                  {r.progress.graduationEligible ? "Yes" : "No"}
-                </td>
+              <tr key={r.enrollment.id} className="border-t border-[var(--line)]">
+                <td className="px-3 py-2 font-semibold text-[var(--ink)]">{r.enrollment.studentName}</td>
+                <td className="px-3 py-2 text-[var(--muted)]">{r.progress.attendanceRate}%</td>
+                <td className="px-3 py-2 text-[var(--muted)]">{r.progress.assignmentCompletionRate}%</td>
+                <td className="px-3 py-2 text-[var(--muted)]">{r.progress.assessmentScore}%</td>
+                <td className="px-3 py-2 text-[var(--muted)]">{r.progress.overallProgress}%</td>
+                <td className="px-3 py-2 text-[var(--muted)]">{r.progress.graduationEligible ? t("yes") : t("no")}</td>
                 <td className="px-3 py-2">
                   <button
                     type="button"
@@ -202,18 +170,15 @@ export function ClassProgressManager({
                     onClick={() => issue(r.enrollment.id)}
                     className="rounded-lg border border-[var(--line)] px-2 py-1 text-xs font-semibold disabled:opacity-50"
                   >
-                    Issue Certificate
+                    {t("issueCertificate")}
                   </button>
                 </td>
               </tr>
             ))}
             {rows.length === 0 && (
               <tr>
-                <td
-                  colSpan={7}
-                  className="px-3 py-8 text-center text-[var(--muted)]"
-                >
-                  No enrollments.
+                <td colSpan={7} className="px-3 py-8 text-center text-[var(--muted)]">
+                  {t("noEnrollments")}
                 </td>
               </tr>
             )}
@@ -221,7 +186,7 @@ export function ClassProgressManager({
         </table>
       </div>
       <div className="rounded-xl border border-[var(--line)] p-3">
-        <h3 className="font-bold text-[var(--ink)]">Certificates</h3>
+        <h3 className="font-bold text-[var(--ink)]">{t("certificates")}</h3>
         <div className="mt-2 space-y-1">
           {certs.map((c) => (
             <div key={c.id} className="text-sm text-[var(--ink)]">
@@ -229,9 +194,7 @@ export function ClassProgressManager({
             </div>
           ))}
           {certs.length === 0 && (
-            <p className="text-sm text-[var(--muted)]">
-              No certificates issued.
-            </p>
+            <p className="text-sm text-[var(--muted)]">{t("noCertificates")}</p>
           )}
         </div>
       </div>

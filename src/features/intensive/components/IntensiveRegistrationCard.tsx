@@ -2,6 +2,9 @@
 
 import { Download } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { useLocale } from "next-intl";
+import { formatDateTime } from "@/i18n/formatters";
+import type { AppLocale } from "@/i18n/routing";
 import { renderQrToCanvas } from "../lib/qrcode";
 import { makeRegistrationCode } from "../lib/registration-code";
 import type { IntensiveRegistrationSuccess } from "./IntensiveRegistrationForm";
@@ -10,13 +13,8 @@ type Props = {
   data: IntensiveRegistrationSuccess;
 };
 
-function formatDate(iso: string) {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "-";
-  return new Intl.DateTimeFormat("id-ID", {
-    dateStyle: "long",
-    timeStyle: "short",
-  }).format(d);
+function formatDate(iso: string, locale: AppLocale) {
+  return formatDateTime(iso, locale, { dateStyle: "long", timeStyle: "short" });
 }
 
 
@@ -41,6 +39,7 @@ function drawRegistrationCard(
   data: IntensiveRegistrationSuccess,
   code: string,
   detailUrl: string,
+  locale: AppLocale,
 ): HTMLCanvasElement {
   const W = 1080;
   const H = 1040;
@@ -139,7 +138,7 @@ function drawRegistrationCard(
     ["Nama", data.fullName],
     ["Kelas Diminati", data.interestedClass],
     ["Batch", `Batch ${data.batchNumber}`],
-    ["Tanggal Daftar", formatDate(data.registeredAt)],
+    ["Tanggal Daftar", formatDate(data.registeredAt, locale)],
     ["Kode Pendaftaran", code],
   ];
 
@@ -212,6 +211,7 @@ function drawRegistrationCard(
 }
 
 export function IntensiveRegistrationCard({ data }: Props) {
+  const locale = useLocale() as AppLocale;
   const [downloading, setDownloading] = useState(false);
   const qrRef = useRef<HTMLCanvasElement>(null);
   const code = makeRegistrationCode(data.id, data.batchNumber);
@@ -235,7 +235,7 @@ export function IntensiveRegistrationCard({ data }: Props) {
   function handleDownload() {
     try {
       setDownloading(true);
-      const canvas = drawRegistrationCard(data, code, detailUrl);
+      const canvas = drawRegistrationCard(data, code, detailUrl, locale);
       const link = document.createElement("a");
       link.download = `kartu-pendaftaran-${code}.png`;
       link.href = canvas.toDataURL("image/png");
@@ -274,7 +274,7 @@ export function IntensiveRegistrationCard({ data }: Props) {
             <Row label="Nama" value={data.fullName} />
             <Row label="Kelas Diminati" value={data.interestedClass} />
             <Row label="Batch" value={`Batch ${data.batchNumber}`} />
-            <Row label="Tanggal Daftar" value={formatDate(data.registeredAt)} />
+            <Row label="Tanggal Daftar" value={formatDate(data.registeredAt, locale)} />
             <Row label="Kode Pendaftaran" value={code} mono />
           </div>
 

@@ -11,7 +11,8 @@ import {
   Minus,
   PenLine,
 } from "lucide-react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import type { MasterySkillId, SkillMastery } from "../../types/dashboard";
 
@@ -28,32 +29,33 @@ const SKILL_ICON: Record<MasterySkillId, typeof BookOpen> = {
   reading: PenLine,
 };
 
-function Trend({ trend }: { trend: SkillMastery["trend"] }) {
-  if (trend === "up") {
-    return (
-      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--success)]">
-        <ArrowUpRight size={14} /> Improving
-      </span>
-    );
-  }
-  if (trend === "down") {
-    return (
-      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--warning)]">
-        <ArrowDownRight size={14} /> Needs focus
-      </span>
-    );
-  }
-  return (
-    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--muted)]">
-      <Minus size={14} /> Stable
-    </span>
-  );
-}
-
 export function LearningMasteryOverview({
   skills,
 }: LearningMasteryOverviewProps) {
+  const t = useTranslations("dashboard");
   const recommended = skills.filter((s) => s.recommended).map((s) => s.label);
+
+  function Trend({ trend }: { trend: SkillMastery["trend"] }) {
+    if (trend === "up") {
+      return (
+        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--success)]">
+          <ArrowUpRight size={14} /> {t("improving")}
+        </span>
+      );
+    }
+    if (trend === "down") {
+      return (
+        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--warning)]">
+          <ArrowDownRight size={14} /> {t("needsFocus")}
+        </span>
+      );
+    }
+    return (
+      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--muted)]">
+        <Minus size={14} /> {t("stable")}
+      </span>
+    );
+  }
 
   return (
     <section
@@ -63,22 +65,18 @@ export function LearningMasteryOverview({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-xs font-black uppercase tracking-[0.14em] text-[var(--muted)]">
-            Skill mastery
+            {t("skillMastery")}
           </p>
-          <h2
-            id="learning-mastery-title"
-            className="mt-1 text-xl font-black text-[var(--ink)]"
-          >
-            Learning Mastery Overview
+          <h2 id="learning-mastery-title" className="mt-1 text-xl font-black text-[var(--ink)]">
+            {t("masteryOverview")}
           </h2>
           <p className="mt-1 max-w-2xl text-sm text-[var(--muted)]">
-            Mastery reflects assessment and practice signals, not just lesson
-            completion or EXP.
+            {t("masteryOverviewDesc")}
           </p>
         </div>
         {recommended.length > 0 && (
           <div className="rounded-2xl bg-[var(--warning-bg)] px-3 py-2 text-xs font-bold text-[var(--warning)]">
-            Recommended focus: {recommended.join(", ")}
+            {t("recommendedFocus", { skills: recommended.join(", ") })}
           </div>
         )}
       </div>
@@ -94,18 +92,14 @@ export function LearningMasteryOverview({
                     <Icon size={18} />
                   </span>
                   <div className="min-w-0">
-                    <h3 className="font-bold text-[var(--ink)]">
-                      {skill.label}
-                    </h3>
+                    <h3 className="font-bold text-[var(--ink)]">{skill.label}</h3>
                     <p className="text-[11px] font-semibold text-[var(--muted)]">
-                      Last assessed: {skill.lastAssessedAt}
+                      {t("lastAssessed", { date: skill.lastAssessedAt })}
                     </p>
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="text-lg font-black text-[var(--ink)]">
-                    {skill.score}%
-                  </div>
+                  <div className="text-lg font-black text-[var(--ink)]">{skill.score}%</div>
                   <Trend trend={skill.trend} />
                 </div>
               </div>
@@ -120,17 +114,15 @@ export function LearningMasteryOverview({
                   }
                 />
               </div>
-              <p className="mt-3 text-xs leading-5 text-[var(--muted)]">
-                {skill.note}
-              </p>
+              <p className="mt-3 text-xs leading-5 text-[var(--muted)]">{skill.note}</p>
               {skill.recommended && (
                 <p className="mt-2 text-xs font-bold text-[var(--primary)]">
-                  Recommended area for improvement
+                  {t("recommendedImprovement")}
                 </p>
               )}
               {skill.href && (
                 <p className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-[var(--primary)]">
-                  Open practice <ArrowUpRight size={14} />
+                  {t("openPractice")} <ArrowUpRight size={14} />
                 </p>
               )}
             </>

@@ -1,3 +1,5 @@
+"use client";
+
 import {
   BookOpen,
   CheckCircle2,
@@ -7,25 +9,23 @@ import {
   Sparkles,
   Trophy,
 } from "lucide-react";
-
-const ITEMS = [
-  { label: "Completed", icon: CheckCircle2, color: "var(--success)" },
-  { label: "Mastered", icon: Trophy, color: "var(--success)" },
-  { label: "In Progress", icon: PlayCircle, color: "var(--primary)" },
-  { label: "Available", icon: BookOpen, color: "var(--muted)" },
-  {
-    label: "Review Required",
-    icon: RotateCcw,
-    color: "var(--warning,#b45309)",
-  },
-  { label: "Locked", icon: Lock, color: "var(--muted)" },
-  { label: "Recommended", icon: Sparkles, color: "var(--primary)" },
-] as const;
+import { useTranslations } from "next-intl";
 
 export function RoadmapLegend() {
+  const t = useTranslations("dashboard");
+  const items = [
+    { label: t("legendCompleted"), icon: CheckCircle2, color: "var(--success)" },
+    { label: t("legendMastered"), icon: Trophy, color: "var(--success)" },
+    { label: t("legendInProgress"), icon: PlayCircle, color: "var(--primary)" },
+    { label: t("legendAvailable"), icon: BookOpen, color: "var(--muted)" },
+    { label: t("legendReviewRequired"), icon: RotateCcw, color: "var(--warning,#b45309)" },
+    { label: t("legendLocked"), icon: Lock, color: "var(--muted)" },
+    { label: t("legendRecommended"), icon: Sparkles, color: "var(--primary)" },
+  ] as const;
+
   return (
-    <section className="flex flex-wrap gap-2" aria-label="Roadmap legend">
-      {ITEMS.map((item) => {
+    <section className="flex flex-wrap gap-2" aria-label={t("roadmapLegend")}>
+      {items.map((item) => {
         const Icon = item.icon;
         return (
           <div

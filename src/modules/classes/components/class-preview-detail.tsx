@@ -11,21 +11,66 @@ import {
 import type { ReactNode } from "react";
 import { CurriculumContent } from "@/modules/class-delivery/components/curriculum-content";
 import type { ClassPreviewDetail as ClassPreviewDetailData } from "../types";
+import { formatDate as formatDateIntl } from "@/i18n/formatters";
+import type { AppLocale } from "@/i18n/routing";
 
-function formatDate(value: string) {
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return "-";
-  return d.toLocaleDateString("id-ID", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+const copy = {
+  id: {
+    beginner: "Pemula",
+    elementary: "Dasar",
+    intermediate: "Menengah",
+    schedule: "Jadwal",
+    duration: "Durasi",
+    capacity: "Kapasitas",
+    instructor: "Instruktur",
+    notSet: "Belum ditentukan",
+    shareLink: "Tautan bagikan",
+    learningDirection: "Arah Pembelajaran & Tujuan",
+    learningDirectionDesc: "Gambaran kompetensi dan target yang akan dicapai di kelas ini.",
+    noObjectives: "Tujuan pembelajaran belum ditambahkan.",
+    syllabus: "Silabus / Arah Materi",
+    syllabusDesc: "Konten kurikulum yang akan dipelajari selama program.",
+    syllabusNotLinked: "Silabus belum terhubung",
+    syllabusNotLinkedDesc: "Hubungkan curriculum ke kelas ini untuk menampilkan arah pembelajaran.",
+    curriculum: "Kurikulum",
+    noCurriculumContent: "Kurikulum belum memiliki konten.",
+    note: "Catatan",
+    noteDesc: "Preview ini menampilkan informasi kelas dan arah pembelajaran. Detail operasional seperti materi, tugas, dan nilai tersedia untuk peserta yang terdaftar.",
+    students: "siswa",
+  },
+  en: {
+    beginner: "Beginner",
+    elementary: "Elementary",
+    intermediate: "Intermediate",
+    schedule: "Schedule",
+    duration: "Duration",
+    capacity: "Capacity",
+    instructor: "Instructor",
+    notSet: "Not set",
+    shareLink: "Share link",
+    learningDirection: "Learning Direction & Goals",
+    learningDirectionDesc: "An overview of competencies and targets to achieve in this class.",
+    noObjectives: "Learning objectives have not been added yet.",
+    syllabus: "Syllabus / Learning Path",
+    syllabusDesc: "Curriculum content to be covered during the program.",
+    syllabusNotLinked: "Syllabus not linked",
+    syllabusNotLinkedDesc: "Link a curriculum to this class to show the learning path.",
+    curriculum: "Curriculum",
+    noCurriculumContent: "This curriculum has no content yet.",
+    note: "Note",
+    noteDesc: "This preview shows class information and learning direction. Operational details such as materials, assignments, and grades are available to enrolled students.",
+    students: "students",
+  },
+} as const;
+
+function formatDate(value: string, locale: AppLocale) {
+  return formatDateIntl(value, locale, { day: "numeric", month: "short", year: "numeric" });
 }
 
-function levelLabel(level: string) {
-  if (level === "beginner") return "Beginner";
-  if (level === "elementary") return "Elementary";
-  if (level === "intermediate") return "Intermediate";
+function levelLabel(level: string, t: (typeof copy)[AppLocale]) {
+  if (level === "beginner") return t.beginner;
+  if (level === "elementary") return t.elementary;
+  if (level === "intermediate") return t.intermediate;
   return level;
 }
 
@@ -64,10 +109,13 @@ function MetaCard({
 export function ClassPreviewDetail({
   data,
   shareUrl,
+  locale = "id",
 }: {
   data: ClassPreviewDetailData;
   shareUrl?: string;
+  locale?: AppLocale;
 }) {
+  const t = copy[locale] ?? copy.id;
   const objectives = data.learningObjectives
     .split(/\r?\n/)
     .map((s) => s.trim())
@@ -85,7 +133,7 @@ export function ClassPreviewDetail({
                 {data.status}
               </span>
               <span className="inline-flex rounded-full border border-[var(--line)] bg-[var(--bg)] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-[var(--muted)]">
-                {levelLabel(data.level)}
+                {levelLabel(data.level, t)}
               </span>
             </div>
             <h2 className="mt-3 text-2xl font-black tracking-tight text-[var(--ink)] sm:text-3xl">
@@ -105,7 +153,7 @@ export function ClassPreviewDetail({
           {shareUrl ? (
             <div className="shrink-0 rounded-2xl border border-[var(--line)] bg-[var(--bg)] px-4 py-3">
               <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
-                Share link
+                {t.shareLink}
               </div>
               <div className="mt-1 max-w-[260px] break-all text-xs font-medium text-[var(--ink)]">
                 {shareUrl}
@@ -117,26 +165,26 @@ export function ClassPreviewDetail({
         <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <MetaCard
             icon={<Calendar size={14} />}
-            label="Jadwal"
-            value={`${formatDate(data.startDate)} - ${formatDate(data.endDate)}`}
+            label={t.schedule}
+            value={`${formatDate(data.startDate, locale)} - ${formatDate(data.endDate, locale)}`}
           />
           <MetaCard
             icon={<Clock3 size={14} />}
-            label="Durasi"
+            label={t.duration}
             value={`${data.programDurationValue} ${data.programDurationUnit}`}
           />
           <MetaCard
             icon={<Users size={14} />}
-            label="Kapasitas"
-            value={`${data.enrolledCount}/${data.maxStudentCapacity} siswa`}
+            label={t.capacity}
+            value={`${data.enrolledCount}/${data.maxStudentCapacity} ${t.students}`}
           />
           <MetaCard
             icon={<GraduationCap size={14} />}
-            label="Instruktur"
+            label={t.instructor}
             value={
               data.instructorNames.length > 0
                 ? data.instructorNames.join(", ")
-                : "Belum ditentukan"
+                : t.notSet
             }
           />
         </div>
@@ -145,10 +193,10 @@ export function ClassPreviewDetail({
       <section className="rounded-[24px] border border-[var(--line)] bg-[var(--surface)] p-5 sm:p-6">
         <div className="flex items-center gap-2 text-sm font-black text-[var(--ink)]">
           <Target size={16} className="text-[var(--primary)]" />
-          Arah Pembelajaran & Tujuan
+          {t.learningDirection}
         </div>
         <p className="mt-1 text-sm text-[var(--muted)]">
-          Gambaran kompetensi dan target yang akan dicapai di kelas ini.
+          {t.learningDirectionDesc}
         </p>
         {objectives.length > 0 ? (
           <ul className="mt-4 grid gap-2 sm:grid-cols-2">
@@ -167,7 +215,7 @@ export function ClassPreviewDetail({
           </ul>
         ) : (
           <div className="mt-4 rounded-xl border border-dashed border-[var(--line)] bg-[var(--bg)] px-4 py-6 text-sm text-[var(--muted)]">
-            Tujuan pembelajaran belum ditambahkan.
+            {t.noObjectives}
           </div>
         )}
       </section>
@@ -176,28 +224,27 @@ export function ClassPreviewDetail({
         <div>
           <div className="flex items-center gap-2 text-sm font-black text-[var(--ink)]">
             <BookOpen size={16} className="text-[var(--primary)]" />
-            Silabus / Arah Materi
+            {t.syllabus}
           </div>
           <p className="mt-1 text-sm text-[var(--muted)]">
-            Konten kurikulum yang akan dipelajari selama program.
+            {t.syllabusDesc}
           </p>
         </div>
 
         {!data.curriculum ? (
           <div className="mt-4 rounded-xl border border-dashed border-[var(--line)] bg-[var(--bg)] px-4 py-8 text-center">
             <div className="text-sm font-bold text-[var(--ink)]">
-              Silabus belum terhubung
+              {t.syllabusNotLinked}
             </div>
             <p className="mt-1 text-sm text-[var(--muted)]">
-              Hubungkan curriculum ke kelas ini untuk menampilkan arah
-              pembelajaran.
+              {t.syllabusNotLinkedDesc}
             </p>
           </div>
         ) : (
           <div className="mt-4 space-y-4">
             <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-4">
               <div className="text-xs font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
-                Curriculum
+                {t.curriculum}
               </div>
               <div className="mt-1 font-bold text-[var(--ink)]">
                 {data.curriculum.name}
@@ -214,7 +261,7 @@ export function ClassPreviewDetail({
               </div>
             ) : (
               <div className="rounded-xl border border-dashed border-[var(--line)] bg-[var(--bg)] px-4 py-6 text-sm text-[var(--muted)]">
-                Curriculum belum memiliki konten.
+                {t.noCurriculumContent}
               </div>
             )}
           </div>
@@ -223,11 +270,9 @@ export function ClassPreviewDetail({
 
       <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] px-4 py-3 text-xs text-[var(--muted)]">
         <span className="inline-flex items-center gap-1 font-semibold text-[var(--ink)]">
-          <Layers3 size={13} /> Catatan
+          <Layers3 size={13} /> {t.note}
         </span>{" "}
-        Preview ini menampilkan informasi kelas dan arah pembelajaran. Detail
-        operasional seperti materi, tugas, dan nilai tersedia untuk peserta yang
-        terdaftar.
+        {t.noteDesc}
       </div>
     </div>
   );

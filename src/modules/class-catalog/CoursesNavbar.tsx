@@ -1,29 +1,27 @@
 import { Menu, User } from "lucide-react";
-import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 
-const NAV_ITEMS = [
-  { href: "/courses", label: "Katalog" },
-  { href: "/kelas-mandarin", label: "Program Intensive" },
-  { href: "#rekomendasi", label: "Rekomendasi" },
-] as const;
+export async function CoursesNavbar() {
+  const t = await getTranslations("courses");
+  const navItems = [
+    { href: "/courses", label: t("navCatalog") },
+    { href: "/kelas-mandarin", label: t("navIntensive") },
+    { href: "#rekomendasi", label: t("navRecommendation") },
+  ] as const;
 
-export function CoursesNavbar() {
   return (
     <header className="courses-navbar">
       <div className="courses-navbar-inner">
-        <Link
-          href="/courses"
-          className="courses-brand"
-          aria-label="Mandaozi Kelas"
-        >
+        <Link href="/courses" className="courses-brand" aria-label={t("brandAria")}>
           <span className="courses-brand-mark" lang="zh" aria-hidden="true">
-            文
+            �-�
           </span>
           <span>mandaozi</span>
         </Link>
 
-        <nav className="courses-nav-desktop" aria-label="Navigasi utama">
-          {NAV_ITEMS.map((item) => (
+        <nav className="courses-nav-desktop" aria-label={t("navMainAria")}>
+          {navItems.map((item) => (
             <Link key={item.href} href={item.href} prefetch={false}>
               {item.label}
             </Link>
@@ -31,28 +29,23 @@ export function CoursesNavbar() {
         </nav>
 
         <div className="courses-nav-actions">
-          <Link
-            href="/profile"
-            prefetch={false}
-            className="courses-profile"
-            aria-label="Profil"
-          >
+          <Link href="/profile" prefetch={false} className="courses-profile" aria-label={t("profile")}>
             <User size={18} aria-hidden="true" />
-            <span className="courses-profile-label">Profil</span>
+            <span className="courses-profile-label">{t("profile")}</span>
           </Link>
 
           <details className="courses-mobile-menu">
-            <summary aria-label="Buka menu navigasi">
+            <summary aria-label={t("openMenu")}>
               <Menu size={19} aria-hidden="true" />
             </summary>
-            <nav className="courses-nav-mobile" aria-label="Navigasi seluler">
-              {NAV_ITEMS.map((item) => (
+            <nav className="courses-nav-mobile" aria-label={t("navMobileAria")}>
+              {navItems.map((item) => (
                 <Link key={item.href} href={item.href} prefetch={false}>
                   {item.label}
                 </Link>
               ))}
               <Link href="/profile" prefetch={false}>
-                Profil
+                {t("profile")}
               </Link>
             </nav>
           </details>

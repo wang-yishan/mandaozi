@@ -1,6 +1,7 @@
 "use client";
 
 import { Bell, Globe, Palette, Target, Volume2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { PageSubnav } from "@/components/layout/page-subnav";
 import { Card } from "@/components/ui/card";
 import { SaveIndicator } from "@/components/ui/save-indicator";
@@ -40,15 +41,14 @@ const LEVELS: Level[] = [
 ];
 
 export function ProfilePreferencesPage() {
+  const t = useTranslations("profile");
   const s = useLearnerStore();
   return (
     <section className="max-w-[760px] mx-auto space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-[28px] font-black">Learning Preferences</h1>
-          <p className="text-sm text-[var(--muted)]">
-            Atur preferensi belajarmu. Perubahan disimpan otomatis.
-          </p>
+          <h1 className="text-[28px] font-black">{t("preferencesTitle")}</h1>
+          <p className="text-sm text-[var(--muted)]">{t("preferencesDesc")}</p>
         </div>
         <SaveIndicator />
       </div>
@@ -56,15 +56,13 @@ export function ProfilePreferencesPage() {
 
       <Card className="p-5">
         <h2 className="text-lg font-black flex items-center gap-2">
-          <Target size={18} /> Preferensi Belajar
+          <Target size={18} /> {t("learningPreferences")}
         </h2>
         <div className="mt-4 divide-y divide-[var(--line)]">
           <div className="py-4 flex items-center justify-between gap-3">
             <div>
-              <div className="font-bold">Daily goal</div>
-              <div className="text-sm text-[var(--muted)]">
-                {s.dailyGoal} menit per hari
-              </div>
+              <div className="font-bold">{t("dailyGoal")}</div>
+              <div className="text-sm text-[var(--muted)]">{t("minutesPerDay", { count: s.dailyGoal })}</div>
             </div>
             <div className="flex gap-1">
               {[5, 10, 15].map((m) => (
@@ -73,7 +71,7 @@ export function ProfilePreferencesPage() {
                   type="button"
                   onClick={() => {
                     s.setDailyGoal(m as 5 | 10 | 15);
-                    s.showToast(`Target harian: ${m} menit`);
+                    s.showToast(t("dailyGoalToast", { count: m }));
                   }}
                   className={`min-h-[40px] px-3 rounded-full text-sm font-bold border ${s.dailyGoal === m ? "bg-[var(--primary)] text-white border-[var(--primary)]" : "border-[var(--line)]"}`}
                 >
@@ -85,7 +83,7 @@ export function ProfilePreferencesPage() {
 
           <div className="py-4 flex items-center justify-between gap-3">
             <div>
-              <div className="font-bold">HSK target / Level</div>
+              <div className="font-bold">{t("hskTarget")}</div>
               <div className="text-sm text-[var(--muted)]">{s.level}</div>
             </div>
             <button
@@ -93,11 +91,11 @@ export function ProfilePreferencesPage() {
               onClick={() => {
                 const idx = LEVELS.indexOf(s.level);
                 s.setLevel(LEVELS[(idx + 1) % LEVELS.length]);
-                s.showToast("Level diperbarui");
+                s.showToast(t("levelUpdated"));
               }}
               className="min-h-[40px] px-4 rounded-full border border-[var(--line)] font-bold text-sm"
             >
-              Ubah
+              {t("change")}
             </button>
           </div>
 
@@ -105,18 +103,16 @@ export function ProfilePreferencesPage() {
             <div className="flex items-center gap-2">
               <Bell size={18} />
               <div>
-                <div className="font-bold">Reminders</div>
-                <div className="text-sm text-[var(--muted)]">
-                  Pengingat belajar harian
-                </div>
+                <div className="font-bold">{t("reminders")}</div>
+                <div className="text-sm text-[var(--muted)]">{t("remindersDesc")}</div>
               </div>
             </div>
             <Toggle
               checked={s.reminders}
-              label="Reminders"
+              label={t("reminders")}
               onChange={(v) => {
                 s.setReminders(v);
-                s.showToast(`Reminders ${v ? "aktif" : "nonaktif"}`);
+                s.showToast(v ? t("remindersOn") : t("remindersOff"));
               }}
             />
           </div>
@@ -125,18 +121,16 @@ export function ProfilePreferencesPage() {
             <div className="flex items-center gap-2">
               <Volume2 size={18} />
               <div>
-                <div className="font-bold">Sound</div>
-                <div className="text-sm text-[var(--muted)]">
-                  Audio pelafalan & efek
-                </div>
+                <div className="font-bold">{t("sound")}</div>
+                <div className="text-sm text-[var(--muted)]">{t("soundDesc")}</div>
               </div>
             </div>
             <Toggle
               checked={s.sound}
-              label="Sound"
+              label={t("sound")}
               onChange={(v) => {
                 s.setSound(v);
-                s.showToast(`Sound ${v ? "aktif" : "nonaktif"}`);
+                s.showToast(v ? t("soundOn") : t("soundOff"));
               }}
             />
           </div>
@@ -145,7 +139,7 @@ export function ProfilePreferencesPage() {
             <div className="flex items-center gap-2">
               <Globe size={18} />
               <div>
-                <div className="font-bold">Language</div>
+                <div className="font-bold">{t("language")}</div>
                 <div className="text-sm text-[var(--muted)]">{s.language}</div>
               </div>
             </div>
@@ -153,11 +147,11 @@ export function ProfilePreferencesPage() {
               type="button"
               onClick={() => {
                 s.toggleLanguage();
-                s.showToast("Bahasa diperbarui");
+                s.showToast(t("languageUpdated"));
               }}
               className="min-h-[40px] px-4 rounded-full border border-[var(--line)] font-bold text-sm"
             >
-              Ganti
+              {t("change")}
             </button>
           </div>
         </div>
@@ -165,11 +159,9 @@ export function ProfilePreferencesPage() {
 
       <Card className="p-5">
         <h2 className="text-lg font-black flex items-center gap-2">
-          <Palette size={18} /> Appearance
+          <Palette size={18} /> {t("appearance")}
         </h2>
-        <p className="text-sm text-[var(--muted)] mt-1">
-          Pilih tampilan yang nyaman.
-        </p>
+        <p className="text-sm text-[var(--muted)] mt-1">{t("appearanceDesc")}</p>
         <div className="grid grid-cols-3 gap-2 mt-4">
           {(["light", "dark", "system"] as const).map((m) => (
             <button
@@ -177,11 +169,11 @@ export function ProfilePreferencesPage() {
               type="button"
               onClick={() => {
                 s.setThemeMode(m);
-                s.showToast(`Theme: ${m}`);
+                s.showToast(t("themeToast", { mode: t(m) }));
               }}
               className={`min-h-[52px] rounded-2xl border font-bold text-sm ${s.themeMode === m ? "bg-[var(--primary)] text-white border-[var(--primary)]" : "border-[var(--line)]"}`}
             >
-              {m === "light" ? "Light" : m === "dark" ? "Dark" : "System"}
+              {t(m)}
             </button>
           ))}
         </div>

@@ -1,12 +1,7 @@
 "use client";
 
 import { useId } from "react";
-import {
-  COURSE_LEVEL_LABELS,
-  COURSE_TYPE_LABELS,
-  LEARNING_METHOD_LABELS,
-  PRICE_BAND_LABELS,
-} from "./data";
+import { useTranslations } from "next-intl";
 import { countActiveFilters, toggleValue } from "./filter";
 import type {
   CatalogFilters as CatalogFiltersState,
@@ -31,6 +26,7 @@ export function CatalogFilters({
   onChange: (next: CatalogFiltersState) => void;
   onReset: () => void;
 }) {
+  const t = useTranslations("courses");
   const id = useId();
   const priceName = `${id}-price`;
   const activeCount = countActiveFilters(filters);
@@ -38,19 +34,19 @@ export function CatalogFilters({
   return (
     <div className="filter-panel">
       <div className="filter-panel-header">
-        <span className="filter-panel-title">Filter</span>
+        <span className="filter-panel-title">{t("filterTitle")}</span>
         <button
           type="button"
           className="filter-reset"
           onClick={onReset}
           disabled={activeCount === 0 && filters.search.trim().length === 0}
         >
-          Reset
+          {t("reset")}
         </button>
       </div>
 
       <fieldset className="filter-group">
-        <legend>Level</legend>
+        <legend>{t("level")}</legend>
         {COURSE_LEVELS.map((level: CourseLevel) => (
           <label key={level} className="filter-row">
             <input
@@ -63,13 +59,13 @@ export function CatalogFilters({
                 })
               }
             />
-            <span>{COURSE_LEVEL_LABELS[level]}</span>
+            <span>{t(("level_" + level) as any)}</span>
           </label>
         ))}
       </fieldset>
 
       <fieldset className="filter-group">
-        <legend>Jenis kelas</legend>
+        <legend>{t("classType")}</legend>
         {COURSE_TYPES.map((type: CourseType) => (
           <label key={type} className="filter-row">
             <input
@@ -82,13 +78,13 @@ export function CatalogFilters({
                 })
               }
             />
-            <span>{COURSE_TYPE_LABELS[type]}</span>
+            <span>{t(("type_" + type) as any)}</span>
           </label>
         ))}
       </fieldset>
 
       <fieldset className="filter-group">
-        <legend>Metode belajar</legend>
+        <legend>{t("learningMethod")}</legend>
         {LEARNING_METHODS.map((method: LearningMethod) => (
           <label key={method} className="filter-row">
             <input
@@ -101,13 +97,13 @@ export function CatalogFilters({
                 })
               }
             />
-            <span>{LEARNING_METHOD_LABELS[method]}</span>
+            <span>{t(("method_" + method) as any)}</span>
           </label>
         ))}
       </fieldset>
 
       <fieldset className="filter-group">
-        <legend>Harga</legend>
+        <legend>{t("price")}</legend>
         {PRICE_BANDS.map((band: PriceBand) => (
           <label key={band} className="filter-row">
             <input
@@ -116,7 +112,7 @@ export function CatalogFilters({
               checked={filters.priceBand === band}
               onChange={() => onChange({ ...filters, priceBand: band })}
             />
-            <span>{PRICE_BAND_LABELS[band]}</span>
+            <span>{t(("price_" + band) as any)}</span>
           </label>
         ))}
       </fieldset>

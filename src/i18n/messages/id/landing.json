@@ -1,0 +1,104 @@
+{
+  "meta": {
+    "title": "Mandaozi",
+    "description": "Mandaozi — platform belajar Mandarin."
+  },
+  "nav": {
+    "openDashboard": "Buka dashboard",
+    "login": "Masuk",
+    "signup": "Daftar"
+  },
+  "hero": {
+    "badge": "Belajar Mandarin Lebih Terarah",
+    "title": "Kuasai Mandarin,",
+    "titleHighlight": "satu langkah kecil",
+    "titleEnd": "setiap hari.",
+    "subtitle": "adalah platform belajar Mandarin yang membantumu memahami materi, berlatih dengan fokus, dan melihat progres secara jelas — bukan sekadar menghafal.",
+    "ctaPrimary": "Mulai Belajar Gratis",
+    "ctaSecondary": "Kenali Mandaozi",
+    "mobileSoon": "Aplikasi mobile segera hadir",
+    "appStoreSoon": "Segera hadir di iOS",
+    "playStoreSoon": "Segera hadir di Android",
+    "webNote": "*Sambil menunggu aplikasi mobile, kamu sudah bisa mulai belajar melalui web."
+  },
+  "preview": {
+    "streak": "7 hari konsisten!",
+    "summary": "Ringkasan belajar",
+    "streakBadge": "🔥 7 day streak",
+    "dailyProgress": "Daily Progress",
+    "dailyProgressHint": "Terus bergerak, sedikit demi sedikit.",
+    "todayProgress": "Progress hari ini",
+    "hanzi": "Hanzi Foundation",
+    "hanziDesc": "Kenali karakter Mandarin",
+    "pinyin": "Pinyin & Tones",
+    "pinyinDesc": "Latih pelafalan dasar",
+    "vocab": "Vocabulary Practice",
+    "vocabDesc": "Perkaya kosakata harian",
+    "moreProgress": "Progress terus bertambah"
+  },
+  "why": {
+    "eyebrow": "Why Mandaozi",
+    "title": "Belajar Mandarin seharusnya punya arah.",
+    "subtitle": "Banyak orang berhenti bukan karena tidak mampu, tetapi karena tidak punya arah, ritme, dan umpan balik yang jelas. Mandaozi membantu membuat proses belajar lebih terstruktur.",
+    "f1Title": "Tahu harus mulai dari mana",
+    "f1Desc": "Ikuti alur belajar yang terstruktur agar kamu tidak perlu menebak-nebak langkah berikutnya.",
+    "f2Title": "Materi lebih mudah dipahami",
+    "f2Desc": "Latihan dan pengulangan membantumu memahami materi, bukan hanya mengingat sesaat.",
+    "f3Title": "Bangun kebiasaan konsisten",
+    "f3Desc": "Tujuan kecil harian dan progres yang terlihat membantu menjaga semangat belajarmu.",
+    "f4Title": "Setiap latihan punya tujuan",
+    "f4Desc": "Aktivitas belajar dirancang agar waktu yang kamu luangkan terasa lebih bernilai."
+  },
+  "community": {
+    "eyebrow": "Learn Together",
+    "title": "Belajar lebih seru saat dilakukan bersama.",
+    "subtitle": "Temukan ruang untuk bertanya, bertukar wawasan, membahas donghua favorit, dan berkenalan dengan teman seperjalanan yang punya minat serupa.",
+    "cta": "Gabung Komunitas",
+    "c1Title": "Diskusi pembelajaran",
+    "c1Desc": "Tanya, jawab, dan bahas materi bersama pembelajar lain.",
+    "c2Title": "Bahas donghua",
+    "c2Desc": "Ngobrol tentang cerita, karakter, dan kosakata favorit.",
+    "c3Title": "Teman satu minat",
+    "c3Desc": "Temukan teman yang saling mendukung untuk berkembang.",
+    "c4Title": "Tumbuh bersama",
+    "c4Desc": "Rayakan pencapaian kecil dalam perjalanan belajarmu."
+  },
+  "app": {
+    "eyebrow": "Learn Anywhere",
+    "title": "Teman belajar yang selalu dekat.",
+    "subtitle": "Dengan pengalaman yang dirancang mobile-first, kamu bisa membuka sesi belajar dengan lebih praktis dan menjaga momentum kapan saja.",
+    "r1": "Akses cepat ke materi dan latihan dari perangkatmu.",
+    "r2": "Pengalaman belajar yang fokus untuk rutinitas harian.",
+    "r3": "Antarmuka nyaman digunakan di layar kecil maupun desktop.",
+    "r4": "Satu tempat untuk belajar, berlatih, dan memantau progres.",
+    "comingSoon": "Segera hadir",
+    "experienceTitle": "Mandaozi App Experience",
+    "experienceSubtitle": "Belajar, latihan, dan berkembang",
+    "p1Title": "Materi dalam satu tempat",
+    "p1Desc": "Lanjutkan pelajaran tanpa kehilangan arah.",
+    "p2Title": "Latihan setiap hari",
+    "p2Desc": "Bangun kemampuan melalui langkah kecil.",
+    "p3Title": "Pantau perkembanganmu",
+    "p3Desc": "Lihat perjalanan belajar dari waktu ke waktu."
+  },
+  "finalCta": {
+    "eyebrow": "Mulai Hari Ini",
+    "title": "Siap menjadikan Mandarin bagian dari keseharianmu?",
+    "subtitle": "Mulai dari web sekarang, lalu lanjutkan perjalanan belajarmu melalui aplikasi saat tersedia. Satu langkah kecil hari ini bisa jadi awal dari kemampuan baru.",
+    "primary": "Daftar Gratis",
+    "secondary": "Saya sudah punya akun"
+  },
+  "footer": {
+    "rights": "© {year} Mandaozi. All rights reserved.",
+    "tagline": "Belajar Mandarin, selangkah demi selangkah."
+  },
+  "whatsapp": {
+    "bubble": "Halo! 👋 Ada yang bisa kami bantu seputar belajar Mandarin?",
+    "time": "sekarang",
+    "label": "Hubungi Kami di WhatsApp",
+    "cta": "Hubungi Kami"
+  },
+  "store": {
+    "soon": "Soon"
+  }
+}

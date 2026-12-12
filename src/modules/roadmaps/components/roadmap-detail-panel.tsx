@@ -16,6 +16,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useTranslations } from "next-intl";
 import { listAssessmentAttemptsAction } from "@/app/actions/assessments";
 import { Card } from "@/components/ui/card";
 import type { RoadmapNodeVM } from "../types/roadmap";
@@ -30,16 +31,6 @@ interface Props {
   onComplete?: (node: RoadmapNodeVM) => void;
 }
 
-const STATUS_LABEL: Record<RoadmapNodeVM["status"], string> = {
-  completed: "Completed",
-  "in-progress": "In Progress",
-  available: "Available",
-  locked: "Locked",
-  recommended: "Recommended",
-  mastered: "Mastered",
-  review_required: "Learning",
-};
-
 export function RoadmapDetailPanel({
   node,
   selectedChoiceId = null,
@@ -48,6 +39,8 @@ export function RoadmapDetailPanel({
   onOpen,
   onComplete,
 }: Props) {
+  const t = useTranslations("dashboard");
+
   useEffect(() => {
     if (!node) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -80,17 +73,17 @@ export function RoadmapDetailPanel({
   }, [node]);
 
   const handleTouchStart = useCallback((e: TouchEvent) => {
-    const t = e.touches[0];
-    if (!t) return;
+    const touch = e.touches[0];
+    if (!touch) return;
     draggingRef.current = true;
-    startYRef.current = t.clientY;
+    startYRef.current = touch.clientY;
   }, []);
 
   const handleTouchMove = useCallback((e: TouchEvent) => {
     if (!draggingRef.current) return;
-    const t = e.touches[0];
-    if (!t) return;
-    const delta = Math.max(0, t.clientY - startYRef.current);
+    const touch = e.touches[0];
+    if (!touch) return;
+    const delta = Math.max(0, touch.clientY - startYRef.current);
     setDragY(delta);
   }, []);
 
@@ -136,6 +129,16 @@ export function RoadmapDetailPanel({
   if (!node) return null;
 
   const canOpen = node.status !== "locked";
+  const statusLabel = (status: RoadmapNodeVM["status"]) => {
+    if (status === "completed") return t("completedLabel");
+    if (status === "in-progress") return t("status_in_progress");
+    if (status === "available") return t("status_available");
+    if (status === "locked") return t("status_locked");
+    if (status === "recommended") return t("status_recommended");
+    if (status === "mastered") return t("status_mastered");
+    if (status === "review_required") return t("status_review_required");
+    return status;
+  };
 
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: backdrop closes on click; Escape handled globally
@@ -167,17 +170,15 @@ export function RoadmapDetailPanel({
         <div className="flex items-start justify-between gap-3">
           <div>
             <div className="text-xs font-black uppercase tracking-[0.12em] text-[var(--muted)]">
-              Node Details
+              {t("nodeDetails")}
             </div>
-            <h3 className="mt-2 text-xl font-black leading-tight">
-              {node.title}
-            </h3>
+            <h3 className="mt-2 text-xl font-black leading-tight">{node.title}</h3>
           </div>
           <button
             type="button"
             onClick={onClose}
             className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[var(--line)] bg-[var(--bg)] text-[var(--muted)]"
-            aria-label="Close node details"
+            aria-label={t("closeNodeDetails")}
           >
             <X size={16} />
           </button>
@@ -185,58 +186,44 @@ export function RoadmapDetailPanel({
 
         <div className="mt-4 rounded-xl border border-[var(--line)] bg-[var(--bg)] p-4">
           <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
-            Description
+            {t("description")}
           </div>
-          <p className="mt-2 text-sm leading-relaxed text-[var(--ink)]">
-            {node.description}
-          </p>
+          <p className="mt-2 text-sm leading-relaxed text-[var(--ink)]">{node.description}</p>
         </div>
 
         <div className="mt-3 rounded-xl border border-[var(--line)] bg-[var(--bg)] p-4">
           <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
-            Instruction
+            {t("instruction")}
           </div>
           <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
             {node.status === "locked"
-              ? "Complete the prerequisite topics first to unlock this node. Review the prerequisites below, then continue with the recommended available topic."
-              : `Open this mastery card to study "${node.lessonInfo?.label ?? node.title}". Complete the learning or assessment inside it, then return to the roadmap - unlocked next steps will update automatically.`}
+              ? t("instructionLocked")
+              : t("instructionOpen", { title: node.lessonInfo?.label ?? node.title })}
           </p>
         </div>
 
         <div className="mt-4 grid gap-2 sm:grid-cols-2">
           <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3">
-            <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
-              Category
-            </div>
+            <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">{t("category")}</div>
             <div className="mt-1 font-bold capitalize">{node.category}</div>
           </div>
           <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3">
-            <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
-              Status
-            </div>
-            <div className="mt-1 font-bold">{STATUS_LABEL[node.status]}</div>
+            <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">{t("statusLabel")}</div>
+            <div className="mt-1 font-bold">{statusLabel(node.status)}</div>
           </div>
           <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3">
-            <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
-              Duration
-            </div>
+            <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">{t("duration")}</div>
             <div className="mt-1 flex items-center gap-2 font-bold">
               <Clock3 size={14} className="text-[var(--muted)]" />
               {node.estimatedDuration}
             </div>
           </div>
           <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3">
-            <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
-              Lesson / Exercise
-            </div>
+            <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">{t("lessonExercise")}</div>
             <div className="mt-1 font-bold">
-              {node.lessonInfo
-                ? `${node.lessonInfo.label} · ${node.lessonInfo.kind}`
-                : "Mastery card"}
+              {node.lessonInfo ? `${node.lessonInfo.label} · ${node.lessonInfo.kind}` : t("masteryCard")}
             </div>
-            <div className="mt-1 text-xs text-[var(--muted)] break-all">
-              {node.masteryHref}
-            </div>
+            <div className="mt-1 text-xs text-[var(--muted)] break-all">{node.masteryHref}</div>
           </div>
         </div>
 
@@ -249,14 +236,11 @@ export function RoadmapDetailPanel({
             />
             {selectedChoiceId ? (
               <p className="mt-3 text-xs text-[var(--muted)]">
-                Varian terpilih akan diterapkan pada tampilan{" "}
-                <span className="font-bold text-[var(--ink)]">Dao</span>.
-                Diagram roadmap tetap menampilkan semua node.
+                {t("choiceSelectedNote")}
               </p>
             ) : (
               <p className="mt-3 text-xs text-[var(--muted)]">
-                Pilih varian untuk mengkondisikan arah pembelajaran di{" "}
-                <span className="font-bold text-[var(--ink)]">Dao</span>.
+                {t("choicePromptNote")}
               </p>
             )}
           </div>
@@ -264,12 +248,10 @@ export function RoadmapDetailPanel({
 
         <div className="mt-4">
           <div className="flex items-center gap-2 text-sm font-black">
-            <Route size={16} /> Prerequisites
+            <Route size={16} /> {t("prerequisites")}
           </div>
           {node.prerequisites.length === 0 ? (
-            <p className="mt-2 text-sm text-[var(--muted)]">
-              No prerequisites. This is a starting point.
-            </p>
+            <p className="mt-2 text-sm text-[var(--muted)]">{t("noPrerequisites")}</p>
           ) : (
             <ul className="mt-2 space-y-2">
               {node.prerequisites.map((prereq) => (
@@ -282,13 +264,7 @@ export function RoadmapDetailPanel({
                   ) : (
                     <Lock size={16} className="text-[var(--muted)]" />
                   )}
-                  <span
-                    className={
-                      prereq.completed
-                        ? "text-[var(--ink)]"
-                        : "text-[var(--muted)]"
-                    }
-                  >
+                  <span className={prereq.completed ? "text-[var(--ink)]" : "text-[var(--muted)]"}>
                     {prereq.title}
                   </span>
                 </li>
@@ -300,90 +276,61 @@ export function RoadmapDetailPanel({
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-4">
             <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
-              Competency / Mastery
+              {t("competencyMastery")}
             </div>
             {node.masteryState || node.competencies?.length ? (
               <div className="mt-2 space-y-2">
                 {node.masteryState ? (
                   <div className="text-sm font-bold text-[var(--ink)]">
-                    State: {node.masteryState.replace("_", " ")}
+                    {t("stateLabel")}: {node.masteryState.replace("_", " ")}
                   </div>
                 ) : null}
                 {(node.competencies ?? []).map((c) => (
-                  <div
-                    key={c.id}
-                    className="flex items-center justify-between gap-2 text-sm"
-                  >
+                  <div key={c.id} className="flex items-center justify-between gap-2 text-sm">
                     <span className="text-[var(--ink)]">{c.title}</span>
                     <span className="text-xs font-bold text-[var(--muted)]">
-                      {c.state ? c.state.replace("_", " ") : "not started"}
-                      {typeof c.score === "number"
-                        ? ` · ${Math.round(c.score)}%`
-                        : ""}
+                      {c.state ? c.state.replace("_", " ") : t("notStarted")}
+                      {typeof c.score === "number" ? ` · ${Math.round(c.score)}%` : ""}
                     </span>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="mt-2 text-sm text-[var(--muted)]">
-                Competency mapping belum tersedia untuk node ini. Akan terisi
-                saat data competency/mastery dihubungkan.
-              </p>
+              <p className="mt-2 text-sm text-[var(--muted)]">{t("competencyNotAvailable")}</p>
             )}
           </div>
 
           <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-4">
             <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
-              Assessment
+              {t("assessment")}
             </div>
             {node.assessments?.length ? (
               <div className="mt-2 space-y-2">
                 {node.assessments.map((a) => (
-                  <div
-                    key={a.id}
-                    className="flex items-center justify-between gap-2 text-sm"
-                  >
+                  <div key={a.id} className="flex items-center justify-between gap-2 text-sm">
                     <span className="text-[var(--ink)]">{a.title}</span>
                     <span className="text-xs font-bold text-[var(--muted)]">
-                      {a.passed === true
-                        ? "Passed"
-                        : a.passed === false
-                          ? "Not passed"
-                          : "Not attempted"}
-                      {typeof a.lastScore === "number"
-                        ? ` · ${a.lastScore}/${a.maxScore ?? 100}`
-                        : ""}
+                      {a.passed === true ? t("passed") : a.passed === false ? t("notPassed") : t("notAttempted")}
+                      {typeof a.lastScore === "number" ? ` · ${a.lastScore}/${a.maxScore ?? 100}` : ""}
                     </span>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="mt-2 text-sm text-[var(--muted)]">
-                Belum ada assessment terhubung. Assessment pass/fail akan
-                menjadi evidence mastery, bukan sekadar completion lesson.
-              </p>
+              <p className="mt-2 text-sm text-[var(--muted)]">{t("noAssessmentLinked")}</p>
             )}
             {attempts.length > 0 ? (
               <div className="mt-3 border-t border-[var(--line)] pt-3">
                 <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
-                  Recent attempts
+                  {t("recentAttempts")}
                 </div>
                 <div className="mt-2 space-y-1.5">
                   {attempts.map((a) => (
-                    <div
-                      key={a.id}
-                      className="flex items-center justify-between text-xs"
-                    >
+                    <div key={a.id} className="flex items-center justify-between text-xs">
                       <span className="text-[var(--ink)]">{a.status}</span>
                       <span className="font-bold text-[var(--muted)]">
-                        {a.passed === true
-                          ? "Passed"
-                          : a.passed === false
-                            ? "Failed"
-                            : "—"}
-                        {typeof a.score === "number"
-                          ? ` · ${a.score}/${a.maxScore ?? 100}`
-                          : ""}
+                        {a.passed === true ? t("passed") : a.passed === false ? t("failed") : "—"}
+                        {typeof a.score === "number" ? ` · ${a.score}/${a.maxScore ?? 100}` : ""}
                       </span>
                     </div>
                   ))}
@@ -395,7 +342,7 @@ export function RoadmapDetailPanel({
 
         <div className="mt-4 rounded-xl border border-[var(--line)] bg-[var(--bg)] p-4">
           <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
-            Learning Resources
+            {t("learningResources")}
           </div>
           {node.resources?.length ? (
             <div className="mt-2 space-y-2">
@@ -405,19 +352,12 @@ export function RoadmapDetailPanel({
                   className="flex items-center justify-between gap-2 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-sm"
                 >
                   <div className="min-w-0">
-                    <div className="font-bold text-[var(--ink)] truncate">
-                      {r.title}
-                    </div>
-                    <div className="text-xs text-[var(--muted)]">
-                      {r.role} · {r.kind}
-                    </div>
+                    <div className="font-bold text-[var(--ink)] truncate">{r.title}</div>
+                    <div className="text-xs text-[var(--muted)]">{r.role} · {r.kind}</div>
                   </div>
                   {r.href ? (
-                    <a
-                      href={r.href}
-                      className="text-xs font-bold text-[var(--primary)] shrink-0"
-                    >
-                      Open
+                    <a href={r.href} className="text-xs font-bold text-[var(--primary)] shrink-0">
+                      {t("open")}
                     </a>
                   ) : null}
                 </div>
@@ -426,8 +366,8 @@ export function RoadmapDetailPanel({
           ) : (
             <p className="mt-2 text-sm text-[var(--muted)]">
               {node.lessonInfo
-                ? `Legacy resource: ${node.lessonInfo.label} (${node.lessonInfo.kind}${node.lessonInfo.href ? ", linked" : ""}).`
-                : "Belum ada learning resource terhubung."}
+                ? t("legacyResource", { label: node.lessonInfo.label, kind: node.lessonInfo.kind, linked: node.lessonInfo.href ? t("linked") : "" })
+                : t("noLearningResource")}
             </p>
           )}
         </div>
@@ -442,12 +382,12 @@ export function RoadmapDetailPanel({
             {canOpen ? (
               <>
                 <BookOpen size={16} />
-                Open Assignment / Lesson
+                {t("openAssignmentLesson")}
                 <ArrowUpRight size={16} />
               </>
             ) : (
               <>
-                <Lock size={16} /> Locked by prerequisites
+                <Lock size={16} /> {t("lockedByPrerequisites")}
               </>
             )}
           </button>
@@ -455,15 +395,11 @@ export function RoadmapDetailPanel({
             <button
               type="button"
               onClick={() => onComplete(node)}
-              disabled={
-                node.status === "completed" || node.status === "mastered"
-              }
+              disabled={node.status === "completed" || node.status === "mastered"}
               className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[14px] border border-[var(--line)] bg-[var(--surface)] px-4 font-bold text-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-50"
             >
               <CheckCircle2 size={16} />
-              {node.status === "completed" || node.status === "mastered"
-                ? "Completed"
-                : "Mark Done"}
+              {node.status === "completed" || node.status === "mastered" ? t("completedLabel") : t("markDone")}
             </button>
           ) : null}
         </div>
