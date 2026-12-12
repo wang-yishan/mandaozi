@@ -12,14 +12,16 @@ import { QueryProvider } from "@/components/providers/query-provider";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { routing } from "@/i18n/routing";
 
-export const metadata: Metadata = {
-  title: "Mandaozi",
-  description: "Mandaozi — Mandarin learning platform.",
-};
+export const instant = false;
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ lang: locale }));
 }
+
+export const metadata: Metadata = {
+  title: "Mandaozi",
+  description: "Mandaozi — Mandarin learning platform.",
+};
 
 export default async function LocaleLayout({
   children,

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mandaozi — Cultivator Profile</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+:root{color-scheme:dark}body{margin:0;background:#090d1c;color:#f1f5f9;font-family:Inter,system-ui,sans-serif}
+.panel{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.10);border-radius:16px}
+.muted{color:#929bb5}.gold{color:#f8d77c}
+.tab{padding:13px 15px;color:#929bb5;border-bottom:2px solid transparent;white-space:nowrap;font-size:13px}
+.tab.active{color:#fcd878;border-color:#fcd878}
+.item{background:#11182b;border:1px solid #343b55;border-radius:13px;padding:15px;text-align:center;min-width:0}
+.item:hover{border-color:#b9a0ff}.btn{border-radius:10px;padding:10px 14px;font-size:12px;font-weight:700}
+.primary{background:#f5d17a;color:#211b11}.secondary{background:#ffffff0b;border:1px solid #ffffff20}
+.art{background:radial-gradient(ellipse at 50% 42%,#6258ae 0%,#292b62 35%,#151c40 66%,#11182b 100%)}
+.avatar{filter:drop-shadow(0 0 20px #b3a0ff88);font-size:118px;line-height:1.4}
+.stat{padding:17px}.section-title{font-size:16px;font-weight:750}.hidden-panel{display:none}
+</style>
+</head>
+<body>
+<div id="mandaozi-profile" class="w-full min-h-screen text-slate-100">
+<header class="flex items-center justify-between px-5 py-4 border-b border-white/10">
+ <div><div class="font-black tracking-[.2em] text-lg gold">MANDAOZI</div><div class="text-[9px] tracking-[.3em] muted">LEARN · PLAY · CONNECT</div></div>
+ <div class="flex gap-2 items-center"><span class="text-xs muted hidden sm:block">Cultivation World</span><button id="settings" class="btn secondary">⚙ Settings</button></div>
+</header>
+<main class="p-4 sm:p-6 max-w-6xl mx-auto">
+ <div class="flex items-center justify-between mb-4"><div><div class="text-xs muted">WORLD / CHARACTER</div><div class="text-sm font-semibold mt-1">My Profile</div></div><button id="share" class="btn secondary">↗ Share Profile</button></div>
+ <section class="rounded-2xl overflow-hidden border border-violet-300/20 art"><div class="grid md:grid-cols-2">
+  <div class="relative min-h-[280px] flex flex-col justify-center items-center overflow-hidden"><div class="absolute w-60 h-60 rounded-full border border-violet-200/30"></div><div class="absolute w-48 h-48 rounded-full border border-amber-200/20"></div><div class="absolute w-40 h-40 rounded-full bg-violet-400/20 blur-3xl"></div><div id="avatar" class="avatar relative z-10">🧙🏻‍♂️</div><div class="relative text-[10px] tracking-[.3em] text-violet-200">SPIRITUAL AVATAR</div><div class="absolute top-8 right-12 text-amber-200">✦</div><div class="absolute bottom-12 left-12 text-violet-200 text-xl">✧</div></div>
+  <div class="p-6 sm:p-9 flex flex-col justify-center"><span class="text-[10px] tracking-widest text-amber-200 bg-amber-300/10 border border-amber-200/20 rounded-full px-3 py-2 w-fit">✧ QI REFINEMENT</span><h1 id="username" class="text-4xl font-bold mt-4">Ikhsan</h1><p id="usertitle" class="text-sm text-violet-200 mt-2">Novice Cultivator</p><div class="flex items-center gap-3 mt-6"><div id="level" class="w-14 h-14 rounded-xl flex items-center justify-center text-2xl font-black text-[#30210c]" style="background:linear-gradient(135deg,#ffe6a2,#d69c36)">21</div><div><div class="text-[10px] muted tracking-widest">CULTIVATOR LEVEL</div><div class="font-semibold gold">Level <span id="levelText">21</span></div></div></div>
+  <div class="mt-6"><div class="flex justify-between text-xs mb-2"><span class="muted">Cultivation EXP</span><span class="gold" id="xpText">7,250 / 10,000</span></div><div class="h-2.5 bg-black/40 rounded-full overflow-hidden"><div id="xpBar" class="h-full rounded-full" style="width:72.5%;background:linear-gradient(90deg,#8b72ed,#f6d477)"></div></div><div class="text-[10px] muted mt-2" id="xpRemaining">2,750 EXP remaining to next level</div></div>
+  <div class="flex flex-wrap gap-2 mt-6"><button class="btn primary" id="customize">✧ Customize Avatar</button><button class="btn secondary" id="edit">✎ Edit Profile</button></div></div>
+ </div></section>
+ <section class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">
+  <div class="panel stat"><div class="flex justify-between text-xs muted"><span>Words Mastered</span><span>文</span></div><div class="text-2xl font-bold mt-3">328</div></div>
+  <div class="panel stat"><div class="flex justify-between text-xs muted"><span>Learning Days</span><span>日</span></div><div class="text-2xl font-bold mt-3">42</div></div>
+  <div class="panel stat"><div class="flex justify-between text-xs muted"><span>Lessons Done</span><span>卷</span></div><div class="text-2xl font-bold mt-3">86</div></div>
+  <div class="panel stat"><div class="flex justify-between text-xs muted"><span>Total XP</span><span>✧</span></div><div class="text-2xl font-bold mt-3">7.2K</div></div>
+ </section>
+ <nav class="flex overflow-x-auto border-b border-white/10 mt-8" id="tabs"><button class="tab active" data-tab="overview">Overview</button><button class="tab" data-tab="collection">Collection</button><button class="tab" data-tab="achievements">Achievements</button><button class="tab" data-tab="statistics">Statistics</button></nav>
+ <section id="overview" class="pt-5"><div class="grid md:grid-cols-3 gap-4">
+  <div class="panel p-5 md:col-span-2"><div class="flex justify-between items-center mb-5"><div class="section-title">Equipped Items</div><button class="text-xs gold" data-goto="collection">View All →</button></div><div class="grid grid-cols-3 gap-3" id="equipped"><div class="item"><div class="text-[10px] muted">WEAPON</div><div class="text-4xl my-4">🖌️</div><div class="text-xs font-semibold">Jade Brush</div><div class="text-[10px] text-violet-300 mt-2">Epic</div></div><div class="item"><div class="text-[10px] muted">ARTIFACT</div><div class="text-4xl my-4">🔮</div><div class="text-xs font-semibold">Celestial Jade</div><div class="text-[10px] text-blue-300 mt-2">Rare</div></div><div class="item"><div class="text-[10px] muted">ACCESSORY</div><div class="text-4xl my-4">📿</div><div class="text-xs font-semibold">Spirit Pendant</div><div class="text-[10px] text-blue-300 mt-2">Rare</div></div></div></div>
+  <div class="panel p-5"><div class="section-title mb-5">Character Details</div><div class="space-y-4 text-xs"><div class="flex justify-between"><span class="muted">Cultivation</span><span>Qi Refinement</span></div><div class="flex justify-between"><span class="muted">Streak</span><span class="gold">🔥 12 Days</span></div><div class="flex justify-between"><span class="muted">Member Since</span><span>Dec 2026</span></div><div class="flex justify-between"><span class="muted">Pavilion</span><span>Unassigned</span></div></div></div>
+  <div class="panel p-5 md:col-span-3"><div class="flex justify-between mb-4"><div class="section-title">Recent Achievements</div><button data-goto="achievements" class="text-xs gold">View All →</button></div><div class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="recent"></div></div>
+ </div></section>
+ <section id="collection" class="hidden-panel pt-5"><div class="section-title mb-4">Spirit Collection</div><p class="text-xs muted mb-5">Items collected during your journey through the Mandarin world.</p><div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="collectionGrid"></div></section>
+ <section id="achievements" class="hidden-panel pt-5"><div class="section-title mb-4">Achievement Hall</div><p class="text-xs muted mb-5">Milestones earned through your cultivation journey.</p><div class="grid sm:grid-cols-2 gap-3" id="achievementGrid"></div></section>
+ <section id="statistics" class="hidden-panel pt-5"><div class="section-title mb-4">Learning Statistics</div><div class="grid grid-cols-2 gap-3" id="statDetails"></div></section>
+ <footer class="border-t border-white/10 text-center mt-12 py-7"><div class="gold font-bold tracking-[.25em]">MANDAOZI</div><div class="text-[10px] muted mt-2">Your journey to Mandarin mastery begins here.</div></footer>
+</main>
+<div id="modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"><div class="panel bg-[#151b31] p-5 w-full max-w-md shadow-2xl"><div class="flex justify-between items-center mb-5"><div class="font-bold" id="modalTitle">Customize Character</div><button id="closeModal" class="muted text-xl">×</button></div><div id="modalContent"></div></div></div>
+<div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] bg-[#292c46] border border-violet-300/30 px-5 py-3 rounded-xl text-sm shadow-xl"></div>
+</div>
+<script>
+(()=>{
+const root=document.getElementById('mandaozi-profile');const $=id=>root.querySelector('#'+id);
+const items=[['🖌️','Jade Brush','Epic','Weapon'],['🔮','Celestial Jade','Rare','Artifact'],['📿','Spirit Pendant','Rare','Accessory'],['⚔️','Spirit Blade','Common','Weapon'],['🪷','Lotus Charm','Rare','Artifact'],['🧥','Cloud Robe','Epic','Outfit'],['🐉','Azure Dragon','Legendary','Companion'],['🌸','Spirit Flower','Common','Artifact']];
+const awards=[['📖','First Steps','Complete your first lesson'],['🔥','Consistency','7-day learning streak'],['文','Word Collector','Master 100 vocabulary words'],['🏆','Dedicated','Complete 50 lessons']];
+function toast(s){$('toast').textContent=s;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),2200)}
+function showModal(title,html){$('modalTitle').textContent=title;$('modalContent').innerHTML=html;$('modal').classList.remove('hidden')}
+function draw(){
+$('recent').innerHTML=awards.map(a=>`<div class="flex gap-3 items-center bg-black/20 rounded-xl p-3"><span class="text-2xl">${a[0]}</span><div><div class="text-xs font-bold">${a[1]}</div><div class="text-[10px] muted mt-1">${a[2]}</div></div></div>`).join('');
+$('collectionGrid').innerHTML=items.map((a,i)=>`<button class="item" data-item="${i}"><div class="text-[10px] muted">${a[3]}</div><div class="text-4xl my-4">${a[0]}</div><div class="text-xs font-semibold">${a[1]}</div><div class="text-[10px] mt-2 ${a[2]==='Legendary'?'gold':'text-violet-300'}">${a[2]}</div></button>`).join('');
+$('achievementGrid').innerHTML=awards.map(a=>`<div class="panel p-4 flex gap-4 items-center"><div class="text-3xl">${a[0]}</div><div><div class="font-semibold text-sm">${a[1]}</div><div class="text-xs muted mt-1">${a[2]}</div><div class="text-[10px] gold mt-2">✦ ACHIEVED</div></div></div>`).join('');
+$('statDetails').innerHTML=[['Vocabulary mastered','328 words'],['Learning streak','12 days'],['Lessons completed','86'],['Total experience','7,250 XP'],['Learning days','42 days'],['Current rank','Qi Refinement']].map(x=>`<div class="panel p-5"><div class="text-xs muted">${x[0]}</div><div class="font-bold text-xl gold mt-2">${x[1]}</div></div>`).join('');
+}
+function tab(t){root.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));['overview','collection','achievements','statistics'].forEach(k=>$(k).classList.toggle('hidden-panel',k!==t))}
+root.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
+root.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.goto)));
+$('customize').onclick=()=>showModal('Customize Avatar',`<div class="text-xs muted mb-4">Choose your character appearance.</div><div class="grid grid-cols-4 gap-2">${['🧙🏻‍♂️','🧝🏻‍♂️','🧑🏻‍🎓','👸🏻','🥷🏻','🧚🏻','🧙🏻‍♀️','🧑🏻‍🚀'].map(a=>`<button class="item text-3xl" data-avatar="${a}">${a}</button>`).join('')}</div><div class="text-xs muted mt-4">Select an avatar to preview it on your profile.</div>`);
+$('edit').onclick=()=>showModal('Edit Profile',`<label class="text-xs muted">Display name</label><input id="newName" class="w-full rounded-lg bg-black/30 border border-white/20 p-3 mt-2 mb-4 text-sm" value="${$('username').textContent}"><label class="text-xs muted">Character title</label><input id="newTitle" class="w-full rounded-lg bg-black/30 border border-white/20 p-3 mt-2 mb-4 text-sm" value="${$('usertitle').textContent}"><button id="saveProfile" class="btn primary w-full">Save Changes</button>`);
+$('settings').onclick=()=>showModal('Profile Settings',`<div class="space-y-3 text-sm"><div class="panel p-4">Profile visibility <span class="float-right gold">Public</span></div><div class="panel p-4">Character identity <span class="float-right muted">Editable</span></div><div class="panel p-4">Account preferences <span class="float-right muted">Manage</span></div></div><p class="text-xs muted mt-4">Prototype settings. Account preferences will connect to your account system.</p>`);
+$('share').onclick=()=>{if(navigator.clipboard)navigator.clipboard.writeText(location.href).then(()=>toast('Profile link copied!')).catch(()=>toast('Profile sharing preview'));else toast('Profile sharing preview')};
+$('closeModal').onclick=()=>$('modal').classList.add('hidden');$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').classList.add('hidden')};
+$('modalContent').addEventListener('click',e=>{const av=e.target.closest('[data-avatar]');if(av){$('avatar').textContent=av.dataset.avatar;toast('Avatar preview updated')}if(e.target.id==='saveProfile'){const n=$('newName').value.trim();if(n)$('username').textContent=n;$('usertitle').textContent=$('newTitle').value.trim()||'Cultivator';$('modal').classList.add('hidden');toast('Profile updated')}});
+$('collectionGrid').addEventListener('click',e=>{const b=e.target.closest('[data-item]');if(!b)return;const a=items[+b.dataset.item];showModal(a[1],`<div class="text-6xl text-center my-5">${a[0]}</div><div class="text-center font-bold">${a[1]}</div><div class="text-center text-xs gold mt-2">${a[2]} · ${a[3]}</div><p class="text-xs muted text-center mt-4">Collection item preview. Inventory and equipping will be connected to the game data.</p>`)});
+draw();
+})();
+</script>
+</body></html>
