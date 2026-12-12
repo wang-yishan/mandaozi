@@ -1,4 +1,7 @@
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
+
+const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -7,7 +10,8 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   serverExternalPackages: ["better-sqlite3", "@libsql/client", "libsql"],
   async redirects() {
-    return [
+    // Keep legacy path redirects working both with and without locale prefix.
+    const rules: Array<{ source: string; destination: string; permanent: boolean }> = [
       { source: "/kelas-intensive/:path*", destination: "/kelas-mandarin/:path*", permanent: false },
       { source: "/kelas-intensive", destination: "/kelas-mandarin", permanent: false },
       { source: "/home/:path*", destination: "/dashboard/:path*", permanent: false },
@@ -25,6 +29,15 @@ const nextConfig: NextConfig = {
       { source: "/my-classes/:path*", destination: "/dashboard/my-classes/:path*", permanent: false },
       { source: "/my-classes", destination: "/dashboard/my-classes", permanent: false },
     ];
+    const locales = ["id", "en"];
+    const localized = rules.flatMap((r) =>
+      locales.map((l) => ({
+        source: `/${l}${r.source}`,
+        destination: `/${l}${r.destination}`,
+        permanent: r.permanent,
+      })),
+    );
+    return [...localized, ...rules];
   },
   async headers() {
     return [
@@ -45,7 +58,6 @@ const nextConfig: NextConfig = {
       },
     ];
   },
-
 };
 
-export default nextConfig;
+export default withNextIntl(nextConfig);

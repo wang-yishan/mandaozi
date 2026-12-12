@@ -6,7 +6,29 @@ import {
 } from "../shared/constants";
 import { isAuthSystemActive } from "./auth-system";
 
+const LOCALES = ["id", "en"] as const;
+
+function stripLocalePrefix(pathname: string): { locale: string | null; pathname: string } {
+  for (const locale of LOCALES) {
+    if (pathname === `/${locale}`) return { locale, pathname: "/" };
+    if (pathname.startsWith(`/${locale}/`)) {
+      return { locale, pathname: pathname.slice(locale.length + 1) || "/" };
+    }
+  }
+  return { locale: null, pathname };
+}
+
+function withLocale(locale: string | null, pathname: string): string {
+  if (!locale) return pathname;
+  return pathname === "/" ? `/${locale}` : `/${locale}${pathname}`;
+}
+
 function isPublicPath(pathname: string) {
+  // Root landing page is public.
+  if (pathname === "/") return true;
+  // Legacy static marketing pages.
+  if (pathname === "/overview" || pathname.startsWith("/overview/")) return true;
+  if (pathname === "/madara" || pathname.startsWith("/madara/")) return true;
   return PUBLIC_PATH_PREFIXES.some(
     (path) => pathname === path || pathname.startsWith(`${path}/`),
   );
@@ -22,11 +44,14 @@ function isStaticAssetPath(pathname: string) {
 }
 
 export function handleAuthProxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const rawPathname = request.nextUrl.pathname;
 
-  if (isStaticAssetPath(pathname)) {
+  if (isStaticAssetPath(rawPathname)) {
     return NextResponse.next();
   }
+
+  // Locale prefix is stripped for checks but preserved for redirects.
+  const { locale, pathname } = stripLocalePrefix(rawPathname);
 
   const isAdminPath = pathname === "/admin" || pathname.startsWith("/admin/");
   const isAdminLoginPath = pathname === "/admin/login";
@@ -45,7 +70,7 @@ export function handleAuthProxy(request: NextRequest) {
       authHeader.toLowerCase().startsWith("bearer ") &&
       authHeader.slice(7).trim().length > 0;
     if (!sessionToken && !hasBearerToken) {
-      const adminLoginUrl = new URL("/admin/login", request.url);
+      const adminLoginUrl = new URL(withLocale(locale, "/admin/login"), request.url);
       return NextResponse.redirect(adminLoginUrl);
     }
     return NextResponse.next();
@@ -53,7 +78,9 @@ export function handleAuthProxy(request: NextRequest) {
 
   if (!isAuthSystemActive()) {
     if (pathname === "/login" || pathname === "/signup") {
-      return NextResponse.redirect(new URL("/dashboard", request.url));
+      return NextResponse.redirect(
+        new URL(withLocale(locale, "/dashboard"), request.url),
+      );
     }
     return NextResponse.next();
   }
@@ -70,9 +97,9 @@ export function handleAuthProxy(request: NextRequest) {
   const isPublic = isPublicPath(pathname);
 
   if (!sessionToken && !hasBearerToken && !isPublic) {
-    const loginUrl = new URL("/login", request.url);
-    const next = `${pathname}${request.nextUrl.search}`;
-    if (next && next !== "/dashboard" && next !== "/dashboard") {
+    const loginUrl = new URL(withLocale(locale, "/login"), request.url);
+    const next = `${rawPathname}${request.nextUrl.search}`;
+    if (next && !next.endsWith("/dashboard")) {
       loginUrl.searchParams.set("next", next);
     }
     return NextResponse.redirect(loginUrl);

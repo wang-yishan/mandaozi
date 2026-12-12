@@ -1,57 +1,27 @@
 "use client";
 
 import { Award, Flame, Star, Target, Trophy } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { PageSubnav } from "@/components/layout/page-subnav";
 import { Card } from "@/components/ui/card";
 import { useLearnerStore } from "@/store/learner-store";
 
 export function ProfileAchievementsPage() {
+  const t = useTranslations("profile");
   const s = useLearnerStore();
   const achievements = [
-    {
-      id: "first-steps",
-      title: "First Steps",
-      desc: "Selesaikan pelajaran pertamamu.",
-      unlocked: s.lessonsCompleted >= 1 || s.completedLessons.length >= 1,
-      icon: Star,
-    },
-    {
-      id: "streak-7",
-      title: "7 Day Streak",
-      desc: "Pertahankan streak 7 hari.",
-      unlocked: s.streakDays >= 7,
-      icon: Flame,
-    },
-    {
-      id: "xp-1000",
-      title: "1000 XP",
-      desc: "Kumpulkan 1000 XP.",
-      unlocked: s.xp >= 1000,
-      icon: Trophy,
-    },
-    {
-      id: "words-50",
-      title: "Word Collector",
-      desc: "Kuasai 50 kata.",
-      unlocked: s.wordsMastered >= 50,
-      icon: Target,
-    },
-    {
-      id: "favorites-5",
-      title: "Curator",
-      desc: "Simpan 5 kata favorit.",
-      unlocked: s.favorites.length >= 5,
-      icon: Award,
-    },
+    { id: "first-steps", title: t("achFirstStepsTitle"), desc: t("achFirstStepsDesc"), unlocked: s.lessonsCompleted >= 1 || s.completedLessons.length >= 1, icon: Star },
+    { id: "streak-7", title: t("achStreak7Title"), desc: t("achStreak7Desc"), unlocked: s.streakDays >= 7, icon: Flame },
+    { id: "xp-1000", title: t("achXp1000Title"), desc: t("achXp1000Desc"), unlocked: s.xp >= 1000, icon: Trophy },
+    { id: "words-50", title: t("achWords50Title"), desc: t("achWords50Desc"), unlocked: s.wordsMastered >= 50, icon: Target },
+    { id: "favorites-5", title: t("achFav5Title"), desc: t("achFav5Desc"), unlocked: s.favorites.length >= 5, icon: Award },
   ];
 
   return (
     <section className="max-w-[760px] mx-auto space-y-4">
       <div>
-        <h1 className="text-[28px] font-black">Achievements</h1>
-        <p className="text-[var(--muted)]">
-          Lencana pencapaian dari perjalanan belajarmu.
-        </p>
+        <h1 className="text-[28px] font-black">{t("achievementsTitle")}</h1>
+        <p className="text-[var(--muted)]">{t("achievementsDesc")}</p>
       </div>
       <PageSubnav />
 
@@ -80,7 +50,7 @@ export function ProfileAchievementsPage() {
                   color: a.unlocked ? "#1D7A52" : "var(--muted)",
                 }}
               >
-                {a.unlocked ? "Unlocked" : "Locked"}
+                {a.unlocked ? t("unlocked") : t("locked")}
               </span>
             </Card>
           );

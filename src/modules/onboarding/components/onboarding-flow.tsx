@@ -1,17 +1,14 @@
 "use client";
 
 import { Check } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { type Goal, type Level, useLearnerStore } from "@/store/learner-store";
 
-const GOALS: { id: Goal; desc: string; emoji: string }[] = [
-  { id: "Travel", desc: "Untuk perjalanan, makanan, dan arah", emoji: "🧳" },
-  { id: "HSK", desc: "Kosakata terstruktur untuk ujian HSK", emoji: "🎓" },
-  {
-    id: "Conversation",
-    desc: "Ngobrol dengan teman dan keluarga",
-    emoji: "💬",
-  },
-  { id: "Culture", desc: "Cerita, makanan, dan sejarah", emoji: "🏮" },
+const GOALS: { id: Goal; emoji: string; descKey: "goalTravelDesc" | "goalHskDesc" | "goalConversationDesc" | "goalCultureDesc" }[] = [
+  { id: "Travel", descKey: "goalTravelDesc", emoji: "✈️" },
+  { id: "HSK", descKey: "goalHskDesc", emoji: "📝" },
+  { id: "Conversation", descKey: "goalConversationDesc", emoji: "💬" },
+  { id: "Culture", descKey: "goalCultureDesc", emoji: "🏮" },
 ];
 
 const LEVELS: Level[] = [
@@ -21,6 +18,7 @@ const LEVELS: Level[] = [
 ];
 
 export function OnboardingFlow() {
+  const t = useTranslations("onboarding");
   const step = useLearnerStore((s) => s.onboardingStep);
   const setStep = useLearnerStore((s) => s.setOnboardingStep);
   const goal = useLearnerStore((s) => s.goal);
@@ -40,7 +38,7 @@ export function OnboardingFlow() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="hanzi text-[22px] font-black leading-none">
-              你<span style={{ color: "#C83C3C" }}>·</span>
+              你好<span style={{ color: "#C83C3C" }}>。</span>
             </span>
             <span className="font-black tracking-[0.28em] text-[13px]">
               MANDAOZI
@@ -51,13 +49,13 @@ export function OnboardingFlow() {
             onClick={complete}
             className="text-sm font-bold text-[var(--muted)] min-h-[44px] px-2"
           >
-            Skip →
+            {t("skip")}
           </button>
         </div>
 
         <fieldset
           className="flex gap-2 mt-6 border-0 p-0 m-0 min-w-0"
-          aria-label="Progress"
+          aria-label={t("progress")}
         >
           {[0, 1, 2].map((i) => (
             <div
@@ -73,14 +71,12 @@ export function OnboardingFlow() {
         {step === 0 && (
           <div className="mt-6">
             <p className="text-xs font-black tracking-widest text-[var(--primary)]">
-              LANGKAH 1 DARI 3
+              {t("step1of3")}
             </p>
             <h1 className="text-[30px] font-black leading-tight mt-2">
-              Apa tujuanmu belajar Mandarin?
+              {t("goalTitle")}
             </h1>
-            <p className="text-[var(--muted)] mt-2">
-              Kami akan menyesuaikan pelajaran pertamamu.
-            </p>
+            <p className="text-[var(--muted)] mt-2">{t("goalDesc")}</p>
             <div className="grid gap-3 mt-6">
               {GOALS.map((g) => (
                 <button
@@ -99,7 +95,7 @@ export function OnboardingFlow() {
                   <span className="flex-1 min-w-0">
                     <span className="block font-bold">{g.id}</span>
                     <span className="block text-sm text-[var(--muted)]">
-                      {g.desc}
+                      {t(g.descKey)}
                     </span>
                   </span>
                   {goal === g.id && (
@@ -116,14 +112,12 @@ export function OnboardingFlow() {
         {step === 1 && (
           <div className="mt-6">
             <p className="text-xs font-black tracking-widest text-[var(--primary)]">
-              LANGKAH 2 DARI 3
+              {t("step2of3")}
             </p>
             <h1 className="text-[30px] font-black leading-tight mt-2">
-              Di level mana kamu sekarang?
+              {t("levelTitle")}
             </h1>
-            <p className="text-[var(--muted)] mt-2">
-              Tidak perlu sempurna — kita mulai dari yang nyaman.
-            </p>
+            <p className="text-[var(--muted)] mt-2">{t("levelDesc")}</p>
             <div className="grid gap-2 mt-6">
               {LEVELS.map((l) => (
                 <button
@@ -147,14 +141,12 @@ export function OnboardingFlow() {
         {step === 2 && (
           <div className="mt-6">
             <p className="text-xs font-black tracking-widest text-[var(--primary)]">
-              LANGKAH 3 DARI 3
+              {t("step3of3")}
             </p>
             <h1 className="text-[30px] font-black leading-tight mt-2">
-              Target harianmu?
+              {t("dailyTitle")}
             </h1>
-            <p className="text-[var(--muted)] mt-2">
-              Kecil tapi konsisten. Kamu bisa ubah kapan saja.
-            </p>
+            <p className="text-[var(--muted)] mt-2">{t("dailyDesc")}</p>
             <div className="grid grid-cols-3 gap-2 mt-6">
               {[5, 10, 15].map((m) => (
                 <button
@@ -173,14 +165,14 @@ export function OnboardingFlow() {
                 >
                   <div className="text-2xl font-black">{m}</div>
                   <div className="text-xs font-bold text-[var(--muted)]">
-                    menit
+                    {t("minutes")}
                   </div>
                 </button>
               ))}
             </div>
             <div className="mt-5 rounded-2xl bg-[var(--bg)] p-4 text-sm">
-              <b>Goal:</b> {goal} · <b>Level:</b> {level} ·{" "}
-              <b>{dailyGoal} min/hari</b>
+              <b>{t("goalLabel")}</b> {goal} · <b>{t("levelLabel")}</b> {level} ·{" "}
+              <b>{dailyGoal} {t("minPerDay")}</b>
             </div>
           </div>
         )}
@@ -192,7 +184,7 @@ export function OnboardingFlow() {
               onClick={() => setStep(step - 1)}
               className="min-h-[48px] px-4 rounded-full border border-[var(--line)] font-bold"
             >
-              Kembali
+              {t("back")}
             </button>
           )}
           <button
@@ -200,11 +192,11 @@ export function OnboardingFlow() {
             onClick={() => (step < 2 ? setStep(step + 1) : complete())}
             className="flex-1 min-h-[48px] rounded-full bg-[var(--primary)] text-white font-bold"
           >
-            {step < 2 ? "Lanjut" : "Mulai perjalanan →"}
+            {step < 2 ? t("next") : t("start")}
           </button>
         </div>
         <p className="text-center text-xs text-[var(--muted)] mt-3">
-          Tidak perlu akun. Progres tersimpan di perangkat ini.
+          {t("savedLocal")}
         </p>
       </div>
     </div>

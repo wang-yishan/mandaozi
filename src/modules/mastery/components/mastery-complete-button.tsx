@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { completeMasteryCardAction } from "@/app/actions/mastery";
 import { useLearnerStore } from "@/store/learner-store";
@@ -23,6 +24,7 @@ export function MasteryCompleteButton({
   completed,
   returnTo,
 }: Props) {
+  const t = useTranslations("dashboard");
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -38,13 +40,11 @@ export function MasteryCompleteButton({
           nodeId: nodeId ?? null,
         });
         if (!res.ok && res.locked) {
-          setError("Node masih terkunci. Selesaikan prerequisite terlebih dahulu.");
+          setError(t("nodeLockedCompletePrereq"));
           return;
         }
         if (res.missingAssessmentIds.length > 0) {
-          setError(
-            "Assessment wajib belum lulus. Selesaikan assessment terlebih dahulu.",
-          );
+          setError(t("assessmentNotPassed"));
         }
         if (roadmapId && nodeId && res.nodeCompleted) {
           completeRoadmapNode(roadmapId, nodeId);
@@ -55,7 +55,7 @@ export function MasteryCompleteButton({
         }
       } catch (e) {
         console.error(e);
-        setError("Gagal menyimpan progress. Coba lagi.");
+        setError(t("saveProgressFailed"));
       }
     });
   };
@@ -69,7 +69,7 @@ export function MasteryCompleteButton({
         className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[14px] border border-[var(--line)] bg-[var(--surface)] px-4 font-bold text-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-50"
       >
         {pending ? <Loader2 size={16} className="animate-spin" /> : <CheckCircle2 size={16} />}
-        {completed ? "Completed" : pending ? "Saving..." : "Mark Done"}
+        {completed ? t("completedLabel") : pending ? t("saving") : t("markDone")}
       </button>
       {error ? <p className="text-xs text-red-500">{error}</p> : null}
     </div>

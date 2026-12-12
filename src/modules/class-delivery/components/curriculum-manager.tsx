@@ -1,7 +1,8 @@
 "use client";
 
 import { BookOpen, Eye, Pencil, Plus, Trash2 } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
 import { useState, useTransition } from "react";
 import {
   createCurriculumAction,
@@ -36,6 +37,7 @@ const emptyForm = {
 };
 
 export function CurriculumManager({ initial }: { initial: Curriculum[] }) {
+  const t = useTranslations("classes");
   const router = useRouter();
   const [pending, start] = useTransition();
   const [items, setItems] = useState(initial);
@@ -97,13 +99,13 @@ export function CurriculumManager({ initial }: { initial: Curriculum[] }) {
         setEditing(null);
         router.refresh();
       } catch (e) {
-        setErr(e instanceof Error ? e.message : "Failed");
+        setErr(e instanceof Error ? e.message : t("failed"));
       }
     });
   }
 
   function remove(c: Curriculum) {
-    if (!confirm(`Hapus curriculum "${c.name}"?`)) return;
+    if (!confirm(`${t("deleteCurriculumConfirm")} "${c.name}"?`)) return;
     setErr(null);
     start(async () => {
       try {
@@ -116,7 +118,7 @@ export function CurriculumManager({ initial }: { initial: Curriculum[] }) {
         if (editing?.id === c.id) openNew();
         router.refresh();
       } catch (e) {
-        setErr(e instanceof Error ? e.message : "Failed");
+        setErr(e instanceof Error ? e.message : t("failed"));
       }
     });
   }
@@ -128,10 +130,10 @@ export function CurriculumManager({ initial }: { initial: Curriculum[] }) {
         <div className="relative flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--bg)] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--primary)]">
-              <BookOpen className="size-3.5" /> Online Class
+              <BookOpen className="size-3.5" /> {t("onlineClass")}
             </p>
             <h1 className="mt-3 text-3xl font-black tracking-tight text-[var(--ink)]">
-              Curriculum
+              {t("curriculumTitle")}
             </h1>
             <p className="mt-2 text-sm text-[var(--muted)]">
               Kelola curriculum dengan konten MDX langsung di halaman ini.
@@ -159,15 +161,15 @@ export function CurriculumManager({ initial }: { initial: Curriculum[] }) {
           <div className="rounded-[24px] border border-[var(--line)] bg-[var(--surface)] p-5 space-y-4">
             <div>
               <h2 className="text-lg font-black text-[var(--ink)]">
-                {editing ? "Edit Curriculum" : "Create Curriculum"}
+                {editing ? t("editCurriculum") : t("createCurriculum")}
               </h2>
               <p className="text-sm text-[var(--muted)]">
-                Curriculum dengan konten MDX.
+                {t("curriculumTitle")} dengan konten MDX.
               </p>
             </div>
             <input
               className={inputCls}
-              placeholder="Curriculum name"
+              placeholder={t("curriculumName")}
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
             />
@@ -285,7 +287,7 @@ export function CurriculumManager({ initial }: { initial: Curriculum[] }) {
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                   <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--muted)]">
-                    Curriculum Content (MDX)
+                    {t("curriculumTitle")} Content (MDX)
                   </p>
                   <h2 className="mt-1 text-2xl font-black text-[var(--ink)]">
                     {editing ? form.name || "Untitled" : sel?.name}

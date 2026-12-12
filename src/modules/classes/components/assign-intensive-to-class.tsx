@@ -1,6 +1,7 @@
-﻿"use client";
+"use client";
 
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "@/components/ui/toast";
 import { assignIntensiveToClassAction } from "../server/actions";
@@ -23,6 +24,7 @@ export function AssignIntensiveToClassShortcut({
   classes: AssignableClassOption[];
   compact?: boolean;
 }) {
+  const t = useTranslations("classes");
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [classId, setClassId] = useState("");
@@ -31,7 +33,7 @@ export function AssignIntensiveToClassShortcut({
 
   function onAssign() {
     if (!classId) {
-      toast.error("Pilih kelas dulu");
+      toast.error(t("selectClassFirst"));
       return;
     }
     startTransition(async () => {
@@ -41,24 +43,20 @@ export function AssignIntensiveToClassShortcut({
           classId,
         });
         if (res.alreadyAssigned) {
-          toast.show("Pendaftar sudah ada di kelas ini");
+          toast.show(t("alreadyInClass"));
         } else {
-          toast.success("Pendaftar ditambahkan ke kelas");
+          toast.success(t("addedToClass"));
         }
         setClassId("");
         router.refresh();
       } catch (e) {
-        toast.error(e instanceof Error ? e.message : "Gagal assign ke kelas");
+        toast.error(e instanceof Error ? e.message : t("assignFailed"));
       }
     });
   }
 
   if (available.length === 0) {
-    return (
-      <p className="text-[11px] text-[var(--muted)]">
-        Belum ada kelas untuk di-assign.
-      </p>
-    );
+    return <p className="text-[11px] text-[var(--muted)]">{t("noClassToAssign")}</p>;
   }
 
   return (
@@ -74,14 +72,14 @@ export function AssignIntensiveToClassShortcut({
         onChange={(e) => setClassId(e.target.value)}
         disabled={pending}
         className="h-9 min-w-0 flex-1 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2 text-xs text-[var(--ink)] outline-none focus:border-[var(--primary)] disabled:opacity-60"
-        aria-label="Pilih kelas"
+        aria-label={t("selectClassAria")}
       >
-        <option value="">Assign ke kelas...</option>
+        <option value="">{t("assignToClassPlaceholder")}</option>
         {available.map((c) => {
           const full = c.enrolledCount >= c.maxStudentCapacity;
           return (
             <option key={c.id} value={c.id} disabled={full}>
-              {c.name} ({c.code}){full ? " - penuh" : ""}
+              {c.name} ({c.code}){full ? ` - ${t("classFull")}` : ""}
             </option>
           );
         })}
@@ -92,7 +90,7 @@ export function AssignIntensiveToClassShortcut({
         disabled={pending || !classId}
         className="inline-flex h-9 shrink-0 items-center justify-center rounded-lg bg-[var(--primary)] px-3 text-xs font-bold text-white transition hover:bg-[var(--primary-strong)] disabled:opacity-50"
       >
-        {pending ? "..." : "Assign"}
+        {pending ? "..." : t("assign")}
       </button>
     </div>
   );

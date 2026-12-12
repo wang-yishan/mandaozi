@@ -1,6 +1,9 @@
 "use client";
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
+import { formatDateTime } from "@/i18n/formatters";
+import type { AppLocale } from "@/i18n/routing";
 import {
   createSessionAction,
   listAttendanceBySessionAction,
@@ -30,10 +33,6 @@ type Attendance = {
 
 const inputCls =
   "w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 py-2.5 text-sm text-[var(--ink)] outline-none focus:border-[var(--primary)]";
-const fmt = (v: any) => {
-  const d = new Date(v);
-  return Number.isNaN(d.getTime()) ? "—" : d.toLocaleString("id-ID");
-};
 
 export function ClassSessionsManager({
   classId,
@@ -44,6 +43,8 @@ export function ClassSessionsManager({
   initialSessions: Session[];
   enrollments: Enrollment[];
 }) {
+  const t = useTranslations("classes");
+  const locale = useLocale() as AppLocale;
   const router = useRouter();
   const [pending, start] = useTransition();
   const [sessions, setSessions] = useState(initialSessions);
@@ -57,6 +58,8 @@ export function ClassSessionsManager({
     meetingUrl: "",
     status: "scheduled",
   });
+
+  const fmt = (v: string | Date) => formatDateTime(v, locale);
 
   async function loadAttendance(sessionId: string) {
     setSelected(sessionId);
@@ -79,7 +82,7 @@ export function ClassSessionsManager({
         });
         router.refresh();
       } catch (e) {
-        setMsg(e instanceof Error ? e.message : "Failed");
+        setMsg(e instanceof Error ? e.message : t("failed"));
       }
     });
   }
@@ -99,7 +102,7 @@ export function ClassSessionsManager({
         });
         await loadAttendance(selected);
       } catch (e) {
-        setMsg(e instanceof Error ? e.message : "Failed");
+        setMsg(e instanceof Error ? e.message : t("failed"));
       }
     });
   }
@@ -112,10 +115,10 @@ export function ClassSessionsManager({
     <div className="space-y-4 rounded-[20px] border border-[var(--line)] bg-[var(--surface)] p-4">
       <div>
         <h2 className="text-lg font-black text-[var(--ink)]">
-          Sessions & Attendance
+          {t("sessionsTitle")}
         </h2>
         <p className="text-sm text-[var(--muted)]">
-          Create sessions and mark attendance per enrolled student.
+          {t("sessionsDesc")}
         </p>
       </div>
       {msg && (
@@ -125,10 +128,10 @@ export function ClassSessionsManager({
       )}
       <div className="grid gap-4 lg:grid-cols-[360px_1fr]">
         <div className="space-y-3 rounded-xl border border-[var(--line)] p-3">
-          <h3 className="font-bold text-[var(--ink)]">Create Session</h3>
+          <h3 className="font-bold text-[var(--ink)]">{t("createSession")}</h3>
           <input
             className={inputCls}
-            placeholder="Title"
+            placeholder={t("title")}
             value={form.title}
             onChange={(e) => setForm({ ...form, title: e.target.value })}
           />
@@ -146,7 +149,7 @@ export function ClassSessionsManager({
           />
           <input
             className={inputCls}
-            placeholder="Meeting URL (optional)"
+            placeholder={t("meetingUrl")}
             value={form.meetingUrl}
             onChange={(e) => setForm({ ...form, meetingUrl: e.target.value })}
           />
@@ -167,7 +170,7 @@ export function ClassSessionsManager({
             onClick={createSession}
             className="h-11 rounded-xl bg-[var(--primary)] px-4 text-sm font-bold text-white disabled:opacity-50"
           >
-            {pending ? "Saving..." : "Create Session"}
+            {pending ? t("saving") : t("createSession")}
           </button>
           <div className="space-y-2 pt-2">
             {sessions.map((s) => (
@@ -184,24 +187,24 @@ export function ClassSessionsManager({
               </button>
             ))}
             {sessions.length === 0 && (
-              <p className="text-sm text-[var(--muted)]">No sessions.</p>
+              <p className="text-sm text-[var(--muted)]">{t("noSessions")}</p>
             )}
           </div>
         </div>
         <div className="rounded-xl border border-[var(--line)] p-3">
-          <h3 className="font-bold text-[var(--ink)]">Attendance</h3>
+          <h3 className="font-bold text-[var(--ink)]">{t("attendance")}</h3>
           {!selected ? (
             <p className="mt-2 text-sm text-[var(--muted)]">
-              Select a session to mark attendance.
+              {t("selectSession")}
             </p>
           ) : (
             <div className="mt-3 overflow-x-auto">
               <table className="min-w-full text-left text-sm">
                 <thead className="bg-[var(--bg)] text-[var(--muted)]">
                   <tr>
-                    <th className="px-3 py-2">Student</th>
-                    <th className="px-3 py-2">Status</th>
-                    <th className="px-3 py-2">Mark</th>
+                    <th className="px-3 py-2">{t("student")}</th>
+                    <th className="px-3 py-2">{t("status")}</th>
+                    <th className="px-3 py-2">{t("mark")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -214,7 +217,7 @@ export function ClassSessionsManager({
                         </div>
                       </td>
                       <td className="px-3 py-2 text-[var(--muted)]">
-                        {attByEnrollment.get(e.id) ?? "unmarked"}
+                        {attByEnrollment.get(e.id) ?? t("unmarked")}
                       </td>
                       <td className="px-3 py-2">
                         <div className="flex flex-wrap gap-1">
@@ -241,7 +244,7 @@ export function ClassSessionsManager({
                         colSpan={3}
                         className="px-3 py-6 text-center text-[var(--muted)]"
                       >
-                        No enrollments.
+                        {t("noEnrollments")}
                       </td>
                     </tr>
                   )}

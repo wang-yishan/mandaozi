@@ -1,42 +1,42 @@
 "use client";
 
 import { BarChart3, BookOpen, Flame, Star, Target } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { PageSubnav } from "@/components/layout/page-subnav";
 import { Card } from "@/components/ui/card";
 import { useLearnerStore } from "@/store/learner-store";
+import { toIntlLocale } from "@/i18n/formatters";
+import type { AppLocale } from "@/i18n/routing";
 
 export function HomeStatsPage() {
+  const t = useTranslations("dashboard");
+  const locale = useLocale() as AppLocale;
+  const intlLocale = toIntlLocale(locale);
   const s = useLearnerStore();
   const stats = [
-    { label: "Total XP", value: s.xp.toLocaleString(), icon: Star },
-    { label: "Kata Dikuasai", value: String(s.wordsMastered), icon: BookOpen },
-    {
-      label: "Pelajaran Selesai",
-      value: String(s.lessonsCompleted),
-      icon: Target,
-    },
-    { label: "Streak", value: `${s.streakDays} hari`, icon: Flame },
-    { label: "Akurasi", value: `${s.accuracy}%`, icon: BarChart3 },
-    { label: "Favorit", value: String(s.favorites.length), icon: Star },
+    { label: t("totalXp"), value: s.xp.toLocaleString(intlLocale), icon: Star },
+    { label: t("wordsMastered"), value: String(s.wordsMastered), icon: BookOpen },
+    { label: t("lessonsCompleted"), value: String(s.lessonsCompleted), icon: Target },
+    { label: t("streak"), value: `${s.streakDays} ${t("daysUnit")}`, icon: Flame },
+    { label: t("accuracy"), value: `${s.accuracy}%`, icon: BarChart3 },
+    { label: t("favorites"), value: String(s.favorites.length), icon: Star },
   ];
 
   const weekly = [
-    { day: "Sen", value: 40 },
-    { day: "Sel", value: 65 },
-    { day: "Rab", value: 55 },
-    { day: "Kam", value: 80 },
-    { day: "Jum", value: 70 },
-    { day: "Sab", value: 90 },
-    { day: "Min", value: Math.min(100, Math.max(30, s.accuracy)) },
+    { day: t("dayMon"), value: 40 },
+    { day: t("dayTue"), value: 65 },
+    { day: t("dayWed"), value: 55 },
+    { day: t("dayThu"), value: 80 },
+    { day: t("dayFri"), value: 70 },
+    { day: t("daySat"), value: 90 },
+    { day: t("daySun"), value: Math.min(100, Math.max(30, s.accuracy)) },
   ];
 
   return (
     <section className="max-w-[980px] mx-auto space-y-4">
       <div>
-        <h1 className="text-[28px] font-black">Learning Stats</h1>
-        <p className="text-[var(--muted)]">
-          Ringkasan progres belajarmu dari waktu ke waktu.
-        </p>
+        <h1 className="text-[28px] font-black">{t("learningStats")}</h1>
+        <p className="text-[var(--muted)]">{t("learningStatsDesc")}</p>
       </div>
       <PageSubnav />
 
@@ -57,23 +57,15 @@ export function HomeStatsPage() {
 
       <Card className="p-5">
         <h2 className="text-lg font-black flex items-center gap-2">
-          <BarChart3 size={18} /> Aktivitas Mingguan
+          <BarChart3 size={18} /> {t("weeklyActivity")}
         </h2>
-        <p className="text-sm text-[var(--muted)] mt-1">
-          Gambaran konsistensi belajar minggu ini.
-        </p>
-        <div className="grid grid-cols-7 gap-2 mt-4 items-end h-[160px]">
+        <div className="mt-4 grid grid-cols-7 gap-2 items-end h-[180px]">
           {weekly.map((d) => (
             <div key={d.day} className="flex flex-col items-center gap-2">
-              <div className="w-full bg-[var(--bg)] rounded-full overflow-hidden h-[120px] flex items-end">
-                <div
-                  className="w-full bg-[var(--primary)] rounded-full"
-                  style={{ height: `${d.value}%` }}
-                />
+              <div className="w-full bg-[var(--bg)] rounded-t-lg overflow-hidden h-[140px] flex items-end">
+                <div className="w-full bg-[var(--primary)] rounded-t-lg" style={{ height: `${d.value}%` }} />
               </div>
-              <span className="text-[11px] font-bold text-[var(--muted)]">
-                {d.day}
-              </span>
+              <span className="text-xs font-semibold text-[var(--muted)]">{d.day}</span>
             </div>
           ))}
         </div>
