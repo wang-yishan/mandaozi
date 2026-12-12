@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -19,8 +19,7 @@ import {
   UserRound,
   X,
 } from "lucide-react";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { useTheme } from "next-themes";
 import {
   type TouchEvent,
@@ -30,11 +29,14 @@ import {
   useRef,
   useState,
 } from "react";
+import { useTranslations } from "next-intl";
 import {
   ADMIN_MOBILE_NAV_LIMIT,
   AdminMobileNav,
 } from "@/components/layout/admin-mobile-nav";
 import { SaveFeedbackBinder, ThemeBinder } from "@/components/layout/binders";
+import { LanguageSwitcher } from "@/i18n/components/LanguageSwitcher";
+import { LocaleSync } from "@/i18n/components/LocaleSync";
 import {
   ADMIN_NAV_ITEM,
   DesktopSidebar,
@@ -69,23 +71,23 @@ import { HomeRightSection } from "@/modules/home";
 import { useLearnerStore } from "@/store/learner-store";
 
 const MOBILE_NAV = [
-  { href: "/dashboard", label: "Dashboard", icon: Home, parent: "home" },
-  { href: "/dashboard/world", label: "World", icon: Globe, parent: "world" },
+  { href: "/dashboard", labelKey: "dashboard", icon: Home, parent: "home" },
+  { href: "/dashboard/world", labelKey: "world", icon: Globe, parent: "world" },
   {
     href: "/dashboard/practice",
-    label: "Practice",
+    labelKey: "practice",
     icon: Dumbbell,
     parent: "practice",
   },
   {
     href: "/dashboard/dictionary/all",
-    label: "Dictionary",
+    labelKey: "dictionary",
     icon: BookOpen,
     parent: "dictionary",
   },
   {
     href: "/dashboard/player-avatar",
-    label: "Avatar",
+    labelKey: "avatar",
     icon: CircleUser,
     parent: "player-avatar",
   },
@@ -146,6 +148,8 @@ function AppShellInner({
   children: React.ReactNode;
   isAdmin?: boolean;
 }) {
+  const t = useTranslations("nav");
+  const tc = useTranslations("common");
   const pathname = usePathname();
   const router = useRouter();
   const sidebarExpanded = useLearnerStore((s) => s.sidebarExpanded);
@@ -172,7 +176,7 @@ function AppShellInner({
       // Only clear the client cache when logout actually succeeded.
       const { error } = await authClient.signOut();
       if (error) {
-        toast.error("Gagal keluar. Silahkan coba logout lagi.");
+        toast.error(t("signOutError"));
         return;
       }
 
@@ -278,11 +282,12 @@ function AppShellInner({
   return (
     <OnboardingGuard bypass={isAdmin}>
       {!isAdmin ? <UserStateSync /> : null}
+      <LocaleSync />
       {onOnboarding ? (
         children
       ) : (
         <div className="app-theme min-h-[100dvh] overflow-x-clip bg-[var(--bg)]">
-          {isSigningOut ? <FullScreenLoading label="Signing out..." /> : null}
+          {isSigningOut ? <FullScreenLoading label={tc("signingOut")} /> : null}
           <ThemeBinder />
           <SaveFeedbackBinder />
           <Toast />
@@ -305,7 +310,7 @@ function AppShellInner({
                     className="flex items-center gap-2 min-h-[44px] lg:hidden"
                   >
                     <span className="hanzi text-[28px] font-black leading-none">
-                      你
+                      ä½ 
                     </span>
                     <span className="font-extrabold tracking-[0.22em] text-[15px] hidden sm:block">
                       Mandaozi
@@ -316,15 +321,16 @@ function AppShellInner({
                   </div>
                   <div className="flex-1" />
                   <SaveIndicator />
+                  <LanguageSwitcher />
                   {/* biome-ignore lint/a11y/useSemanticElements: segmented theme toggle, not a form fieldset */}
                   <div
                     className="flex items-center rounded-full border border-[var(--line)] bg-[var(--surface)] p-1"
                     role="group"
-                    aria-label="Theme mode"
+                    aria-label={t("themeMode")}
                   >
                     <button
                       type="button"
-                      aria-label="Light mode"
+                      aria-label={t("themeLight")}
                       aria-pressed={mounted && resolvedTheme !== "dark"}
                       onClick={() => {
                         setTheme("light");
@@ -340,7 +346,7 @@ function AppShellInner({
                     </button>
                     <button
                       type="button"
-                      aria-label="Dark mode"
+                      aria-label={t("themeDark")}
                       aria-pressed={mounted && resolvedTheme === "dark"}
                       onClick={() => {
                         setTheme("dark");
@@ -361,11 +367,11 @@ function AppShellInner({
                     className="min-h-[40px] px-4 rounded-full border border-[var(--line)] bg-[var(--surface)] font-bold text-sm flex items-center gap-2"
                   >
                     <LayoutGrid size={16} />{" "}
-                    <span className="hidden sm:inline">All Features</span>
+                    <span className="hidden sm:inline">{t("allFeatures")}</span>
                   </button>
                   <DropdownMenu>
                     <DropdownMenuTrigger
-                      aria-label="Buka menu profil"
+                      aria-label={t("openProfileMenu")}
                       className="rounded-full outline-none transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
                     >
                       <Avatar className="size-9 border border-[var(--line)]">
@@ -374,7 +380,7 @@ function AppShellInner({
                             session?.user?.image ||
                             "https://github.com/shadcn.png"
                           }
-                          alt="Foto profil"
+                          alt={t("profilePhoto")}
                         />
                         <AvatarFallback>
                           {(session?.user?.name || "CN")
@@ -388,10 +394,10 @@ function AppShellInner({
                       <div className="flex items-center gap-3 px-3 py-2.5">
                         <div className="min-w-0">
                           <div className="truncate text-sm font-black">
-                            {session?.user?.name || "Ikhsan"}
+                            {session?.user?.name || "Mandaozi"}
                           </div>
                           <div className="truncate text-xs text-[var(--muted)]">
-                            {session?.user?.email || "Belum masuk"}
+                            {session?.user?.email || t("notSignedIn")}
                           </div>
                         </div>
                       </div>
@@ -400,13 +406,13 @@ function AppShellInner({
                         render={<Link href="/profile/overview" />}
                       >
                         <UserRound size={16} className="text-[var(--muted)]" />
-                        Profile Overview
+                        {t("profileOverview")}
                       </DropdownMenuLinkItem>
                       <DropdownMenuLinkItem
                         render={<Link href="/profile/achievements" />}
                       >
                         <Trophy size={16} className="text-[var(--muted)]" />
-                        Achievements
+                        {t("profileAchievements")}
                       </DropdownMenuLinkItem>
                       <DropdownMenuLinkItem
                         render={<Link href="/profile/preferences" />}
@@ -415,13 +421,13 @@ function AppShellInner({
                           size={16}
                           className="text-[var(--muted)]"
                         />
-                        Learning Preferences
+                        {t("profilePreferences")}
                       </DropdownMenuLinkItem>
                       <DropdownMenuLinkItem
                         render={<Link href="/profile/account" />}
                       >
                         <Settings size={16} className="text-[var(--muted)]" />
-                        Account & Settings
+                        {t("profileAccount")}
                       </DropdownMenuLinkItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem
@@ -429,7 +435,7 @@ function AppShellInner({
                         className="text-red-600 focus:text-red-600 dark:text-red-400"
                       >
                         <LogOut size={16} />
-                        Log out
+                        {t("signOut")}
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -462,7 +468,7 @@ function AppShellInner({
               className="fixed inset-0 z-[50] flex items-end justify-center bg-black/35 lg:items-center"
               role="dialog"
               aria-modal="true"
-              aria-label="More menu"
+              aria-label={t("moreMenu")}
               onClick={closeMore}
             >
               {/* biome-ignore lint/a11y/useKeyWithClickEvents lint/a11y/noStaticElementInteractions: stops backdrop click propagation */}
@@ -491,16 +497,16 @@ function AppShellInner({
 
                 <div className="flex items-center justify-between px-4 pb-3 border-b border-[var(--line)] shrink-0">
                   <div>
-                    <div className="font-black text-lg">Menu</div>
+                    <div className="font-black text-lg">{t("menu")}</div>
                     <div className="text-xs text-[var(--muted)]">
-                      Navigasi lainnya
+                      {t("moreNav")}
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={closeMore}
                     className="w-11 h-11 grid place-items-center rounded-full bg-[var(--bg)] text-[var(--ink)]"
-                    aria-label="Close menu"
+                    aria-label={t("closeMenu")}
                   >
                     <X size={20} />
                   </button>
@@ -514,7 +520,7 @@ function AppShellInner({
                     {adminOverflowItems.length > 0 && (
                       <div className="mb-3 pb-3 border-b border-[var(--line)] space-y-1">
                         <p className="px-3 pb-1 text-xs font-bold uppercase tracking-wide text-[var(--muted)]">
-                          Admin
+                          {t("admin")}
                         </p>
                         {adminOverflowItems.map((child) => {
                           const nested = child.children ?? [];
@@ -549,7 +555,7 @@ function AppShellInner({
                                 {Icon ? (
                                   <Icon size={18} className="shrink-0" />
                                 ) : null}
-                                <span className="truncate">{child.label}</span>
+                                <span className="truncate">{t.has(child.id) ? t(child.id) : child.label}</span>
                               </Link>
                             );
                           }
@@ -576,12 +582,12 @@ function AppShellInner({
                                     <Icon size={18} className="shrink-0" />
                                   ) : null}
                                   <span className="truncate text-sm font-semibold">
-                                    {child.label}
+                                    {t.has(child.id) ? t(child.id) : child.label}
                                   </span>
                                 </Link>
                                 <button
                                   type="button"
-                                  aria-label={`${isExpanded ? "Collapse" : "Expand"} ${child.label}`}
+                                  aria-label={`${isExpanded ? t("collapse") : t("expand")} ${t.has(child.id) ? t(child.id) : child.label}`}
                                   aria-expanded={isExpanded}
                                   onClick={() => toggleSidebarGroup(child.id)}
                                   className="w-9 h-9 mr-1 grid place-items-center rounded-lg hover:bg-black/5 dark:hover:bg-white/10"
@@ -626,7 +632,7 @@ function AppShellInner({
                                           />
                                         ) : null}
                                         <span className="truncate">
-                                          {sub.label}
+                                          {t.has(sub.id) ? t(sub.id) : sub.label}
                                         </span>
                                       </Link>
                                     );
@@ -664,13 +670,13 @@ function AppShellInner({
                             >
                               <Icon size={20} className="shrink-0" />
                               <span className="font-semibold text-sm truncate">
-                                {item.label}
+                                {t.has(item.id) ? t(item.id) : item.label}
                               </span>
                             </Link>
                             {hasChildren && (
                               <button
                               type="button"
-                              aria-label={`${isExpanded ? "Collapse" : "Expand"} ${item.label}`}
+                              aria-label={`${isExpanded ? t("collapse") : t("expand")} ${t.has(item.id) ? t(item.id) : item.label}`}
                               aria-expanded={isExpanded}
                               onClick={() => toggleSidebarGroup(item.id)}
                               className="w-9 h-9 mr-1 grid place-items-center rounded-lg hover:bg-black/5 dark:hover:bg-white/10"
@@ -705,7 +711,7 @@ function AppShellInner({
                                     }`}
                                   >
                                     <span className="truncate">
-                                      {child.label}
+                                      {t.has(child.id) ? t(child.id) : child.label}
                                     </span>
                                   </Link>
                                 );
@@ -732,7 +738,7 @@ function AppShellInner({
                     >
                       <LayoutGrid size={20} className="shrink-0" />
                       <span className="font-semibold text-sm">
-                        All Features
+                        {t("allFeatures")}
                       </span>
                     </Link>
                   </div>
@@ -781,7 +787,7 @@ function AppShellInner({
                           color: active ? "var(--primary)" : "var(--muted)",
                         }}
                       >
-                        {n.label}
+                        {t(n.labelKey)}
                       </span>
                     </Link>
                   );
@@ -791,7 +797,7 @@ function AppShellInner({
                   onClick={() => setMoreOpen((v) => !v)}
                   className="flex flex-col items-center justify-center min-h-[72px] gap-0.5"
                   aria-expanded={moreOpen}
-                  aria-label="More menu"
+                  aria-label={t("moreMenu")}
                 >
                   <span
                     className="w-[48px] h-[28px] rounded-full grid place-items-center"
@@ -820,7 +826,7 @@ function AppShellInner({
                           : "var(--muted)",
                     }}
                   >
-                    More
+                    {t("more")}
                   </span>
                 </button>
               </div>
@@ -835,4 +841,7 @@ function AppShellInner({
 export function AppShell(props: { children: React.ReactNode; isAdmin?: boolean }) {
   return (<Suspense fallback={<div className="min-h-[100dvh] bg-[#FAF8F2]" />}><AppShellInner {...props} /></Suspense>);
 }
+
+
+
 

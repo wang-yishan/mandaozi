@@ -10,6 +10,7 @@ import {
 } from "@xyflow/react";
 import { Crosshair, Maximize2, Minus, Plus, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useMemo } from "react";
+import { useTranslations } from "next-intl";
 import type { RoadmapNodeVM } from "../types/roadmap";
 import { type RoadmapFlowNode, RoadmapNode } from "./roadmap-node";
 
@@ -30,6 +31,7 @@ interface Props {
 const nodeTypes = { roadmap: RoadmapNode };
 
 function CanvasControls({ selectedNodeId }: { selectedNodeId: string | null }) {
+  const t = useTranslations("dashboard");
   const { zoomIn, zoomOut, fitView, setCenter, getNode } = useReactFlow();
 
   const handleFit = useCallback(() => {
@@ -55,7 +57,7 @@ function CanvasControls({ selectedNodeId }: { selectedNodeId: string | null }) {
         type="button"
         onClick={() => zoomIn({ duration: 200 })}
         className="grid h-11 w-11 place-items-center rounded-xl border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] shadow-sm"
-        aria-label="Zoom in"
+        aria-label={t("zoomIn")}
       >
         <Plus size={18} />
       </button>
@@ -63,7 +65,7 @@ function CanvasControls({ selectedNodeId }: { selectedNodeId: string | null }) {
         type="button"
         onClick={() => zoomOut({ duration: 200 })}
         className="grid h-11 w-11 place-items-center rounded-xl border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] shadow-sm"
-        aria-label="Zoom out"
+        aria-label={t("zoomOut")}
       >
         <Minus size={18} />
       </button>
@@ -71,7 +73,7 @@ function CanvasControls({ selectedNodeId }: { selectedNodeId: string | null }) {
         type="button"
         onClick={handleFit}
         className="grid h-11 w-11 place-items-center rounded-xl border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] shadow-sm"
-        aria-label="Fit to screen"
+        aria-label={t("fitToScreen")}
       >
         <Maximize2 size={18} />
       </button>
@@ -79,7 +81,7 @@ function CanvasControls({ selectedNodeId }: { selectedNodeId: string | null }) {
         type="button"
         onClick={handleReset}
         className="grid h-11 w-11 place-items-center rounded-xl border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] shadow-sm"
-        aria-label="Reset view"
+        aria-label={t("resetView")}
       >
         <RotateCcw size={18} />
       </button>
@@ -88,7 +90,7 @@ function CanvasControls({ selectedNodeId }: { selectedNodeId: string | null }) {
         onClick={handleCenter}
         disabled={!selectedNodeId}
         className="grid h-11 w-11 place-items-center rounded-xl border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] shadow-sm disabled:opacity-45"
-        aria-label="Center on selected node"
+        aria-label={t("centerOnSelectedNode")}
       >
         <Crosshair size={18} />
       </button>
@@ -144,10 +146,10 @@ function RoadmapCanvasInner({
   );
 
   useEffect(() => {
-    const t = setTimeout(() => {
+    const timer = setTimeout(() => {
       fitView({ padding: 0.2, duration: 250 });
     }, 50);
-    return () => clearTimeout(t);
+    return () => clearTimeout(timer);
   }, [fitView]);
 
   const onNodeClick: NodeMouseHandler = useCallback(

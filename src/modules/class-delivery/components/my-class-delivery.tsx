@@ -1,4 +1,8 @@
 "use client";
+import { useLocale, useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import { formatDateTime } from "@/i18n/formatters";
+import type { AppLocale } from "@/i18n/routing";
 
 import {
   Award,
@@ -62,12 +66,12 @@ type Cert = {
   status: string;
 } | null;
 
-const fmt = (v: any) => {
+const fmtDate = (v: any, locale: AppLocale) => {
   if (!v) return "—";
   const d = new Date(v);
   return Number.isNaN(d.getTime())
     ? "—"
-    : d.toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" });
+    : formatDateTime(d, locale, { dateStyle: "medium", timeStyle: "short" });
 };
 const inputCls =
   "w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 py-2.5 text-sm text-[var(--ink)] outline-none transition focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary)]/20";
@@ -138,6 +142,9 @@ export function MyClassDelivery({
   progress?: Progress;
   certificate?: Cert;
 }) {
+  const locale = useLocale() as AppLocale;
+  const fmt = (v: any) => fmtDate(v, locale);
+  const t = useTranslations("dashboard");
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(
     null,
@@ -157,11 +164,11 @@ export function MyClassDelivery({
           content: d.content || null,
           fileUrl: d.fileUrl || null,
         });
-        setMsg({ type: "ok", text: "Assignment submission saved." });
+        setMsg({ type: "ok", text: t("assignmentSubmissionSaved") });
       } catch (e) {
         setMsg({
           type: "err",
-          text: e instanceof Error ? e.message : "Failed to submit",
+          text: e instanceof Error ? e.message : t("failedToSubmit"),
         });
       }
     });
@@ -171,7 +178,7 @@ export function MyClassDelivery({
     setMsg(null);
     const answer = asmDrafts[assessmentId] || "";
     if (!answer.trim()) {
-      setMsg({ type: "err", text: "Answer is required before submitting." });
+      setMsg({ type: "err", text: t("answerRequired") });
       return;
     }
     start(async () => {
@@ -183,12 +190,12 @@ export function MyClassDelivery({
         });
         setMsg({
           type: "ok",
-          text: "Assessment attempt submitted for review.",
+          text: t("assessmentSubmittedForReview"),
         });
       } catch (e) {
         setMsg({
           type: "err",
-          text: e instanceof Error ? e.message : "Failed to submit assessment",
+          text: e instanceof Error ? e.message : t("failedToSubmitAssessment"),
         });
       }
     });
@@ -207,26 +214,26 @@ export function MyClassDelivery({
       {progress && (
         <Section
           icon={<GraduationCap className="size-5" />}
-          title="Progress & Certificate"
-          subtitle="Track your learning progress and graduation eligibility."
+          title={t("progressCertificate")}
+          subtitle={t("progressCertificateDesc")}
         >
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
             <StatCard
-              label="Attendance"
+              label={t("attendance")}
               value={`${progress.attendanceRate}%`}
             />
             <StatCard
-              label="Assignments"
+              label={t("assignmentsLabel")}
               value={`${progress.assignmentCompletionRate}%`}
             />
             <StatCard
-              label="Assessment"
+              label={t("assessmentLabel")}
               value={`${progress.assessmentScore}%`}
             />
-            <StatCard label="Overall" value={`${progress.overallProgress}%`} />
+            <StatCard label={t("overall")} value={`${progress.overallProgress}%`} />
             <StatCard
-              label="Graduation"
-              value={progress.graduationEligible ? "Eligible" : "In Progress"}
+              label={t("graduation")}
+              value={progress.graduationEligible ? t("eligible") : t("inProgress")}
             />
           </div>
           <div className="mt-4">
@@ -238,24 +245,23 @@ export function MyClassDelivery({
                   </div>
                   <div>
                     <div className="font-bold text-emerald-800 dark:text-emerald-200">
-                      Certificate issued
+                      {t("certificateIssued")}
                     </div>
                     <div className="text-sm text-emerald-700/90 dark:text-emerald-300/90">
                       {certificate.certificateNumber} · {certificate.status}
                     </div>
                   </div>
                 </div>
-                <a
+                <Link
                   href={`/dashboard/my-classes/${_classId}/certificate`}
                   className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700"
                 >
-                  <Award className="size-4" /> View / Download
-                </a>
+                  <Award className="size-4" /> {t("viewDownload")}
+                </Link>
               </div>
             ) : (
               <div className="rounded-2xl border border-dashed border-[var(--line)] bg-[var(--bg)] px-4 py-3 text-sm text-[var(--muted)]">
-                Certificate not issued yet. Complete the requirements to become
-                eligible.
+                {t("certificateNotIssuedYet")}
               </div>
             )}
           </div>
@@ -300,7 +306,7 @@ export function MyClassDelivery({
           ))}
           {sessions.length === 0 && (
             <div className="rounded-2xl border border-dashed border-[var(--line)] px-4 py-8 text-center text-sm text-[var(--muted)]">
-              No sessions scheduled yet.
+              {t("noSessionsYet")}
             </div>
           )}
         </div>
@@ -435,7 +441,7 @@ export function MyClassDelivery({
                 ) : null}
                 <textarea
                   className={`${inputCls} min-h-[110px]`}
-                  placeholder="Your answer/content..."
+                  placeholder={t("answerPlaceholder")}
                   value={d.content}
                   onChange={(e) =>
                     setDrafts((p) => ({
@@ -446,7 +452,7 @@ export function MyClassDelivery({
                 />
                 <input
                   className={inputCls}
-                  placeholder="File URL (optional)"
+                  placeholder={t("fileUrlOptional")}
                   value={d.fileUrl}
                   onChange={(e) =>
                     setDrafts((p) => ({
@@ -462,14 +468,14 @@ export function MyClassDelivery({
                   className="inline-flex items-center gap-2 rounded-xl bg-[var(--primary)] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
                 >
                   <Send className="size-4" />{" "}
-                  {pending ? "Submitting..." : "Submit Assignment"}
+                  {pending ? t("saving") : t("submitAssignment")}
                 </button>
               </div>
             );
           })}
           {assignments.length === 0 && (
             <div className="rounded-2xl border border-dashed border-[var(--line)] px-4 py-8 text-center text-sm text-[var(--muted)]">
-              No published assignments yet.
+              {t("noAssignmentsYet")}
             </div>
           )}
         </div>

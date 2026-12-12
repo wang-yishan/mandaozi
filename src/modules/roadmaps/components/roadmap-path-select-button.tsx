@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Route } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useLearnerStore } from "@/store/learner-store";
 import type { RoadmapDef } from "../types/roadmap";
 
@@ -15,6 +16,7 @@ export function RoadmapPathSelectButton({
   className = "",
   size = "md",
 }: Props) {
+  const t = useTranslations("dashboard");
   const selectedPathRoadmapId = useLearnerStore((s) => s.selectedPathRoadmapId);
   const setSelectedPathRoadmapId = useLearnerStore(
     (s) => s.setSelectedPathRoadmapId,
@@ -25,10 +27,10 @@ export function RoadmapPathSelectButton({
     selectedPathRoadmapId !== null && selectedPathRoadmapId !== roadmap.id;
 
   const label = isActive
-    ? "Path aktif"
+    ? t("pathActive")
     : hasOtherPath
-      ? "Ganti path"
-      : "Jalani roadmap ini";
+      ? t("changePath")
+      : t("followThisRoadmap");
 
   const base =
     size === "sm" ? "min-h-[40px] px-3 text-sm" : "min-h-[44px] px-4 text-sm";
@@ -45,10 +47,10 @@ export function RoadmapPathSelectButton({
       } ${base} ${className}`}
       title={
         isActive
-          ? "Klik untuk melepas path aktif"
+          ? t("unselectActivePath")
           : hasOtherPath
-            ? `Ganti path aktif ke ${roadmap.title}`
-            : `Jadikan ${roadmap.title} sebagai path aktif`
+            ? t("switchActivePath", { title: roadmap.title })
+            : t("setActivePath", { title: roadmap.title })
       }
     >
       {isActive ? <Check size={16} /> : <Route size={16} />}

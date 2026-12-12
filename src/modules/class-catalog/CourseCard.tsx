@@ -1,19 +1,13 @@
+"use client";
+
 import { ArrowRight, BookOpen, Clock3, Video } from "lucide-react";
-import Link from "next/link";
-import {
-  COURSE_LEVEL_LABELS,
-  COURSE_TYPE_LABELS,
-  LEARNING_METHOD_LABELS,
-} from "./data";
-import {
-  formatDuration,
-  formatHskLevels,
-  formatPrice,
-  getEnrollmentHref,
-} from "./filter";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import { formatHskLevels, formatPrice, getEnrollmentHref } from "./filter";
 import type { CatalogCourse } from "./types";
 
 export function CourseCard({ course }: { course: CatalogCourse }) {
+  const t = useTranslations("courses");
   const live = course.learningMethod === "live_online";
   return (
     <article className="course-card">
@@ -23,10 +17,10 @@ export function CourseCard({ course }: { course: CatalogCourse }) {
         aria-hidden="true"
       >
         {course.recommendationRank !== undefined ? (
-          <span className="course-cover-badge">Rekomendasi</span>
+          <span className="course-cover-badge">{t("recommended")}</span>
         ) : null}
         <span className="course-cover-level">
-          {COURSE_LEVEL_LABELS[course.level]}
+          {t(("level_" + course.level) as any)}
         </span>
         <span className="course-cover-hsk">
           {formatHskLevels(course.hskLevels)}
@@ -38,7 +32,7 @@ export function CourseCard({ course }: { course: CatalogCourse }) {
       <div className="course-card-body">
         <div className="course-card-top">
           <span className="course-type-chip">
-            {COURSE_TYPE_LABELS[course.type]}
+            {t(("type_" + course.type) as any)}
           </span>
         </div>
         <h3 className="course-title">{course.name}</h3>
@@ -46,7 +40,7 @@ export function CourseCard({ course }: { course: CatalogCourse }) {
         <div className="course-meta">
           <span className="course-meta-item">
             <Clock3 size={15} aria-hidden="true" />
-            {formatDuration(course)}
+            {course.duration.value} {t(("duration_" + course.duration.unit) as any)}
           </span>
           <span className="course-meta-item">
             {live ? (
@@ -54,7 +48,7 @@ export function CourseCard({ course }: { course: CatalogCourse }) {
             ) : (
               <BookOpen size={15} aria-hidden="true" />
             )}
-            {LEARNING_METHOD_LABELS[course.learningMethod]}
+            {t(("method_" + course.learningMethod) as any)}
           </span>
         </div>
         <div className="course-footer">
@@ -62,15 +56,15 @@ export function CourseCard({ course }: { course: CatalogCourse }) {
             <span className="course-price-value">
               {formatPrice(course.priceIdr)}
             </span>
-            <span className="course-price-label">per program</span>
+            <span className="course-price-label">{t("perProgram")}</span>
           </div>
           <Link
             href={getEnrollmentHref(course)}
             prefetch={false}
             className="course-daftar"
-            aria-label={`Daftar kelas ${course.name}`}
+            aria-label={t("registerClassAria", { name: course.name })}
           >
-            Daftar
+            {t("register")}
             <ArrowRight size={16} aria-hidden="true" />
           </Link>
         </div>

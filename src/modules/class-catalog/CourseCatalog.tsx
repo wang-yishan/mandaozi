@@ -1,10 +1,11 @@
 "use client";
 
 import { Search, SlidersHorizontal, X } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { CatalogFilters } from "./CatalogFilters";
 import { CourseCard } from "./CourseCard";
-import { CATALOG_SORT_LABELS, COURSE_TOPIC_LABELS, QUICK_TOPICS } from "./data";
+import { QUICK_TOPICS } from "./data";
 import {
   applyCatalog,
   countActiveFilters,
@@ -22,6 +23,8 @@ export function CourseCatalog({
 }: {
   courses: readonly CatalogCourse[];
 }) {
+  const t = useTranslations("courses");
+  const locale = useLocale();
   const [filters, setFilters] = useState<CatalogFiltersState>(
     EMPTY_CATALOG_FILTERS,
   );
@@ -30,8 +33,8 @@ export function CourseCatalog({
 
   const totalCount = courses.length;
   const visibleCourses = useMemo(
-    () => applyCatalog(courses, filters, sort),
-    [courses, filters, sort],
+    () => applyCatalog(courses, filters, sort, locale),
+    [courses, filters, sort, locale],
   );
   const activeFilterCount = countActiveFilters(filters);
   const hasActiveFilters =
@@ -61,7 +64,7 @@ export function CourseCatalog({
 
   return (
     <div className="catalog-layout">
-      <aside className="catalog-sidebar" aria-label="Filter kelas">
+      <aside className="catalog-sidebar" aria-label={t("filterClassesAria")}>
         <CatalogFilters
           filters={filters}
           onChange={setFilters}
@@ -72,20 +75,20 @@ export function CourseCatalog({
       <div className="catalog-main">
         <div className="catalog-toolbar">
           <label className="search-field">
-            <span className="sr-only">Cari kelas</span>
+            <span className="sr-only">{t("searchClassSr")}</span>
             <Search size={18} aria-hidden="true" className="search-icon" />
             <input
               type="search"
               value={filters.search}
               onChange={(event) => updateSearch(event.target.value)}
-              placeholder="Cari kelas, level, atau topik..."
-              aria-label="Cari kelas, level, atau topik"
+              placeholder={t("searchPlaceholder")}
+              aria-label={t("searchAria")}
             />
             {filters.search.length > 0 ? (
               <button
                 type="button"
                 className="search-clear"
-                aria-label="Hapus pencarian"
+                aria-label={t("clearSearch")}
                 onClick={() => updateSearch("")}
               >
                 <X size={16} aria-hidden="true" />
@@ -94,42 +97,40 @@ export function CourseCatalog({
           </label>
 
           <label className="sort-field">
-            <span className="sr-only">Urutkan kelas</span>
+            <span className="sr-only">{t("sortAria")}</span>
             <select
               value={sort}
               onChange={(event) => setSort(event.target.value as CatalogSort)}
-              aria-label="Urutkan kelas"
+              aria-label={t("sortAria")}
             >
               {CATALOG_SORTS.map((value) => (
                 <option key={value} value={value}>
-                  {CATALOG_SORT_LABELS[value]}
+                  {t(("sort_" + value) as any)}
                 </option>
               ))}
             </select>
           </label>
         </div>
 
-        <fieldset className="topic-chips" aria-label="Kategori kelas">
+        <fieldset className="topic-chips" aria-label={t("categoryAria")}>
           {QUICK_TOPICS.map((chip) => {
             const active = filters.topic === chip.value;
             return (
               <button
-                key={chip.label}
+                key={String(chip.value ?? "all")}
                 type="button"
                 className="topic-chip"
                 aria-pressed={active}
                 onClick={() => updateTopic(chip.value)}
               >
-                {chip.value !== null
-                  ? COURSE_TOPIC_LABELS[chip.value]
-                  : chip.label}
+                {chip.value !== null ? t(("topic_" + chip.value) as any) : t("topicAll")}
               </button>
             );
           })}
         </fieldset>
 
         <p className="result-count" aria-live="polite">
-          Menampilkan <strong>{resultCount}</strong> dari {totalCount} kelas
+          {t("showing")} <strong>{resultCount}</strong> {t("of")} {totalCount} {t("classesWord")}
         </p>
 
         {resultCount > 0 ? (
@@ -141,11 +142,11 @@ export function CourseCatalog({
         ) : (
           <output className="empty-state">
             <Search size={28} aria-hidden="true" />
-            <h3>Belum ada kelas yang cocok</h3>
-            <p>Coba kata kunci lain atau kurangi filter yang dipilih.</p>
+            <h3>{t("noMatchTitle")}</h3>
+            <p>{t("noMatchDesc")}</p>
             {hasActiveFilters ? (
               <button type="button" onClick={resetFilters}>
-                Reset filter
+                {t("resetFilter")}
               </button>
             ) : null}
           </output>
@@ -153,7 +154,7 @@ export function CourseCatalog({
 
         <div className="mobile-filter-bar">
           <span className="mobile-filter-count">
-            <strong>{resultCount}</strong> kelas
+            <strong>{resultCount}</strong> {t("classesWord")}
           </span>
           <button
             type="button"
@@ -163,7 +164,7 @@ export function CourseCatalog({
             onClick={() => setFiltersOpen(true)}
           >
             <SlidersHorizontal size={17} aria-hidden="true" />
-            Filter
+            {t("filter")}
             {activeFilterCount > 0 ? (
               <span className="filter-badge">{activeFilterCount}</span>
             ) : null}
@@ -175,7 +176,7 @@ export function CourseCatalog({
             <button
               type="button"
               className="mobile-filter-backdrop"
-              aria-label="Tutup filter"
+              aria-label={t("closeFilter")}
               onClick={() => setFiltersOpen(false)}
             />
             <div
@@ -183,14 +184,14 @@ export function CourseCatalog({
               className="mobile-filter-sheet"
               role="dialog"
               aria-modal="true"
-              aria-label="Filter kelas"
+              aria-label={t("filterClassesAria")}
             >
               <div className="mobile-filter-sheet-head">
-                <span>Filter kelas</span>
+                <span>{t("filterClassesAria")}</span>
                 <button
                   type="button"
                   className="mobile-filter-close"
-                  aria-label="Tutup filter"
+                  aria-label={t("closeFilter")}
                   onClick={() => setFiltersOpen(false)}
                 >
                   <X size={18} aria-hidden="true" />
@@ -209,14 +210,14 @@ export function CourseCatalog({
                   className="mobile-filter-reset"
                   onClick={resetFilters}
                 >
-                  Reset
+                  {t("resetFilter")}
                 </button>
                 <button
                   type="button"
                   className="mobile-filter-apply"
                   onClick={() => setFiltersOpen(false)}
                 >
-                  Tampilkan {resultCount} kelas
+                  {t("showClasses", { count: resultCount })}
                 </button>
               </div>
             </div>

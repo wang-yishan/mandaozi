@@ -2,7 +2,8 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { Check, ChevronRight, Copy, Lock, LogOut, RotateCcw, User, Wallet } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
 import { useEffect, useState } from "react";
 import { getMyReferralCodeAction } from "@/app/actions/intensive";
 import { PageSubnav } from "@/components/layout/page-subnav";
@@ -18,6 +19,8 @@ import {
 import { useLearnerStore } from "@/store/learner-store";
 
 export function ProfileAccountPage() {
+  const t = useTranslations("profile");
+  const locale = useLocale();
   const s = useLearnerStore();
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -50,7 +53,7 @@ export function ProfileAccountPage() {
   async function handleCopyReferralLink() {
     if (!referralCode) return;
     try {
-      const url = `${window.location.origin}/kelas-mandarin?ref=${encodeURIComponent(referralCode)}`;
+      const url = `${window.location.origin}/${locale}/kelas-mandarin?ref=${encodeURIComponent(referralCode)}`;
       await navigator.clipboard.writeText(url);
       setReferralCopied(true);
       window.setTimeout(() => setReferralCopied(false), 1500);
@@ -67,7 +70,7 @@ export function ProfileAccountPage() {
       // Only clear the client cache when logout actually succeeded.
       const { error } = await authClient.signOut();
       if (error) {
-        toast.error("Gagal keluar. Silahkan coba logout lagi.");
+        toast.error(t("signOutFailed"));
         return;
       }
 
@@ -87,20 +90,18 @@ export function ProfileAccountPage() {
 
   return (
     <section className="max-w-[760px] mx-auto space-y-4">
-      {isSigningOut ? <FullScreenLoading label="Signing out..." /> : null}
+      {isSigningOut ? <FullScreenLoading label={t("signingOut")} /> : null}
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-[28px] font-black">Account & Settings</h1>
-          <p className="text-sm text-[var(--muted)]">
-            Kelola akun, privasi, dan pengaturan aplikasi.
-          </p>
+          <h1 className="text-[28px] font-black">{t("accountTitle")}</h1>
+          <p className="text-sm text-[var(--muted)]">{t("accountDesc")}</p>
         </div>
         <SaveIndicator />
       </div>
       <PageSubnav />
 
       <Card className="p-5">
-        <h2 className="text-lg font-black">Akun</h2>
+        <h2 className="text-lg font-black">{t("accountSection")}</h2>
         <div className="mt-3 rounded-2xl border border-[var(--line)] p-4">
           <div className="flex items-center gap-3">
             <div className="grid h-11 w-11 place-items-center rounded-full bg-[var(--primary-soft)] text-[var(--primary)]">
@@ -108,7 +109,7 @@ export function ProfileAccountPage() {
             </div>
             <div className="min-w-0">
               <div className="font-bold truncate">
-                {session?.user?.name || "Pengguna"}
+                {session?.user?.name || t("userFallback")}
               </div>
               <div className="text-sm text-[var(--muted)] truncate">
                 {session?.user?.phoneNumber || session?.user?.email || "—"}
@@ -123,7 +124,7 @@ export function ProfileAccountPage() {
             className="w-full flex items-center justify-between p-4 rounded-2xl border border-[var(--danger)]/20 bg-[var(--danger-bg)] text-left text-[var(--danger)]"
           >
             <span className="flex items-center gap-2 font-bold">
-              <LogOut size={18} /> Keluar
+              <LogOut size={18} /> {t("signOut")}
             </span>
             <ChevronRight size={18} />
           </button>
@@ -131,13 +132,11 @@ export function ProfileAccountPage() {
       </Card>
 
       <Card className="p-5">
-        <h2 className="text-lg font-black">Kode Referral</h2>
-        <p className="mt-1 text-sm text-[var(--muted)]">
-          Bagikan kode ini ke orang lain (termasuk yang belum punya akun) untuk daftar kelas intensive.
-        </p>
+        <h2 className="text-lg font-black">{t("referralTitle")}</h2>
+        <p className="mt-1 text-sm text-[var(--muted)]">{t("referralDesc")}</p>
         <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
           <code className="flex-1 rounded-xl border border-[var(--line)] bg-[var(--input)] px-3 py-2 text-sm font-bold tracking-wider text-[var(--ink)]">
-            {referralLoading ? "Memuat..." : referralCode ?? "—"}
+            {referralLoading ? t("loading") : referralCode ?? "—"}
           </code>
           <div className="flex gap-2">
             <button
@@ -148,7 +147,7 @@ export function ProfileAccountPage() {
               style={{ minHeight: "auto", padding: "8px 12px" }}
             >
               {referralCopied ? <Check size={16} /> : <Copy size={16} />}
-              {referralCopied ? "Disalin" : "Salin kode"}
+              {referralCopied ? t("copied") : t("copyCode")}
             </button>
             <button
               type="button"
@@ -158,25 +157,25 @@ export function ProfileAccountPage() {
               style={{ minHeight: "auto", padding: "8px 12px" }}
             >
               {referralCopied ? <Check size={16} /> : <Copy size={16} />}
-              {referralCopied ? "Disalin" : "Salin link"}
+              {referralCopied ? t("copied") : t("copyLink")}
             </button>
           </div>
         </div>
       </Card>
 
       <Card className="p-5">
-        <h2 className="text-lg font-black">Akun & Lainnya</h2>
+        <h2 className="text-lg font-black">{t("accountMore")}</h2>
         <div className="mt-3 grid gap-2">
           <button
             type="button"
             onClick={() => {
               s.resetOnboarding();
-              s.showToast("Onboarding direset");
+              s.showToast(t("onboardingReset"));
             }}
             className="w-full flex items-center justify-between p-4 rounded-2xl border border-[var(--line)] text-left"
           >
             <span className="flex items-center gap-2 font-bold">
-              <RotateCcw size={18} /> Review onboarding
+              <RotateCcw size={18} /> {t("reviewOnboarding")}
             </span>
             <ChevronRight size={18} className="text-[var(--muted)]" />
           </button>
@@ -186,7 +185,7 @@ export function ProfileAccountPage() {
             className="w-full flex items-center justify-between p-4 rounded-2xl border border-[var(--line)] text-left"
           >
             <span className="flex items-center gap-2 font-bold">
-              <Lock size={18} /> Privacy & Security
+              <Lock size={18} /> {t("privacySecurity")}
             </span>
             <ChevronRight size={18} className="text-[var(--muted)]" />
           </button>
@@ -196,7 +195,7 @@ export function ProfileAccountPage() {
             className="w-full flex items-center justify-between p-4 rounded-2xl border border-[var(--line)] text-left"
           >
             <span className="flex items-center gap-2 font-bold">
-              <Wallet size={18} /> Subscription & Billing
+              <Wallet size={18} /> {t("subscriptionBilling")}
             </span>
             <ChevronRight size={18} className="text-[var(--muted)]" />
           </button>

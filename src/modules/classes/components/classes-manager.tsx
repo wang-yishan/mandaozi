@@ -12,10 +12,12 @@ import {
   Users,
   X,
 } from "lucide-react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { Link, useRouter } from "@/i18n/navigation";
 import { useMemo, useState, useTransition } from "react";
-import { classFormSchema } from "../schemas/class.schema";
+import { formatDate as formatDateIntl } from "@/i18n/formatters";
+import type { AppLocale } from "@/i18n/routing";
+import { createClassFormSchema } from "../schemas/class.schema";
 import {
   archiveClassAdminAction,
   createClassAdminAction,
@@ -57,11 +59,11 @@ function toDateInput(value: string | Date | null | undefined) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
-function formatDate(value: string | null | undefined) {
+function formatDate(value: string | null | undefined, locale: AppLocale) {
   if (!value) return "—";
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return "—";
-  return new Intl.DateTimeFormat("id-ID", { dateStyle: "medium" }).format(d);
+  return formatDateIntl(d, locale, { dateStyle: "medium" });
 }
 
 function emptyForm(): ClassFormValues {
@@ -168,6 +170,22 @@ export function ClassesManager({
   batches?: Option[];
   curricula?: Option[];
 }) {
+  const t = useTranslations("classes");
+  const locale = useLocale() as AppLocale;
+  const classFormSchema = useMemo(() => createClassFormSchema({
+    dateRequired: t("valDateRequired"),
+    invalidDate: t("valInvalidDate"),
+    classNameRequired: t("valClassNameRequired"),
+    classCodeRequired: t("valClassCodeRequired"),
+    classCodeInvalid: t("valClassCodeInvalid"),
+    durationMin: t("valDurationMin"),
+    capacityMin: t("valCapacityMin"),
+    endDateAfterStart: t("valEndDateAfterStart"),
+    userIdRequired: "userId is required for user student",
+    intensiveIdEmptyForUser: "intensiveRegistrationId must be empty for user student",
+    intensiveIdRequired: "intensiveRegistrationId is required for intensive registration student",
+    userIdEmptyForIntensive: "userId must be empty for intensive registration student",
+  }), [t]);
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [items, setItems] = useState<ClassBatchListItem[]>(initialClasses);
@@ -254,7 +272,7 @@ export function ClassesManager({
     try {
       const detail = await getClassPreviewAction(item.id);
       if (detail) setPreview(detail);
-      else setError("Preview tidak ditemukan.");
+      else setError(t("previewNotFound"));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Gagal memuat preview");
     } finally {
@@ -480,11 +498,11 @@ export function ClassesManager({
             <thead className="bg-[var(--bg)] text-[var(--muted)]">
               <tr>
                 <th className="px-4 py-3 font-semibold">Class</th>
-                <th className="px-4 py-3 font-semibold">Level</th>
+                <th className="px-4 py-3 font-semibold">{t("level")}</th>
                 <th className="px-4 py-3 font-semibold">Duration</th>
                 <th className="px-4 py-3 font-semibold">Schedule</th>
                 <th className="px-4 py-3 font-semibold">Capacity</th>
-                <th className="px-4 py-3 font-semibold">Status</th>
+                <th className="px-4 py-3 font-semibold">{t("status")}</th>
                 <th className="px-4 py-3 font-semibold">Actions</th>
               </tr>
             </thead>
@@ -512,8 +530,8 @@ export function ClassesManager({
                     {item.programDurationValue} {item.programDurationUnit}
                   </td>
                   <td className="px-4 py-3 text-[var(--muted)]">
-                    <div>{formatDate(item.startDate)}</div>
-                    <div>{formatDate(item.endDate)}</div>
+                    <div>{formatDate(item.startDate, locale)}</div>
+                    <div>{formatDate(item.endDate, locale)}</div>
                   </td>
                   <td className="px-4 py-3 text-[var(--ink)]">
                     {item.enrolledCount}/{item.maxStudentCapacity}

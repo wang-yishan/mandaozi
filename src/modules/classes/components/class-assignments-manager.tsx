@@ -1,6 +1,9 @@
 "use client";
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
+import { formatDateTime } from "@/i18n/formatters";
+import type { AppLocale } from "@/i18n/routing";
 import {
   createAssignmentAction,
   listSubmissionsByAssignmentAction,
@@ -26,11 +29,7 @@ type Submission = {
 };
 const inputCls =
   "w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 py-2.5 text-sm text-[var(--ink)] outline-none focus:border-[var(--primary)]";
-const fmt = (v: any) => {
-  if (!v) return "—";
-  const d = new Date(v);
-  return Number.isNaN(d.getTime()) ? "—" : d.toLocaleString("id-ID");
-};
+
 
 export function ClassAssignmentsManager({
   classId,
@@ -39,6 +38,9 @@ export function ClassAssignmentsManager({
   classId: string;
   initial: Assignment[];
 }) {
+  const t = useTranslations("classes");
+  const locale = useLocale() as AppLocale;
+  const fmt = (v: any) => (v ? formatDateTime(v, locale) : "—");
   const router = useRouter();
   const [pending, start] = useTransition();
   const [items, setItems] = useState(initial);
@@ -79,7 +81,7 @@ export function ClassAssignmentsManager({
         });
         router.refresh();
       } catch (e) {
-        setMsg(e instanceof Error ? e.message : "Failed");
+        setMsg(e instanceof Error ? e.message : t("failed"));
       }
     });
   }
@@ -92,7 +94,7 @@ export function ClassAssignmentsManager({
         );
         router.refresh();
       } catch (e) {
-        setMsg(e instanceof Error ? e.message : "Failed");
+        setMsg(e instanceof Error ? e.message : t("failed"));
       }
     });
   }
@@ -108,7 +110,7 @@ export function ClassAssignmentsManager({
         });
         if (selected) await loadSubs(selected);
       } catch (e) {
-        setMsg(e instanceof Error ? e.message : "Failed");
+        setMsg(e instanceof Error ? e.message : t("failed"));
       }
     });
   }
@@ -117,10 +119,10 @@ export function ClassAssignmentsManager({
     <div className="space-y-4 rounded-[20px] border border-[var(--line)] bg-[var(--surface)] p-4">
       <div>
         <h2 className="text-lg font-black text-[var(--ink)]">
-          Assignments & Submissions
+          {t("assignmentsTitle")}
         </h2>
         <p className="text-sm text-[var(--muted)]">
-          Create/publish assignments and review student submissions.
+          {t("assignmentsDesc")}
         </p>
       </div>
       {msg && (
@@ -130,16 +132,16 @@ export function ClassAssignmentsManager({
       )}
       <div className="grid gap-4 lg:grid-cols-[360px_1fr]">
         <div className="space-y-3 rounded-xl border border-[var(--line)] p-3">
-          <h3 className="font-bold text-[var(--ink)]">Create Assignment</h3>
+          <h3 className="font-bold text-[var(--ink)]">{t("createAssignment")}</h3>
           <input
             className={inputCls}
-            placeholder="Title"
+            placeholder={t("title")}
             value={form.title}
             onChange={(e) => setForm({ ...form, title: e.target.value })}
           />
           <textarea
             className={`${inputCls} min-h-[80px]`}
-            placeholder="Instructions"
+            placeholder={t("instructions")}
             value={form.instructions}
             onChange={(e) => setForm({ ...form, instructions: e.target.value })}
           />
@@ -152,7 +154,7 @@ export function ClassAssignmentsManager({
           <input
             className={inputCls}
             type="number"
-            placeholder="Max score"
+            placeholder={t("maxScore")}
             value={form.maxScore}
             onChange={(e) => setForm({ ...form, maxScore: e.target.value })}
           />
@@ -207,12 +209,12 @@ export function ClassAssignmentsManager({
               </div>
             ))}
             {items.length === 0 && (
-              <p className="text-sm text-[var(--muted)]">No assignments.</p>
+              <p className="text-sm text-[var(--muted)]">{t("noAssignments")}</p>
             )}
           </div>
         </div>
         <div className="rounded-xl border border-[var(--line)] p-3">
-          <h3 className="font-bold text-[var(--ink)]">Submissions</h3>
+          <h3 className="font-bold text-[var(--ink)]">{t("submissions")}</h3>
           {!selected ? (
             <p className="mt-2 text-sm text-[var(--muted)]">
               Select an assignment to review submissions.

@@ -10,6 +10,7 @@ import {
   Sparkles,
   Trophy,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { RoadmapNodeVM } from "../types/roadmap";
 import { RoadmapNodeChoicePicker } from "./roadmap-node-choice-picker";
 
@@ -22,61 +23,58 @@ export type RoadmapNodeData = RoadmapNodeVM & {
 
 export type RoadmapFlowNode = Node<RoadmapNodeData, "roadmap">;
 
-const STATUS_META = {
+const STATUS_STYLE = {
   completed: {
-    label: "Completed",
     icon: CheckCircle2,
-    className:
-      "border-[color:color-mix(in_srgb,var(--success)_35%,var(--line))] bg-[var(--success-bg)]",
+    className: "border-[color:color-mix(in_srgb,var(--success)_35%,var(--line))] bg-[var(--success-bg)]",
     badge: "bg-[var(--success-bg)] text-[var(--success)]",
   },
   "in-progress": {
-    label: "In Progress",
     icon: PlayCircle,
-    className:
-      "border-[color:color-mix(in_srgb,var(--primary)_35%,var(--line))] bg-[var(--surface)]",
+    className: "border-[color:color-mix(in_srgb,var(--primary)_35%,var(--line))] bg-[var(--surface)]",
     badge: "bg-[var(--primary-soft)] text-[var(--primary)]",
   },
   available: {
-    label: "Available",
     icon: BookOpen,
     className: "border-[var(--line)] bg-[var(--surface)]",
     badge: "bg-[var(--bg)] text-[var(--muted)]",
   },
   locked: {
-    label: "Locked",
     icon: Lock,
-    className:
-      "border-[var(--line)] bg-[color:color-mix(in_srgb,var(--bg)_85%,var(--surface))] opacity-80",
+    className: "border-[var(--line)] bg-[color:color-mix(in_srgb,var(--bg)_85%,var(--surface))] opacity-80",
     badge: "bg-[var(--bg)] text-[var(--muted)]",
   },
   recommended: {
-    label: "Recommended",
     icon: Sparkles,
-    className:
-      "border-[color:color-mix(in_srgb,var(--primary)_45%,var(--line))] bg-[var(--surface)] shadow-[0_0_0_1px_color-mix(in_srgb,var(--primary)_18%,transparent)]",
+    className: "border-[color:color-mix(in_srgb,var(--primary)_45%,var(--line))] bg-[var(--surface)] shadow-[0_0_0_1px_color-mix(in_srgb,var(--primary)_18%,transparent)]",
     badge: "bg-[var(--primary-soft)] text-[var(--primary)]",
   },
   mastered: {
-    label: "Mastered",
     icon: Trophy,
-    className:
-      "border-[color:color-mix(in_srgb,var(--success)_45%,var(--line))] bg-[var(--success-bg)] shadow-[0_0_0_1px_color-mix(in_srgb,var(--success)_18%,transparent)]",
+    className: "border-[color:color-mix(in_srgb,var(--success)_45%,var(--line))] bg-[var(--success-bg)] shadow-[0_0_0_1px_color-mix(in_srgb,var(--success)_18%,transparent)]",
     badge: "bg-[var(--success-bg)] text-[var(--success)]",
   },
   review_required: {
-    label: "Learning",
     icon: PlayCircle,
-    className:
-      "border-[color:color-mix(in_srgb,var(--primary)_35%,var(--line))] bg-[var(--surface)]",
+    className: "border-[color:color-mix(in_srgb,var(--primary)_35%,var(--line))] bg-[var(--surface)]",
     badge: "bg-[var(--primary-soft)] text-[var(--primary)]",
   },
 } as const;
 
 export function RoadmapNode({ data }: NodeProps<RoadmapFlowNode>) {
-  const meta = STATUS_META[data.status];
+  const t = useTranslations("dashboard");
+  const meta = STATUS_STYLE[data.status];
   const Icon = meta.icon;
   const selected = data.selectedNode;
+  const statusLabel: Record<RoadmapNodeVM["status"], string> = {
+    completed: t("legendCompleted"),
+    "in-progress": t("legendInProgress"),
+    available: t("legendAvailable"),
+    locked: t("legendLocked"),
+    recommended: t("legendRecommended"),
+    mastered: t("legendMastered"),
+    review_required: t("legendReviewRequired"),
+  };
 
   return (
     <div
@@ -96,13 +94,10 @@ export function RoadmapNode({ data }: NodeProps<RoadmapFlowNode>) {
           className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-black uppercase tracking-wide ${meta.badge}`}
         >
           <Icon size={12} />
-          {meta.label}
+          {statusLabel[data.status]}
         </span>
         {data.status === "in-progress" ? (
-          <span
-            className="mt-1 h-2.5 w-2.5 rounded-full bg-[var(--primary)] animate-pulse"
-            aria-hidden
-          />
+          <span className="mt-1 h-2.5 w-2.5 rounded-full bg-[var(--primary)] animate-pulse" aria-hidden />
         ) : data.status === "mastered" ? (
           <span className="text-[var(--success)]" aria-hidden>
             <Trophy size={16} />
@@ -130,20 +125,16 @@ export function RoadmapNode({ data }: NodeProps<RoadmapFlowNode>) {
         <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--muted)]">
           {data.category}
         </div>
-        <h3 className="mt-1 text-sm font-black leading-snug text-[var(--ink)]">
-          {data.title}
-        </h3>
-        <p className="mt-1 text-xs text-[var(--muted)] line-clamp-2">
-          {data.description}
-        </p>
+        <h3 className="mt-1 text-sm font-black leading-snug text-[var(--ink)]">{data.title}</h3>
+        <p className="mt-1 text-xs text-[var(--muted)] line-clamp-2">{data.description}</p>
       </div>
 
       <div className="mt-3 flex items-center justify-between text-[11px] font-bold text-[var(--muted)]">
         <span>{data.estimatedDuration}</span>
         <span>
           {data.prerequisiteIds.length > 0
-            ? `${data.prerequisiteIds.length} prereq`
-            : "Start here"}
+            ? t("prereqCount", { count: data.prerequisiteIds.length })
+            : t("startHere")}
         </span>
       </div>
       {data.choices?.length ? (

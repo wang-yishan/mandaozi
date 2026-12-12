@@ -110,6 +110,7 @@ export const userProfiles = sqliteTable("user_profiles", {
   dailyGoalMin: integer("daily_goal_min").notNull().default(10),
   language: text("language").notNull().default("Indonesian / English"),
   themeMode: text("theme_mode").notNull().default("light"),
+  preferredLocale: text("preferred_locale").notNull().default("id"),
   reminders: integer("reminders", { mode: "boolean" }).notNull().default(true),
   sound: integer("sound", { mode: "boolean" }).notNull().default(true),
   onboardingDone: integer("onboarding_done", { mode: "boolean" })

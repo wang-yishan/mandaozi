@@ -1,8 +1,11 @@
 "use client";
 
 import { Bell, Diamond, Flame } from "lucide-react";
-import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { ProgressBar } from "@/components/ui/progress-bar";
+import { toIntlLocale } from "@/i18n/formatters";
+import type { AppLocale } from "@/i18n/routing";
 import type { CultivationProfile } from "../../types/dashboard";
 
 interface CultivationProfileCardProps {
@@ -14,9 +17,13 @@ export function CultivationProfileCard({
   profile,
   compact = false,
 }: CultivationProfileCardProps) {
+  const t = useTranslations("dashboard");
+  const locale = useLocale() as AppLocale;
+  const intlLocale = toIntlLocale(locale);
+
   return (
     <section
-      aria-label="Cultivation profile"
+      aria-label={t("cultivationProfile")}
       className="rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] sm:p-5"
     >
       <div className="flex items-start justify-between gap-3">
@@ -32,11 +39,11 @@ export function CultivationProfileCard({
               {profile.rank}
             </p>
             <h2 className="truncate text-base font-black text-[var(--ink)] sm:text-lg">
-              Level {String(profile.level).padStart(2, "0")}
+              {t("level")} {String(profile.level).padStart(2, "0")}
             </h2>
             {!compact && (
               <p className="text-sm text-[var(--muted)]">
-                Welcome back, {profile.greetingName}!
+                {t("welcomeBackShort", { name: profile.greetingName })}
               </p>
             )}
           </div>
@@ -45,7 +52,7 @@ export function CultivationProfileCard({
         <Link
           href="/profile"
           className="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--bg)] text-[var(--muted)] transition hover:text-[var(--primary)] focus-visible:outline-none focus-visible:[box-shadow:var(--focus-ring)]"
-          aria-label={`Notifications, ${profile.notificationCount} unread`}
+          aria-label={t("notificationsUnread", { count: profile.notificationCount })}
         >
           <Bell size={18} />
           {profile.notificationCount > 0 && (
@@ -58,16 +65,16 @@ export function CultivationProfileCard({
 
       <div className="mt-4 space-y-2">
         <div className="flex items-center justify-between gap-3 text-xs font-bold">
-          <span className="text-[var(--muted)]">Cultivation EXP</span>
+          <span className="text-[var(--muted)]">{t("cultivationExp")}</span>
           <span className="text-[var(--ink)]">
-            {profile.currentExp.toLocaleString()} /{" "}
-            {profile.nextLevelExp.toLocaleString()} EXP
+            {profile.currentExp.toLocaleString(intlLocale)} /{" "}
+            {profile.nextLevelExp.toLocaleString(intlLocale)} EXP
           </span>
         </div>
         <ProgressBar
           value={profile.currentExp}
           max={profile.nextLevelExp}
-          label="Cultivation experience progress"
+          label={t("expProgress")}
           indicatorClassName="bg-[linear-gradient(90deg,var(--primary),var(--accent))]"
         />
       </div>
@@ -79,10 +86,10 @@ export function CultivationProfileCard({
           </span>
           <div className="min-w-0">
             <div className="text-sm font-black text-[var(--ink)]">
-              {profile.streakDays} Day Streak
+              {t("dayStreak", { count: profile.streakDays })}
             </div>
             <div className="text-[11px] font-semibold text-[var(--muted)]">
-              Keep the flame alive
+              {t("keepFlameAlive")}
             </div>
           </div>
         </div>
@@ -92,10 +99,10 @@ export function CultivationProfileCard({
           </span>
           <div className="min-w-0">
             <div className="text-sm font-black text-[var(--ink)]">
-              {profile.diamonds} Diamonds
+              {t("diamonds", { count: profile.diamonds })}
             </div>
             <div className="text-[11px] font-semibold text-[var(--muted)]">
-              Reward balance
+              {t("rewardBalance")}
             </div>
           </div>
         </div>

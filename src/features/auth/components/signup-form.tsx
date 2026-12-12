@@ -10,10 +10,10 @@ import {
   Loader2,
   MessageCircle,
 } from "lucide-react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { type Resolver, useForm } from "react-hook-form";
+import { useTranslations } from "next-intl";
+import { Link, useRouter } from "@/i18n/navigation";
 import { authClient } from "@/features/auth/client/auth-client";
 import { invalidateAppSession } from "@/features/auth/client/session-query";
 import { completePhoneSignupAction } from "@/features/auth/server/registration";
@@ -45,19 +45,14 @@ function getSafeNext(nextPath?: string) {
     : "/dashboard";
 }
 
-function getOtpErrorMessage(message?: string | null) {
-  if (!message) return "Kode OTP salah atau sudah kedaluwarsa.";
+function getOtpErrorKey(message?: string | null) {
+  if (!message) return "errors.otpInvalidOrExpired" as const;
   const upper = message.toUpperCase();
-  if (upper.includes("TOO_MANY_ATTEMPTS")) {
-    return "Terlalu banyak percobaan OTP. Tunggu sebentar lalu kirim ulang.";
-  }
-  if (upper.includes("OTP_EXPIRED")) {
-    return "Kode OTP sudah kedaluwarsa. Kirim ulang kode baru.";
-  }
-  if (upper.includes("INVALID_OTP") || upper.includes("OTP_NOT_FOUND")) {
-    return "Kode OTP salah. Periksa kembali kode yang kamu terima.";
-  }
-  return message;
+  if (upper.includes("TOO_MANY_ATTEMPTS")) return "errors.otpTooManyAttempts" as const;
+  if (upper.includes("OTP_EXPIRED")) return "errors.otpExpired" as const;
+  if (upper.includes("INVALID_OTP") || upper.includes("OTP_NOT_FOUND"))
+    return "errors.otpInvalid" as const;
+  return null;
 }
 
 export function SignupForm({
@@ -66,6 +61,7 @@ export function SignupForm({
   initialPhoneNumber = "",
   initialName = "",
 }: SignupFormProps) {
+  const t = useTranslations("auth");
   const router = useRouter();
   const queryClient = useQueryClient();
   const [step, setStep] = useState<Step>(initialStep);
@@ -74,9 +70,7 @@ export function SignupForm({
   );
   const [otpCode, setOtpCode] = useState("");
   const [info, setInfo] = useState<string | null>(
-    initialStep === "complete"
-      ? "Nomor HP sudah terverifikasi. Lengkapi nama dan password untuk menyelesaikan pendaftaran."
-      : null,
+    initialStep === "complete" ? t("signup.verifiedInfo") : null,
   );
   const [serverError, setServerError] = useState<string | null>(null);
   const [otpError, setOtpError] = useState<string | null>(null);
@@ -113,16 +107,14 @@ export function SignupForm({
     });
 
     if (error) {
-      setServerError(
-        error.message || "Gagal mengirim OTP. Coba lagi beberapa saat.",
-      );
+      setServerError(error.message || t("errors.sendOtpFailed"));
       return false;
     }
 
     setPhoneNumber(normalizedPhone);
     setStep("otp");
     setOtpCode("");
-    setInfo(`Kode OTP dikirim ke ${normalizedPhone}.`);
+    setInfo(t("signup.otpSentInfo", { phone: normalizedPhone }));
     return true;
   }
 
@@ -136,23 +128,25 @@ export function SignupForm({
 
     const parsed = otpSchema.safeParse({ phoneNumber, code: otpCode });
     if (!parsed.success) {
-      setOtpError(parsed.error.issues[0]?.message ?? "Kode OTP tidak valid");
+      setOtpError(parsed.error.issues[0]?.message ?? t("errors.otpInvalidGeneric"));
       return;
     }
 
     setPending(true);
     try {
-      // Mutually exclusive roles per browser: verifying a new user session
-      // revokes an active admin session instead of silently overwriting it.
+      // Mutually exclusive roles per browser: a user signup revokes an active
+      // admin session instead of only overwriting its cookie.
       await revokeAdminSessionForCurrentBrowser().catch(() => undefined);
 
       const verify = await authClient.phoneNumber.verify({
-        phoneNumber: parsed.data.phoneNumber,
-        code: parsed.data.code,
+        phoneNumber,
+        code: otpCode,
+        disableSession: false,
       });
 
       if (verify.error) {
-        setOtpError(getOtpErrorMessage(verify.error.message));
+        const key = getOtpErrorKey(verify.error.message);
+        setOtpError(key ? t(key) : (verify.error.message ?? t("errors.otpInvalidOrExpired")));
         return;
       }
 
@@ -160,21 +154,16 @@ export function SignupForm({
       await invalidateAppSession(queryClient);
 
       setStep("complete");
-      setInfo(
-        "Nomor HP terverifikasi. Lengkapi nama dan password untuk menyelesaikan pendaftaran.",
-      );
+      setInfo(t("signup.otpVerifiedInfo"));
     } finally {
       setPending(false);
     }
   }
 
   async function onResendOtp() {
-    setPending(true);
-    try {
-      await sendOtp(phoneNumber);
-    } finally {
-      setPending(false);
-    }
+    setOtpError(null);
+    setServerError(null);
+    await sendOtp(phoneNumber);
   }
 
   async function onCompleteSubmit(data: SignupCompleteInput) {
@@ -186,41 +175,36 @@ export function SignupForm({
         newPassword: data.password,
       });
 
-      if (!complete.ok) {
-        if (complete.error === "UNAUTHORIZED") {
-          setServerError(
-            "Sesi verifikasi habis. Silakan verifikasi ulang nomor HP.",
-          );
-          setStep("phone");
-          return;
-        }
-        if (complete.error === "PASSWORD_ALREADY_SET") {
-          setAlreadyRegistered(true);
-          setServerError(
-            "Akun dengan nomor ini sudah terdaftar. Silakan masuk.",
-          );
-          return;
-        }
-        if (complete.error === "INVALID_PASSWORD") {
-          setServerError("Password tidak valid. Gunakan 8-128 karakter.");
-          return;
-        }
-        if (complete.error === "INVALID_NAME") {
-          setServerError("Nama tidak valid. Gunakan 2-80 karakter.");
-          return;
-        }
-        setServerError("Gagal menyelesaikan pendaftaran. Coba lagi.");
+      if (complete.error === "UNAUTHORIZED" || complete.error === "AUTH_DISABLED") {
+        setServerError(t("errors.verificationExpired"));
+        setStep("phone");
         return;
       }
 
-      if (complete.alreadyRegistered) {
+      if (complete.error === "PASSWORD_ALREADY_SET") {
         setAlreadyRegistered(true);
-        setInfo("Akun sudah terdaftar. Silakan masuk dengan nomor HP ini.");
+        setServerError(t("errors.passwordAlreadySet"));
+        return;
+      }
+
+      if (complete.error === "INVALID_PASSWORD") {
+        setServerError(t("errors.invalidPassword"));
+        return;
+      }
+
+      if (complete.error === "INVALID_NAME") {
+        setServerError(t("errors.invalidName"));
+        return;
+      }
+      if (complete.error === "SET_PASSWORD_FAILED") {
+        setServerError(t("errors.completeFailed"));
         return;
       }
 
       await invalidateAppSession(queryClient);
-      router.push(getSafeNext(nextPath));
+
+      const target = getSafeNext(nextPath);
+      router.push(target);
       router.refresh();
     } finally {
       setPending(false);
@@ -234,25 +218,24 @@ export function SignupForm({
   return (
     <div className="rounded-[24px] border border-[var(--line)] bg-[var(--surface)] p-6 shadow-[var(--shadow-card)] sm:p-8">
       <div className="mb-6">
-        <h1 className="text-2xl font-black">Daftar</h1>
+        <h1 className="text-2xl font-black">{t("signup.title")}</h1>
         <p className="mt-1 text-sm text-[var(--muted)]">
-          {step === "phone" && "Masukkan nomor HP untuk mulai mendaftar."}
-          {step === "otp" && "Masukkan kode OTP yang dikirim ke nomor HP kamu."}
-          {step === "complete" &&
-            "Lengkapi data akun untuk menyelesaikan pendaftaran."}
+          {step === "phone" && t("signup.subtitlePhone")}
+          {step === "otp" && t("signup.subtitleOtp")}
+          {step === "complete" && t("signup.subtitleComplete")}
         </p>
       </div>
 
       <div className="mb-6 flex items-center gap-2 text-xs font-bold">
         {(["phone", "otp", "complete"] as const).map((s, i) => {
-          const active = step === s;
+          const active = s === step;
           const done =
             (s === "phone" && step !== "phone") ||
             (s === "otp" && step === "complete");
           return (
             <div key={s} className="flex items-center gap-2">
               <span
-                className={`grid h-6 w-6 place-items-center rounded-full border text-[11px] ${
+                className={`inline-flex h-6 min-w-6 items-center justify-center rounded-full border px-1.5 ${
                   done
                     ? "border-[var(--primary)] bg-[var(--primary)] text-white"
                     : active
@@ -265,7 +248,7 @@ export function SignupForm({
               <span
                 className={active ? "text-[var(--ink)]" : "text-[var(--muted)]"}
               >
-                {s === "phone" ? "Nomor HP" : s === "otp" ? "OTP" : "Data akun"}
+                {s === "phone" ? t("signup.stepPhone") : s === "otp" ? t("signup.stepOtp") : t("signup.stepAccount")}
               </span>
               {i < 2 ? <span className="text-[var(--line)]">/</span> : null}
             </div>
@@ -281,7 +264,7 @@ export function SignupForm({
           <label className="block">
             <span className="mb-1.5 flex items-center gap-2 text-sm font-bold">
               <MessageCircle size={16} className="text-[var(--primary)]" />
-              Nomor HP
+              {t("signup.stepPhone")}
             </span>
             <input
               {...phoneForm.register("phoneNumber")}
@@ -312,7 +295,7 @@ export function SignupForm({
             {phoneForm.formState.isSubmitting ? (
               <Loader2 size={18} className="animate-spin" />
             ) : null}
-            Kirim Kode OTP
+            {t("signup.sendOtp")}
           </button>
         </form>
       )}
@@ -320,12 +303,12 @@ export function SignupForm({
       {step === "otp" && (
         <div className="space-y-4">
           <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] px-4 py-3 text-sm text-[var(--muted)]">
-            Kode 6 digit dikirim ke{" "}
+            {t("signup.otpSentTo")}{" "}
             <span className="font-bold text-[var(--ink)]">{phoneNumber}</span>.
           </div>
 
           <label className="block">
-            <span className="mb-1.5 block text-sm font-bold">Kode OTP</span>
+            <span className="mb-1.5 block text-sm font-bold">{t("signup.otpCode")}</span>
             <input
               value={otpCode}
               onChange={(e) =>
@@ -357,7 +340,7 @@ export function SignupForm({
             className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-4 text-sm font-bold text-white transition hover:bg-[var(--primary-strong)] disabled:opacity-60"
           >
             {pending ? <Loader2 size={18} className="animate-spin" /> : null}
-            Verifikasi OTP
+            {t("signup.verifyOtp")}
           </button>
 
           <div className="flex items-center justify-between gap-3 text-sm">
@@ -372,7 +355,7 @@ export function SignupForm({
               }}
               className="inline-flex items-center gap-1 font-bold text-[var(--muted)] hover:text-[var(--ink)]"
             >
-              <ArrowLeft size={14} /> Ubah nomor
+              <ArrowLeft size={14} /> {t("signup.changeNumber")}
             </button>
             <button
               type="button"
@@ -380,7 +363,7 @@ export function SignupForm({
               disabled={pending}
               className="font-bold text-[var(--primary)] hover:underline disabled:opacity-60"
             >
-              Kirim ulang OTP
+              {t("signup.resendOtp")}
             </button>
           </div>
         </div>
@@ -392,17 +375,17 @@ export function SignupForm({
           className="space-y-4"
         >
           <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] px-4 py-3 text-sm text-[var(--muted)]">
-            Nomor HP terverifikasi:{" "}
+            {t("signup.phoneVerified")}{" "}
             <span className="font-bold text-[var(--ink)]">{phoneNumber}</span>
           </div>
 
           <label className="block">
-            <span className="mb-1.5 block text-sm font-bold">Nama</span>
+            <span className="mb-1.5 block text-sm font-bold">{t("signup.name")}</span>
             <input
               {...completeForm.register("name")}
               type="text"
               autoComplete="name"
-              placeholder="Nama kamu"
+              placeholder={t("signup.namePlaceholder")}
               className="h-12 w-full rounded-xl border border-[var(--input-border)] bg-[var(--input)] px-4 text-[15px] outline-none focus:border-[var(--primary)] focus:[box-shadow:var(--focus-ring)]"
             />
             {completeForm.formState.errors.name && (
@@ -413,13 +396,13 @@ export function SignupForm({
           </label>
 
           <label className="block">
-            <span className="mb-1.5 block text-sm font-bold">Password</span>
+            <span className="mb-1.5 block text-sm font-bold">{t("fields.password")}</span>
             <div className="relative">
               <input
                 {...completeForm.register("password")}
                 type={showPassword ? "text" : "password"}
                 autoComplete="new-password"
-                placeholder="Minimal 8 karakter"
+                placeholder={t("signup.passwordMin")}
                 className="h-12 w-full rounded-xl border border-[var(--input-border)] bg-[var(--input)] px-4 pr-12 text-[15px] outline-none focus:border-[var(--primary)] focus:[box-shadow:var(--focus-ring)]"
               />
               <button
@@ -427,7 +410,7 @@ export function SignupForm({
                 onClick={() => setShowPassword((v) => !v)}
                 className="absolute right-2 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-lg text-[var(--muted)] hover:bg-[var(--bg)]"
                 aria-label={
-                  showPassword ? "Sembunyikan password" : "Tampilkan password"
+                  showPassword ? t("fields.hidePassword") : t("fields.showPassword")
                 }
               >
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -442,13 +425,13 @@ export function SignupForm({
 
           <label className="block">
             <span className="mb-1.5 block text-sm font-bold">
-              Konfirmasi password
+              {t("signup.confirmPassword")}
             </span>
             <input
               {...completeForm.register("confirmPassword")}
               type={showPassword ? "text" : "password"}
               autoComplete="new-password"
-              placeholder="Ulangi password"
+              placeholder={t("signup.confirmPasswordPlaceholder")}
               className="h-12 w-full rounded-xl border border-[var(--input-border)] bg-[var(--input)] px-4 text-[15px] outline-none focus:border-[var(--primary)] focus:[box-shadow:var(--focus-ring)]"
             />
             {completeForm.formState.errors.confirmPassword && (
@@ -466,7 +449,7 @@ export function SignupForm({
                 <>
                   {" "}
                   <Link href={loginHref} className="font-bold underline">
-                    Masuk
+                    {t("signup.loginCta")}
                   </Link>
                 </>
               ) : null}
@@ -486,19 +469,19 @@ export function SignupForm({
               <Loader2 size={18} className="animate-spin" />
             ) : null}
             {alreadyRegistered
-              ? "Akun sudah terdaftar"
-              : "Selesaikan Pendaftaran"}
+              ? t("signup.alreadyRegistered")
+              : t("signup.completeRegistration")}
           </button>
         </form>
       )}
 
       <p className="mt-6 text-center text-sm text-[var(--muted)]">
-        Sudah punya akun?{" "}
+        {t("signup.haveAccount")}{" "}
         <Link
           href={loginHref}
           className="font-bold text-[var(--primary)] hover:underline"
         >
-          Masuk
+          {t("signup.loginCta")}
         </Link>
       </p>
     </div>

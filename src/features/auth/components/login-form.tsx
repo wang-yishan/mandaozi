@@ -3,10 +3,10 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { Eye, EyeOff, Loader2, MessageCircle } from "lucide-react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { type Resolver, useForm } from "react-hook-form";
+import { useTranslations } from "next-intl";
+import { Link, useRouter } from "@/i18n/navigation";
 import { authClient } from "@/features/auth/client/auth-client";
 import { invalidateAppSession } from "@/features/auth/client/session-query";
 import { revokeAdminSessionForCurrentBrowser } from "@/features/auth/server/session-actions";
@@ -16,7 +16,7 @@ function normalizePhone(value: string) {
   return value.replace(/[\s()-]/g, "");
 }
 
-function getLoginErrorMessage(error: {
+function getLoginErrorKey(error: {
   message?: string | null;
   status?: number;
   code?: string | null;
@@ -28,22 +28,14 @@ function getLoginErrorMessage(error: {
     code.includes("PHONE_NUMBER_NOT_VERIFIED") ||
     message.includes("PHONE_NUMBER_NOT_VERIFIED")
   ) {
-    return {
-      message:
-        "Nomor HP belum terverifikasi. Selesaikan pendaftaran untuk mengaktifkan akun.",
-      showSignupLink: true,
-    };
+    return { key: "errors.phoneNotVerified" as const, showSignupLink: true };
   }
 
   if (
     code.includes("UNEXPECTED_ERROR") ||
     message.includes("UNEXPECTED_ERROR")
   ) {
-    return {
-      message:
-        "Akun belum selesai didaftarkan atau terjadi masalah akun. Selesaikan pendaftaran atau coba lagi.",
-      showSignupLink: true,
-    };
+    return { key: "errors.unexpected" as const, showSignupLink: true };
   }
 
   if (
@@ -51,19 +43,14 @@ function getLoginErrorMessage(error: {
     message.includes("INVALID_PHONE_NUMBER_OR_PASSWORD") ||
     error.status === 401
   ) {
-    return {
-      message: "Nomor HP atau password salah.",
-      showSignupLink: false,
-    };
+    return { key: "errors.invalidCredentials" as const, showSignupLink: false };
   }
 
-  return {
-    message: error.message || "Gagal masuk. Coba lagi.",
-    showSignupLink: false,
-  };
+  return { key: null, showSignupLink: false };
 }
 
 export function LoginForm({ nextPath }: { nextPath?: string }) {
+  const t = useTranslations("auth");
   const router = useRouter();
   const queryClient = useQueryClient();
   const [showPassword, setShowPassword] = useState(false);
@@ -97,8 +84,8 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
     });
 
     if (error) {
-      const mapped = getLoginErrorMessage(error);
-      setServerError(mapped.message);
+      const mapped = getLoginErrorKey(error);
+      setServerError(mapped.key ? t(mapped.key) : error.message || t("errors.generic"));
       setShowSignupLink(mapped.showSignupLink);
       return;
     }
@@ -116,9 +103,9 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
   return (
     <div className="rounded-[24px] border border-[var(--line)] bg-[var(--surface)] p-6 shadow-[var(--shadow-card)] sm:p-8">
       <div className="mb-6">
-        <h1 className="text-2xl font-black">Masuk</h1>
+        <h1 className="text-2xl font-black">{t("login.title")}</h1>
         <p className="mt-1 text-sm text-[var(--muted)]">
-          Masuk dengan nomor HP dan password.
+          {t("login.subtitle")}
         </p>
       </div>
 
@@ -126,7 +113,7 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
         <label className="block">
           <span className="mb-1.5 flex items-center gap-2 text-sm font-bold">
             <MessageCircle size={16} className="text-[var(--primary)]" />
-            Nomor HP
+            {t("fields.phone")}
           </span>
           <input
             {...form.register("phoneNumber")}
@@ -144,13 +131,13 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
         </label>
 
         <label className="block">
-          <span className="mb-1.5 block text-sm font-bold">Password</span>
+          <span className="mb-1.5 block text-sm font-bold">{t("fields.password")}</span>
           <div className="relative">
             <input
               {...form.register("password")}
               type={showPassword ? "text" : "password"}
               autoComplete="current-password"
-              placeholder="Masukkan password"
+              placeholder={t("fields.passwordPlaceholder")}
               className="h-12 w-full rounded-xl border border-[var(--input-border)] bg-[var(--input)] px-4 pr-12 text-[15px] outline-none focus:border-[var(--primary)] focus:[box-shadow:var(--focus-ring)]"
             />
             <button
@@ -158,7 +145,7 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
               onClick={() => setShowPassword((v) => !v)}
               className="absolute right-2 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-lg text-[var(--muted)] hover:bg-[var(--bg)]"
               aria-label={
-                showPassword ? "Sembunyikan password" : "Tampilkan password"
+                showPassword ? t("fields.hidePassword") : t("fields.showPassword")
               }
             >
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -177,7 +164,7 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
             {...form.register("rememberMe")}
             className="h-4 w-4 rounded border-[var(--line)]"
           />
-          Ingat saya
+          {t("login.rememberMe")}
         </label>
 
         {serverError && (
@@ -194,7 +181,7 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
                   }
                   className="font-bold underline"
                 >
-                  Selesaikan pendaftaran
+                  {t("login.finishSignup")}
                 </Link>
               </>
             ) : null}
@@ -207,12 +194,12 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
           className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-4 text-sm font-bold text-white transition hover:bg-[var(--primary-strong)] disabled:opacity-60"
         >
           {isSubmitting ? <Loader2 size={18} className="animate-spin" /> : null}
-          Masuk
+          {t("login.submit")}
         </button>
       </form>
 
       <p className="mt-6 text-center text-sm text-[var(--muted)]">
-        Belum punya akun?{" "}
+        {t("login.noAccount")}{" "}
         <Link
           href={
             nextPath
@@ -221,7 +208,7 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
           }
           className="font-bold text-[var(--primary)] hover:underline"
         >
-          Daftar dengan nomor HP
+          {t("login.signupCta")}
         </Link>
       </p>
     </div>

@@ -1,52 +1,51 @@
 "use client";
 
 import { Target } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { PageSubnav } from "@/components/layout/page-subnav";
 import { Card } from "@/components/ui/card";
 import { useLearnerStore } from "@/store/learner-store";
 
-const TASKS = [
-  { id: "words", label: "Belajar 5 kata baru", xp: 20 },
-  { id: "lesson", label: "Selesaikan 1 pelajaran", xp: 40 },
-  { id: "tones", label: "Latihan nada 3 menit", xp: 20 },
-  { id: "review", label: "Review 10 kartu", xp: 15 },
-  { id: "challenge", label: "Selesaikan Daily Challenge", xp: 25 },
-];
+const TASK_DEFS = [
+  { id: "words", labelKey: "taskWords", xp: 20 },
+  { id: "lesson", labelKey: "taskLesson", xp: 40 },
+  { id: "tones", labelKey: "taskTones", xp: 20 },
+  { id: "review", labelKey: "taskReview", xp: 15 },
+  { id: "challenge", labelKey: "taskChallenge", xp: 25 },
+] as const;
 
 export function HomeMissionsPage() {
+  const t = useTranslations("dashboard");
   const s = useLearnerStore();
   const allDone = s.tasksDone.length >= 5;
   return (
     <section className="max-w-[980px] mx-auto space-y-4">
       <div>
-        <h1 className="text-[28px] font-black">Daily Missions</h1>
-        <p className="text-[var(--muted)]">
-          Selesaikan misi harian untuk menjaga ritme belajar.
-        </p>
+        <h1 className="text-[28px] font-black">{t("dailyMissions")}</h1>
+        <p className="text-[var(--muted)]">{t("dailyMissionsDesc")}</p>
       </div>
       <PageSubnav />
 
       <Card className="p-5">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-lg font-black flex items-center gap-2">
-            <Target size={18} /> Tugas Harian
+            <Target size={18} /> {t("dailyTasks")}
           </h2>
           <span className="text-sm text-[var(--muted)]">
             {s.tasksDone.length}/5
           </span>
         </div>
         <div className="grid gap-2 mt-4">
-          {TASKS.map((t) => {
-            const done = s.tasksDone.includes(t.id);
+          {TASK_DEFS.map((task) => {
+            const done = s.tasksDone.includes(task.id);
+            const label = t(task.labelKey);
             return (
               <button
-                key={t.id}
+                key={task.id}
                 type="button"
                 onClick={() => {
-                  s.toggleTask(t.id, t.xp);
-                  s.showToast(
-                    done ? "Tugas dibatalkan" : `+${t.xp} XP · ${t.label}`,
-                  );
+                  s.toggleTask(task.id, task.xp);
+                  s.showToast(done ? t("taskCancelled") : `+${task.xp} XP · ${label}`);
                 }}
                 className="flex items-center justify-between p-3 rounded-2xl border text-left"
                 style={{
@@ -56,10 +55,10 @@ export function HomeMissionsPage() {
               >
                 <span className="font-semibold text-sm">
                   {done ? "✓ " : ""}
-                  {t.label}
+                  {label}
                 </span>
                 <span className="text-xs font-black text-[var(--primary)]">
-                  +{t.xp} XP
+                  +{task.xp} XP
                 </span>
               </button>
             );
@@ -70,15 +69,15 @@ export function HomeMissionsPage() {
           disabled={!allDone || s.claimedDailyReward}
           onClick={() => {
             s.claimDailyReward();
-            s.showToast("+50 XP · Hadiah harian diklaim!");
+            s.showToast("+50 XP");
           }}
           className="mt-4 w-full min-h-[48px] rounded-full font-bold text-sm disabled:opacity-50 bg-[var(--primary)] text-white"
         >
           {s.claimedDailyReward
-            ? "Hadiah sudah diklaim"
+            ? t("rewardClaimed")
             : allDone
-              ? "Klaim Hadiah +50 XP"
-              : "Selesaikan semua tugas untuk klaim"}
+              ? t("claimReward")
+              : t("finishAllToClaim")}
         </button>
       </Card>
     </section>

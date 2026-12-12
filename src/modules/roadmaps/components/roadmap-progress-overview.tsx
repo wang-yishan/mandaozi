@@ -1,3 +1,6 @@
+"use client";
+
+import { useTranslations } from "next-intl";
 import { Card } from "@/components/ui/card";
 import type { RoadmapNodeDef } from "../types/roadmap";
 
@@ -17,14 +20,13 @@ export function RoadmapProgressOverview({
   currentStage,
   nextNode,
 }: Props) {
+  const t = useTranslations("dashboard");
   return (
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       <Card className="p-4 sm:col-span-2 xl:col-span-1">
         <div className="flex items-center justify-between text-sm font-bold">
-          <span>Overall Progress</span>
-          <span className="text-[var(--primary)]">
-            {completion.percentage}%
-          </span>
+          <span>{t("overallProgress")}</span>
+          <span className="text-[var(--primary)]">{completion.percentage}%</span>
         </div>
         <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-[var(--line)]">
           <div
@@ -33,49 +35,43 @@ export function RoadmapProgressOverview({
           />
         </div>
         <p className="mt-2 text-xs text-[var(--muted)]">
-          {completion.completed} of {completion.total} topics completed
+          {t("topicsCompletedOf", { completed: completion.completed, total: completion.total })}
         </p>
       </Card>
 
       <Card className="p-4">
         <div className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--muted)]">
-          Completed Topics
+          {t("completedTopics")}
         </div>
         <div className="mt-2 text-2xl font-black">{completion.completed}</div>
         <p className="mt-1 text-sm text-[var(--muted)]">
-          out of {completion.total} roadmap nodes
+          {t("outOfRoadmapNodes", { total: completion.total })}
         </p>
       </Card>
 
       <Card className="p-4">
         <div className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--muted)]">
-          Current Stage
+          {t("currentStageLabel")}
         </div>
-        <div className="mt-2 text-lg font-black leading-snug">
-          {currentStage}
-        </div>
+        <div className="mt-2 text-lg font-black leading-snug">{currentStage}</div>
         <p className="mt-1 text-sm text-[var(--muted)]">
-          {completion.isCompleted
-            ? "Perjalanan dao selesai — roadmap ini telah dikuasai."
-            : "Based on your roadmap progress"}
+          {completion.isCompleted ? t("journeyCompleted") : t("basedOnRoadmapProgress")}
         </p>
       </Card>
 
       <Card className="p-4">
         <div className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--muted)]">
-          {completion.isCompleted ? "Status" : "Next Recommended"}
+          {completion.isCompleted ? t("statusLabel") : t("nextRecommended")}
         </div>
         <div className="mt-2 text-lg font-black leading-snug">
-          {completion.isCompleted
-            ? "Completed"
-            : (nextNode?.title ?? "All done")}
+          {completion.isCompleted ? t("completedLabel") : (nextNode?.title ?? t("allDone"))}
         </div>
         <p className="mt-1 text-sm text-[var(--muted)]">
           {completion.isCompleted
-            ? "Roadmap selesai. Kamu tetap bisa membukanya kembali."
+            ? t("roadmapCompletedReopen")
             : nextNode
               ? nextNode.estimatedDuration
-              : "You’ve completed this roadmap"}
+              : t("youCompletedRoadmap")}
         </p>
       </Card>
     </div>

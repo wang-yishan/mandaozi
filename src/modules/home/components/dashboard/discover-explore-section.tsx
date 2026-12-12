@@ -1,7 +1,8 @@
 "use client";
 
 import { BookA, Compass, Globe2, Mic2, Music2, PenTool } from "lucide-react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import type { DiscoverItem } from "../../types/dashboard";
 
 interface DiscoverExploreSectionProps {
@@ -18,6 +19,7 @@ const ICONS = {
 } as const;
 
 export function DiscoverExploreSection({ items }: DiscoverExploreSectionProps) {
+  const t = useTranslations("dashboard");
   return (
     <section
       aria-labelledby="discover-explore-title"
@@ -26,16 +28,13 @@ export function DiscoverExploreSection({ items }: DiscoverExploreSectionProps) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-xs font-black uppercase tracking-[0.14em] text-[var(--muted)]">
-            Discover & explore
+            {t("discoverExplore")}
           </p>
-          <h2
-            id="discover-explore-title"
-            className="mt-1 text-xl font-black text-[var(--ink)]"
-          >
-            Expand Your Learning
+          <h2 id="discover-explore-title" className="mt-1 text-xl font-black text-[var(--ink)]">
+            {t("expandLearning")}
           </h2>
           <p className="mt-1 text-sm text-[var(--muted)]">
-            Optional paths to deepen your Mandarin beyond today’s main plan.
+            {t("expandLearningDesc")}
           </p>
         </div>
       </div>

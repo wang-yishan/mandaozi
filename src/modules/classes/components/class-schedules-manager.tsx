@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { createScheduleAction } from "@/modules/class-delivery/server/actions";
 
@@ -16,7 +17,6 @@ type Schedule = {
 };
 const inputCls =
   "w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 py-2.5 text-sm text-[var(--ink)] outline-none focus:border-[var(--primary)]";
-const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 export function ClassSchedulesManager({
   classId,
@@ -25,6 +25,7 @@ export function ClassSchedulesManager({
   classId: string;
   initial: Schedule[];
 }) {
+  const t = useTranslations("classes");
   const router = useRouter();
   const [pending, start] = useTransition();
   const [items, setItems] = useState(initial);
@@ -37,6 +38,16 @@ export function ClassSchedulesManager({
     timezone: "Asia/Jakarta",
     meetingUrl: "",
   });
+
+  const days = [
+    t("daySun"),
+    t("dayMon"),
+    t("dayTue"),
+    t("dayWed"),
+    t("dayThu"),
+    t("dayFri"),
+    t("daySat"),
+  ];
 
   function create() {
     setMsg(null);
@@ -62,7 +73,7 @@ export function ClassSchedulesManager({
         });
         router.refresh();
       } catch (e) {
-        setMsg(e instanceof Error ? e.message : "Failed");
+        setMsg(e instanceof Error ? e.message : t("failed"));
       }
     });
   }
@@ -70,10 +81,8 @@ export function ClassSchedulesManager({
   return (
     <div className="space-y-4 rounded-[20px] border border-[var(--line)] bg-[var(--surface)] p-4">
       <div>
-        <h2 className="text-lg font-black text-[var(--ink)]">Schedules</h2>
-        <p className="text-sm text-[var(--muted)]">
-          Define recurring class schedules.
-        </p>
+        <h2 className="text-lg font-black text-[var(--ink)]">{t("schedulesTitle")}</h2>
+        <p className="text-sm text-[var(--muted)]">{t("schedulesDesc")}</p>
       </div>
       {msg && (
         <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--ink)]">
@@ -83,7 +92,7 @@ export function ClassSchedulesManager({
       <div className="grid gap-3 rounded-xl border border-[var(--line)] p-3 sm:grid-cols-3">
         <input
           className={inputCls}
-          placeholder="Schedule title"
+          placeholder={t("scheduleTitlePlaceholder")}
           value={form.title}
           onChange={(e) => setForm({ ...form, title: e.target.value })}
         />
@@ -92,7 +101,7 @@ export function ClassSchedulesManager({
           value={form.dayOfWeek}
           onChange={(e) => setForm({ ...form, dayOfWeek: e.target.value })}
         >
-          <option value="">Day (optional)</option>
+          <option value="">{t("dayOptional")}</option>
           {days.map((d, i) => (
             <option key={d} value={i}>
               {d}
@@ -101,7 +110,7 @@ export function ClassSchedulesManager({
         </select>
         <input
           className={inputCls}
-          placeholder="Timezone"
+          placeholder={t("timezone")}
           value={form.timezone}
           onChange={(e) => setForm({ ...form, timezone: e.target.value })}
         />
@@ -119,7 +128,7 @@ export function ClassSchedulesManager({
         />
         <input
           className={inputCls}
-          placeholder="Meeting URL"
+          placeholder={t("meetingUrl")}
           value={form.meetingUrl}
           onChange={(e) => setForm({ ...form, meetingUrl: e.target.value })}
         />
@@ -130,7 +139,7 @@ export function ClassSchedulesManager({
             onClick={create}
             className="h-11 rounded-xl bg-[var(--primary)] px-4 text-sm font-bold text-white disabled:opacity-50"
           >
-            Add Schedule
+            {t("addSchedule")}
           </button>
         </div>
       </div>
@@ -142,14 +151,13 @@ export function ClassSchedulesManager({
           >
             <div className="font-semibold text-[var(--ink)]">{s.title}</div>
             <div className="text-[var(--muted)]">
-              {s.dayOfWeek == null ? "—" : days[s.dayOfWeek]} ·{" "}
-              {s.startTime ?? "—"}-{s.endTime ?? "—"} {s.timezone}{" "}
-              {s.isActive ? "" : "· inactive"}
+              {s.dayOfWeek == null ? "—" : days[s.dayOfWeek]} · {s.startTime ?? "—"}-{s.endTime ?? "—"} {s.timezone}
+              {s.isActive ? "" : ` · ${t("inactive")}`}
             </div>
           </div>
         ))}
         {items.length === 0 && (
-          <p className="text-sm text-[var(--muted)]">No schedules.</p>
+          <p className="text-sm text-[var(--muted)]">{t("noSchedules")}</p>
         )}
       </div>
     </div>

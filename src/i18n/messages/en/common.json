@@ -1,0 +1,19 @@
+{
+  "brand": "Mandaozi",
+  "loading": "Loading...",
+  "signingOut": "Signing out...",
+  "save": "Save",
+  "cancel": "Cancel",
+  "close": "Close",
+  "back": "Back",
+  "catalog": "Catalog",
+  "allFeatures": "All Features",
+  "allFeaturesDesc": "Explore all Mandaozi features by category.",
+  "searchFeature": "Search features...",
+  "searchFeaturesAria": "Search features",
+  "layout": "Layout",
+  "twoCol": "2 Col",
+  "threeCol": "3 Col",
+  "fourCol": "4 Col",
+  "list": "List"
+}

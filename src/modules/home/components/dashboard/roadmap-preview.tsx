@@ -9,8 +9,9 @@ import {
   RotateCcw,
   Trophy,
 } from "lucide-react";
-import Link from "next/link";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import type { RoadmapPreviewNode } from "../../types/dashboard";
 
@@ -43,18 +44,10 @@ function StatusIcon({ status }: { status: RoadmapPreviewNode["status"] }) {
       </span>
     );
   }
-  if (
-    status === "current" ||
-    status === "in-progress" ||
-    status === "recommended"
-  ) {
+  if (status === "current" || status === "in-progress" || status === "recommended") {
     return (
       <span className="grid h-9 w-9 place-items-center rounded-full bg-[var(--primary-soft)] text-[var(--primary)] ring-4 ring-[color:color-mix(in_srgb,var(--primary)_12%,transparent)]">
-        {status === "in-progress" || status === "recommended" ? (
-          <PlayCircle size={16} />
-        ) : (
-          <MapPin size={16} />
-        )}
+        {status === "in-progress" || status === "recommended" ? <PlayCircle size={16} /> : <MapPin size={16} />}
       </span>
     );
   }
@@ -72,68 +65,51 @@ function StatusIcon({ status }: { status: RoadmapPreviewNode["status"] }) {
   );
 }
 
-function statusLabel(status: RoadmapPreviewNode["status"]): string {
-  if (status === "mastered") return "Mastered";
-  if (status === "completed") return "Completed";
-  if (status === "review_required") return "Review required";
-  if (status === "in-progress") return "In progress";
-  if (status === "recommended") return "Recommended next";
-  if (status === "current") return "Current stage";
-  if (status === "available") return "Available next";
-  return "Locked";
-}
-
 export function RoadmapPreview({
   title,
   summary,
   nodes,
   fullRoadmapHref,
 }: RoadmapPreviewProps) {
+  const t = useTranslations("dashboard");
   const [selectedId, setSelectedId] = useState<string | null>(
     nodes.find((n) => n.status === "current")?.id ?? nodes[0]?.id ?? null,
   );
   const selected = nodes.find((n) => n.id === selectedId) ?? null;
 
+  function statusLabel(status: RoadmapPreviewNode["status"]): string {
+    if (status === "mastered") return t("mastered");
+    if (status === "completed") return t("completed");
+    if (status === "review_required") return t("reviewRequired");
+    if (status === "in-progress") return t("inProgress");
+    if (status === "recommended") return t("recommendedNext");
+    if (status === "current") return t("currentStage");
+    if (status === "available") return t("availableNext");
+    return t("locked");
+  }
+
   return (
-    <section
-      aria-labelledby="roadmap-preview-title"
-      className="rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)]"
-    >
+    <section aria-labelledby="roadmap-preview-title" className="rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)]">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-black uppercase tracking-[0.14em] text-[var(--muted)]">
-            Learning journey
-          </p>
-          <h2
-            id="roadmap-preview-title"
-            className="mt-1 text-xl font-black text-[var(--ink)]"
-          >
-            {title}
-          </h2>
+          <p className="text-xs font-black uppercase tracking-[0.14em] text-[var(--muted)]">{t("learningJourney")}</p>
+          <h2 id="roadmap-preview-title" className="mt-1 text-xl font-black text-[var(--ink)]">{title}</h2>
           <p className="mt-1 text-sm text-[var(--muted)]">{summary}</p>
         </div>
-        <Link
-          href={fullRoadmapHref}
-          className="inline-flex min-h-[44px] items-center gap-1 rounded-full px-3 text-sm font-bold text-[var(--primary)] transition hover:bg-[var(--primary-soft)] focus-visible:outline-none focus-visible:[box-shadow:var(--focus-ring)]"
-        >
-          View Full Roadmap
+        <Link href={fullRoadmapHref} className="inline-flex min-h-[44px] items-center gap-1 rounded-full px-3 text-sm font-bold text-[var(--primary)] transition hover:bg-[var(--primary-soft)] focus-visible:outline-none focus-visible:[box-shadow:var(--focus-ring)]">
+          {t("viewFullRoadmap")}
           <ChevronRight size={16} />
         </Link>
       </div>
 
       <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
-        <ol className="space-y-0" aria-label="Roadmap stages">
+        <ol className="space-y-0" aria-label={t("roadmap")}>
           {nodes.map((node, index) => {
             const selectedNode = node.id === selectedId;
             const isLast = index === nodes.length - 1;
             return (
               <li key={node.id} className="relative flex gap-3 pb-4 last:pb-0">
-                {!isLast && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute left-[18px] top-10 h-[calc(100%-18px)] w-px bg-[var(--line)]"
-                  />
-                )}
+                {!isLast && <span aria-hidden="true" className="absolute left-[18px] top-10 h-[calc(100%-18px)] w-px bg-[var(--line)]" />}
                 <button
                   type="button"
                   onClick={() => setSelectedId(node.id)}
@@ -154,38 +130,26 @@ export function RoadmapPreview({
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-bold text-[var(--ink)]">
-                        {node.title}
-                      </span>
-                      <span
-                        className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
-                          node.status === "completed"
-                            ? "bg-[var(--success-bg)] text-[var(--success)]"
-                            : node.status === "current"
-                              ? "bg-[color:color-mix(in_srgb,var(--primary)_14%,var(--surface))] text-[var(--primary)]"
-                              : node.status === "locked"
-                                ? "bg-[var(--bg)] text-[var(--muted)]"
-                                : "bg-[var(--bg)] text-[var(--muted)]"
-                        }`}
-                      >
+                      <span className="font-bold text-[var(--ink)]">{node.title}</span>
+                      <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                        node.status === "completed" ? "bg-[var(--success-bg)] text-[var(--success)]"
+                          : node.status === "current" ? "bg-[color:color-mix(in_srgb,var(--primary)_14%,var(--surface))] text-[var(--primary)]"
+                          : "bg-[var(--bg)] text-[var(--muted)]"
+                      }`}>
                         {statusLabel(node.status)}
                       </span>
                     </div>
                     {node.progressPercent !== undefined && (
                       <div className="mt-3 space-y-1.5">
                         <div className="flex justify-between text-[11px] font-bold text-[var(--muted)]">
-                          <span>Progress</span>
+                          <span>{t("progressLabel")}</span>
                           <span>{node.progressPercent}%</span>
                         </div>
                         <ProgressBar
                           value={node.progressPercent}
                           label={`${node.title} progress`}
                           className="h-2"
-                          indicatorClassName={
-                            node.status === "completed"
-                              ? "bg-[var(--success)]"
-                              : "bg-[linear-gradient(90deg,var(--primary),var(--accent))]"
-                          }
+                          indicatorClassName={node.status === "completed" ? "bg-[var(--success)]" : "bg-[linear-gradient(90deg,var(--primary),var(--accent))]"}
                         />
                       </div>
                     )}
@@ -199,40 +163,34 @@ export function RoadmapPreview({
         <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-4">
           {selected ? (
             <div className="space-y-3">
-              <p className="text-[11px] font-black uppercase tracking-[0.12em] text-[var(--muted)]">
-                Stage details
-              </p>
-              <h3 className="text-lg font-black text-[var(--ink)]">
-                {selected.title}
-              </h3>
+              <p className="text-[11px] font-black uppercase tracking-[0.12em] text-[var(--muted)]">{t("stageDetails")}</p>
+              <h3 className="text-lg font-black text-[var(--ink)]">{selected.title}</h3>
               <p className="text-sm text-[var(--muted)]">
                 {selected.status === "locked"
-                  ? (selected.prerequisiteLabel ?? "This stage is locked.")
+                  ? (selected.prerequisiteLabel ?? t("stageLocked"))
                   : selected.status === "completed"
-                    ? "You’ve completed this stage. You can revisit it anytime from the full roadmap."
+                    ? t("stageCompleted")
                     : selected.status === "current"
-                      ? "You are here. Keep going to unlock the next stage."
-                      : "This stage is available. Complete current prerequisites to make it your active path."}
+                      ? t("stageCurrent")
+                      : t("stageAvailable")}
               </p>
               {selected.status !== "locked" ? (
                 <Link
                   href={selected.href ?? fullRoadmapHref}
                   className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--surface)] px-4 text-sm font-bold text-[var(--primary)] border border-[var(--line)] hover:bg-[var(--primary-soft)] focus-visible:outline-none focus-visible:[box-shadow:var(--focus-ring)]"
                 >
-                  Open stage
+                  {t("openStage")}
                   <ChevronRight size={16} />
                 </Link>
               ) : (
                 <div className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-4 text-sm font-bold text-[var(--muted)]">
                   <Lock size={15} />
-                  Prerequisite required
+                  {t("prerequisiteRequired")}
                 </div>
               )}
             </div>
           ) : (
-            <p className="text-sm text-[var(--muted)]">
-              Select a stage to see details.
-            </p>
+            <p className="text-sm text-[var(--muted)]">{t("selectStage")}</p>
           )}
         </div>
       </div>

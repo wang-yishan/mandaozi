@@ -2,8 +2,7 @@
 
 import { List, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { getSidebarParent } from "@/components/layout/sidebar-nav";
 

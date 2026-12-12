@@ -1,7 +1,8 @@
 "use client";
 
 import { BellRing, CalendarClock, CheckCircle2, Flame } from "lucide-react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import type { LearningReminder } from "../../types/dashboard";
 
 interface LearningRemindersCardProps {
@@ -18,19 +19,20 @@ const KIND_ICON = {
 export function LearningRemindersCard({
   reminders,
 }: LearningRemindersCardProps) {
+  const t = useTranslations("dashboard");
   return (
     <section
       aria-labelledby="learning-reminders-title"
       className="rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)]"
     >
       <p className="text-xs font-black uppercase tracking-[0.14em] text-[var(--muted)]">
-        Stay on track
+        {t("stayOnTrack")}
       </p>
       <h2
         id="learning-reminders-title"
         className="mt-1 text-xl font-black text-[var(--ink)]"
       >
-        Learning Reminders
+        {t("learningReminders")}
       </h2>
       <div className="mt-4 space-y-3">
         {reminders.map((reminder) => {

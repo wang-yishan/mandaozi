@@ -1,8 +1,12 @@
 import {
   COURSE_LEVEL_LABELS,
+  COURSE_LEVEL_LABELS_EN,
   COURSE_TOPIC_LABELS,
+  COURSE_TOPIC_LABELS_EN,
   COURSE_TYPE_LABELS,
+  COURSE_TYPE_LABELS_EN,
   LEARNING_METHOD_LABELS,
+  LEARNING_METHOD_LABELS_EN,
 } from "./data";
 import type {
   CatalogCourse,
@@ -58,7 +62,7 @@ export function formatHskLevels(levels: readonly HskLevel[]): string {
   const contiguous = sorted.every(
     (value, index) => index === 0 || value === sorted[index - 1] + 1,
   );
-  if (contiguous) return `HSK ${sorted[0]}–${sorted[sorted.length - 1]}`;
+  if (contiguous) return `HSK ${sorted[0]}-${sorted[sorted.length - 1]}`;
   return `HSK ${sorted.join(", ")}`;
 }
 
@@ -68,12 +72,16 @@ export function getCourseSearchText(course: CatalogCourse): string {
       course.name,
       course.description,
       COURSE_LEVEL_LABELS[course.level],
+      COURSE_LEVEL_LABELS_EN[course.level],
       COURSE_TYPE_LABELS[course.type],
+      COURSE_TYPE_LABELS_EN[course.type],
       LEARNING_METHOD_LABELS[course.learningMethod],
+      LEARNING_METHOD_LABELS_EN[course.learningMethod],
       formatHskLevels(course.hskLevels),
       ...course.hskLevels.map((level) => `HSK ${level}`),
       course.coverHanzi,
       ...course.topics.map((topic) => COURSE_TOPIC_LABELS[topic]),
+      ...course.topics.map((topic) => COURSE_TOPIC_LABELS_EN[topic]),
     ].join(" "),
   );
 }
@@ -117,8 +125,8 @@ export function filterCourses(
   });
 }
 
-function compareName(a: CatalogCourse, b: CatalogCourse): number {
-  return a.name.localeCompare(b.name, "id-ID", { sensitivity: "base" });
+function compareName(a: CatalogCourse, b: CatalogCourse, locale = "id"): number {
+  return a.name.localeCompare(b.name, locale, { sensitivity: "base" });
 }
 
 function recommendationRank(course: CatalogCourse): number {
@@ -128,19 +136,20 @@ function recommendationRank(course: CatalogCourse): number {
 export function sortCourses(
   courses: readonly CatalogCourse[],
   sort: CatalogSort,
+  locale = "id",
 ): CatalogCourse[] {
   const list = [...courses];
   switch (sort) {
     case "price_asc":
-      return list.sort((a, b) => a.priceIdr - b.priceIdr || compareName(a, b));
+      return list.sort((a, b) => a.priceIdr - b.priceIdr || compareName(a, b, locale));
     case "price_desc":
-      return list.sort((a, b) => b.priceIdr - a.priceIdr || compareName(a, b));
+      return list.sort((a, b) => b.priceIdr - a.priceIdr || compareName(a, b, locale));
     case "name_asc":
-      return list.sort(compareName);
+      return list.sort((a, b) => compareName(a, b, locale));
     default:
       return list.sort(
         (a, b) =>
-          recommendationRank(a) - recommendationRank(b) || compareName(a, b),
+          recommendationRank(a) - recommendationRank(b) || compareName(a, b, locale),
       );
   }
 }
@@ -149,8 +158,9 @@ export function applyCatalog(
   courses: readonly CatalogCourse[],
   filters: CatalogFilters,
   sort: CatalogSort,
+  locale = "id",
 ): CatalogCourse[] {
-  return sortCourses(filterCourses(courses, filters), sort);
+  return sortCourses(filterCourses(courses, filters), sort, locale);
 }
 
 export function toggleValue<T>(values: readonly T[], value: T): T[] {

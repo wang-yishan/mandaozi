@@ -1,4 +1,7 @@
+"use client";
+
 import { BookOpenCheck, CheckCircle2, Clock3, ListChecks } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Card } from "@/components/ui/card";
 import type { RoadmapDef } from "../types/roadmap";
 
@@ -16,17 +19,17 @@ function PlaceholderBlock({ className = "" }: { className?: string }) {
 }
 
 export function RoadmapSilabus({ roadmap }: Props) {
+  const t = useTranslations("dashboard");
   const silabus = roadmap.silabus;
 
   return (
     <section aria-labelledby="roadmap-silabus-title" className="space-y-3">
       <div>
         <h2 id="roadmap-silabus-title" className="text-lg font-black">
-          Silabus
+          {t("syllabus")}
         </h2>
         <p className="text-sm text-[var(--muted)]">
-          Ringkasan materi dan capaian untuk roadmap{" "}
-          <span className="font-bold text-[var(--ink)]">{roadmap.title}</span>.
+          {t("syllabusDesc", { title: roadmap.title })}
         </p>
       </div>
 
@@ -37,21 +40,15 @@ export function RoadmapSilabus({ roadmap }: Props) {
               <BookOpenCheck size={18} />
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-sm font-black text-[var(--ink)]">
-                Silabus belum tersedia
-              </div>
-              <p className="mt-1 text-sm text-[var(--muted)]">
-                Silabus untuk roadmap ini sedang disiapkan. Section ini akan
-                menampilkan tujuan belajar, materi, dan penilaian saat data
-                silabus ditambahkan.
-              </p>
+              <div className="text-sm font-black text-[var(--ink)]">{t("syllabusNotAvailable")}</div>
+              <p className="mt-1 text-sm text-[var(--muted)]">{t("syllabusNotAvailableDesc")}</p>
             </div>
           </div>
 
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
             <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
-                <ListChecks size={14} /> Objectives
+                <ListChecks size={14} /> {t("objectives")}
               </div>
               <div className="mt-3 space-y-2">
                 <PlaceholderBlock className="h-3 w-full" />
@@ -61,7 +58,7 @@ export function RoadmapSilabus({ roadmap }: Props) {
             </div>
             <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
-                <BookOpenCheck size={14} /> Materi
+                <BookOpenCheck size={14} /> {t("materialsLabel")}
               </div>
               <div className="mt-3 space-y-2">
                 <PlaceholderBlock className="h-3 w-full" />
@@ -71,7 +68,7 @@ export function RoadmapSilabus({ roadmap }: Props) {
             </div>
             <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
-                <Clock3 size={14} /> Penilaian
+                <Clock3 size={14} /> {t("assessmentInfo")}
               </div>
               <div className="mt-3 space-y-2">
                 <PlaceholderBlock className="h-3 w-full" />
@@ -92,50 +89,42 @@ export function RoadmapSilabus({ roadmap }: Props) {
             <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-4">
               <div className="flex items-center gap-2 text-sm font-black">
                 <ListChecks size={16} className="text-[var(--primary)]" />
-                Tujuan belajar
+                {t("learningGoals")}
               </div>
               {silabus.objectives.length > 0 ? (
                 <ul className="mt-3 space-y-2">
                   {silabus.objectives.map((obj) => (
-                    <li
-                      key={obj}
-                      className="flex items-start gap-2 text-sm text-[var(--ink)]"
-                    >
-                      <CheckCircle2
-                        size={15}
-                        className="mt-0.5 shrink-0 text-[var(--success,#16a34a)]"
-                      />
+                    <li key={obj} className="flex items-start gap-2 text-sm text-[var(--ink)]">
+                      <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-[var(--success,#16a34a)]" />
                       <span>{obj}</span>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="mt-2 text-sm text-[var(--muted)]">
-                  Belum ada tujuan.
-                </p>
+                <p className="mt-2 text-sm text-[var(--muted)]">{t("noObjectives")}</p>
               )}
             </div>
 
             <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-4">
               <div className="flex items-center gap-2 text-sm font-black">
                 <Clock3 size={16} className="text-[var(--primary)]" />
-                Info silabus
+                {t("syllabusInfo")}
               </div>
               <dl className="mt-3 space-y-2 text-sm">
                 <div>
                   <dt className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
-                    Estimasi
+                    {t("estimate")}
                   </dt>
                   <dd className="font-bold text-[var(--ink)]">
-                    {silabus.estimatedDuration ?? "Belum ditentukan"}
+                    {silabus.estimatedDuration ?? t("notSpecified")}
                   </dd>
                 </div>
                 <div>
                   <dt className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
-                    Penilaian
+                    {t("assessmentInfo")}
                   </dt>
                   <dd className="text-[var(--ink)]">
-                    {silabus.assessment ?? "Belum ditentukan"}
+                    {silabus.assessment ?? t("notSpecified")}
                   </dd>
                 </div>
               </dl>
@@ -143,17 +132,12 @@ export function RoadmapSilabus({ roadmap }: Props) {
           </div>
 
           <div className="space-y-2">
-            <div className="text-sm font-black">Materi / topik</div>
+            <div className="text-sm font-black">{t("topicsMaterials")}</div>
             {silabus.sections.length > 0 ? (
               <div className="grid gap-2">
                 {silabus.sections.map((section, idx) => (
-                  <div
-                    key={section.id}
-                    className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-4"
-                  >
-                    <div className="font-bold text-[var(--ink)]">
-                      {idx + 1}. {section.title}
-                    </div>
+                  <div key={section.id} className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-4">
+                    <div className="font-bold text-[var(--ink)]">{idx + 1}. {section.title}</div>
                     {section.items.length > 0 && (
                       <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-[var(--muted)]">
                         {section.items.map((item) => (
@@ -165,15 +149,13 @@ export function RoadmapSilabus({ roadmap }: Props) {
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-[var(--muted)]">
-                Belum ada materi silabus.
-              </p>
+              <p className="text-sm text-[var(--muted)]">{t("noSyllabusMaterials")}</p>
             )}
           </div>
 
           {silabus.materials && silabus.materials.length > 0 && (
             <div>
-              <div className="text-sm font-black">Bahan / referensi</div>
+              <div className="text-sm font-black">{t("references")}</div>
               <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-[var(--muted)]">
                 {silabus.materials.map((m) => (
                   <li key={m}>{m}</li>

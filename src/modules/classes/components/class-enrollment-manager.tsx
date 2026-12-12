@@ -1,6 +1,9 @@
 "use client";
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
+import { formatDate } from "@/i18n/formatters";
+import type { AppLocale } from "@/i18n/routing";
 import {
   activateEnrollmentAction,
   backfillEnrollmentsAction,
@@ -18,11 +21,7 @@ type Enrollment = {
   accessGrantedAt: string | Date | null;
   completedAt: string | Date | null;
 };
-const fmt = (v: any) => {
-  if (!v) return "—";
-  const d = new Date(v);
-  return Number.isNaN(d.getTime()) ? "—" : d.toLocaleDateString("id-ID");
-};
+
 
 export function ClassEnrollmentManager({
   classId: _classId,
@@ -31,6 +30,9 @@ export function ClassEnrollmentManager({
   classId: string;
   initial: Enrollment[];
 }) {
+  const t = useTranslations("classes");
+  const locale = useLocale() as AppLocale;
+  const fmt = (v: any) => (v ? formatDate(v, locale) : "—");
   const router = useRouter();
   const [pending, start] = useTransition();
   const [items, setItems] = useState(initial);
@@ -42,14 +44,14 @@ export function ClassEnrollmentManager({
       try {
         const r = await fn();
         if (r?.scanned !== undefined) {
-          setMsg(`Backfill: scanned ${r.scanned}, inserted ${r.inserted}`);
+          setMsg(`Backfill: ${r.scanned} / ${r.inserted}`);
           router.refresh();
           return;
         }
         setItems((prev) => prev.map((x) => (x.id === r.id ? r : x)));
         router.refresh();
       } catch (e) {
-        setMsg(e instanceof Error ? e.message : "Failed");
+        setMsg(e instanceof Error ? e.message : t("failed"));
       }
     });
   }
@@ -58,9 +60,9 @@ export function ClassEnrollmentManager({
     <div className="space-y-4 rounded-[20px] border border-[var(--line)] bg-[var(--surface)] p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-lg font-black text-[var(--ink)]">Enrollments</h2>
+          <h2 className="text-lg font-black text-[var(--ink)]">{t("enrollmentTitle")}</h2>
           <p className="text-sm text-[var(--muted)]">
-            Activate, grant access, complete, or drop students.
+            {t("enrollmentDesc")}
           </p>
         </div>
         <button
@@ -81,11 +83,11 @@ export function ClassEnrollmentManager({
         <table className="min-w-full text-left text-sm">
           <thead className="bg-[var(--bg)] text-[var(--muted)]">
             <tr>
-              <th className="px-3 py-2">Student</th>
-              <th className="px-3 py-2">Status</th>
-              <th className="px-3 py-2">Activated</th>
-              <th className="px-3 py-2">Access</th>
-              <th className="px-3 py-2">Actions</th>
+              <th className="px-3 py-2">{t("student")}</th>
+              <th className="px-3 py-2">{t("status")}</th>
+              <th className="px-3 py-2">{t("activated")}</th>
+              <th className="px-3 py-2">{t("access")}</th>
+              <th className="px-3 py-2">{t("actions")}</th>
             </tr>
           </thead>
           <tbody>

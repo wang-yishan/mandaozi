@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, RotateCcw } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { RoadmapNodeDef } from "../types/roadmap";
 
 interface Props {
@@ -17,6 +18,7 @@ export function RoadmapNodeChoicePicker({
   onChange,
   compact = false,
 }: Props) {
+  const t = useTranslations("dashboard");
   const choices = node.choices;
   if (!choices?.length) return null;
 
@@ -24,7 +26,7 @@ export function RoadmapNodeChoicePicker({
     <div className={compact ? "mt-3" : "mt-3"}>
       <div className="flex items-center justify-between gap-2">
         <div className="text-[11px] font-black uppercase tracking-[0.08em] text-[var(--muted)]">
-          Varian Node
+          {t("nodeVariant")}
         </div>
         {selectedChoiceId ? (
           <button
@@ -34,9 +36,9 @@ export function RoadmapNodeChoicePicker({
               onChange(null);
             }}
             className="inline-flex min-h-[32px] items-center gap-1 rounded-lg px-2 text-[11px] font-bold text-[var(--muted)] hover:bg-[var(--bg)]"
-            aria-label={`Reset pilihan ${node.title}`}
+            aria-label={t("resetChoiceAria", { title: node.title })}
           >
-            <RotateCcw size={12} /> Reset
+            <RotateCcw size={12} /> {t("resetChoice")}
           </button>
         ) : null}
       </div>

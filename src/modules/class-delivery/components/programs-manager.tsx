@@ -1,7 +1,8 @@
 "use client";
 
 import { BookMarked, Pencil, Plus } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
 import { useState, useTransition } from "react";
 import { createProgramAction, updateProgramAction } from "../server/actions";
 
@@ -22,6 +23,7 @@ const statusTone: Record<string, string> = {
 };
 
 export function ProgramsManager({ initial }: { initial: Program[] }) {
+  const t = useTranslations("classes");
   const router = useRouter();
   const [pending, start] = useTransition();
   const [items, setItems] = useState(initial);
@@ -65,7 +67,7 @@ export function ProgramsManager({ initial }: { initial: Program[] }) {
         openNew();
         router.refresh();
       } catch (e) {
-        setErr(e instanceof Error ? e.message : "Failed");
+        setErr(e instanceof Error ? e.message : t("failed"));
       }
     });
   }
@@ -77,18 +79,18 @@ export function ProgramsManager({ initial }: { initial: Program[] }) {
         <div className="relative flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--bg)] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--primary)]">
-              <BookMarked className="size-3.5" /> Online Class
+              <BookMarked className="size-3.5" /> {t("onlineClass")}
             </p>
             <h1 className="mt-3 text-3xl font-black tracking-tight text-[var(--ink)]">
-              Programs
+              {t("programsTitle")}
             </h1>
             <p className="mt-2 text-sm text-[var(--muted)]">
-              Manage intensive programs at the top of the class hierarchy.
+              {t("programsDesc")}
             </p>
           </div>
           <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)]/80 p-4">
             <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">
-              Total Programs
+              {t("totalPrograms")}
             </div>
             <div className="mt-1 text-3xl font-black text-[var(--ink)]">
               {items.length}
@@ -107,15 +109,15 @@ export function ProgramsManager({ initial }: { initial: Program[] }) {
         <div className="rounded-[24px] border border-[var(--line)] bg-[var(--surface)] p-5 space-y-4">
           <div>
             <h2 className="text-lg font-black text-[var(--ink)]">
-              {editing ? "Edit Program" : "Create Program"}
+              {editing ? t("editProgram") : t("createProgram")}
             </h2>
             <p className="text-sm text-[var(--muted)]">
-              Define program identity and status.
+              {t("programIdentity")}
             </p>
           </div>
           <input
             className={inputCls}
-            placeholder="Program name"
+            placeholder={t("programName")}
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
           />
@@ -177,8 +179,8 @@ export function ProgramsManager({ initial }: { initial: Program[] }) {
               <thead className="bg-[var(--bg)] text-[var(--muted)]">
                 <tr>
                   <th className="px-5 py-3 font-semibold">Program</th>
-                  <th className="px-5 py-3 font-semibold">Code</th>
-                  <th className="px-5 py-3 font-semibold">Status</th>
+                  <th className="px-5 py-3 font-semibold">{t("code")}</th>
+                  <th className="px-5 py-3 font-semibold">{t("status")}</th>
                   <th className="px-5 py-3 font-semibold">Action</th>
                 </tr>
               </thead>

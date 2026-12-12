@@ -1,0 +1,104 @@
+{
+  "meta": {
+    "title": "Mandaozi",
+    "description": "Mandaozi — a Mandarin learning platform."
+  },
+  "nav": {
+    "openDashboard": "Open dashboard",
+    "login": "Sign in",
+    "signup": "Sign up"
+  },
+  "hero": {
+    "badge": "Learn Mandarin with Direction",
+    "title": "Master Mandarin,",
+    "titleHighlight": "one small step",
+    "titleEnd": "every day.",
+    "subtitle": "is a Mandarin learning platform that helps you understand material, practice with focus, and see clear progress — not just memorize.",
+    "ctaPrimary": "Start Learning Free",
+    "ctaSecondary": "Explore Mandaozi",
+    "mobileSoon": "Mobile app coming soon",
+    "appStoreSoon": "Coming soon on iOS",
+    "playStoreSoon": "Coming soon on Android",
+    "webNote": "*While you wait for the mobile app, you can start learning on the web."
+  },
+  "preview": {
+    "streak": "7-day streak!",
+    "summary": "Learning summary",
+    "streakBadge": "🔥 7 day streak",
+    "dailyProgress": "Daily Progress",
+    "dailyProgressHint": "Keep moving, little by little.",
+    "todayProgress": "Today's progress",
+    "hanzi": "Hanzi Foundation",
+    "hanziDesc": "Get familiar with Chinese characters",
+    "pinyin": "Pinyin & Tones",
+    "pinyinDesc": "Practice basic pronunciation",
+    "vocab": "Vocabulary Practice",
+    "vocabDesc": "Grow your daily vocabulary",
+    "moreProgress": "Progress keeps growing"
+  },
+  "why": {
+    "eyebrow": "Why Mandaozi",
+    "title": "Learning Mandarin should have a direction.",
+    "subtitle": "Many people stop not because they can't, but because they lack direction, rhythm, and clear feedback. Mandaozi helps make learning more structured.",
+    "f1Title": "Know where to start",
+    "f1Desc": "Follow a structured learning path so you don't have to guess the next step.",
+    "f2Title": "Material that's easier to grasp",
+    "f2Desc": "Practice and repetition help you truly understand, not just remember for a moment.",
+    "f3Title": "Build a consistent habit",
+    "f3Desc": "Small daily goals and visible progress help keep your motivation up.",
+    "f4Title": "Every practice has a purpose",
+    "f4Desc": "Learning activities are designed so your time feels worthwhile."
+  },
+  "community": {
+    "eyebrow": "Learn Together",
+    "title": "Learning is more fun together.",
+    "subtitle": "Find a place to ask questions, share insights, discuss your favorite donghua, and meet fellow learners with similar interests.",
+    "cta": "Join the Community",
+    "c1Title": "Learning discussions",
+    "c1Desc": "Ask, answer, and discuss material with other learners.",
+    "c2Title": "Talk donghua",
+    "c2Desc": "Chat about stories, characters, and favorite vocabulary.",
+    "c3Title": "Like-minded friends",
+    "c3Desc": "Find friends who support each other to grow.",
+    "c4Title": "Grow together",
+    "c4Desc": "Celebrate small wins along your learning journey."
+  },
+  "app": {
+    "eyebrow": "Learn Anywhere",
+    "title": "A learning companion that's always close.",
+    "subtitle": "With a mobile-first experience, you can start a learning session more easily and keep your momentum anytime.",
+    "r1": "Quick access to lessons and practice from your device.",
+    "r2": "A focused learning experience for your daily routine.",
+    "r3": "A comfortable interface on small screens and desktop.",
+    "r4": "One place to learn, practice, and track progress.",
+    "comingSoon": "Coming soon",
+    "experienceTitle": "Mandaozi App Experience",
+    "experienceSubtitle": "Learn, practice, and grow",
+    "p1Title": "Materials in one place",
+    "p1Desc": "Continue lessons without losing your direction.",
+    "p2Title": "Practice every day",
+    "p2Desc": "Build skills through small steps.",
+    "p3Title": "Track your progress",
+    "p3Desc": "See your learning journey over time."
+  },
+  "finalCta": {
+    "eyebrow": "Start Today",
+    "title": "Ready to make Mandarin part of your daily life?",
+    "subtitle": "Start on the web now, then continue your learning journey in the app when it's available. One small step today can be the start of a new skill.",
+    "primary": "Sign Up Free",
+    "secondary": "I already have an account"
+  },
+  "footer": {
+    "rights": "© {year} Mandaozi. All rights reserved.",
+    "tagline": "Learn Mandarin, one step at a time."
+  },
+  "whatsapp": {
+    "bubble": "Hi! 👋 How can we help you with learning Mandarin?",
+    "time": "now",
+    "label": "Contact us on WhatsApp",
+    "cta": "Contact Us"
+  },
+  "store": {
+    "soon": "Soon"
+  }
+}

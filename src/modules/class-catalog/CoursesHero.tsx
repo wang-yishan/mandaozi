@@ -1,33 +1,28 @@
-import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 
-const TRUST_POINTS = ["Kelas kecil", "Live online", "Pendampingan instructor"];
+export async function CoursesHero() {
+  const t = await getTranslations("courses");
+  const trustPoints = [t("trustSmallClass"), t("trustLiveOnline"), t("trustInstructor")];
 
-export function CoursesHero() {
   return (
     <section className="courses-hero">
       <div className="courses-hero-copy">
-        <span className="courses-eyebrow">Katalog Kelas Mandarin</span>
+        <span className="courses-eyebrow">{t("heroEyebrow")}</span>
         <h1>
-          Temukan kelas Mandarin yang <span>tepat untukmu.</span>
+          {t("heroTitleA")}<span>{t("heroTitleB")}</span>
         </h1>
-        <p>
-          Dari HSK 1 sampai percakapan lanjutan — pilih level, metode, dan harga
-          yang sesuai tujuanmu.
-        </p>
+        <p>{t("heroDesc")}</p>
         <div className="courses-hero-actions">
           <Link href="#katalog" className="courses-button-primary">
-            Jelajahi Kelas
+            {t("heroExplore")}
           </Link>
-          <Link
-            href="/kelas-mandarin"
-            prefetch={false}
-            className="courses-button-secondary"
-          >
-            Lihat Program Intensive
+          <Link href="/kelas-mandarin" prefetch={false} className="courses-button-secondary">
+            {t("heroSeeIntensive")}
           </Link>
         </div>
-        <ul className="courses-trust" aria-label="Keunggulan">
-          {TRUST_POINTS.map((point) => (
+        <ul className="courses-trust" aria-label={t("heroTrustAria")}>
+          {trustPoints.map((point) => (
             <li key={point}>{point}</li>
           ))}
         </ul>
@@ -35,21 +30,21 @@ export function CoursesHero() {
 
       <div className="courses-hero-art" aria-hidden="true">
         <div className="hero-art-card hero-art-main">
-          <span className="hero-art-label">Mandarin Foundations</span>
-          <span className="hero-art-meta">HSK 1 · Pemula</span>
+          <span className="hero-art-label">{t("heroArtLabel")}</span>
+          <span className="hero-art-meta">{t("heroArtMeta")}</span>
           <span className="hero-art-hanzi" lang="zh">
             你好
           </span>
-          <span className="hero-art-pinyin">nǐ hǎo · hello</span>
+          <span className="hero-art-pinyin">{t("heroArtPinyin")}</span>
           <div className="hero-art-progress">
             <span />
           </div>
         </div>
         <div className="hero-art-card hero-art-secondary">
-          <span>Live Online</span>
-          <strong>Kelas kecil</strong>
+          <span>{t("trustLiveOnline")}</span>
+          <strong>{t("heroArtSecondary")}</strong>
         </div>
-        <div className="hero-art-pill">Sertifikat</div>
+        <div className="hero-art-pill">{t("heroArtPill")}</div>
       </div>
     </section>
   );
