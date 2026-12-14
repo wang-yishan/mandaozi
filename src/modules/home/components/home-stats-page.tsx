@@ -1,7 +1,7 @@
 "use client";
 
 import { BarChart3, BookOpen, Flame, Star, Target } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslation, useLocale } from "@/i18n/hooks";
 import { PageSubnav } from "@/components/layout/page-subnav";
 import { Card } from "@/components/ui/card";
 import { useLearnerStore } from "@/store/learner-store";
@@ -9,7 +9,7 @@ import { toIntlLocale } from "@/i18n/formatters";
 import type { AppLocale } from "@/i18n/routing";
 
 export function HomeStatsPage() {
-  const t = useTranslations("dashboard");
+  const t = useTranslation("dashboard");
   const locale = useLocale() as AppLocale;
   const intlLocale = toIntlLocale(locale);
   const s = useLearnerStore();

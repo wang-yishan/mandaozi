@@ -27,6 +27,8 @@
         "better-sqlite3": "^13.2.0",
         "class-variance-authority": "^0.7.1",
         "cn": "^0.5.2",
+        "cnchar-all": "^3.2.6",
+        "cnchar-types": "^3.2.6",
         "drizzle-kit": "^0.31.11",
         "drizzle-orm": "^0.45.4",
         "libsql": "^0.5.29",
@@ -721,6 +723,10 @@
     "clsx": ["clsx@2.1.1", "", {}, "sha512-eYm0QWBtUrBWZWG0d386OGAw16Z995PiOVo2B7bjWSbHedGl5e0ZWaq65kOGgUSNesEIDkB9ISbTg/JK9dhCZA=="],
 
     "cn": ["cn@0.5.2", "", { "bin": { "cn": "bin/cn.mjs" } }, "sha512-wm10E6iuJ37rALOw3D+3cfaXXZSLNMh2uxpQn3dNICqfJM59yXqgbA9/9Iiz155j5kYNLdK6WreNdW3NQtx3OQ=="],
+
+    "cnchar-all": ["cnchar-all@3.2.6", "", { "dependencies": { "cnchar-types": "^3.2.6" } }, "sha512-v6dVZSi5frcjPDdF3kpGrl4ti490EybMdmCzHaTH0A1OerKjd8Sz6+zfYtXoQ6SE/wh52AExi56p4S+vrR1q5w=="],
+
+    "cnchar-types": ["cnchar-types@3.2.6", "", {}, "sha512-LGU2ss7KcsI1Psme73+jffUX0ZDuChr6P9Rj2j8lynJHStklNpoC/+kheKSSUcXQ1u2KNvZt1Shs/5efcihHkg=="],
 
     "code-block-writer": ["code-block-writer@13.0.3", "", {}, "sha512-Oofo0pq3IKnsFtuHqSF7TqBfr71aeyZDVJ0HpmqB7FBM2qEigL0iPONSCZSO9pE9dZTAxANe5XHG9Uy0YMv8cg=="],
 

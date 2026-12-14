@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { type Resolver, useForm } from "react-hook-form";
-import { useTranslations } from "next-intl";
+import { useTranslation } from "@/i18n/hooks";
 import { Link, useRouter } from "@/i18n/navigation";
 import { authClient } from "@/features/auth/client/auth-client";
 import { invalidateAppSession } from "@/features/auth/client/session-query";
@@ -61,7 +61,7 @@ export function SignupForm({
   initialPhoneNumber = "",
   initialName = "",
 }: SignupFormProps) {
-  const t = useTranslations("auth");
+  const t = useTranslation("auth");
   const router = useRouter();
   const queryClient = useQueryClient();
   const [step, setStep] = useState<Step>(initialStep);

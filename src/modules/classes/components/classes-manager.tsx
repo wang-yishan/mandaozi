@@ -12,7 +12,7 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslation, useLocale } from "@/i18n/hooks";
 import { Link, useRouter } from "@/i18n/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { formatDate as formatDateIntl } from "@/i18n/formatters";
@@ -170,7 +170,7 @@ export function ClassesManager({
   batches?: Option[];
   curricula?: Option[];
 }) {
-  const t = useTranslations("classes");
+  const t = useTranslation("classes");
   const locale = useLocale() as AppLocale;
   const classFormSchema = useMemo(() => createClassFormSchema({
     dateRequired: t("valDateRequired"),

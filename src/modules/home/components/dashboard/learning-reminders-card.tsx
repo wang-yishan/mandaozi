@@ -1,7 +1,7 @@
 "use client";
 
 import { BellRing, CalendarClock, CheckCircle2, Flame } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useTranslation } from "@/i18n/hooks";
 import { Link } from "@/i18n/navigation";
 import type { LearningReminder } from "../../types/dashboard";
 
@@ -19,7 +19,7 @@ const KIND_ICON = {
 export function LearningRemindersCard({
   reminders,
 }: LearningRemindersCardProps) {
-  const t = useTranslations("dashboard");
+  const t = useTranslation("dashboard");
   return (
     <section
       aria-labelledby="learning-reminders-title"

@@ -1,25 +1,7 @@
 "use client";
 
-import { useTheme } from "next-themes";
 import { useEffect, useRef } from "react";
 import { useLearnerStore } from "@/store/learner-store";
-
-export function ThemeBinder() {
-  const themeMode = useLearnerStore((s) => s.themeMode);
-  const { setTheme, resolvedTheme } = useTheme();
-
-  useEffect(() => {
-    setTheme(themeMode);
-  }, [themeMode, setTheme]);
-
-  useEffect(() => {
-    const dark = resolvedTheme === "dark";
-    const el = document.querySelector(".app-theme");
-    if (el instanceof HTMLElement) el.dataset.theme = dark ? "dark" : "light";
-  }, [resolvedTheme]);
-
-  return null;
-}
 
 export function SaveFeedbackBinder() {
   const markSaving = useLearnerStore((s) => s.markSaving);
@@ -47,7 +29,6 @@ export function SaveFeedbackBinder() {
         "tasksDone",
         "claimedDailyReward",
         "completedLessons",
-        "themeMode",
         "goal",
         "level",
         "dailyGoal",

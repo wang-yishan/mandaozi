@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useLocale } from "next-intl";
+import { useLocale } from "@/i18n/hooks";
 import { usePathname, useRouter } from "../navigation";
 import { isAppLocale, type AppLocale } from "../routing";
 import { getPreferredLocaleAction } from "@/app/actions/locale";

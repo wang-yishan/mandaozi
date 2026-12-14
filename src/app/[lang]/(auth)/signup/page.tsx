@@ -1,5 +1,5 @@
 ﻿import { redirect } from "@/i18n/navigation";
-import { getLocale } from "next-intl/server";
+import { getLocale } from "@/i18n/server";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SignupForm } from "@/features/auth/components/signup-form";

@@ -1,13 +1,13 @@
 "use client";
 
 import { ArrowRight, BookOpen, Clock3, Video } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useTranslation } from "@/i18n/hooks";
 import { Link } from "@/i18n/navigation";
 import { formatHskLevels, formatPrice, getEnrollmentHref } from "./filter";
 import type { CatalogCourse } from "./types";
 
 export function CourseCard({ course }: { course: CatalogCourse }) {
-  const t = useTranslations("courses");
+  const t = useTranslation("courses");
   const live = course.learningMethod === "live_online";
   return (
     <article className="course-card">

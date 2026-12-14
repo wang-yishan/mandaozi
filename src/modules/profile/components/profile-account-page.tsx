@@ -2,7 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { Check, ChevronRight, Copy, Lock, LogOut, RotateCcw, User, Wallet } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslation, useLocale } from "@/i18n/hooks";
 import { useRouter } from "@/i18n/navigation";
 import { useEffect, useState } from "react";
 import { getMyReferralCodeAction } from "@/app/actions/intensive";
@@ -19,7 +19,7 @@ import {
 import { useLearnerStore } from "@/store/learner-store";
 
 export function ProfileAccountPage() {
-  const t = useTranslations("profile");
+  const t = useTranslation("profile");
   const locale = useLocale();
   const s = useLearnerStore();
   const router = useRouter();

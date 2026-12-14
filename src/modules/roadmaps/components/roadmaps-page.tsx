@@ -2,7 +2,7 @@
 
 import { Map as MapIcon } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslation, useLocale } from "@/i18n/hooks";
 import { Link, useRouter } from "@/i18n/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { completeMasteryCardAction } from "@/app/actions/mastery";
@@ -39,7 +39,7 @@ export function RoadmapsPage({
   roadmaps: RoadmapDef[];
   defaultRoadmapId: string;
 }) {
-  const t = useTranslations("dashboard");
+  const t = useTranslation("dashboard");
   const locale = useLocale() as AppLocale;
   const intlLocale = toIntlLocale(locale);
   const router = useRouter();

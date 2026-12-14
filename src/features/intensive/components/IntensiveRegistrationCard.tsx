@@ -2,7 +2,7 @@
 
 import { Download } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { useLocale } from "next-intl";
+import { useLocale } from "@/i18n/hooks";
 import { formatDateTime } from "@/i18n/formatters";
 import type { AppLocale } from "@/i18n/routing";
 import { renderQrToCanvas } from "../lib/qrcode";

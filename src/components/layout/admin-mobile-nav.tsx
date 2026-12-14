@@ -1,7 +1,7 @@
 "use client";
 
 import { MoreHorizontal } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useTranslation } from "@/i18n/hooks";
 import { Link, usePathname } from "@/i18n/navigation";
 import { Suspense } from "react";
 import { ADMIN_NAV_ITEM } from "@/components/layout/desktop-sidebar";
@@ -15,7 +15,7 @@ function AdminMobileNavInner({
   onOpenMore?: () => void;
   moreActive?: boolean;
 }) {
-  const t = useTranslations("nav");
+  const t = useTranslation("nav");
   const pathname = usePathname();
   const items = ADMIN_NAV_ITEM.children.slice(0, ADMIN_MOBILE_NAV_LIMIT);
 

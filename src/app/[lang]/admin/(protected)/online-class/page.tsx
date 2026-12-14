@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { connection } from "next/server";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "@/i18n/server";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { formatDateTime } from "@/i18n/formatters";

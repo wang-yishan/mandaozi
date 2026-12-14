@@ -1,14 +1,14 @@
 "use client";
 
 import { List, Search } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useTranslation } from "@/i18n/hooks";
 import { useRouter } from "@/i18n/navigation";
 import { useState } from "react";
 import { CatalogSections } from "@/modules/catalog";
 import { useLearnerStore } from "@/store/learner-store";
 
 export function FeaturesPageClient() {
-  const t = useTranslations("common");
+  const t = useTranslation("common");
   const router = useRouter();
   const [query, setQuery] = useState("");
   const layout = useLearnerStore((s) => s.moreMenuLayout);

@@ -26,7 +26,6 @@ export function partializeLearnerState(
     tasksDone: state.tasksDone,
     claimedDailyReward: state.claimedDailyReward,
     completedLessons: state.completedLessons,
-    themeMode: state.themeMode,
     goal: state.goal,
     level: state.level,
     dailyGoal: state.dailyGoal,
@@ -48,4 +47,3 @@ export function selectLearnerPersistedState(
 ): LearnerPersistedStateShape {
   return partializeLearnerState(state);
 }
-

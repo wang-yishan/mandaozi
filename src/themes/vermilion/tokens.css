@@ -1,0 +1,69 @@
+/**
+ * THEME: Vermilion (Merah China)
+ * A warm vermilion-red theme inspired by Chinese visual identity.
+ * Scope: html[data-theme="vermilion"] (set by next-themes).
+ */
+
+html[data-theme="vermilion"] {
+  color-scheme: light;
+
+  /* ── App layer (learner UI) ─────────────────────────────────────────── */
+  --bg: #fff8f6;
+  --surface: #ffffff;
+  --surface-elevated: #fffaf8;
+  --ink: #2a1714;
+  --muted: #7a5c57;
+  --line: #f0dad4;
+  --primary: #c8362a;
+  --primary-strong: #a52820;
+  --primary-soft: #fdeae7;
+  --accent: #c07a12;
+  --accent-soft: #fdf3e3;
+  --vermillion: #e45e4f;
+  --bar: #f5e6e2;
+  --chart-track: #f5e6e2;
+  --input: #ffffff;
+  --input-border: #ead0c8;
+  --nav: rgba(255, 248, 246, 0.9);
+  --sidebar: #fff3f0;
+  --success: #16a34a;
+  --success-bg: #ecfdf3;
+  --warning: #d97706;
+  --warning-bg: #fff7ed;
+  --danger: #dc2626;
+  --danger-bg: #fef2f2;
+  --shadow-sm: 0 1px 2px rgba(42, 23, 20, 0.05);
+  --shadow: 0 10px 30px rgba(200, 54, 42, 0.1);
+  --shadow-card:
+    0 1px 2px rgba(42, 23, 20, 0.04), 0 8px 24px rgba(200, 54, 42, 0.06);
+  --radius-card: 20px;
+  --focus-ring: 0 0 0 3px rgba(200, 54, 42, 0.28);
+
+  /* ── shadcn/ui layer (aligned to brand) ─────────────────────────────── */
+  --background: #fff8f6;
+  --foreground: #2a1714;
+  --card: #ffffff;
+  --card-foreground: #2a1714;
+  --popover: #ffffff;
+  --popover-foreground: #2a1714;
+  --primary-foreground: #ffffff;
+  --secondary: #fdf0ec;
+  --secondary-foreground: #2a1714;
+  --muted-foreground: #7a5c57;
+  --accent-foreground: #2a1714;
+  --destructive: #dc2626;
+  --border: #f0dad4;
+  --ring: #c8362a;
+  --chart-1: #c8362a;
+  --chart-2: #c07a12;
+  --chart-3: #e06a5a;
+  --chart-4: #d4a017;
+  --chart-5: #8f2a22;
+  --sidebar-foreground: #2a1714;
+  --sidebar-primary: #c8362a;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #fdeae7;
+  --sidebar-accent-foreground: #2a1714;
+  --sidebar-border: #f0dad4;
+  --sidebar-ring: #c8362a;
+}

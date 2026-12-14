@@ -1,7 +1,7 @@
 import { PageSkeleton } from "@/components/shared/page-skeleton";
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getTranslations } from "@/i18n/server";
 import { connection } from "next/server";
 import { ArrowLeft, GraduationCap } from "lucide-react";
 import { Link } from "@/i18n/navigation";

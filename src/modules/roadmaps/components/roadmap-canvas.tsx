@@ -10,7 +10,7 @@ import {
 } from "@xyflow/react";
 import { Crosshair, Maximize2, Minus, Plus, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useMemo } from "react";
-import { useTranslations } from "next-intl";
+import { useTranslation } from "@/i18n/hooks";
 import type { RoadmapNodeVM } from "../types/roadmap";
 import { type RoadmapFlowNode, RoadmapNode } from "./roadmap-node";
 
@@ -31,7 +31,7 @@ interface Props {
 const nodeTypes = { roadmap: RoadmapNode };
 
 function CanvasControls({ selectedNodeId }: { selectedNodeId: string | null }) {
-  const t = useTranslations("dashboard");
+  const t = useTranslation("dashboard");
   const { zoomIn, zoomOut, fitView, setCenter, getNode } = useReactFlow();
 
   const handleFit = useCallback(() => {

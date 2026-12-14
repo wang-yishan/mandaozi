@@ -18,7 +18,12 @@ import {
 } from "@/store/learner-store";
 
 function getLearnerSnapshot(): LearnerPersistedState {
-  return selectLearnerPersistedState(useLearnerStore.getState());
+  const state = selectLearnerPersistedState(useLearnerStore.getState());
+  return {
+    ...state,
+    // Theme is owned by next-themes (src/themes). Kept for DB/schema compat.
+    themeMode: "light",
+  };
 }
 
 function getPhonicsSnapshot(): PhonicsPersistedState {
@@ -189,8 +194,11 @@ export function UserStateSync() {
         // Hydrate from DB (DB is canonical)
         if (loaded.learner) {
           const local = useLearnerStore.getState();
+          // themeMode is legacy (theme is owned by next-themes). Strip before store hydration.
+          const { themeMode: _legacyThemeMode, ...learnerFromDb } =
+            loaded.learner;
           const mergedLearner = {
-            ...loaded.learner,
+            ...learnerFromDb,
             // Preserve monotonic onboarding completion if it happened during hydration.
             onboardingDone:
               loaded.learner.onboardingDone || local.onboardingDone,

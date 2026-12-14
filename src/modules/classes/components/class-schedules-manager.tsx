@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useTranslation } from "@/i18n/hooks";
 import { useState, useTransition } from "react";
 import { createScheduleAction } from "@/modules/class-delivery/server/actions";
 
@@ -25,7 +25,7 @@ export function ClassSchedulesManager({
   classId: string;
   initial: Schedule[];
 }) {
-  const t = useTranslations("classes");
+  const t = useTranslation("classes");
   const router = useRouter();
   const [pending, start] = useTransition();
   const [items, setItems] = useState(initial);

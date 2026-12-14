@@ -1,7 +1,7 @@
 "use client";
 
 import { BookMarked, Pencil, Plus } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useTranslation } from "@/i18n/hooks";
 import { useRouter } from "@/i18n/navigation";
 import { useState, useTransition } from "react";
 import { createProgramAction, updateProgramAction } from "../server/actions";
@@ -23,7 +23,7 @@ const statusTone: Record<string, string> = {
 };
 
 export function ProgramsManager({ initial }: { initial: Program[] }) {
-  const t = useTranslations("classes");
+  const t = useTranslation("classes");
   const router = useRouter();
   const [pending, start] = useTransition();
   const [items, setItems] = useState(initial);

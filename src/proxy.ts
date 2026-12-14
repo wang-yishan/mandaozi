@@ -1,4 +1,4 @@
-﻿import { NextResponse, type NextRequest } from "next/server";
+﻿import { NextRequest, NextResponse } from "next/server";
 import createMiddleware from "next-intl/middleware";
 import { routing } from "@/i18n/routing";
 import { handleAuthProxy } from "@/features/auth/server/route-guard";
@@ -35,8 +35,16 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
+  // Forward pathname so server-side i18n can lazy-load route-specific namespaces.
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-pathname", pathname);
+  const forwardedRequest = new NextRequest(request.url, {
+    headers: requestHeaders,
+    method: request.method,
+  });
+
   // Locale negotiation / redirect (e.g. /login -> /id/login).
-  const intlResponse = handleI18nRouting(request);
+  const intlResponse = handleI18nRouting(forwardedRequest);
 
   // If next-intl decided to redirect, honor it.
   const location = intlResponse.headers.get("location");
@@ -51,7 +59,9 @@ export function proxy(request: NextRequest) {
     return authResponse;
   }
 
-  // Preserve next-intl headers (e.g. x-next-intl-locale) on the pass-through.
+  // Preserve next-intl headers/rewrites on the pass-through.
+  // x-pathname was forwarded on the request headers; also expose as response header for debugging.
+  intlResponse.headers.set("x-pathname", pathname);
   return intlResponse;
 }
 

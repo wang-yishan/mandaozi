@@ -1,11 +1,13 @@
 "use client";
 
 import { Bell, Globe, Palette, Target, Volume2 } from "lucide-react";
-import { useTranslations } from "next-intl";
 import { PageSubnav } from "@/components/layout/page-subnav";
 import { Card } from "@/components/ui/card";
 import { SaveIndicator } from "@/components/ui/save-indicator";
+import { useTranslation } from "@/i18n/hooks";
 import { type Level, useLearnerStore } from "@/store/learner-store";
+import { THEMES } from "@/themes";
+import { useAppTheme } from "@/themes/use-app-theme";
 
 function Toggle({
   checked,
@@ -41,8 +43,9 @@ const LEVELS: Level[] = [
 ];
 
 export function ProfilePreferencesPage() {
-  const t = useTranslations("profile");
+  const t = useTranslation("profile");
   const s = useLearnerStore();
+  const { theme, setTheme, mounted } = useAppTheme();
   return (
     <section className="max-w-[760px] mx-auto space-y-4">
       <div className="flex items-center justify-between gap-3">
@@ -62,7 +65,9 @@ export function ProfilePreferencesPage() {
           <div className="py-4 flex items-center justify-between gap-3">
             <div>
               <div className="font-bold">{t("dailyGoal")}</div>
-              <div className="text-sm text-[var(--muted)]">{t("minutesPerDay", { count: s.dailyGoal })}</div>
+              <div className="text-sm text-[var(--muted)]">
+                {t("minutesPerDay", { count: s.dailyGoal })}
+              </div>
             </div>
             <div className="flex gap-1">
               {[5, 10, 15].map((m) => (
@@ -104,7 +109,9 @@ export function ProfilePreferencesPage() {
               <Bell size={18} />
               <div>
                 <div className="font-bold">{t("reminders")}</div>
-                <div className="text-sm text-[var(--muted)]">{t("remindersDesc")}</div>
+                <div className="text-sm text-[var(--muted)]">
+                  {t("remindersDesc")}
+                </div>
               </div>
             </div>
             <Toggle
@@ -122,7 +129,9 @@ export function ProfilePreferencesPage() {
               <Volume2 size={18} />
               <div>
                 <div className="font-bold">{t("sound")}</div>
-                <div className="text-sm text-[var(--muted)]">{t("soundDesc")}</div>
+                <div className="text-sm text-[var(--muted)]">
+                  {t("soundDesc")}
+                </div>
               </div>
             </div>
             <Toggle
@@ -161,21 +170,27 @@ export function ProfilePreferencesPage() {
         <h2 className="text-lg font-black flex items-center gap-2">
           <Palette size={18} /> {t("appearance")}
         </h2>
-        <p className="text-sm text-[var(--muted)] mt-1">{t("appearanceDesc")}</p>
+        <p className="text-sm text-[var(--muted)] mt-1">
+          {t("appearanceDesc")}
+        </p>
         <div className="grid grid-cols-3 gap-2 mt-4">
-          {(["light", "dark", "system"] as const).map((m) => (
-            <button
-              key={m}
-              type="button"
-              onClick={() => {
-                s.setThemeMode(m);
-                s.showToast(t("themeToast", { mode: t(m) }));
-              }}
-              className={`min-h-[52px] rounded-2xl border font-bold text-sm ${s.themeMode === m ? "bg-[var(--primary)] text-white border-[var(--primary)]" : "border-[var(--line)]"}`}
-            >
-              {t(m)}
-            </button>
-          ))}
+          {THEMES.map((item) => {
+            const active = mounted && theme === item.id;
+            const label = t.has(item.id) ? t(item.id) : item.label;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  setTheme(item.id);
+                  s.showToast(t("themeToast", { mode: label }));
+                }}
+                className={`min-h-[52px] rounded-2xl border font-bold text-sm ${active ? "bg-[var(--primary)] text-white border-[var(--primary)]" : "border-[var(--line)]"}`}
+              >
+                {label}
+              </button>
+            );
+          })}
         </div>
       </Card>
     </section>

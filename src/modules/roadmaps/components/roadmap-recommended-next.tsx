@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, Compass } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useTranslation } from "@/i18n/hooks";
 import { Card } from "@/components/ui/card";
 import type { RoadmapNodeVM } from "../types/roadmap";
 
@@ -12,7 +12,7 @@ interface Props {
 }
 
 export function RoadmapRecommendedNext({ node, onSelect, onOpen }: Props) {
-  const t = useTranslations("dashboard");
+  const t = useTranslation("dashboard");
   const canOpen = node ? node.status !== "locked" : false;
   const statusLabel = (status: RoadmapNodeVM["status"] | undefined) => {
     const s = status ?? "available";

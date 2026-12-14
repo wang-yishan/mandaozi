@@ -1,7 +1,7 @@
 "use client";
 
 import { BookA, Compass, Globe2, Mic2, Music2, PenTool } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useTranslation } from "@/i18n/hooks";
 import { Link } from "@/i18n/navigation";
 import type { DiscoverItem } from "../../types/dashboard";
 
@@ -19,7 +19,7 @@ const ICONS = {
 } as const;
 
 export function DiscoverExploreSection({ items }: DiscoverExploreSectionProps) {
-  const t = useTranslations("dashboard");
+  const t = useTranslation("dashboard");
   return (
     <section
       aria-labelledby="discover-explore-title"

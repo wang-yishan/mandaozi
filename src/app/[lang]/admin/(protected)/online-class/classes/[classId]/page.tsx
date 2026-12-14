@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { connection } from "next/server";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "@/i18n/server";
 import { notFound } from "next/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import type { ReactNode } from "react";

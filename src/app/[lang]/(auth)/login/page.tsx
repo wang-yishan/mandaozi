@@ -1,6 +1,6 @@
 ﻿import type { Metadata } from "next";
 import { redirect } from "@/i18n/navigation";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "@/i18n/server";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LoginForm } from "@/features/auth/components/login-form";
@@ -23,12 +23,16 @@ function LoginSkeleton() {
   );
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
   const { lang } = await params;
   const t = await getTranslations({ locale: lang, namespace: "auth" });
   const base = "/login";
   return {
-    title: t("loginTitle"),
+    title: t("login.title"),
     alternates: {
       languages: {
         id: `/id${base}`,

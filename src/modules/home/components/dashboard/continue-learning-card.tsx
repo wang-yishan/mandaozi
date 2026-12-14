@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, Clock3, Sparkles } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useTranslation } from "@/i18n/hooks";
 import { Link } from "@/i18n/navigation";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import type { DashboardRecommendation } from "../../types/dashboard";
@@ -13,7 +13,7 @@ interface ContinueLearningCardProps {
 export function ContinueLearningCard({
   recommendation,
 }: ContinueLearningCardProps) {
-  const t = useTranslations("dashboard");
+  const t = useTranslation("dashboard");
   const stateLabel: Record<DashboardRecommendation["state"], string> = {
     new: t("stateNew"),
     continue: t("stateContinue"),

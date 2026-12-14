@@ -1,7 +1,7 @@
 "use client";
 
 import { Check } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useTranslation } from "@/i18n/hooks";
 import { type Goal, type Level, useLearnerStore } from "@/store/learner-store";
 
 const GOALS: { id: Goal; emoji: string; descKey: "goalTravelDesc" | "goalHskDesc" | "goalConversationDesc" | "goalCultureDesc" }[] = [
@@ -18,7 +18,7 @@ const LEVELS: Level[] = [
 ];
 
 export function OnboardingFlow() {
-  const t = useTranslations("onboarding");
+  const t = useTranslation("onboarding");
   const step = useLearnerStore((s) => s.onboardingStep);
   const setStep = useLearnerStore((s) => s.setOnboardingStep);
   const goal = useLearnerStore((s) => s.goal);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale } from "next-intl";
+import { useLocale } from "@/i18n/hooks";
 import { useTransition } from "react";
 import { usePathname, useRouter } from "../navigation";
 import { routing, type AppLocale } from "../routing";

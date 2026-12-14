@@ -11,7 +11,7 @@ import {
   Minus,
   PenLine,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useTranslation } from "@/i18n/hooks";
 import { Link } from "@/i18n/navigation";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import type { MasterySkillId, SkillMastery } from "../../types/dashboard";
@@ -32,7 +32,7 @@ const SKILL_ICON: Record<MasterySkillId, typeof BookOpen> = {
 export function LearningMasteryOverview({
   skills,
 }: LearningMasteryOverviewProps) {
-  const t = useTranslations("dashboard");
+  const t = useTranslation("dashboard");
   const recommended = skills.filter((s) => s.recommended).map((s) => s.label);
 
   function Trend({ trend }: { trend: SkillMastery["trend"] }) {

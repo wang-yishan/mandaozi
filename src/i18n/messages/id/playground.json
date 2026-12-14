@@ -1,0 +1,154 @@
+{
+  "menu": {
+    "title": "Playground",
+    "subtitle": "Pilih demo untuk dieksplorasi. Eksperimen lain akan muncul di sini.",
+    "open": "Buka",
+    "comingSoon": "Segera hadir",
+    "backToMenu": "Kembali ke menu playground",
+    "options": {
+      "writing": {
+        "title": "Tulis Hanzi",
+        "description": "Latih menulis karakter Hanzi berdasarkan lokasi, dengan animasi goresan dan mode kuis."
+      },
+      "reading": {
+        "title": "Baca Hanzi",
+        "description": "Baca karakter berdasarkan lokasi dengan pinyin, arti, dan detail karakter."
+      },
+      "listening": {
+        "title": "Mendengar",
+        "description": "Dengar dan kenali bunyi Mandarin."
+      },
+      "quiz": {
+        "title": "Kuis",
+        "description": "Kuis singkat karakter dan kosakata."
+      },
+      "vocabulary": {
+        "title": "Kosakata",
+        "description": "Jelajahi dan ulas kata berdasarkan tema."
+      }
+    }
+  },
+  "writing": {
+    "title": "Tulis Hanzi",
+    "subtitle": "Pilih lokasi, lalu latih menulis karakter Hanzi langkah demi langkah.",
+    "steps": {
+      "location": "Pilih lokasi",
+      "object": "Pilih benda",
+      "write": "Tulis Hanzi"
+    },
+    "backToLocations": "Kembali ke lokasi",
+    "backToObjects": "Kembali ke daftar benda",
+    "chooseLocation": "Mulai dari tempat",
+    "chooseObject": "Ada apa saja di sini?",
+    "writingPractice": "Latihan menulis",
+    "selectedLocation": "Lokasi",
+    "meaning": "Arti",
+    "pinyin": "Pinyin",
+    "strokeCount": "Jumlah goresan",
+    "strokeOrder": "Urutan goresan",
+    "radical": "Radikal",
+    "structure": "Struktur",
+    "modes": {
+      "animation": "Animasi",
+      "stroke": "Langkah",
+      "test": "Uji"
+    },
+    "controls": {
+      "play": "Putar",
+      "pause": "Jeda",
+      "resume": "Lanjut",
+      "nextStroke": "Gores berikutnya",
+      "restart": "Ulangi"
+    },
+    "status": {
+      "loading": "Menyiapkan kanvas...",
+      "error": "Gagal memuat penulis Hanzi.",
+      "ready": "Siap"
+    },
+    "test": {
+      "hint": "Tulis goresan mengikuti urutan yang benar.",
+      "correct": "Benar!",
+      "mistake": "Coba lagi, urutan goresannya belum tepat.",
+      "complete": "Selesai! Karakter ini sudah kamu tulis dengan benar."
+    },
+    "empty": "Pilih karakter untuk mulai menulis."
+  },
+  "reading": {
+    "title": "Baca Hanzi",
+    "subtitle": "Pilih lokasi, lalu baca karakter dengan pinyin dan artinya.",
+    "steps": {
+      "location": "Pilih lokasi",
+      "object": "Pilih karakter",
+      "read": "Baca Hanzi"
+    },
+    "backToLocations": "Kembali ke lokasi",
+    "backToObjects": "Kembali ke daftar karakter",
+    "chooseLocation": "Mulai dari tempat",
+    "chooseObject": "Ada apa saja di sini?",
+    "readingPractice": "Latihan membaca",
+    "selectedLocation": "Lokasi",
+    "meaning": "Arti",
+    "pinyin": "Pinyin",
+    "strokeCount": "Jumlah goresan",
+    "radical": "Radikal",
+    "structure": "Struktur",
+    "hint": "Ketuk karakter untuk melihat detailnya.",
+    "empty": "Pilih karakter untuk mulai membaca.",
+    "next": "Berikutnya",
+    "previous": "Sebelumnya",
+    "reveal": "Tampilkan arti",
+    "hide": "Sembunyikan arti",
+    "progress": "{current} / {total}",
+    "tone": "Nada",
+    "tones": {
+      "neutral": "Netral",
+      "tone1": "Nada 1",
+      "tone2": "Nada 2",
+      "tone3": "Nada 3",
+      "tone4": "Nada 4"
+    },
+    "selfCheck": {
+      "title": "Cek diri",
+      "knewIt": "Saya tahu",
+      "reviewAgain": "Pelajari lagi",
+      "knownCount": "{count} sudah tahu",
+      "reviewCount": "{count} perlu ulangi"
+    },
+    "retry": "Coba lagi",
+    "breadcrumbHome": "Playground"
+  },
+  "vocab": {
+    "categories": {
+      "home": {
+        "title": "Rumah",
+        "description": "Benda-benda yang biasa ada di rumah."
+      },
+      "cafe": {
+        "title": "Kafe",
+        "description": "Hal-hal yang sering kamu temui di kafe."
+      }
+    },
+    "items": {
+      "home": {
+        "jia": "Rumah / keluarga",
+        "men": "Pintu",
+        "chuang": "Jendela",
+        "zhuo": "Meja",
+        "yi": "Kursi",
+        "chuangBed": "Tempat tidur",
+        "deng": "Lampu",
+        "shu": "Buku"
+      },
+      "cafe": {
+        "ka": "Kopi (suku kata 1)",
+        "fei": "Kopi (suku kata 2)",
+        "cha": "Teh",
+        "bei": "Gelas / cangkir",
+        "dian": "Toko / kedai",
+        "tang": "Gula",
+        "nai": "Susu",
+        "zuo": "Duduk"
+      }
+    }
+  }
+}

@@ -10,7 +10,7 @@ import {
   Sparkles,
   Trophy,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useTranslation } from "@/i18n/hooks";
 import { Link } from "@/i18n/navigation";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import type { DailyMission, MissionCategory } from "../../types/dashboard";
@@ -28,7 +28,7 @@ export function DailyMissionsPanel({
   missions,
   onToggleMission,
 }: DailyMissionsPanelProps) {
-  const t = useTranslations("dashboard");
+  const t = useTranslation("dashboard");
   const percent = total === 0 ? 0 : Math.round((completed / total) * 100);
 
   const categoryMeta: Record<

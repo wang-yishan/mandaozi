@@ -10,7 +10,7 @@ import {
   Trophy,
 } from "lucide-react";
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useTranslation } from "@/i18n/hooks";
 import { Link } from "@/i18n/navigation";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import type { RoadmapPreviewNode } from "../../types/dashboard";
@@ -71,7 +71,7 @@ export function RoadmapPreview({
   nodes,
   fullRoadmapHref,
 }: RoadmapPreviewProps) {
-  const t = useTranslations("dashboard");
+  const t = useTranslation("dashboard");
   const [selectedId, setSelectedId] = useState<string | null>(
     nodes.find((n) => n.status === "current")?.id ?? nodes[0]?.id ?? null,
   );

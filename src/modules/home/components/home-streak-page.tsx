@@ -1,14 +1,14 @@
 "use client";
 
 import { CalendarCheck, CheckCircle2, Flame } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useTranslation } from "@/i18n/hooks";
 import { PageSubnav } from "@/components/layout/page-subnav";
 import { Card } from "@/components/ui/card";
 import { resolveCompletedLessonDisplay } from "@/modules/world-client/utils/completed-lesson-label";
 import { useLearnerStore } from "@/store/learner-store";
 
 export function HomeStreakPage() {
-  const t = useTranslations("dashboard");
+  const t = useTranslation("dashboard");
   const s = useLearnerStore();
   const recentDays = Array.from({ length: 14 }, (_, i) => {
     const day = 14 - i;

@@ -1,6 +1,6 @@
 "use client";
 import { useState, useTransition } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslation, useLocale } from "@/i18n/hooks";
 import { useRouter } from "@/i18n/navigation";
 import { formatDate } from "@/i18n/formatters";
 import type { AppLocale } from "@/i18n/routing";
@@ -30,7 +30,7 @@ export function ClassEnrollmentManager({
   classId: string;
   initial: Enrollment[];
 }) {
-  const t = useTranslations("classes");
+  const t = useTranslation("classes");
   const locale = useLocale() as AppLocale;
   const fmt = (v: any) => (v ? formatDate(v, locale) : "—");
   const router = useRouter();

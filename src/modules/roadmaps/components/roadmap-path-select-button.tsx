@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Route } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useTranslation } from "@/i18n/hooks";
 import { useLearnerStore } from "@/store/learner-store";
 import type { RoadmapDef } from "../types/roadmap";
 
@@ -16,7 +16,7 @@ export function RoadmapPathSelectButton({
   className = "",
   size = "md",
 }: Props) {
-  const t = useTranslations("dashboard");
+  const t = useTranslation("dashboard");
   const selectedPathRoadmapId = useLearnerStore((s) => s.selectedPathRoadmapId);
   const setSelectedPathRoadmapId = useLearnerStore(
     (s) => s.setSelectedPathRoadmapId,

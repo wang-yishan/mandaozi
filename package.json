@@ -45,6 +45,8 @@
     "better-sqlite3": "^13.2.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
+    "cnchar-all": "^3.2.6",
+    "cnchar-types": "^3.2.6",
     "drizzle-kit": "^0.31.11",
     "drizzle-orm": "^0.45.4",
     "libsql": "^0.5.29",

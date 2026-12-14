@@ -1,7 +1,7 @@
 "use client";
 
 import { useId } from "react";
-import { useTranslations } from "next-intl";
+import { useTranslation } from "@/i18n/hooks";
 import { countActiveFilters, toggleValue } from "./filter";
 import type {
   CatalogFilters as CatalogFiltersState,
@@ -26,7 +26,7 @@ export function CatalogFilters({
   onChange: (next: CatalogFiltersState) => void;
   onReset: () => void;
 }) {
-  const t = useTranslations("courses");
+  const t = useTranslation("courses");
   const id = useId();
   const priceName = `${id}-price`;
   const activeCount = countActiveFilters(filters);

@@ -26,6 +26,8 @@ function withLocale(locale: string | null, pathname: string): string {
 function isPublicPath(pathname: string) {
   // Root landing page is public.
   if (pathname === "/") return true;
+  // "Home" URL alias — treated as public and redirected to the landing page.
+  if (pathname === "/home" || pathname.startsWith("/home/")) return true;
   // Legacy static marketing pages.
   if (pathname === "/overview" || pathname.startsWith("/overview/")) return true;
   if (pathname === "/madara" || pathname.startsWith("/madara/")) return true;
@@ -52,6 +54,11 @@ export function handleAuthProxy(request: NextRequest) {
 
   // Locale prefix is stripped for checks but preserved for redirects.
   const { locale, pathname } = stripLocalePrefix(rawPathname);
+
+  // /home is a public alias for the landing page.
+  if (pathname === "/home" || pathname.startsWith("/home/")) {
+    return NextResponse.redirect(new URL(withLocale(locale, "/"), request.url));
+  }
 
   const isAdminPath = pathname === "/admin" || pathname.startsWith("/admin/");
   const isAdminLoginPath = pathname === "/admin/login";

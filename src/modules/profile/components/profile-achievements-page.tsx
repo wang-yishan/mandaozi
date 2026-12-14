@@ -1,13 +1,13 @@
 "use client";
 
 import { Award, Flame, Star, Target, Trophy } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useTranslation } from "@/i18n/hooks";
 import { PageSubnav } from "@/components/layout/page-subnav";
 import { Card } from "@/components/ui/card";
 import { useLearnerStore } from "@/store/learner-store";
 
 export function ProfileAchievementsPage() {
-  const t = useTranslations("profile");
+  const t = useTranslation("profile");
   const s = useLearnerStore();
   const achievements = [
     { id: "first-steps", title: t("achFirstStepsTitle"), desc: t("achFirstStepsDesc"), unlocked: s.lessonsCompleted >= 1 || s.completedLessons.length >= 1, icon: Star },

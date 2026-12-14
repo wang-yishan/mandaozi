@@ -1,7 +1,7 @@
 "use client";
 
 import { BookOpenCheck, CheckCircle2, Clock3, ListChecks } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useTranslation } from "@/i18n/hooks";
 import { Card } from "@/components/ui/card";
 import type { RoadmapDef } from "../types/roadmap";
 
@@ -19,7 +19,7 @@ function PlaceholderBlock({ className = "" }: { className?: string }) {
 }
 
 export function RoadmapSilabus({ roadmap }: Props) {
-  const t = useTranslations("dashboard");
+  const t = useTranslation("dashboard");
   const silabus = roadmap.silabus;
 
   return (

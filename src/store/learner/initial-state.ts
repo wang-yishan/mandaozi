@@ -19,7 +19,6 @@ export const initialProgress: LearnerProgress = {
 };
 
 export const initialSettings: LearnerSettings = {
-  themeMode: "light",
   goal: "Conversation",
   level: "Beginner · HSK 1–2",
   dailyGoal: 10,
