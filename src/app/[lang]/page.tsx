@@ -8,15 +8,22 @@ import {
   Download,
   Film,
   Flame,
+  Gamepad2,
   Headphones,
+  Languages,
+  LayoutDashboard,
+  LogIn,
   Menu,
   MessageCircle,
   PencilLine,
   Smartphone,
   Sparkles,
   Target,
+  UserPlus,
   Users,
 } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
+import type { ReactNode } from "react";
 import { CurrentYear } from "@/components/current-year";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -30,6 +37,34 @@ import { useAppSession } from "@/features/auth/client/session-query";
 import { LanguageSwitcher } from "@/i18n/components/LanguageSwitcher";
 import { useTranslation } from "@/i18n/hooks";
 import { Link } from "@/i18n/navigation";
+
+function Reveal({
+  children,
+  className,
+  delay = 0,
+}: {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+}) {
+  const reduceMotion = useReducedMotion();
+
+  if (reduceMotion) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <motion.div
+      className={className}
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.45, ease: "easeOut", delay }}
+    >
+      {children}
+    </motion.div>
+  );
+}
 
 /**
  * Landing page placeholder (/).
@@ -145,24 +180,51 @@ export default function LandingPage() {
                 >
                   <Menu className="size-5" />
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-[240px]">
+                <DropdownMenuContent align="end" className="w-[260px]">
+                  <div className="flex items-center gap-2 px-3 py-2">
+                    <span className="inline-flex size-7 items-center justify-center rounded-lg bg-[var(--primary-soft)] text-[var(--primary)]">
+                      <Sparkles className="size-4" aria-hidden="true" />
+                    </span>
+                    <span className="text-sm font-black tracking-tight text-[var(--ink)]">
+                      Mandaozi
+                    </span>
+                  </div>
+                  <DropdownMenuSeparator />
                   <DropdownMenuLinkItem render={<Link href="/playground" />}>
+                    <Gamepad2 className="size-4 text-[var(--muted)]" aria-hidden="true" />
                     {t("nav.playground")}
                   </DropdownMenuLinkItem>
-                  <DropdownMenuSeparator />
                   <div className="px-2 py-2">
-                    <p className="mb-2 px-1 text-xs font-bold text-[var(--muted)]">
+                    <p className="mb-2 flex items-center gap-2 px-1 text-xs font-bold text-[var(--muted)]">
+                      <Languages className="size-3.5" aria-hidden="true" />
                       {t("nav.language")}
                     </p>
                     <LanguageSwitcher />
                   </div>
+                  <DropdownMenuSeparator />
+                  {!isPending && session?.user ? (
+                    <DropdownMenuLinkItem render={<Link href="/dashboard" />}>
+                      <LayoutDashboard
+                        className="size-4 text-[var(--muted)]"
+                        aria-hidden="true"
+                      />
+                      {t("nav.openDashboard")}
+                    </DropdownMenuLinkItem>
+                  ) : null}
                   {!isPending && !session?.user ? (
                     <>
-                      <DropdownMenuSeparator />
                       <DropdownMenuLinkItem render={<Link href="/login" />}>
+                        <LogIn
+                          className="size-4 text-[var(--muted)]"
+                          aria-hidden="true"
+                        />
                         {t("nav.login")}
                       </DropdownMenuLinkItem>
                       <DropdownMenuLinkItem render={<Link href="/signup" />}>
+                        <UserPlus
+                          className="size-4 text-[var(--muted)]"
+                          aria-hidden="true"
+                        />
                         {t("nav.signup")}
                       </DropdownMenuLinkItem>
                     </>
@@ -180,57 +242,67 @@ export default function LandingPage() {
           <section className="mt-8 py-8 sm:mt-12 sm:py-12 lg:py-16">
             <div className="grid gap-10 sm:gap-16 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
               <div className="min-w-0">
-                <p className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)]/80 px-3 py-2 text-[11px] font-bold uppercase tracking-[0.15em] text-[var(--primary)]">
-                  <Sparkles className="size-3.5" /> {t("hero.badge")}
-                </p>
-                <h1 className="mt-5 max-w-4xl text-4xl font-black tracking-tight text-[var(--ink)] sm:text-5xl lg:text-6xl">
-                  {t("hero.title")}{" "}
-                  <span className="text-[var(--primary)]">
-                    {t("hero.titleHighlight")}
-                  </span>{" "}
-                  {t("hero.titleEnd")}
-                </h1>
-                <p className="mt-5 max-w-2xl text-sm leading-relaxed text-[var(--muted)] sm:text-base">
-                  <span className="font-semibold text-[var(--ink)]">
-                    Mandaozi
-                  </span>{" "}
-                  {t("hero.subtitle")}
-                </p>
+                <Reveal>
+                  <p className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)]/80 px-3 py-2 text-[11px] font-bold uppercase tracking-[0.15em] text-[var(--primary)]">
+                    <Sparkles className="size-3.5" /> {t("hero.badge")}
+                  </p>
+                </Reveal>
+                <Reveal delay={0.05}>
+                  <h1 className="mt-5 max-w-4xl text-4xl font-black tracking-tight text-[var(--ink)] sm:text-5xl lg:text-6xl">
+                    {t("hero.title")}{" "}
+                    <span className="text-[var(--primary)]">
+                      {t("hero.titleHighlight")}
+                    </span>{" "}
+                    {t("hero.titleEnd")}
+                  </h1>
+                </Reveal>
+                <Reveal delay={0.1}>
+                  <p className="mt-5 max-w-2xl text-sm leading-relaxed text-[var(--muted)] sm:text-base">
+                    <span className="font-semibold text-[var(--ink)]">
+                      Mandaozi
+                    </span>{" "}
+                    {t("hero.subtitle")}
+                  </p>
+                </Reveal>
 
-                <div className="mt-7 flex flex-wrap gap-3">
-                  <Link
-                    href="/signup"
-                    className="inline-flex items-center justify-center gap-2 rounded-[13px] bg-[var(--primary)] px-5 py-3 text-sm font-bold text-white shadow-[var(--shadow)] transition hover:-translate-y-px hover:bg-[var(--primary-strong)]"
-                  >
-                    {t("hero.ctaPrimary")} <ArrowRight className="size-4" />
-                  </Link>
-                  <Link
-                    href="#fitur"
-                    className="inline-flex items-center justify-center gap-2 rounded-[13px] border border-[var(--line)] bg-[var(--surface)] px-5 py-3 text-sm font-bold text-[var(--ink)] transition hover:border-[var(--primary)]/40 hover:text-[var(--primary)]"
-                  >
-                    {t("hero.ctaSecondary")}{" "}
-                    <ArrowRight className="size-4 rotate-90" />
-                  </Link>
-                </div>
+                <Reveal delay={0.15}>
+                  <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                    <Link
+                      href="/signup"
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-[13px] bg-[var(--primary)] px-5 py-3 text-sm font-bold text-white shadow-[var(--shadow)] transition hover:-translate-y-px hover:bg-[var(--primary-strong)] sm:w-auto"
+                    >
+                      {t("hero.ctaPrimary")} <ArrowRight className="size-4" />
+                    </Link>
+                    <Link
+                      href="#fitur"
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-[13px] border border-[var(--line)] bg-[var(--surface)] px-5 py-3 text-sm font-bold text-[var(--ink)] transition hover:border-[var(--primary)]/40 hover:text-[var(--primary)] sm:w-auto"
+                    >
+                      {t("hero.ctaSecondary")}{" "}
+                      <ArrowRight className="size-4 rotate-90" />
+                    </Link>
+                  </div>
+                </Reveal>
 
-                <p className="mt-9 mb-3 text-xs font-bold uppercase tracking-[0.14em] text-[var(--muted)]">
-                  {t("hero.mobileSoon")}
-                </p>
-                <div className="flex flex-wrap gap-3">
-                  <StoreButton
-                    store="App Store"
-                    subtitle={t("hero.appStoreSoon")}
-                    soonLabel={t("store.soon")}
-                  />
-                  <StoreButton
-                    store="Google Play"
-                    subtitle={t("hero.playStoreSoon")}
-                    soonLabel={t("store.soon")}
-                  />
-                </div>
-                <p className="mt-3 text-xs text-[var(--muted)]">
-                  {t("hero.webNote")}
-                </p>
+                <Reveal delay={0.2}>
+                  <p className="mt-9 mb-3 text-xs font-bold uppercase tracking-[0.14em] text-[var(--muted)]">
+                    {t("hero.mobileSoon")}
+                  </p>
+                  <div className="flex flex-wrap gap-3">
+                    <StoreButton
+                      store="App Store"
+                      subtitle={t("hero.appStoreSoon")}
+                      soonLabel={t("store.soon")}
+                    />
+                    <StoreButton
+                      store="Google Play"
+                      subtitle={t("hero.playStoreSoon")}
+                      soonLabel={t("store.soon")}
+                    />
+                  </div>
+                  <p className="mt-3 text-xs text-[var(--muted)]">
+                    {t("hero.webNote")}
+                  </p>
+                </Reveal>
               </div>
 
               <div className="relative flex min-h-[300px] min-w-0 items-center justify-center overflow-hidden sm:min-h-[420px] sm:overflow-visible lg:min-h-[460px]">
@@ -242,7 +314,8 @@ export default function LandingPage() {
                   {t("preview.streak")}
                 </div>
 
-                <div className="relative z-[1] w-full max-w-[390px] rounded-[27px] border border-[var(--line)] bg-[var(--surface)]/95 p-5 shadow-[var(--shadow-card)] sm:rotate-2 sm:p-6">
+                <Reveal className="relative z-[1] w-full max-w-[390px]" delay={0.1}>
+                  <div className="rounded-[27px] border border-[var(--line)] bg-[var(--surface)]/95 p-5 shadow-[var(--shadow-card)] sm:rotate-2 sm:p-6">
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--muted)]">
                       {t("preview.summary")}
@@ -313,7 +386,8 @@ export default function LandingPage() {
                       <span className="text-lg text-[var(--muted)]">○</span>
                     </div>
                   </div>
-                </div>
+                  </div>
+                </Reveal>
 
                 <div className="absolute bottom-8 left-0 z-10 hidden items-center gap-2 rounded-[15px] border border-[var(--line)] bg-[var(--surface)] px-3 py-3 text-xs font-bold shadow-[var(--shadow)] sm:flex">
                   <span className="grid size-8 place-items-center rounded-[9px] bg-[var(--warning-bg)] text-sm">
@@ -334,41 +408,43 @@ export default function LandingPage() {
             id="fitur"
             className="border-t border-[var(--line)] py-10 sm:py-14"
           >
-            <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
-              <div className="max-w-xl">
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--primary)]">
-                  {t("why.eyebrow")}
-                </p>
-                <h2 className="mt-3 text-2xl font-black tracking-tight text-[var(--ink)] sm:text-3xl">
-                  {t("why.title")}
-                </h2>
-                <p className="mt-3 text-sm leading-relaxed text-[var(--muted)] sm:text-base">
-                  {t("why.subtitle")}
-                </p>
+            <Reveal>
+              <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
+                <div className="max-w-xl">
+                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--primary)]">
+                    {t("why.eyebrow")}
+                  </p>
+                  <h2 className="mt-3 text-2xl font-black tracking-tight text-[var(--ink)] sm:text-3xl">
+                    {t("why.title")}
+                  </h2>
+                  <p className="mt-3 text-sm leading-relaxed text-[var(--muted)] sm:text-base">
+                    {t("why.subtitle")}
+                  </p>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2 sm:gap-x-8 sm:gap-y-8">
+                  <FeatureCard
+                    icon={<Compass className="size-5" />}
+                    title={t("why.f1Title")}
+                    description={t("why.f1Desc")}
+                  />
+                  <FeatureCard
+                    icon={<BookOpen className="size-5" />}
+                    title={t("why.f2Title")}
+                    description={t("why.f2Desc")}
+                  />
+                  <FeatureCard
+                    icon={<Flame className="size-5" />}
+                    title={t("why.f3Title")}
+                    description={t("why.f3Desc")}
+                  />
+                  <FeatureCard
+                    icon={<Target className="size-5" />}
+                    title={t("why.f4Title")}
+                    description={t("why.f4Desc")}
+                  />
+                </div>
               </div>
-              <div className="grid gap-x-8 gap-y-8 sm:grid-cols-2">
-                <FeatureCard
-                  icon={<Compass className="size-5" />}
-                  title={t("why.f1Title")}
-                  description={t("why.f1Desc")}
-                />
-                <FeatureCard
-                  icon={<BookOpen className="size-5" />}
-                  title={t("why.f2Title")}
-                  description={t("why.f2Desc")}
-                />
-                <FeatureCard
-                  icon={<Flame className="size-5" />}
-                  title={t("why.f3Title")}
-                  description={t("why.f3Desc")}
-                />
-                <FeatureCard
-                  icon={<Target className="size-5" />}
-                  title={t("why.f4Title")}
-                  description={t("why.f4Desc")}
-                />
-              </div>
-            </div>
+            </Reveal>
           </section>
         </div>
       </div>
@@ -380,7 +456,8 @@ export default function LandingPage() {
             id="playground"
             className="border-t border-[var(--line)] py-10 sm:py-14"
           >
-            <div className="rounded-[28px] border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-10">
+            <Reveal>
+              <div className="rounded-[28px] border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-10">
               <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
                 <div className="max-w-2xl">
                   <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--primary)]">
@@ -395,7 +472,7 @@ export default function LandingPage() {
                 </div>
                 <Link
                   href="/playground"
-                  className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-[13px] bg-[var(--primary)] px-5 py-3 text-sm font-bold text-white shadow-[var(--shadow)] transition hover:-translate-y-px hover:bg-[var(--primary-strong)]"
+                  className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-[13px] bg-[var(--primary)] px-5 py-3 text-sm font-bold text-white shadow-[var(--shadow)] transition hover:-translate-y-px hover:bg-[var(--primary-strong)] sm:w-auto sm:self-start"
                 >
                   {t("playground.cta")} <ArrowRight className="size-4" />
                 </Link>
@@ -446,6 +523,7 @@ export default function LandingPage() {
                 </Link>
               </div>
             </div>
+            </Reveal>
           </section>
         </div>
       </div>
@@ -457,7 +535,8 @@ export default function LandingPage() {
             id="komunitas"
             className="border-t border-[var(--line)] py-10 sm:py-14"
           >
-            <div className="grid gap-10 rounded-[28px] border border-[var(--line)] bg-[linear-gradient(120deg,color-mix(in_srgb,var(--primary)_10%,var(--surface)),var(--surface)_72%)] p-6 sm:p-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-16">
+            <Reveal>
+              <div className="grid gap-10 rounded-[28px] border border-[var(--line)] bg-[linear-gradient(120deg,color-mix(in_srgb,var(--primary)_10%,var(--surface)),var(--surface)_72%)] p-6 sm:p-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-16">
               <div className="max-w-xl">
                 <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--primary)]">
                   {t("community.eyebrow")}
@@ -470,7 +549,7 @@ export default function LandingPage() {
                 </p>
                 <Link
                   href="/signup"
-                  className="mt-6 inline-flex items-center justify-center gap-2 rounded-[13px] bg-[var(--primary)] px-5 py-3 text-sm font-bold text-white shadow-[var(--shadow)] transition hover:-translate-y-px hover:bg-[var(--primary-strong)]"
+                  className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-[13px] bg-[var(--primary)] px-5 py-3 text-sm font-bold text-white shadow-[var(--shadow)] transition hover:-translate-y-px hover:bg-[var(--primary-strong)] sm:w-auto"
                 >
                   {t("community.cta")} <ArrowRight className="size-4" />
                 </Link>
@@ -522,6 +601,7 @@ export default function LandingPage() {
                 </div>
               </div>
             </div>
+            </Reveal>
           </section>
         </div>
       </div>
@@ -533,7 +613,8 @@ export default function LandingPage() {
             id="aplikasi"
             className="border-t border-[var(--line)] py-10 sm:py-14"
           >
-            <div className="grid gap-10 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-14">
+            <Reveal>
+              <div className="grid gap-10 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-14">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--primary)]">
                   {t("app.eyebrow")}
@@ -600,6 +681,7 @@ export default function LandingPage() {
                 </div>
               </div>
             </div>
+            </Reveal>
           </section>
         </div>
       </div>
@@ -608,7 +690,8 @@ export default function LandingPage() {
         <div className="mx-auto flex w-full max-w-7xl flex-col px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
           {/* FINAL CTA */}
           <section className="border-t border-[var(--line)] py-10 sm:py-14">
-            <div className="relative overflow-hidden rounded-[28px] bg-[linear-gradient(115deg,var(--primary-strong),var(--primary)_68%,var(--accent))] p-8 text-white sm:p-12">
+            <Reveal>
+              <div className="relative overflow-hidden rounded-[28px] bg-[linear-gradient(115deg,var(--primary-strong),var(--primary)_68%,var(--accent))] p-8 text-white sm:p-12">
               <div className="pointer-events-none absolute -top-[190px] right-[5%] size-[330px] rounded-full border border-white/20 shadow-[0_0_0_35px_rgba(255,255,255,0.04),0_0_0_75px_rgba(255,255,255,0.035)]" />
               <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
                 <div className="max-w-3xl">
@@ -625,19 +708,20 @@ export default function LandingPage() {
                 <div className="flex flex-col gap-3 sm:flex-row">
                   <Link
                     href="/signup"
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-[var(--primary)] transition hover:-translate-y-px"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-[var(--primary)] transition hover:-translate-y-px sm:w-auto"
                   >
                     {t("finalCta.primary")} <ArrowRight className="size-4" />
                   </Link>
                   <Link
                     href="/login"
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/35 bg-transparent px-5 py-3 text-sm font-bold text-white transition hover:border-white"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/35 bg-transparent px-5 py-3 text-sm font-bold text-white transition hover:border-white sm:w-auto"
                   >
                     {t("finalCta.secondary")}
                   </Link>
                 </div>
               </div>
             </div>
+            </Reveal>
           </section>
 
           <footer className="mt-2 flex flex-col gap-2 border-t border-[var(--line)] py-6 text-center text-xs text-[var(--muted)] sm:flex-row sm:items-center sm:justify-between sm:text-left sm:text-sm">
@@ -747,14 +831,20 @@ function FeatureCard({
   description: string;
 }) {
   return (
-    <div className="py-1">
-      <div className="inline-flex size-11 items-center justify-center rounded-2xl bg-[var(--primary-soft)] text-[var(--primary)]">
-        {icon}
+    <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)]/60 p-4 sm:border-0 sm:bg-transparent sm:p-0 sm:py-1">
+      <div className="flex items-start gap-3 sm:block">
+        <div className="inline-flex size-10 shrink-0 items-center justify-center rounded-2xl bg-[var(--primary-soft)] text-[var(--primary)] sm:size-11">
+          {icon}
+        </div>
+        <div className="min-w-0">
+          <h2 className="text-sm font-bold text-[var(--ink)] sm:mt-4 sm:text-base">
+            {title}
+          </h2>
+          <p className="mt-1 text-sm leading-relaxed text-[var(--muted)] sm:max-w-md">
+            {description}
+          </p>
+        </div>
       </div>
-      <h2 className="mt-4 text-base font-bold text-[var(--ink)]">{title}</h2>
-      <p className="mt-1 max-w-md text-sm leading-relaxed text-[var(--muted)]">
-        {description}
-      </p>
     </div>
   );
 }
