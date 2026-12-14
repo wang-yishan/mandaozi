@@ -150,5 +150,28 @@
         "zuo": "Sit"
       }
     }
+  },
+  "listening": {
+    "title": "Listening",
+    "subtitle": "Listen to the character and pick the correct one.",
+    "breadcrumbHome": "Playground",
+    "play": "Play audio",
+    "replay": "Play again",
+    "progress": "{current} / {total}",
+    "score": "Score: {correct} / {answered}",
+    "prompt": "Which character did you hear?",
+    "correct": "Correct!",
+    "incorrect": "Not quite.",
+    "answer": "Answer",
+    "meaning": "Meaning",
+    "pinyin": "Pinyin",
+    "next": "Next",
+    "newRound": "New round",
+    "finish": "Finish",
+    "completeTitle": "Round complete",
+    "completeBody": "You got {correct} out of {total} correct.",
+    "unsupported": "Audio playback is not supported in this browser.",
+    "optionLabel": "Option {index}: {char}",
+    "pressKeyHint": "Tip: use keys 1-4 to answer, R to replay, Enter for next."
   }
 }

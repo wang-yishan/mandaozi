@@ -150,5 +150,28 @@
         "zuo": "Duduk"
       }
     }
+  },
+  "listening": {
+    "title": "Dengar Hanzi",
+    "subtitle": "Dengarkan karakter lalu pilih jawaban yang benar.",
+    "breadcrumbHome": "Playground",
+    "play": "Putar audio",
+    "replay": "Putar lagi",
+    "progress": "{current} / {total}",
+    "score": "Skor: {correct} / {answered}",
+    "prompt": "Karakter apa yang kamu dengar?",
+    "correct": "Benar!",
+    "incorrect": "Belum tepat.",
+    "answer": "Jawaban",
+    "meaning": "Arti",
+    "pinyin": "Pinyin",
+    "next": "Berikutnya",
+    "newRound": "Ronde baru",
+    "finish": "Selesai",
+    "completeTitle": "Ronde selesai",
+    "completeBody": "Kamu benar {correct} dari {total}.",
+    "unsupported": "Pemutaran audio tidak didukung di browser ini.",
+    "optionLabel": "Pilihan {index}: {char}",
+    "pressKeyHint": "Tips: gunakan tombol 1-4 untuk menjawab, R untuk putar ulang, Enter untuk lanjut."
   }
 }

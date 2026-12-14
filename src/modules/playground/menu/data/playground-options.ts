@@ -25,8 +25,8 @@ export const PLAYGROUND_OPTIONS: readonly PlaygroundOption[] = [
     titleKey: "menu.options.listening.title",
     descriptionKey: "menu.options.listening.description",
     icon: "headphones",
-    href: null,
-    status: "coming-soon",
+    href: "/playground/listening",
+    status: "ready",
   },
   {
     id: "quiz",
