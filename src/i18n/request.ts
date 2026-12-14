@@ -1,7 +1,5 @@
-import { headers } from "next/headers";
 import { hasLocale } from "next-intl";
 import { getRequestConfig } from "next-intl/server";
-import { getNamespacesForPathname } from "./adapters/lazy-namespace-loader";
 import type { MessageNamespace } from "./namespaces";
 import { messageNamespaces } from "./namespaces";
 import type { AppLocale } from "./routing";
@@ -128,45 +126,11 @@ export default getRequestConfig(async ({ requestLocale }) => {
     ? (requested as AppLocale)
     : routing.defaultLocale;
 
-  // Determine which namespaces to load based on the current route.
-  // Use request headers when available (set by proxy/middleware).
-  // If we can't confidently detect the route, load ALL namespaces (safe fallback).
-  const { pathname, detected } = await (async () => {
-    try {
-      const h = await headers();
-      const explicit =
-        h.get("x-pathname") ||
-        h.get("x-next-url") ||
-        h.get("next-url") ||
-        h.get("x-url");
-      if (explicit) {
-        try {
-          return {
-            pathname: new URL(explicit, "http://localhost").pathname,
-            detected: true,
-          };
-        } catch {
-          return {
-            pathname: explicit.startsWith("/") ? explicit : "/",
-            detected: explicit.startsWith("/"),
-          };
-        }
-      }
-    } catch {
-      // headers() not available in this context
-    }
-    return { pathname: "/", detected: false };
-  })();
-
-  const finalNamespaces = detected
-    ? (() => {
-        const needed = getNamespacesForPathname(pathname);
-        const filtered = needed.filter((ns) =>
-          (messageNamespaces as readonly string[]).includes(ns),
-        );
-        return filtered.length > 0 ? filtered : [...messageNamespaces];
-      })()
-    : [...messageNamespaces];
+  // Always load all namespaces. The root [lang] layout (and its
+  // NextIntlClientProvider) persists across client-side navigations, so
+  // route-lazy loading would leave newly visited pages without their messages.
+  // The message files are small (10 namespaces × 2 locales), so loading all is cheap.
+  const finalNamespaces = [...messageNamespaces];
 
   const entries = await Promise.all(
     finalNamespaces.map(async (ns) => {

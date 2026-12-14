@@ -29,6 +29,7 @@ export const PUBLIC_PATH_PREFIXES = [
   "/class",
   "/kelas-mandarin",
   "/courses",
+  "/playground",
 ] as const;
 
 /**
