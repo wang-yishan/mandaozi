@@ -5,8 +5,9 @@ import {
   PUBLIC_PATH_PREFIXES,
 } from "../shared/constants";
 import { isAuthSystemActive } from "./auth-system";
+import { routing } from "@/i18n/routing";
 
-const LOCALES = ["id", "en"] as const;
+const LOCALES = routing.locales;
 
 function stripLocalePrefix(pathname: string): { locale: string | null; pathname: string } {
   for (const locale of LOCALES) {

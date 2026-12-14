@@ -1,5 +1,5 @@
 ﻿import { connection } from "next/server";
-import { getLocale } from "@/i18n/server";
+import { getLocale, getTranslations } from "@/i18n/server";
 import { Suspense } from "react";
 import { formatDateTime } from "@/i18n/formatters";
 import type { AppLocale } from "@/i18n/routing";
@@ -29,6 +29,7 @@ async function PageContent({
 }) {
   await connection();
   const locale = (await getLocale()) as AppLocale;
+  const t = await getTranslations("classes");
   const { id } = await params;
   const registration = await getIntensiveRegistrationById(id);
 
@@ -41,13 +42,13 @@ async function PageContent({
         <div className="mx-auto w-full max-w-2xl px-4 py-8 sm:px-6 lg:px-8">
           <div className="card p-6 sm:p-8">
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--primary)]">
-              Kelas Mandarin
+              {t("onlineClass")}
             </p>
             <h1 className="mt-2 text-2xl font-black text-[var(--ink)]">
-              Pendaftaran tidak ditemukan
+              {t("registrationNotFound")}
             </h1>
             <p className="mt-2 text-sm text-[var(--muted)]">
-              Link pendaftaran tidak valid atau data tidak tersedia.
+              {t("registrationNotFoundDesc")}
             </p>
           </div>
         </div>
@@ -72,26 +73,25 @@ async function PageContent({
             }}
           >
             <p className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: "rgba(255,255,255,0.82)" }}>
-              Mandaozi · Kelas Mandarin
+              Mandaozi · {t("onlineClass")}
             </p>
             <h1 className="mt-2 text-2xl font-black sm:text-3xl">
-              Detail Pendaftaran
+              {t("registrationDetail")}
             </h1>
             <p className="mt-2 text-sm" style={{ color: "rgba(255,255,255,0.86)" }}>
-              Informasi pendaftaran kelas intensive kamu.
+              {t("registrationInfo")}
             </p>
           </div>
 
           <div className="space-y-4 p-6 sm:p-8">
-            <InfoRow label="Nama" value={registration.fullName} />
-            <InfoRow label="Kelas Diminati" value={registration.interestedClass} />
-            <InfoRow label="Batch" value={`Batch ${registration.batchNumber}`} />
-            <InfoRow label="Tanggal Daftar" value={formatDate(registration.createdAt, locale)} />
-            <InfoRow label="Kode Pendaftaran" value={code} mono />
+            <InfoRow label={t("nameLabel")} value={registration.fullName} />
+            <InfoRow label={t("interestedClassLabel")} value={registration.interestedClass} />
+            <InfoRow label={t("batchLabel")} value={`Batch ${registration.batchNumber}`} />
+            <InfoRow label={t("registeredAt")} value={formatDate(registration.createdAt, locale)} />
+            <InfoRow label={t("registrationCode")} value={code} mono />
 
             <p className="pt-2 text-sm text-[var(--muted)]">
-              Simpan kode pendaftaran ini. Jika ada pertanyaan, hubungi admin
-              melalui WhatsApp.
+              {t("saveRegistrationCode")}
             </p>
           </div>
         </div>

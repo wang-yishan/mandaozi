@@ -3,21 +3,24 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getClassPreviewDetail } from "@/db/repositories/classes.repo";
+import { getLocale, getTranslations } from "@/i18n/server";
+import type { AppLocale } from "@/i18n/routing";
 import { ClassPreviewDetail } from "@/modules/classes/components/class-preview-detail";
 
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ classId: string }>;
+  params: Promise<{ lang: string; classId: string }>;
 }): Promise<Metadata> {
-  const { classId } = await params;
+  const { lang, classId } = await params;
+  const locale = (lang === "en" || lang === "id" ? lang : "id") as AppLocale;
+  const t = await getTranslations({ locale, namespace: "classes" });
   const data = await getClassPreviewDetail(classId);
-  if (!data || data.status === "draft") return { title: "Class Preview" };
+  if (!data || data.status === "draft") return { title: t("classPreview") };
   return {
-    title: `${data.name} - Class Preview`,
+    title: `${data.name} - ${t("classPreview")}`,
     description:
-      data.description ||
-      `Preview kelas ${data.name} beserta silabus dan arah pembelajaran.`,
+      data.description || t("classPreviewMetaDesc", { name: data.name }),
   };
 }
 
@@ -51,7 +54,7 @@ function ClassPreviewSkeleton() {
 export default function Page({
   params,
 }: {
-  params: Promise<{ classId: string }>;
+  params: Promise<{ lang: string; classId: string }>;
 }) {
   return (
     <Suspense fallback={<ClassPreviewSkeleton />}>
@@ -63,9 +66,11 @@ export default function Page({
 async function ClassPreviewContent({
   params,
 }: {
-  params: Promise<{ classId: string }>;
+  params: Promise<{ lang: string; classId: string }>;
 }) {
   const { classId } = await params;
+  const locale = (await getLocale()) as AppLocale;
+  const t = await getTranslations("classes");
   const data = await getClassPreviewDetail(classId);
   if (!data || data.status === "draft") notFound();
 
@@ -77,11 +82,10 @@ async function ClassPreviewContent({
             Mandaozi Class
           </p>
           <p className="mt-1 text-sm text-[var(--muted)]">
-            Preview kelas yang dibagikan. Lihat detail program, tujuan, dan
-            silabus pembelajaran di bawah ini.
+            {t("classPreviewSharedDesc")}
           </p>
         </div>
-        <ClassPreviewDetail data={data} />
+        <ClassPreviewDetail data={data} locale={locale} />
       </main>
     </div>
   );

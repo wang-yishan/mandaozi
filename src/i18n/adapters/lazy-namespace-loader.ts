@@ -30,6 +30,8 @@ const ROUTE_NAMESPACE_MAP: Array<{
   { prefix: "/dashboard", namespaces: ["dashboard"] },
   { prefix: "/courses", namespaces: ["courses"] },
   { prefix: "/classes", namespaces: ["classes"] },
+  { prefix: "/class", namespaces: ["classes"] },
+  { prefix: "/kelas-mandarin", namespaces: ["classes", "landing"] },
   { prefix: "/profile", namespaces: ["profile"] },
   { prefix: "/onboarding", namespaces: ["onboarding"] },
   { prefix: "/admin", namespaces: ["dashboard", "classes", "courses"] },

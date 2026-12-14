@@ -35,20 +35,13 @@ import type {
 } from "../types";
 import { ClassPreviewDetail } from "./class-preview-detail";
 
-const LEVEL_OPTIONS: Array<{ value: ClassLevel; label: string }> = [
-  { value: "beginner", label: "Beginner" },
-  { value: "elementary", label: "Elementary" },
-  { value: "intermediate", label: "Intermediate" },
-];
+const LEVEL_VALUES: ClassLevel[] = ["beginner", "elementary", "intermediate"];
 
-const STATUS_OPTIONS: Array<{
-  value: Exclude<ClassStatus, "archived">;
-  label: string;
-}> = [
-  { value: "draft", label: "Draft" },
-  { value: "upcoming", label: "Upcoming" },
-  { value: "active", label: "Active" },
-  { value: "completed", label: "Completed" },
+const STATUS_VALUES: Array<Exclude<ClassStatus, "archived">> = [
+  "draft",
+  "upcoming",
+  "active",
+  "completed",
 ];
 
 function toDateInput(value: string | Date | null | undefined) {
@@ -172,6 +165,34 @@ export function ClassesManager({
 }) {
   const t = useTranslation("classes");
   const locale = useLocale() as AppLocale;
+  const levelOptions = useMemo(
+    () =>
+      LEVEL_VALUES.map((value) => ({
+        value,
+        label:
+          value === "beginner"
+            ? t("beginner")
+            : value === "elementary"
+              ? t("elementary")
+              : t("intermediate"),
+      })),
+    [t],
+  );
+  const statusOptions = useMemo(
+    () =>
+      STATUS_VALUES.map((value) => ({
+        value,
+        label:
+          value === "draft"
+            ? t("draft")
+            : value === "upcoming"
+              ? t("upcoming")
+              : value === "active"
+                ? t("active")
+                : t("completed"),
+      })),
+    [t],
+  );
   const classFormSchema = useMemo(() => createClassFormSchema({
     dateRequired: t("valDateRequired"),
     invalidDate: t("valInvalidDate"),
@@ -181,10 +202,10 @@ export function ClassesManager({
     durationMin: t("valDurationMin"),
     capacityMin: t("valCapacityMin"),
     endDateAfterStart: t("valEndDateAfterStart"),
-    userIdRequired: "userId is required for user student",
-    intensiveIdEmptyForUser: "intensiveRegistrationId must be empty for user student",
-    intensiveIdRequired: "intensiveRegistrationId is required for intensive registration student",
-    userIdEmptyForIntensive: "userId must be empty for intensive registration student",
+    userIdRequired: t("valUserIdRequired"),
+    intensiveIdEmptyForUser: t("valIntensiveIdEmptyForUser"),
+    intensiveIdRequired: t("valIntensiveIdRequired"),
+    userIdEmptyForIntensive: t("valUserIdEmptyForIntensive"),
   }), [t]);
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -274,7 +295,7 @@ export function ClassesManager({
       if (detail) setPreview(detail);
       else setError(t("previewNotFound"));
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Gagal memuat preview");
+      setError(e instanceof Error ? e.message : t("loadPreviewFailed"));
     } finally {
       setPreviewLoadingId(null);
     }
@@ -287,7 +308,7 @@ export function ClassesManager({
       setCopiedShare(true);
       setTimeout(() => setCopiedShare(false), 1500);
     } catch {
-      setError("Gagal menyalin link share.");
+      setError(t("copyShareLinkFailed"));
     }
   }
 
@@ -363,12 +384,14 @@ export function ClassesManager({
     setError(null);
     const parsed = classFormSchema.safeParse(form);
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "Invalid form");
+      setError(parsed.error.issues[0]?.message ?? t("invalidForm"));
       return;
     }
     if (parsed.data.students.length > parsed.data.maxStudentCapacity) {
       setError(
-        `Student count exceeds max capacity (${parsed.data.maxStudentCapacity})`,
+        t("studentCountExceedsCapacity", {
+          max: parsed.data.maxStudentCapacity,
+        }),
       );
       return;
     }
@@ -389,14 +412,14 @@ export function ClassesManager({
         setEditing(null);
         router.refresh();
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Failed to save class");
+        setError(e instanceof Error ? e.message : t("saveFailed"));
       }
     });
   }
 
   function archive(item: ClassBatchListItem) {
     if (item.status === "archived") return;
-    if (!window.confirm(`Archive "${item.name}"? Status will become archived.`))
+    if (!window.confirm(t("archiveConfirm", { name: item.name })))
       return;
     setError(null);
     startTransition(async () => {
@@ -408,7 +431,7 @@ export function ClassesManager({
         );
         router.refresh();
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Failed to archive class");
+        setError(e instanceof Error ? e.message : t("archiveFailed"));
       }
     });
   }
@@ -422,13 +445,13 @@ export function ClassesManager({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--primary)]">
-            Online Class
+            {t("onlineClass")}
           </p>
           <h1 className="mt-2 text-2xl font-black tracking-tight text-[var(--ink)] sm:text-3xl">
-            Class & Batch Management
+            {t("classBatchManagement")}
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-[var(--muted)]">
-            Mengatur program kelas dan pembagian angkatan.
+            {t("subtitle")}
           </p>
         </div>
         <button
@@ -436,7 +459,7 @@ export function ClassesManager({
           onClick={openCreate}
           className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-4 text-sm font-bold text-white"
         >
-          <Plus size={16} /> Create Class
+          <Plus size={16} /> {t("createClass")}
         </button>
       </div>
 
@@ -448,7 +471,7 @@ export function ClassesManager({
           />
           <input
             className={`${inputCls} pl-9`}
-            placeholder="Search name or code..."
+            placeholder={t("searchPlaceholder")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -460,11 +483,11 @@ export function ClassesManager({
             setStatusFilter(e.target.value as ClassStatus | "all")
           }
         >
-          <option value="all">All Status</option>
+          <option value="all">{t("allStatus")}</option>
           {(
             [
-              ...STATUS_OPTIONS,
-              { value: "archived", label: "Archived" },
+              ...statusOptions,
+              { value: "archived", label: t("archived") },
             ] as Array<{ value: ClassStatus; label: string }>
           ).map((o) => (
             <option key={o.value} value={o.value}>
@@ -477,8 +500,8 @@ export function ClassesManager({
           value={levelFilter}
           onChange={(e) => setLevelFilter(e.target.value as ClassLevel | "all")}
         >
-          <option value="all">All Levels</option>
-          {LEVEL_OPTIONS.map((o) => (
+          <option value="all">{t("allLevel")}</option>
+          {levelOptions.map((o) => (
             <option key={o.value} value={o.value}>
               {o.label}
             </option>
@@ -497,13 +520,13 @@ export function ClassesManager({
           <table className="min-w-full text-left text-sm">
             <thead className="bg-[var(--bg)] text-[var(--muted)]">
               <tr>
-                <th className="px-4 py-3 font-semibold">Class</th>
+                <th className="px-4 py-3 font-semibold">{t("name")}</th>
                 <th className="px-4 py-3 font-semibold">{t("level")}</th>
-                <th className="px-4 py-3 font-semibold">Duration</th>
-                <th className="px-4 py-3 font-semibold">Schedule</th>
-                <th className="px-4 py-3 font-semibold">Capacity</th>
+                <th className="px-4 py-3 font-semibold">{t("duration")}</th>
+                <th className="px-4 py-3 font-semibold">{t("schedule")}</th>
+                <th className="px-4 py-3 font-semibold">{t("capacity")}</th>
                 <th className="px-4 py-3 font-semibold">{t("status")}</th>
-                <th className="px-4 py-3 font-semibold">Actions</th>
+                <th className="px-4 py-3 font-semibold">{t("actions")}</th>
               </tr>
             </thead>
             <tbody>
@@ -552,14 +575,14 @@ export function ClassesManager({
                         href={`/admin/online-class/classes/${item.id}`}
                         className="inline-flex items-center gap-1 rounded-lg border border-[var(--line)] px-2.5 py-1.5 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--bg)]"
                       >
-                        <Users size={14} /> Manage
+                        <Users size={14} /> {t("manage")}
                       </Link>
                       <button
                         type="button"
                         onClick={() => openEdit(item)}
                         className="inline-flex items-center gap-1 rounded-lg border border-[var(--line)] px-2.5 py-1.5 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--bg)]"
                       >
-                        <Edit2 size={14} /> Edit
+                        <Edit2 size={14} /> {t("edit")}
                       </button>
                       <button
                         type="button"
@@ -567,7 +590,7 @@ export function ClassesManager({
                         onClick={() => archive(item)}
                         className="inline-flex items-center gap-1 rounded-lg border border-amber-500/30 px-2.5 py-1.5 text-xs font-semibold text-amber-700 hover:bg-amber-500/10 disabled:opacity-50 dark:text-amber-300"
                       >
-                        <Archive size={14} /> Archive
+                        <Archive size={14} /> {t("archive")}
                       </button>
                     </div>
                   </td>
@@ -579,7 +602,7 @@ export function ClassesManager({
                     colSpan={7}
                     className="px-4 py-10 text-center text-sm text-[var(--muted)]"
                   >
-                    No classes found.
+                    {t("noClassesFound")}
                   </td>
                 </tr>
               ) : null}
@@ -640,10 +663,10 @@ export function ClassesManager({
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2 className="text-xl font-black text-[var(--ink)]">
-                  {editing === "new" ? "Create Class" : "Edit Class"}
+                  {editing === "new" ? t("createClass") : t("editClass")}
                 </h2>
                 <p className="text-sm text-[var(--muted)]">
-                  Kelola informasi kelas, instruktur, dan siswa.
+                  {t("manageClassDesc")}
                 </p>
               </div>
               <button
@@ -662,12 +685,12 @@ export function ClassesManager({
             ) : null}
             {editingArchived ? (
               <div className="mt-4 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-700 dark:text-amber-300">
-                Archived classes are read-only.
+                {t("archivedReadOnly")}
               </div>
             ) : null}
 
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <Field label="Class Name">
+              <Field label={t("className")}>
                 <input
                   className={inputCls}
                   value={form.name}
@@ -676,7 +699,7 @@ export function ClassesManager({
                   placeholder="HSK 1 Intensive"
                 />
               </Field>
-              <Field label="Class Code">
+              <Field label={t("classCode")}>
                 <input
                   className={inputCls}
                   value={form.code}
@@ -688,8 +711,8 @@ export function ClassesManager({
                 />
               </Field>
               <Field
-                label="Program Duration (months)"
-                hint="Both duration and start/end dates are stored."
+                label={t("programDurationMonths")}
+                hint={t("programDurationHint")}
               >
                 <div className="flex gap-2">
                   <input
@@ -711,11 +734,11 @@ export function ClassesManager({
                       suggestEndDate(form.startDate, form.programDurationValue)
                     }
                   >
-                    Suggest End
+                    {t("suggestEnd")}
                   </button>
                 </div>
               </Field>
-              <Field label="Max Student Capacity">
+              <Field label={t("maxStudentCapacity")}>
                 <input
                   type="number"
                   min={1}
@@ -730,7 +753,7 @@ export function ClassesManager({
                   }
                 />
               </Field>
-              <Field label="Start Date">
+              <Field label={t("startDate")}>
                 <input
                   type="date"
                   className={inputCls}
@@ -739,7 +762,7 @@ export function ClassesManager({
                   onChange={(e) => updateForm("startDate", e.target.value)}
                 />
               </Field>
-              <Field label="End Date">
+              <Field label={t("endDate")}>
                 <input
                   type="date"
                   className={inputCls}
@@ -748,7 +771,7 @@ export function ClassesManager({
                   onChange={(e) => updateForm("endDate", e.target.value)}
                 />
               </Field>
-              <Field label="Class Level">
+              <Field label={t("level")}>
                 <select
                   className={inputCls}
                   value={form.level}
@@ -757,14 +780,14 @@ export function ClassesManager({
                     updateForm("level", e.target.value as ClassLevel)
                   }
                 >
-                  {LEVEL_OPTIONS.map((o) => (
+                  {levelOptions.map((o) => (
                     <option key={o.value} value={o.value}>
                       {o.label}
                     </option>
                   ))}
                 </select>
               </Field>
-              <Field label="Class Status">
+              <Field label={t("status")}>
                 <select
                   className={inputCls}
                   value={form.status}
@@ -776,14 +799,14 @@ export function ClassesManager({
                     )
                   }
                 >
-                  {STATUS_OPTIONS.map((o) => (
+                  {statusOptions.map((o) => (
                     <option key={o.value} value={o.value}>
                       {o.label}
                     </option>
                   ))}
                 </select>
               </Field>
-              <Field label="Program">
+              <Field label={t("program")}>
                 <select
                   className={inputCls}
                   value={form.programId ?? ""}
@@ -792,7 +815,7 @@ export function ClassesManager({
                     updateForm("programId", e.target.value || null)
                   }
                 >
-                  <option value="">No program</option>
+                  <option value="">{t("none")}</option>
                   {programs.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.name}
@@ -800,7 +823,7 @@ export function ClassesManager({
                   ))}
                 </select>
               </Field>
-              <Field label="Batch">
+              <Field label={t("batch")}>
                 <select
                   className={inputCls}
                   value={form.batchId ?? ""}
@@ -809,7 +832,7 @@ export function ClassesManager({
                     updateForm("batchId", e.target.value || null)
                   }
                 >
-                  <option value="">No batch</option>
+                  <option value="">{t("none")}</option>
                   {visibleBatches.map((b) => (
                     <option key={b.id} value={b.id}>
                       {b.name}
@@ -818,7 +841,7 @@ export function ClassesManager({
                   ))}
                 </select>
               </Field>
-              <Field label="Curriculum">
+              <Field label={t("curriculum")}>
                 <select
                   className={inputCls}
                   value={form.curriculumId ?? ""}
@@ -827,7 +850,7 @@ export function ClassesManager({
                     updateForm("curriculumId", e.target.value || null)
                   }
                 >
-                  <option value="">No curriculum</option>
+                  <option value="">{t("none")}</option>
                   {curricula.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name}
@@ -838,16 +861,16 @@ export function ClassesManager({
             </div>
 
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              <Field label="Description">
+              <Field label={t("description")}>
                 <textarea
                   className={`${inputCls} min-h-[96px]`}
                   value={form.description}
                   disabled={editingArchived}
                   onChange={(e) => updateForm("description", e.target.value)}
-                  placeholder="Class description..."
+                  placeholder={t("description")}
                 />
               </Field>
-              <Field label="Learning Objectives">
+              <Field label={t("learningObjectives")}>
                 <textarea
                   className={`${inputCls} min-h-[96px]`}
                   value={form.learningObjectives}
@@ -855,7 +878,7 @@ export function ClassesManager({
                   onChange={(e) =>
                     updateForm("learningObjectives", e.target.value)
                   }
-                  placeholder="Learning objectives..."
+                  placeholder={t("learningObjectives")}
                 />
               </Field>
             </div>
@@ -992,7 +1015,7 @@ export function ClassesManager({
                     onClick={() => archive(editing)}
                     className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-amber-500/30 px-4 text-sm font-bold text-amber-700 hover:bg-amber-500/10 disabled:opacity-50 dark:text-amber-300"
                   >
-                    <Archive size={16} /> Archive
+                    <Archive size={16} /> {t("archive")}
                   </button>
                 ) : (
                   <span />
@@ -1004,7 +1027,7 @@ export function ClassesManager({
                   onClick={closeForm}
                   className="h-11 rounded-xl border border-[var(--line)] px-4 text-sm font-bold text-[var(--ink)] hover:bg-[var(--bg)]"
                 >
-                  Cancel
+                  {t("cancel")}
                 </button>
                 <button
                   type="button"
@@ -1014,10 +1037,10 @@ export function ClassesManager({
                 >
                   <Layers3 size={16} />{" "}
                   {pending
-                    ? "Saving..."
+                    ? t("saving")
                     : editing === "new"
-                      ? "Create Class"
-                      : "Save Changes"}
+                      ? t("createClass")
+                      : t("saveChanges")}
                 </button>
               </div>
             </div>
