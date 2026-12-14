@@ -6,7 +6,8 @@
   "nav": {
     "openDashboard": "Buka dashboard",
     "login": "Masuk",
-    "signup": "Daftar"
+    "signup": "Daftar",
+    "playground": "Playground"
   },
   "hero": {
     "badge": "Belajar Mandarin Lebih Terarah",
@@ -80,6 +81,24 @@
     "p2Desc": "Bangun kemampuan melalui langkah kecil.",
     "p3Title": "Pantau perkembanganmu",
     "p3Desc": "Lihat perjalanan belajar dari waktu ke waktu."
+  },
+  "playground": {
+    "eyebrow": "Coba Sekarang",
+    "title": "Coba playground, tanpa perlu daftar.",
+    "subtitle": "Jelajahi demo Mandarin interaktif — latih menulis, membaca, dan mendengar Hanzi langsung.",
+    "cta": "Buka Playground",
+    "writing": {
+      "title": "Tulis Hanzi",
+      "desc": "Pelajari urutan goresan dan latih menulis karakter."
+    },
+    "reading": {
+      "title": "Baca Hanzi",
+      "desc": "Baca karakter dengan pinyin dan artinya."
+    },
+    "listening": {
+      "title": "Mendengar",
+      "desc": "Dengar dan kenali bunyi Mandarin."
+    }
   },
   "finalCta": {
     "eyebrow": "Mulai Hari Ini",

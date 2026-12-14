@@ -8,7 +8,9 @@ import {
   Download,
   Film,
   Flame,
+  Headphones,
   MessageCircle,
+  PencilLine,
   Smartphone,
   Sparkles,
   Target,
@@ -50,6 +52,12 @@ export default function LandingPage() {
             <span className="text-lg">Mandaozi</span>
           </Link>
           <div className="flex items-center gap-2">
+            <Link
+              href="/playground"
+              className="rounded-xl px-3 py-2 text-sm font-semibold text-[var(--muted)] transition hover:text-[var(--ink)]"
+            >
+              {t("nav.playground")}
+            </Link>
             <LanguageSwitcher />
             {isPending ? (
               <div className="size-9 animate-pulse rounded-full bg-[var(--line)]" />
@@ -284,6 +292,83 @@ export default function LandingPage() {
                   title={t("why.f4Title")}
                   description={t("why.f4Desc")}
                 />
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div className="w-full">
+        <div className="mx-auto flex w-full max-w-7xl flex-col px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
+          {/* PLAYGROUND */}
+          <section
+            id="playground"
+            className="border-t border-[var(--line)] py-10 sm:py-14"
+          >
+            <div className="rounded-[28px] border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-10">
+              <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+                <div className="max-w-2xl">
+                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--primary)]">
+                    {t("playground.eyebrow")}
+                  </p>
+                  <h2 className="mt-3 text-2xl font-black tracking-tight text-[var(--ink)] sm:text-3xl">
+                    {t("playground.title")}
+                  </h2>
+                  <p className="mt-3 text-sm leading-relaxed text-[var(--muted)] sm:text-base">
+                    {t("playground.subtitle")}
+                  </p>
+                </div>
+                <Link
+                  href="/playground"
+                  className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-[13px] bg-[var(--primary)] px-5 py-3 text-sm font-bold text-white shadow-[var(--shadow)] transition hover:-translate-y-px hover:bg-[var(--primary-strong)]"
+                >
+                  {t("playground.cta")} <ArrowRight className="size-4" />
+                </Link>
+              </div>
+
+              <div className="mt-8 grid gap-3 sm:grid-cols-3">
+                <Link
+                  href="/playground/writing"
+                  className="rounded-[18px] border border-[var(--line)] bg-[var(--bg)] p-5 transition hover:border-[var(--primary)]/40 hover:bg-[var(--surface)]"
+                >
+                  <div className="inline-flex size-[37px] items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
+                    <PencilLine className="size-[18px]" />
+                  </div>
+                  <p className="mt-3 text-sm font-bold text-[var(--ink)]">
+                    {t("playground.writing.title")}
+                  </p>
+                  <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
+                    {t("playground.writing.desc")}
+                  </p>
+                </Link>
+                <Link
+                  href="/playground/reading"
+                  className="rounded-[18px] border border-[var(--line)] bg-[var(--bg)] p-5 transition hover:border-[var(--primary)]/40 hover:bg-[var(--surface)]"
+                >
+                  <div className="inline-flex size-[37px] items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
+                    <BookOpen className="size-[18px]" />
+                  </div>
+                  <p className="mt-3 text-sm font-bold text-[var(--ink)]">
+                    {t("playground.reading.title")}
+                  </p>
+                  <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
+                    {t("playground.reading.desc")}
+                  </p>
+                </Link>
+                <Link
+                  href="/playground/listening"
+                  className="rounded-[18px] border border-[var(--line)] bg-[var(--bg)] p-5 transition hover:border-[var(--primary)]/40 hover:bg-[var(--surface)]"
+                >
+                  <div className="inline-flex size-[37px] items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
+                    <Headphones className="size-[18px]" />
+                  </div>
+                  <p className="mt-3 text-sm font-bold text-[var(--ink)]">
+                    {t("playground.listening.title")}
+                  </p>
+                  <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
+                    {t("playground.listening.desc")}
+                  </p>
+                </Link>
               </div>
             </div>
           </section>

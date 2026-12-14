@@ -6,7 +6,8 @@
   "nav": {
     "openDashboard": "Open dashboard",
     "login": "Sign in",
-    "signup": "Sign up"
+    "signup": "Sign up",
+    "playground": "Playground"
   },
   "hero": {
     "badge": "Learn Mandarin with Direction",
@@ -80,6 +81,24 @@
     "p2Desc": "Build skills through small steps.",
     "p3Title": "Track your progress",
     "p3Desc": "See your learning journey over time."
+  },
+  "playground": {
+    "eyebrow": "Try It Now",
+    "title": "Try the playground, no sign-up needed.",
+    "subtitle": "Explore interactive Mandarin demos — practice writing, reading, and listening to Hanzi right away.",
+    "cta": "Open Playground",
+    "writing": {
+      "title": "Hanzi Writing",
+      "desc": "Learn stroke order and practice writing characters."
+    },
+    "reading": {
+      "title": "Hanzi Reading",
+      "desc": "Read characters with pinyin and meanings."
+    },
+    "listening": {
+      "title": "Listening",
+      "desc": "Listen and recognize Mandarin sounds."
+    }
   },
   "finalCta": {
     "eyebrow": "Start Today",
