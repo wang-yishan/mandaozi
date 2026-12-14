@@ -9,6 +9,7 @@ import {
   Film,
   Flame,
   Headphones,
+  Menu,
   MessageCircle,
   PencilLine,
   Smartphone,
@@ -18,6 +19,13 @@ import {
 } from "lucide-react";
 import { CurrentYear } from "@/components/current-year";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuLinkItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useAppSession } from "@/features/auth/client/session-query";
 import { LanguageSwitcher } from "@/i18n/components/LanguageSwitcher";
 import { useTranslation } from "@/i18n/hooks";
@@ -39,7 +47,7 @@ export default function LandingPage() {
   const { data: session, isPending } = useAppSession();
 
   return (
-    <main className="app-theme min-h-[100dvh] bg-[var(--bg)] text-[var(--ink)]">
+    <main className="app-theme min-h-[100dvh] overflow-x-clip bg-[var(--bg)] text-[var(--ink)]">
       <div className="sticky top-0 z-50 w-full border-b border-[var(--line)]/60 bg-[var(--bg)]/80 backdrop-blur">
         <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
           <Link
@@ -52,49 +60,116 @@ export default function LandingPage() {
             <span className="text-lg">Mandaozi</span>
           </Link>
           <div className="flex items-center gap-2">
-            <Link
-              href="/playground"
-              className="rounded-xl px-3 py-2 text-sm font-semibold text-[var(--muted)] transition hover:text-[var(--ink)]"
-            >
-              {t("nav.playground")}
-            </Link>
-            <LanguageSwitcher />
-            {isPending ? (
-              <div className="size-9 animate-pulse rounded-full bg-[var(--line)]" />
-            ) : session?.user ? (
+            {/* Desktop nav */}
+            <div className="hidden items-center gap-2 sm:flex">
               <Link
-                href="/dashboard"
-                aria-label={t("nav.openDashboard")}
-                className="rounded-full transition hover:opacity-90"
+                href="/playground"
+                className="rounded-xl px-3 py-2 text-sm font-semibold text-[var(--muted)] transition hover:text-[var(--ink)]"
               >
-                <Avatar className="size-9 border border-[var(--line)]">
-                  <AvatarImage
-                    src={session.user.image || ""}
-                    alt={session.user.name || "Avatar"}
-                  />
-                  <AvatarFallback className="bg-[var(--primary-soft)] text-xs font-bold text-[var(--primary)]">
-                    {(session.user.name || session.user.email || "U")
-                      .slice(0, 2)
-                      .toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
+                {t("nav.playground")}
               </Link>
-            ) : (
-              <>
+              <LanguageSwitcher />
+              {isPending ? (
+                <div className="size-9 animate-pulse rounded-full bg-[var(--line)]" />
+              ) : session?.user ? (
+                <Link
+                  href="/dashboard"
+                  aria-label={t("nav.openDashboard")}
+                  className="rounded-full transition hover:opacity-90"
+                >
+                  <Avatar className="size-9 border border-[var(--line)]">
+                    <AvatarImage
+                      src={session.user.image || ""}
+                      alt={session.user.name || "Avatar"}
+                    />
+                    <AvatarFallback className="bg-[var(--primary-soft)] text-xs font-bold text-[var(--primary)]">
+                      {(session.user.name || session.user.email || "U")
+                        .slice(0, 2)
+                        .toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                </Link>
+              ) : (
+                <>
+                  <Link
+                    href="/login"
+                    className="rounded-xl border border-[var(--line)] bg-[var(--bg)] px-4 py-2 text-sm font-semibold text-[var(--ink)] transition hover:border-[var(--primary)]/40 hover:text-[var(--primary)]"
+                  >
+                    {t("nav.login")}
+                  </Link>
+                  <Link
+                    href="/signup"
+                    className="hidden rounded-xl bg-[var(--primary)] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[var(--primary-strong)] sm:inline-flex"
+                  >
+                    {t("nav.signup")}
+                  </Link>
+                </>
+              )}
+            </div>
+
+            {/* Mobile nav */}
+            <div className="flex items-center gap-2 sm:hidden">
+              {isPending ? (
+                <div className="size-9 animate-pulse rounded-full bg-[var(--line)]" />
+              ) : session?.user ? (
+                <Link
+                  href="/dashboard"
+                  aria-label={t("nav.openDashboard")}
+                  className="rounded-full transition hover:opacity-90"
+                >
+                  <Avatar className="size-9 border border-[var(--line)]">
+                    <AvatarImage
+                      src={session.user.image || ""}
+                      alt={session.user.name || "Avatar"}
+                    />
+                    <AvatarFallback className="bg-[var(--primary-soft)] text-xs font-bold text-[var(--primary)]">
+                      {(session.user.name || session.user.email || "U")
+                        .slice(0, 2)
+                        .toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                </Link>
+              ) : (
                 <Link
                   href="/login"
-                  className="rounded-xl border border-[var(--line)] bg-[var(--bg)] px-4 py-2 text-sm font-semibold text-[var(--ink)] transition hover:border-[var(--primary)]/40 hover:text-[var(--primary)]"
+                  className="rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 py-2 text-sm font-semibold text-[var(--ink)] transition hover:border-[var(--primary)]/40 hover:text-[var(--primary)]"
                 >
                   {t("nav.login")}
                 </Link>
-                <Link
-                  href="/signup"
-                  className="hidden rounded-xl bg-[var(--primary)] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[var(--primary-strong)] sm:inline-flex"
+              )}
+
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  aria-label={t("nav.menu")}
+                  className="inline-flex size-11 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--bg)] text-[var(--ink)] transition hover:border-[var(--primary)]/40 hover:text-[var(--primary)]"
                 >
-                  {t("nav.signup")}
-                </Link>
-              </>
-            )}
+                  <Menu className="size-5" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-[240px]">
+                  <DropdownMenuLinkItem render={<Link href="/playground" />}>
+                    {t("nav.playground")}
+                  </DropdownMenuLinkItem>
+                  <DropdownMenuSeparator />
+                  <div className="px-2 py-2">
+                    <p className="mb-2 px-1 text-xs font-bold text-[var(--muted)]">
+                      {t("nav.language")}
+                    </p>
+                    <LanguageSwitcher />
+                  </div>
+                  {!isPending && !session?.user ? (
+                    <>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuLinkItem render={<Link href="/login" />}>
+                        {t("nav.login")}
+                      </DropdownMenuLinkItem>
+                      <DropdownMenuLinkItem render={<Link href="/signup" />}>
+                        {t("nav.signup")}
+                      </DropdownMenuLinkItem>
+                    </>
+                  ) : null}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
           </div>
         </div>
       </div>
@@ -103,8 +178,8 @@ export default function LandingPage() {
         <div className="relative mx-auto flex w-full max-w-7xl flex-col px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
           {/* HERO / WHAT */}
           <section className="mt-8 py-8 sm:mt-12 sm:py-12 lg:py-16">
-            <div className="grid gap-16 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
-              <div>
+            <div className="grid gap-10 sm:gap-16 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
+              <div className="min-w-0">
                 <p className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)]/80 px-3 py-2 text-[11px] font-bold uppercase tracking-[0.15em] text-[var(--primary)]">
                   <Sparkles className="size-3.5" /> {t("hero.badge")}
                 </p>
@@ -158,8 +233,8 @@ export default function LandingPage() {
                 </p>
               </div>
 
-              <div className="relative flex min-h-[420px] items-center justify-center lg:min-h-[460px]">
-                <div className="absolute size-[320px] rounded-full bg-[linear-gradient(145deg,var(--primary-soft),var(--accent-soft))] blur-[1px] sm:size-[390px] opacity-80" />
+              <div className="relative flex min-h-[300px] min-w-0 items-center justify-center overflow-hidden sm:min-h-[420px] sm:overflow-visible lg:min-h-[460px]">
+                <div className="absolute size-[min(78vw,320px)] rounded-full bg-[linear-gradient(145deg,var(--primary-soft),var(--accent-soft))] opacity-80 blur-[1px] sm:size-[390px]" />
                 <div className="absolute right-0 top-8 z-10 hidden items-center gap-2 rounded-[15px] border border-[var(--line)] bg-[var(--surface)] px-3 py-3 text-xs font-bold shadow-[var(--shadow)] sm:flex">
                   <span className="grid size-8 place-items-center rounded-[9px] bg-[var(--warning-bg)] text-sm">
                     🔥
@@ -167,7 +242,7 @@ export default function LandingPage() {
                   {t("preview.streak")}
                 </div>
 
-                <div className="relative z-[1] w-full max-w-[390px] rounded-[27px] border border-[var(--line)] bg-[var(--surface)]/95 p-6 shadow-[var(--shadow-card)] sm:rotate-2">
+                <div className="relative z-[1] w-full max-w-[390px] rounded-[27px] border border-[var(--line)] bg-[var(--surface)]/95 p-5 shadow-[var(--shadow-card)] sm:rotate-2 sm:p-6">
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--muted)]">
                       {t("preview.summary")}
@@ -644,7 +719,7 @@ function StoreButton({
   return (
     <div
       aria-disabled="true"
-      className="inline-flex min-w-[220px] cursor-not-allowed items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-left opacity-95"
+      className="inline-flex w-full cursor-not-allowed items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-left opacity-95 sm:w-auto sm:min-w-[220px]"
     >
       <div className="inline-flex size-11 items-center justify-center rounded-xl bg-[var(--bg)] text-[var(--ink)] shadow-[var(--shadow-sm)]">
         <Download className="size-5" />

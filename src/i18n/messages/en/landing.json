@@ -7,7 +7,9 @@
     "openDashboard": "Open dashboard",
     "login": "Sign in",
     "signup": "Sign up",
-    "playground": "Playground"
+    "playground": "Playground",
+    "menu": "Menu",
+    "language": "Language"
   },
   "hero": {
     "badge": "Learn Mandarin with Direction",
