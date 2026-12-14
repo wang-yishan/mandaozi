@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useTranslations } from "next-intl";
+import { useTranslation } from "@/i18n/hooks";
 import { useRouter } from "@/i18n/navigation";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { completeMasteryCardAction } from "@/app/actions/mastery";
@@ -24,7 +24,7 @@ export function MasteryCompleteButton({
   completed,
   returnTo,
 }: Props) {
-  const t = useTranslations("dashboard");
+  const t = useTranslation("dashboard");
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);

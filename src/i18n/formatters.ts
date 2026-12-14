@@ -6,7 +6,7 @@ const intlLocale: Record<AppLocale, string> = {
 };
 
 export function toIntlLocale(locale: AppLocale): string {
-  return intlLocale[locale];
+  return intlLocale[locale] ?? locale;
 }
 
 export function formatDate(

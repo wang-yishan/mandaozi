@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import { connection } from "next/server";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getTranslations } from "@/i18n/server";
 import { Link } from "@/i18n/navigation";
 import { BookOpen, GraduationCap } from "lucide-react";
 import { Suspense } from "react";

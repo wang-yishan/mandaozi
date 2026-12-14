@@ -5,7 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Eye, EyeOff, Loader2, MessageCircle } from "lucide-react";
 import { useState } from "react";
 import { type Resolver, useForm } from "react-hook-form";
-import { useTranslations } from "next-intl";
+import { useTranslation } from "@/i18n/hooks";
 import { Link, useRouter } from "@/i18n/navigation";
 import { authClient } from "@/features/auth/client/auth-client";
 import { invalidateAppSession } from "@/features/auth/client/session-query";
@@ -50,7 +50,7 @@ function getLoginErrorKey(error: {
 }
 
 export function LoginForm({ nextPath }: { nextPath?: string }) {
-  const t = useTranslations("auth");
+  const t = useTranslation("auth");
   const router = useRouter();
   const queryClient = useQueryClient();
   const [showPassword, setShowPassword] = useState(false);

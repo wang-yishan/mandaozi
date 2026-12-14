@@ -1,7 +1,7 @@
 "use client";
 
 import { Search, SlidersHorizontal, X } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslation, useLocale } from "@/i18n/hooks";
 import { useEffect, useMemo, useState } from "react";
 import { CatalogFilters } from "./CatalogFilters";
 import { CourseCard } from "./CourseCard";
@@ -23,7 +23,7 @@ export function CourseCatalog({
 }: {
   courses: readonly CatalogCourse[];
 }) {
-  const t = useTranslations("courses");
+  const t = useTranslation("courses");
   const locale = useLocale();
   const [filters, setFilters] = useState<CatalogFiltersState>(
     EMPTY_CATALOG_FILTERS,

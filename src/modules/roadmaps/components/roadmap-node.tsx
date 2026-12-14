@@ -10,7 +10,7 @@ import {
   Sparkles,
   Trophy,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useTranslation } from "@/i18n/hooks";
 import type { RoadmapNodeVM } from "../types/roadmap";
 import { RoadmapNodeChoicePicker } from "./roadmap-node-choice-picker";
 
@@ -62,7 +62,7 @@ const STATUS_STYLE = {
 } as const;
 
 export function RoadmapNode({ data }: NodeProps<RoadmapFlowNode>) {
-  const t = useTranslations("dashboard");
+  const t = useTranslation("dashboard");
   const meta = STATUS_STYLE[data.status];
   const Icon = meta.icon;
   const selected = data.selectedNode;

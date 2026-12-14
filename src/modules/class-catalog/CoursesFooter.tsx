@@ -1,5 +1,5 @@
 import { ArrowRight } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { getTranslations } from "@/i18n/server";
 import { Link } from "@/i18n/navigation";
 import { DEMO_COURSES, SUPPORT_URL } from "./data";
 import { formatPrice, getEnrollmentHref } from "./filter";

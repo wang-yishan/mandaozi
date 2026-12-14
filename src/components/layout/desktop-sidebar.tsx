@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { Suspense } from "react";
-import { useTranslations } from "next-intl";
+import { useTranslation } from "@/i18n/hooks";
 import {
   getSidebarParent,
   SIDEBAR_NAV,
@@ -111,7 +111,7 @@ function DesktopSidebarInner({
   isAdmin?: boolean;
   onOpenMore?: () => void;
 }) {
-  const t = useTranslations("nav");
+  const t = useTranslation("nav");
   const pathname = usePathname();
   const collapsed = useLearnerStore((s) => s.sidebarCollapsed);
   const sidebarExpanded = useLearnerStore((s) => s.sidebarExpanded);

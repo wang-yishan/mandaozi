@@ -1,7 +1,6 @@
 /** The 54 catalog feature pages (sidebar "Semua Fitur" + feature modal). */
 
 export type Role = "Student" | "Moderator";
-export type ThemeMode = "light" | "dark" | "system";
 
 export type WorldTab =
   | "explorer"

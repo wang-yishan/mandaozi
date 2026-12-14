@@ -1,7 +1,7 @@
 "use client";
 
 import { BookOpen, Flame, Gem, GraduationCap, Sparkles } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslation, useLocale } from "@/i18n/hooks";
 import { PageSubnav } from "@/components/layout/page-subnav";
 import { toIntlLocale } from "@/i18n/formatters";
 import type { AppLocale } from "@/i18n/routing";
@@ -10,7 +10,7 @@ import { useLearnerStore } from "@/store/learner-store";
 import { CultivatorHero } from "./cultivator-hero";
 
 export function PlayerAvatarPage() {
-  const t = useTranslations("dashboard");
+  const t = useTranslation("dashboard");
   const locale = useLocale() as AppLocale;
   const intlLocale = toIntlLocale(locale);
 

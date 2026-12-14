@@ -1,0 +1,154 @@
+{
+  "menu": {
+    "title": "Playground",
+    "subtitle": "Choose a demo to explore. More experiments will appear here over time.",
+    "open": "Open",
+    "comingSoon": "Coming soon",
+    "backToMenu": "Back to playground menu",
+    "options": {
+      "writing": {
+        "title": "Hanzi Writing",
+        "description": "Practice writing Chinese characters by location, with stroke animation and quiz mode."
+      },
+      "reading": {
+        "title": "Hanzi Reading",
+        "description": "Read characters by location with pinyin, meaning, and character details."
+      },
+      "listening": {
+        "title": "Listening",
+        "description": "Listen and recognize Mandarin sounds."
+      },
+      "quiz": {
+        "title": "Quiz",
+        "description": "Quick character and vocabulary quizzes."
+      },
+      "vocabulary": {
+        "title": "Vocabulary",
+        "description": "Browse and review words by theme."
+      }
+    }
+  },
+  "writing": {
+    "title": "Hanzi Writing",
+    "subtitle": "Pick a location, then practice writing Hanzi characters step by step.",
+    "steps": {
+      "location": "Choose a location",
+      "object": "Choose an object",
+      "write": "Write Hanzi"
+    },
+    "backToLocations": "Back to locations",
+    "backToObjects": "Back to objects",
+    "chooseLocation": "Start with a place",
+    "chooseObject": "What's in this place?",
+    "writingPractice": "Writing practice",
+    "selectedLocation": "Location",
+    "meaning": "Meaning",
+    "pinyin": "Pinyin",
+    "strokeCount": "Stroke count",
+    "strokeOrder": "Stroke order",
+    "radical": "Radical",
+    "structure": "Structure",
+    "modes": {
+      "animation": "Animation",
+      "stroke": "Steps",
+      "test": "Quiz"
+    },
+    "controls": {
+      "play": "Play",
+      "pause": "Pause",
+      "resume": "Resume",
+      "nextStroke": "Next stroke",
+      "restart": "Restart"
+    },
+    "status": {
+      "loading": "Preparing canvas...",
+      "error": "Failed to load the Hanzi writer.",
+      "ready": "Ready"
+    },
+    "test": {
+      "hint": "Write each stroke in the correct order.",
+      "correct": "Correct!",
+      "mistake": "Try again — that stroke order is not right.",
+      "complete": "Done! You wrote this character correctly."
+    },
+    "empty": "Select a character to start writing."
+  },
+  "reading": {
+    "title": "Hanzi Reading",
+    "subtitle": "Pick a location, then read characters with pinyin and meaning.",
+    "steps": {
+      "location": "Choose a location",
+      "object": "Choose a character",
+      "read": "Read Hanzi"
+    },
+    "backToLocations": "Back to locations",
+    "backToObjects": "Back to characters",
+    "chooseLocation": "Start with a place",
+    "chooseObject": "What's in this place?",
+    "readingPractice": "Reading practice",
+    "selectedLocation": "Location",
+    "meaning": "Meaning",
+    "pinyin": "Pinyin",
+    "strokeCount": "Stroke count",
+    "radical": "Radical",
+    "structure": "Structure",
+    "hint": "Tap a character to see its details.",
+    "empty": "Select a character to start reading.",
+    "next": "Next",
+    "previous": "Previous",
+    "reveal": "Show meaning",
+    "hide": "Hide meaning",
+    "progress": "{current} / {total}",
+    "tone": "Tone",
+    "tones": {
+      "neutral": "Neutral",
+      "tone1": "Tone 1",
+      "tone2": "Tone 2",
+      "tone3": "Tone 3",
+      "tone4": "Tone 4"
+    },
+    "selfCheck": {
+      "title": "Self check",
+      "knewIt": "I knew it",
+      "reviewAgain": "Study again",
+      "knownCount": "{count} known",
+      "reviewCount": "{count} to review"
+    },
+    "retry": "Retry",
+    "breadcrumbHome": "Playground"
+  },
+  "vocab": {
+    "categories": {
+      "home": {
+        "title": "Home",
+        "description": "Common things you find at home."
+      },
+      "cafe": {
+        "title": "Cafe",
+        "description": "Things you often see in a cafe."
+      }
+    },
+    "items": {
+      "home": {
+        "jia": "Home / family",
+        "men": "Door",
+        "chuang": "Window",
+        "zhuo": "Table",
+        "yi": "Chair",
+        "chuangBed": "Bed",
+        "deng": "Lamp",
+        "shu": "Book"
+      },
+      "cafe": {
+        "ka": "Coffee (syllable 1)",
+        "fei": "Coffee (syllable 2)",
+        "cha": "Tea",
+        "bei": "Cup",
+        "dian": "Shop / cafe",
+        "tang": "Sugar",
+        "nai": "Milk",
+        "zuo": "Sit"
+      }
+    }
+  }
+}

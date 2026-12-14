@@ -1,7 +1,7 @@
 "use client";
 
 import { Bell, Diamond, Flame } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslation, useLocale } from "@/i18n/hooks";
 import { Link } from "@/i18n/navigation";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { toIntlLocale } from "@/i18n/formatters";
@@ -17,7 +17,7 @@ export function CultivationProfileCard({
   profile,
   compact = false,
 }: CultivationProfileCardProps) {
-  const t = useTranslations("dashboard");
+  const t = useTranslation("dashboard");
   const locale = useLocale() as AppLocale;
   const intlLocale = toIntlLocale(locale);
 

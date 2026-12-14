@@ -67,5 +67,6 @@
   "light": "Light",
   "dark": "Dark",
   "system": "System",
-  "themeToast": "Theme: {mode}"
+  "themeToast": "Theme: {mode}",
+  "vermilion": "Vermilion"
 }

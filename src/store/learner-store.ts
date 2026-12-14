@@ -1,7 +1,5 @@
 "use client";
 
-export { useLearnerStore } from "./learner";
-export { selectLearnerPersistedState } from "./learner";
 export type {
   Goal,
   LearnerPersistedStateShape,
@@ -15,8 +13,6 @@ export type {
   RoadmapProgressById,
   RoadmapProgressState,
   SaveStatus,
-  ThemeMode,
   ToastVariant,
 } from "./learner";
-
-
+export { selectLearnerPersistedState, useLearnerStore } from "./learner";

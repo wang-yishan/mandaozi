@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, RotateCcw } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useTranslation } from "@/i18n/hooks";
 import type { RoadmapNodeDef } from "../types/roadmap";
 
 interface Props {
@@ -18,7 +18,7 @@ export function RoadmapNodeChoicePicker({
   onChange,
   compact = false,
 }: Props) {
-  const t = useTranslations("dashboard");
+  const t = useTranslation("dashboard");
   const choices = node.choices;
   if (!choices?.length) return null;
 

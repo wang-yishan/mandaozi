@@ -1,5 +1,5 @@
 import { redirect } from "@/i18n/navigation";
-import { getLocale } from "next-intl/server";
+import { getLocale } from "@/i18n/server";
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/shared/page-skeleton";
 

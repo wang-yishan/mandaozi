@@ -19,5 +19,4 @@ export const createSettingsSlice: StateCreator<
           ? "English / Indonesian"
           : "Indonesian / English",
     })),
-  setThemeMode: (themeMode) => set({ themeMode }),
 });

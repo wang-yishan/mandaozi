@@ -2,7 +2,6 @@ import type { RoadmapChoiceById } from "@/modules/roadmaps/types/roadmap";
 import type { PracticeTab } from "@/types/app";
 
 export type SaveStatus = "idle" | "saving" | "saved" | "error";
-export type ThemeMode = "light" | "dark" | "system";
 export type MoreMenuLayout = "grid-2" | "grid-3" | "grid-4" | "list";
 export type ToastVariant = "default" | "success" | "error" | "loading";
 export type Goal = "Travel" | "HSK" | "Conversation" | "Culture";
@@ -31,7 +30,6 @@ export interface LearnerProgress {
 }
 
 export interface LearnerSettings {
-  themeMode: ThemeMode;
   goal: Goal;
   level: Level;
   dailyGoal: 5 | 10 | 15;
@@ -85,7 +83,6 @@ export interface SettingsActions {
   setReminders: (v: boolean) => void;
   setSound: (v: boolean) => void;
   toggleLanguage: () => void;
-  setThemeMode: (mode: ThemeMode) => void;
 }
 
 export interface ProgressActions {
@@ -251,7 +248,6 @@ export type LearnerPersistedStateShape = Pick<
   | "tasksDone"
   | "claimedDailyReward"
   | "completedLessons"
-  | "themeMode"
   | "goal"
   | "level"
   | "dailyGoal"

@@ -14,13 +14,12 @@ import {
   Target,
   Users,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
 import { CurrentYear } from "@/components/current-year";
-import { ThemeBinder } from "@/components/layout/binders";
-import { LanguageSwitcher } from "@/i18n/components/LanguageSwitcher";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useAppSession } from "@/features/auth/client/session-query";
+import { LanguageSwitcher } from "@/i18n/components/LanguageSwitcher";
+import { useTranslation } from "@/i18n/hooks";
+import { Link } from "@/i18n/navigation";
 
 /**
  * Landing page placeholder (/).
@@ -34,12 +33,11 @@ import { useAppSession } from "@/features/auth/client/session-query";
  *   bg-[var(--surface)], text-[var(--ink)]/text-[var(--muted)].
  */
 export default function LandingPage() {
-  const t = useTranslations("landing");
+  const t = useTranslation("landing");
   const { data: session, isPending } = useAppSession();
 
   return (
     <main className="app-theme min-h-[100dvh] bg-[var(--bg)] text-[var(--ink)]">
-      <ThemeBinder />
       <div className="sticky top-0 z-50 w-full border-b border-[var(--line)]/60 bg-[var(--bg)]/80 backdrop-blur">
         <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
           <Link
@@ -99,31 +97,36 @@ export default function LandingPage() {
           <section className="mt-8 py-8 sm:mt-12 sm:py-12 lg:py-16">
             <div className="grid gap-16 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
               <div>
-                <p className="inline-flex items-center gap-2 rounded-full border border-[#e5e2ff] bg-white/80 px-3 py-2 text-[11px] font-bold uppercase tracking-[0.15em] text-[var(--primary)] dark:border-[var(--line)] dark:bg-[var(--surface)]/80">
+                <p className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)]/80 px-3 py-2 text-[11px] font-bold uppercase tracking-[0.15em] text-[var(--primary)]">
                   <Sparkles className="size-3.5" /> {t("hero.badge")}
                 </p>
                 <h1 className="mt-5 max-w-4xl text-4xl font-black tracking-tight text-[var(--ink)] sm:text-5xl lg:text-6xl">
                   {t("hero.title")}{" "}
-                  <span className="text-[var(--primary)]">{t("hero.titleHighlight")}</span>{" "}
+                  <span className="text-[var(--primary)]">
+                    {t("hero.titleHighlight")}
+                  </span>{" "}
                   {t("hero.titleEnd")}
                 </h1>
                 <p className="mt-5 max-w-2xl text-sm leading-relaxed text-[var(--muted)] sm:text-base">
-                  <span className="font-semibold text-[var(--ink)]">Mandaozi</span>{" "}
+                  <span className="font-semibold text-[var(--ink)]">
+                    Mandaozi
+                  </span>{" "}
                   {t("hero.subtitle")}
                 </p>
 
                 <div className="mt-7 flex flex-wrap gap-3">
                   <Link
                     href="/signup"
-                    className="inline-flex items-center justify-center gap-2 rounded-[13px] bg-[var(--primary)] px-5 py-3 text-sm font-bold text-white shadow-[0_8px_20px_rgba(98,87,232,0.2)] transition hover:-translate-y-px hover:bg-[var(--primary-strong)] hover:shadow-[0_12px_24px_rgba(98,87,232,0.25)]"
+                    className="inline-flex items-center justify-center gap-2 rounded-[13px] bg-[var(--primary)] px-5 py-3 text-sm font-bold text-white shadow-[var(--shadow)] transition hover:-translate-y-px hover:bg-[var(--primary-strong)]"
                   >
                     {t("hero.ctaPrimary")} <ArrowRight className="size-4" />
                   </Link>
                   <Link
                     href="#fitur"
-                    className="inline-flex items-center justify-center gap-2 rounded-[13px] border border-[var(--line)] bg-white px-5 py-3 text-sm font-bold text-[var(--ink)] transition hover:border-[#c9c5ff] hover:text-[var(--primary)] dark:bg-[var(--surface)]"
+                    className="inline-flex items-center justify-center gap-2 rounded-[13px] border border-[var(--line)] bg-[var(--surface)] px-5 py-3 text-sm font-bold text-[var(--ink)] transition hover:border-[var(--primary)]/40 hover:text-[var(--primary)]"
                   >
-                    {t("hero.ctaSecondary")} <ArrowRight className="size-4 rotate-90" />
+                    {t("hero.ctaSecondary")}{" "}
+                    <ArrowRight className="size-4 rotate-90" />
                   </Link>
                 </div>
 
@@ -131,27 +134,37 @@ export default function LandingPage() {
                   {t("hero.mobileSoon")}
                 </p>
                 <div className="flex flex-wrap gap-3">
-                  <StoreButton store="App Store" subtitle={t("hero.appStoreSoon")} soonLabel={t("store.soon")} />
-                  <StoreButton store="Google Play" subtitle={t("hero.playStoreSoon")} soonLabel={t("store.soon")} />
+                  <StoreButton
+                    store="App Store"
+                    subtitle={t("hero.appStoreSoon")}
+                    soonLabel={t("store.soon")}
+                  />
+                  <StoreButton
+                    store="Google Play"
+                    subtitle={t("hero.playStoreSoon")}
+                    soonLabel={t("store.soon")}
+                  />
                 </div>
-                <p className="mt-3 text-xs text-[#9294a8] dark:text-[var(--muted)]">
+                <p className="mt-3 text-xs text-[var(--muted)]">
                   {t("hero.webNote")}
                 </p>
               </div>
 
               <div className="relative flex min-h-[420px] items-center justify-center lg:min-h-[460px]">
-                <div className="absolute size-[320px] rounded-full bg-[linear-gradient(145deg,#e9e7ff,#f7eaff)] blur-[1px] sm:size-[390px] dark:opacity-30" />
-                <div className="absolute right-0 top-8 z-10 hidden items-center gap-2 rounded-[15px] border border-white bg-white px-3 py-3 text-xs font-bold shadow-[var(--shadow)] sm:flex dark:border-[var(--line)] dark:bg-[var(--surface)]">
-                  <span className="grid size-8 place-items-center rounded-[9px] bg-[#fff4e8] text-sm">🔥</span>
+                <div className="absolute size-[320px] rounded-full bg-[linear-gradient(145deg,var(--primary-soft),var(--accent-soft))] blur-[1px] sm:size-[390px] opacity-80" />
+                <div className="absolute right-0 top-8 z-10 hidden items-center gap-2 rounded-[15px] border border-[var(--line)] bg-[var(--surface)] px-3 py-3 text-xs font-bold shadow-[var(--shadow)] sm:flex">
+                  <span className="grid size-8 place-items-center rounded-[9px] bg-[var(--warning-bg)] text-sm">
+                    🔥
+                  </span>
                   {t("preview.streak")}
                 </div>
 
-                <div className="relative z-[1] w-full max-w-[390px] rounded-[27px] border border-white/90 bg-white/90 p-6 shadow-[0_30px_80px_rgba(57,49,143,0.15)] sm:rotate-2 dark:border-[var(--line)] dark:bg-[var(--surface)]/95">
+                <div className="relative z-[1] w-full max-w-[390px] rounded-[27px] border border-[var(--line)] bg-[var(--surface)]/95 p-6 shadow-[var(--shadow-card)] sm:rotate-2">
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--muted)]">
                       {t("preview.summary")}
                     </span>
-                    <span className="rounded-[9px] bg-[#fff4e8] px-2.5 py-1.5 text-[10px] font-bold text-[#d98736] dark:bg-orange-500/15 dark:text-orange-400">
+                    <span className="rounded-[9px] bg-[var(--warning-bg)] px-2.5 py-1.5 text-[10px] font-bold text-[var(--warning)]">
                       {t("preview.streakBadge")}
                     </span>
                   </div>
@@ -161,8 +174,8 @@ export default function LandingPage() {
                   <p className="mt-1 text-[11px] text-[var(--muted)]">
                     {t("preview.dailyProgressHint")}
                   </p>
-                  <div className="mt-4 h-[7px] overflow-hidden rounded-full bg-[#eeeef7] dark:bg-[var(--line)]">
-                    <div className="h-full w-[68%] rounded-full bg-[linear-gradient(90deg,#8176ff,#b39cff)]" />
+                  <div className="mt-4 h-[7px] overflow-hidden rounded-full bg-[var(--chart-track)]">
+                    <div className="h-full w-[68%] rounded-full bg-[linear-gradient(90deg,var(--primary),var(--accent))]" />
                   </div>
                   <div className="mt-2 flex items-center justify-between text-[11px] text-[var(--muted)]">
                     <span>{t("preview.todayProgress")}</span>
@@ -175,36 +188,54 @@ export default function LandingPage() {
                         文
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-bold text-[var(--ink)]">{t("preview.hanzi")}</p>
-                        <p className="text-[11px] text-[var(--muted)]">{t("preview.hanziDesc")}</p>
+                        <p className="text-sm font-bold text-[var(--ink)]">
+                          {t("preview.hanzi")}
+                        </p>
+                        <p className="text-[11px] text-[var(--muted)]">
+                          {t("preview.hanziDesc")}
+                        </p>
                       </div>
-                      <span className="text-lg font-bold text-[#37a77c]">✓</span>
+                      <span className="text-lg font-bold text-[var(--success)]">
+                        ✓
+                      </span>
                     </div>
                     <div className="flex items-center gap-3 rounded-[14px] border border-[var(--line)] bg-transparent p-3">
                       <span className="inline-flex size-[38px] items-center justify-center rounded-[11px] bg-[var(--primary-soft)] text-base font-bold text-[var(--primary)]">
                         拼
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-bold text-[var(--ink)]">{t("preview.pinyin")}</p>
-                        <p className="text-[11px] text-[var(--muted)]">{t("preview.pinyinDesc")}</p>
+                        <p className="text-sm font-bold text-[var(--ink)]">
+                          {t("preview.pinyin")}
+                        </p>
+                        <p className="text-[11px] text-[var(--muted)]">
+                          {t("preview.pinyinDesc")}
+                        </p>
                       </div>
-                      <span className="text-lg font-bold text-[#37a77c]">✓</span>
+                      <span className="text-lg font-bold text-[var(--success)]">
+                        ✓
+                      </span>
                     </div>
                     <div className="flex items-center gap-3 rounded-[14px] border border-[var(--line)] bg-transparent p-3">
                       <span className="inline-flex size-[38px] items-center justify-center rounded-[11px] bg-[var(--primary-soft)] text-base font-bold text-[var(--primary)]">
                         词
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-bold text-[var(--ink)]">{t("preview.vocab")}</p>
-                        <p className="text-[11px] text-[var(--muted)]">{t("preview.vocabDesc")}</p>
+                        <p className="text-sm font-bold text-[var(--ink)]">
+                          {t("preview.vocab")}
+                        </p>
+                        <p className="text-[11px] text-[var(--muted)]">
+                          {t("preview.vocabDesc")}
+                        </p>
                       </div>
-                      <span className="text-lg text-[#aaa]">○</span>
+                      <span className="text-lg text-[var(--muted)]">○</span>
                     </div>
                   </div>
                 </div>
 
-                <div className="absolute bottom-8 left-0 z-10 hidden items-center gap-2 rounded-[15px] border border-white bg-white px-3 py-3 text-xs font-bold shadow-[var(--shadow)] sm:flex dark:border-[var(--line)] dark:bg-[var(--surface)]">
-                  <span className="grid size-8 place-items-center rounded-[9px] bg-[#fff4e8] text-sm">🏆</span>
+                <div className="absolute bottom-8 left-0 z-10 hidden items-center gap-2 rounded-[15px] border border-[var(--line)] bg-[var(--surface)] px-3 py-3 text-xs font-bold shadow-[var(--shadow)] sm:flex">
+                  <span className="grid size-8 place-items-center rounded-[9px] bg-[var(--warning-bg)] text-sm">
+                    🏆
+                  </span>
                   {t("preview.moreProgress")}
                 </div>
               </div>
@@ -216,7 +247,10 @@ export default function LandingPage() {
       <div className="w-full">
         <div className="mx-auto flex w-full max-w-7xl flex-col px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
           {/* WHY */}
-          <section id="fitur" className="border-t border-[var(--line)] py-10 sm:py-14">
+          <section
+            id="fitur"
+            className="border-t border-[var(--line)] py-10 sm:py-14"
+          >
             <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
               <div className="max-w-xl">
                 <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--primary)]">
@@ -230,10 +264,26 @@ export default function LandingPage() {
                 </p>
               </div>
               <div className="grid gap-x-8 gap-y-8 sm:grid-cols-2">
-                <FeatureCard icon={<Compass className="size-5" />} title={t("why.f1Title")} description={t("why.f1Desc")} />
-                <FeatureCard icon={<BookOpen className="size-5" />} title={t("why.f2Title")} description={t("why.f2Desc")} />
-                <FeatureCard icon={<Flame className="size-5" />} title={t("why.f3Title")} description={t("why.f3Desc")} />
-                <FeatureCard icon={<Target className="size-5" />} title={t("why.f4Title")} description={t("why.f4Desc")} />
+                <FeatureCard
+                  icon={<Compass className="size-5" />}
+                  title={t("why.f1Title")}
+                  description={t("why.f1Desc")}
+                />
+                <FeatureCard
+                  icon={<BookOpen className="size-5" />}
+                  title={t("why.f2Title")}
+                  description={t("why.f2Desc")}
+                />
+                <FeatureCard
+                  icon={<Flame className="size-5" />}
+                  title={t("why.f3Title")}
+                  description={t("why.f3Desc")}
+                />
+                <FeatureCard
+                  icon={<Target className="size-5" />}
+                  title={t("why.f4Title")}
+                  description={t("why.f4Desc")}
+                />
               </div>
             </div>
           </section>
@@ -243,8 +293,11 @@ export default function LandingPage() {
       <div className="w-full">
         <div className="mx-auto flex w-full max-w-7xl flex-col px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
           {/* COMMUNITY / DISCUSSION */}
-          <section id="komunitas" className="border-t border-[var(--line)] py-10 sm:py-14">
-            <div className="grid gap-10 rounded-[28px] border border-[#e9e7ff] bg-[linear-gradient(120deg,#f0efff,#fbf9ff_70%)] p-6 sm:p-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-16 dark:border-[var(--line)] dark:bg-[linear-gradient(120deg,color-mix(in_srgb,var(--primary)_14%,var(--surface)),var(--surface)_72%)]">
+          <section
+            id="komunitas"
+            className="border-t border-[var(--line)] py-10 sm:py-14"
+          >
+            <div className="grid gap-10 rounded-[28px] border border-[var(--line)] bg-[linear-gradient(120deg,color-mix(in_srgb,var(--primary)_10%,var(--surface)),var(--surface)_72%)] p-6 sm:p-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-16">
               <div className="max-w-xl">
                 <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--primary)]">
                   {t("community.eyebrow")}
@@ -257,39 +310,55 @@ export default function LandingPage() {
                 </p>
                 <Link
                   href="/signup"
-                  className="mt-6 inline-flex items-center justify-center gap-2 rounded-[13px] bg-[var(--primary)] px-5 py-3 text-sm font-bold text-white shadow-[0_8px_20px_rgba(98,87,232,0.2)] transition hover:-translate-y-px hover:bg-[var(--primary-strong)]"
+                  className="mt-6 inline-flex items-center justify-center gap-2 rounded-[13px] bg-[var(--primary)] px-5 py-3 text-sm font-bold text-white shadow-[var(--shadow)] transition hover:-translate-y-px hover:bg-[var(--primary-strong)]"
                 >
                   {t("community.cta")} <ArrowRight className="size-4" />
                 </Link>
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
-                <div className="min-h-[130px] rounded-[18px] border border-white/90 bg-white/80 p-5 dark:border-[var(--line)] dark:bg-[var(--surface)]/80">
+                <div className="min-h-[130px] rounded-[18px] border border-[var(--line)] bg-[var(--surface)]/80 p-5">
                   <div className="inline-flex size-[37px] items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
                     <MessageCircle className="size-[18px]" />
                   </div>
-                  <p className="mt-3 text-sm font-bold text-[var(--ink)]">{t("community.c1Title")}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">{t("community.c1Desc")}</p>
+                  <p className="mt-3 text-sm font-bold text-[var(--ink)]">
+                    {t("community.c1Title")}
+                  </p>
+                  <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
+                    {t("community.c1Desc")}
+                  </p>
                 </div>
-                <div className="min-h-[130px] rounded-[18px] border border-white/90 bg-white/80 p-5 dark:border-[var(--line)] dark:bg-[var(--surface)]/80">
+                <div className="min-h-[130px] rounded-[18px] border border-[var(--line)] bg-[var(--surface)]/80 p-5">
                   <div className="inline-flex size-[37px] items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
                     <Film className="size-[18px]" />
                   </div>
-                  <p className="mt-3 text-sm font-bold text-[var(--ink)]">{t("community.c2Title")}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">{t("community.c2Desc")}</p>
+                  <p className="mt-3 text-sm font-bold text-[var(--ink)]">
+                    {t("community.c2Title")}
+                  </p>
+                  <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
+                    {t("community.c2Desc")}
+                  </p>
                 </div>
-                <div className="min-h-[130px] rounded-[18px] border border-white/90 bg-white/80 p-5 dark:border-[var(--line)] dark:bg-[var(--surface)]/80">
+                <div className="min-h-[130px] rounded-[18px] border border-[var(--line)] bg-[var(--surface)]/80 p-5">
                   <div className="inline-flex size-[37px] items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
                     <Users className="size-[18px]" />
                   </div>
-                  <p className="mt-3 text-sm font-bold text-[var(--ink)]">{t("community.c3Title")}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">{t("community.c3Desc")}</p>
+                  <p className="mt-3 text-sm font-bold text-[var(--ink)]">
+                    {t("community.c3Title")}
+                  </p>
+                  <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
+                    {t("community.c3Desc")}
+                  </p>
                 </div>
-                <div className="min-h-[130px] rounded-[18px] border border-white/90 bg-white/80 p-5 dark:border-[var(--line)] dark:bg-[var(--surface)]/80">
+                <div className="min-h-[130px] rounded-[18px] border border-[var(--line)] bg-[var(--surface)]/80 p-5">
                   <div className="inline-flex size-[37px] items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
                     <Sparkles className="size-[18px]" />
                   </div>
-                  <p className="mt-3 text-sm font-bold text-[var(--ink)]">{t("community.c4Title")}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">{t("community.c4Desc")}</p>
+                  <p className="mt-3 text-sm font-bold text-[var(--ink)]">
+                    {t("community.c4Title")}
+                  </p>
+                  <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
+                    {t("community.c4Desc")}
+                  </p>
                 </div>
               </div>
             </div>
@@ -300,7 +369,10 @@ export default function LandingPage() {
       <div className="w-full">
         <div className="mx-auto flex w-full max-w-7xl flex-col px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
           {/* REASON / DOWNLOAD */}
-          <section id="aplikasi" className="border-t border-[var(--line)] py-10 sm:py-14">
+          <section
+            id="aplikasi"
+            className="border-t border-[var(--line)] py-10 sm:py-14"
+          >
             <div className="grid gap-10 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-14">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--primary)]">
@@ -321,8 +393,16 @@ export default function LandingPage() {
                 </div>
 
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                  <StoreButton store="App Store" subtitle={t("app.comingSoon")} soonLabel={t("store.soon")} />
-                  <StoreButton store="Google Play" subtitle={t("app.comingSoon")} soonLabel={t("store.soon")} />
+                  <StoreButton
+                    store="App Store"
+                    subtitle={t("app.comingSoon")}
+                    soonLabel={t("store.soon")}
+                  />
+                  <StoreButton
+                    store="Google Play"
+                    subtitle={t("app.comingSoon")}
+                    soonLabel={t("store.soon")}
+                  />
                 </div>
               </div>
 
@@ -342,9 +422,21 @@ export default function LandingPage() {
                 </div>
 
                 <div className="mt-5 grid gap-3">
-                  <PreviewRow icon={<BookOpen className="size-4" />} title={t("app.p1Title")} text={t("app.p1Desc")} />
-                  <PreviewRow icon={<Sparkles className="size-4" />} title={t("app.p2Title")} text={t("app.p2Desc")} />
-                  <PreviewRow icon={<Target className="size-4" />} title={t("app.p3Title")} text={t("app.p3Desc")} />
+                  <PreviewRow
+                    icon={<BookOpen className="size-4" />}
+                    title={t("app.p1Title")}
+                    text={t("app.p1Desc")}
+                  />
+                  <PreviewRow
+                    icon={<Sparkles className="size-4" />}
+                    title={t("app.p2Title")}
+                    text={t("app.p2Desc")}
+                  />
+                  <PreviewRow
+                    icon={<Target className="size-4" />}
+                    title={t("app.p3Title")}
+                    text={t("app.p3Desc")}
+                  />
                 </div>
               </div>
             </div>
@@ -356,11 +448,11 @@ export default function LandingPage() {
         <div className="mx-auto flex w-full max-w-7xl flex-col px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
           {/* FINAL CTA */}
           <section className="border-t border-[var(--line)] py-10 sm:py-14">
-            <div className="relative overflow-hidden rounded-[28px] bg-[linear-gradient(115deg,#554bd7,#7569ef_70%,#8b7cff)] p-8 text-white sm:p-12">
+            <div className="relative overflow-hidden rounded-[28px] bg-[linear-gradient(115deg,var(--primary-strong),var(--primary)_68%,var(--accent))] p-8 text-white sm:p-12">
               <div className="pointer-events-none absolute -top-[190px] right-[5%] size-[330px] rounded-full border border-white/20 shadow-[0_0_0_35px_rgba(255,255,255,0.04),0_0_0_75px_rgba(255,255,255,0.035)]" />
               <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
                 <div className="max-w-3xl">
-                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#d8d4ff]">
+                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-white/70">
                     {t("finalCta.eyebrow")}
                   </p>
                   <h2 className="mt-3 text-3xl font-black tracking-tight text-white sm:text-4xl">
@@ -399,17 +491,17 @@ export default function LandingPage() {
 
       <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3 sm:bottom-6 sm:right-6">
         <div
-          className="relative max-w-[240px] rounded-2xl rounded-br-md bg-white px-4 py-3 text-sm text-[#111b21] shadow-[0_8px_24px_rgba(0,0,0,0.12)] dark:bg-[var(--surface)] dark:text-[var(--ink)]"
+          className="relative max-w-[240px] rounded-2xl rounded-br-md bg-[var(--surface)] px-4 py-3 text-sm text-[var(--ink)] shadow-[var(--shadow-card)]"
           style={{ animation: "wa-bubble-cycle 12s ease-in-out infinite" }}
         >
-          <p className="text-[11px] font-semibold text-[#25D366]">Mandaozi</p>
-          <p className="mt-1 text-sm leading-relaxed">
-            {t("whatsapp.bubble")}
+          <p className="text-[11px] font-semibold text-[var(--whatsapp)]">
+            Mandaozi
           </p>
-          <p className="mt-1 text-right text-[10px] text-[#667781] dark:text-[var(--muted)]">
+          <p className="mt-1 text-sm leading-relaxed">{t("whatsapp.bubble")}</p>
+          <p className="mt-1 text-right text-[10px] text-[var(--muted)]">
             {t("whatsapp.time")}
           </p>
-          <span className="absolute -bottom-2 right-4 border-[8px] border-transparent border-t-white border-r-white dark:border-t-[var(--surface)] dark:border-r-[var(--surface)]" />
+          <span className="absolute -bottom-2 right-4 border-[8px] border-transparent border-t-[var(--surface)] border-r-[var(--surface)]" />
         </div>
 
         <a
@@ -417,7 +509,7 @@ export default function LandingPage() {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={t("whatsapp.label")}
-          className="group inline-flex h-14 w-14 items-center overflow-hidden rounded-full bg-[#25D366] text-white shadow-[0_10px_30px_rgba(37,211,102,0.35)] transition-[width,background-color] duration-300 ease-out hover:w-[176px] hover:bg-[#20bd5a]"
+          className="group inline-flex h-14 w-14 items-center overflow-hidden rounded-full bg-[var(--whatsapp)] text-white shadow-[var(--shadow)] transition-[width,background-color] duration-300 ease-out hover:w-[176px] hover:bg-[var(--whatsapp-hover)]"
           style={{ animation: "wa-shake 0.9s ease-in-out 1s 5" }}
         >
           <span className="inline-flex size-14 shrink-0 items-center justify-center">

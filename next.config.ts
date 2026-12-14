@@ -14,8 +14,8 @@ const nextConfig: NextConfig = {
     const rules: Array<{ source: string; destination: string; permanent: boolean }> = [
       { source: "/kelas-intensive/:path*", destination: "/kelas-mandarin/:path*", permanent: false },
       { source: "/kelas-intensive", destination: "/kelas-mandarin", permanent: false },
-      { source: "/home/:path*", destination: "/dashboard/:path*", permanent: false },
-      { source: "/home", destination: "/dashboard", permanent: false },
+      { source: "/home/:path*", destination: "/", permanent: false },
+      { source: "/home", destination: "/", permanent: false },
       { source: "/world/:path*", destination: "/dashboard/world/:path*", permanent: false },
       { source: "/world", destination: "/dashboard/world", permanent: false },
       { source: "/practice/:path*", destination: "/dashboard/practice/:path*", permanent: false },

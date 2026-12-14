@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useTranslation } from "@/i18n/hooks";
 import { useState, useTransition } from "react";
 import { toast } from "@/components/ui/toast";
 import { assignIntensiveToClassAction } from "../server/actions";
@@ -24,7 +24,7 @@ export function AssignIntensiveToClassShortcut({
   classes: AssignableClassOption[];
   compact?: boolean;
 }) {
-  const t = useTranslations("classes");
+  const t = useTranslation("classes");
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [classId, setClassId] = useState("");

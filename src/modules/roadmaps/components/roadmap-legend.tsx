@@ -9,10 +9,10 @@ import {
   Sparkles,
   Trophy,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useTranslation } from "@/i18n/hooks";
 
 export function RoadmapLegend() {
-  const t = useTranslations("dashboard");
+  const t = useTranslation("dashboard");
   const items = [
     { label: t("legendCompleted"), icon: CheckCircle2, color: "var(--success)" },
     { label: t("legendMastered"), icon: Trophy, color: "var(--success)" },

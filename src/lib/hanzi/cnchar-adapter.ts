@@ -1,0 +1,215 @@
+import type {
+  HanziInfoProvider,
+  HanziRenderer,
+  HanziWriterHandle,
+} from "./ports";
+import type { HanziDrawOptions, HanziDrawTarget, HanziInfo } from "./types";
+
+/**
+ * Minimal runtime shape of the cnchar-all surface we use.
+ *
+ * Kept local (not exported) so cnchar types never leak into the public API and
+ * so we don't depend on the nested `cnchar-types` package resolution.
+ */
+type CncharLike = {
+  spell(input: string, ...args: string[]): string | string[] | string[][];
+  stroke(input: string, ...args: string[]): number | string[] | Array<unknown>;
+  radical(
+    input: string | string[],
+  ): Array<{ radical: string; struct: string; radicalCount: number }>;
+  draw?: (
+    text: string,
+    options?: Record<string, unknown>,
+  ) => CncharWriterLike | null;
+};
+
+type CncharWriterLike = {
+  startAnimation(): boolean;
+  pauseAnimation(): void;
+  resumeAnimation(): void;
+  drawNextStroke(onComplete?: () => void): boolean;
+};
+
+let cncharPromise: Promise<CncharLike> | null = null;
+
+/** Lazily load cnchar-all (browser-safe: no top-level import). */
+async function loadCnchar(): Promise<CncharLike> {
+  if (!cncharPromise) {
+    cncharPromise = import("cnchar-all").then((mod) => {
+      const resolved = (mod as { default?: unknown }).default ?? mod;
+      return resolved as CncharLike;
+    });
+  }
+  return cncharPromise;
+}
+
+/** Visible for tests to force a fresh import if needed. */
+export function resetCncharAdapterForTests(): void {
+  cncharPromise = null;
+}
+
+function firstChar(input: string): string {
+  // Use Array.from to handle surrogate pairs.
+  const [char] = Array.from(input);
+  return char ?? "";
+}
+
+function toStringValue(value: unknown): string {
+  if (typeof value === "string") return value;
+  if (Array.isArray(value)) {
+    // cnchar may return string[] for single char or nested arrays for multi.
+    const first = value[0];
+    if (typeof first === "string") return first;
+    if (Array.isArray(first) && typeof first[0] === "string") return first[0];
+  }
+  return "";
+}
+
+function toStrokeCount(value: unknown): number {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (Array.isArray(value) && typeof value[0] === "number") {
+    return value[0] as number;
+  }
+  return 0;
+}
+
+function toStrokeOrder(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  // Single char: ["撇", "竖", ...]
+  if (value.every((item) => typeof item === "string")) {
+    return value as string[];
+  }
+  // Multi char: [["撇",...], ["横",...]] -> take first
+  const first = value[0];
+  if (Array.isArray(first) && first.every((item) => typeof item === "string")) {
+    return first as string[];
+  }
+  return [];
+}
+
+function resolveTarget(target: HanziDrawTarget): HTMLElement {
+  if (typeof target !== "string") return target;
+  const el = document.querySelector<HTMLElement>(target);
+  if (!el) {
+    throw new Error(`Hanzi draw target not found: ${target}`);
+  }
+  return el;
+}
+
+function clearTarget(target: HanziDrawTarget): void {
+  const el =
+    typeof target === "string" ? document.querySelector(target) : target;
+  if (el instanceof HTMLElement) {
+    el.replaceChildren();
+  }
+}
+
+/** cnchar-backed implementation of {@link HanziInfoProvider}. */
+export class CncharHanziInfoProvider implements HanziInfoProvider {
+  async getInfo(char: string): Promise<HanziInfo> {
+    const cnchar = await loadCnchar();
+    const c = firstChar(char);
+
+    if (!c) {
+      return { char: "", pinyin: "", strokeCount: 0, strokeOrder: [] };
+    }
+
+    const pinyin = toStringValue(cnchar.spell(c, "tone")).toLowerCase();
+    const strokeCount = toStrokeCount(cnchar.stroke(c));
+    const strokeOrder = toStrokeOrder(cnchar.stroke(c, "order", "name"));
+
+    let radical: string | undefined;
+    let structure: string | undefined;
+    try {
+      const radicals = cnchar.radical(c);
+      const first = Array.isArray(radicals) ? radicals[0] : undefined;
+      if (first && typeof first.radical === "string") {
+        radical = first.radical;
+        structure = typeof first.struct === "string" ? first.struct : undefined;
+      }
+    } catch {
+      // Radical data can be incomplete for some characters; keep info usable.
+    }
+
+    return { char: c, pinyin, strokeCount, strokeOrder, radical, structure };
+  }
+
+  async getInfos(chars: string): Promise<HanziInfo[]> {
+    const list = Array.from(chars);
+    // Resolve sequentially to avoid hammering the lazy loader/cache in weird ways;
+    // the underlying work is synchronous once cnchar is loaded.
+    const results: HanziInfo[] = [];
+    for (const c of list) {
+      results.push(await this.getInfo(c));
+    }
+    return results;
+  }
+}
+
+/** cnchar-draw-backed implementation of {@link HanziRenderer} (browser-only). */
+export class CncharHanziRenderer implements HanziRenderer {
+  async create(
+    target: HanziDrawTarget,
+    char: string,
+    options: HanziDrawOptions = {},
+  ): Promise<HanziWriterHandle> {
+    if (typeof window === "undefined" || typeof document === "undefined") {
+      throw new Error(
+        "Hanzi rendering is only available in a browser environment.",
+      );
+    }
+
+    const cnchar = await loadCnchar();
+    if (typeof cnchar.draw !== "function") {
+      throw new Error(
+        "cnchar.draw is not available. Ensure cnchar-all is installed.",
+      );
+    }
+
+    const c = firstChar(char);
+    if (!c) {
+      throw new Error("A character is required to create a Hanzi writer.");
+    }
+
+    // Resolve target early so we fail fast on bad selectors.
+    resolveTarget(target);
+
+    const writer = cnchar.draw(c, {
+      el: target,
+      type: options.mode ?? "normal",
+      clear: options.clear ?? true,
+      style: options.style,
+      line: options.line,
+      animation: options.animation,
+      test: options.test,
+    });
+
+    if (!writer) {
+      throw new Error(`Failed to create a Hanzi writer for "${c}".`);
+    }
+
+    let destroyed = false;
+
+    return {
+      startAnimation() {
+        if (!destroyed) writer.startAnimation();
+      },
+      pauseAnimation() {
+        if (!destroyed) writer.pauseAnimation();
+      },
+      resumeAnimation() {
+        if (!destroyed) writer.resumeAnimation();
+      },
+      nextStroke(onComplete?: () => void) {
+        if (!destroyed) writer.drawNextStroke(onComplete);
+      },
+      destroy() {
+        if (destroyed) return;
+        destroyed = true;
+        // cnchar-draw has no explicit dispose API; clearing the container
+        // releases the rendered SVG/canvas nodes.
+        clearTarget(target);
+      },
+    };
+  }
+}

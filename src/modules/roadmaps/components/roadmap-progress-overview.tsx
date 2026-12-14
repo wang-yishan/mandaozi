@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useTranslation } from "@/i18n/hooks";
 import { Card } from "@/components/ui/card";
 import type { RoadmapNodeDef } from "../types/roadmap";
 
@@ -20,7 +20,7 @@ export function RoadmapProgressOverview({
   currentStage,
   nextNode,
 }: Props) {
-  const t = useTranslations("dashboard");
+  const t = useTranslation("dashboard");
   return (
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       <Card className="p-4 sm:col-span-2 xl:col-span-1">

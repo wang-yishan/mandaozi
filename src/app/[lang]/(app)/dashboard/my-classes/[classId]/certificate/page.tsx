@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "@/i18n/server";
 import { Link } from "@/i18n/navigation";
 import { getClassDetailForAdmin } from "@/db/repositories/classes.repo";
 import { getActiveEnrollmentForUserClass } from "@/db/repositories/enrollments.repo";

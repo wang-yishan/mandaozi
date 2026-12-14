@@ -2,7 +2,7 @@
 
 import { PanelRightClose, PanelRightOpen } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useTranslations } from "next-intl";
+import { useTranslation } from "@/i18n/hooks";
 import type {
   CultivationProfile,
   DailyMission,
@@ -33,7 +33,7 @@ export function HomeDashboardSidebar({
   onToggleMission,
   onExitComplete,
 }: HomeDashboardSidebarProps) {
-  const t = useTranslations("dashboard");
+  const t = useTranslation("dashboard");
   return (
     <AnimatePresence initial={false} onExitComplete={onExitComplete}>
       {open ? (
@@ -69,7 +69,7 @@ export function HomeDashboardSidebarToggle({
   open,
   onClick,
 }: SidebarToggleButtonProps) {
-  const t = useTranslations("dashboard");
+  const t = useTranslation("dashboard");
   return (
     <button
       type="button"

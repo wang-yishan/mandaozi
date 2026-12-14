@@ -1,5 +1,5 @@
 ﻿import { connection } from "next/server";
-import { getLocale } from "next-intl/server";
+import { getLocale } from "@/i18n/server";
 import { Suspense } from "react";
 import { formatDateTime } from "@/i18n/formatters";
 import type { AppLocale } from "@/i18n/routing";

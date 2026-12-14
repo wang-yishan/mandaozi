@@ -17,6 +17,13 @@ import { createUiSlice } from "./slices/ui.slice";
 import { createWorldLessonSlice } from "./slices/world-lesson.slice";
 import type { LearnerState } from "./types";
 
+export { initialLearnerState } from "./initial-state";
+
+export {
+  LEARNER_PERSIST_NAME,
+  partializeLearnerState,
+  selectLearnerPersistedState,
+} from "./persist";
 export type {
   Goal,
   LearnerPersistedStateShape,
@@ -35,17 +42,9 @@ export type {
   RoadmapProgressById,
   RoadmapProgressState,
   SaveStatus,
-  ThemeMode,
   ToastVariant,
   UserQuestProgressState,
 } from "./types";
-
-export {
-  LEARNER_PERSIST_NAME,
-  partializeLearnerState,
-  selectLearnerPersistedState,
-} from "./persist";
-export { initialLearnerState } from "./initial-state";
 
 export const useLearnerStore = create<LearnerState>()(
   persist(

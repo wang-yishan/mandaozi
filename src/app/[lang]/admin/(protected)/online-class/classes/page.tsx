@@ -8,7 +8,7 @@ import {
 import { listCurricula } from "@/db/repositories/curriculum.repo";
 import { listBatches, listPrograms } from "@/db/repositories/programs.repo";
 import { getCurrentAdmin } from "@/features/auth/server/admin/session";
-import { getTranslations } from "next-intl/server";
+import { getTranslations } from "@/i18n/server";
 import type { Metadata } from "next";
 import { ClassesManager } from "@/modules/classes/components/classes-manager";
 

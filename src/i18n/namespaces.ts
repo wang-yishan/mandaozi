@@ -14,6 +14,7 @@ export const messageNamespaces = [
   "dashboard",
   "profile",
   "onboarding",
+  "playground",
 ] as const;
 
 export type MessageNamespace = (typeof messageNamespaces)[number];

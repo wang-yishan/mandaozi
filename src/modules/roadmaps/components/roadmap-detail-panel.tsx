@@ -16,7 +16,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { useTranslations } from "next-intl";
+import { useTranslation } from "@/i18n/hooks";
 import { listAssessmentAttemptsAction } from "@/app/actions/assessments";
 import { Card } from "@/components/ui/card";
 import type { RoadmapNodeVM } from "../types/roadmap";
@@ -39,7 +39,7 @@ export function RoadmapDetailPanel({
   onOpen,
   onComplete,
 }: Props) {
-  const t = useTranslations("dashboard");
+  const t = useTranslation("dashboard");
 
   useEffect(() => {
     if (!node) return;

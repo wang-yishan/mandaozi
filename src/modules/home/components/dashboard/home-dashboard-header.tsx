@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useTranslation } from "@/i18n/hooks";
 import type { CultivationProfile } from "../../types/dashboard";
 
 interface HomeDashboardHeaderProps {
@@ -8,7 +8,7 @@ interface HomeDashboardHeaderProps {
 }
 
 export function HomeDashboardHeader({ profile }: HomeDashboardHeaderProps) {
-  const t = useTranslations("dashboard");
+  const t = useTranslation("dashboard");
 
   return (
     <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">

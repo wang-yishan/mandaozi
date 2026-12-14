@@ -1,7 +1,7 @@
 "use client";
 
 import { Target } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useTranslation } from "@/i18n/hooks";
 import { PageSubnav } from "@/components/layout/page-subnav";
 import { Card } from "@/components/ui/card";
 import { useLearnerStore } from "@/store/learner-store";
@@ -15,7 +15,7 @@ const TASK_DEFS = [
 ] as const;
 
 export function HomeMissionsPage() {
-  const t = useTranslations("dashboard");
+  const t = useTranslation("dashboard");
   const s = useLearnerStore();
   const allDone = s.tasksDone.length >= 5;
   return (

@@ -6,6 +6,7 @@ import {
   ChevronDown,
   CircleUser,
   Dumbbell,
+  Flame,
   Globe,
   Home,
   LayoutGrid,
@@ -19,24 +20,19 @@ import {
   UserRound,
   X,
 } from "lucide-react";
-import { Link, usePathname, useRouter } from "@/i18n/navigation";
-import { useTheme } from "next-themes";
 import {
-  type TouchEvent,
   Suspense,
+  type TouchEvent,
   useCallback,
   useEffect,
   useRef,
   useState,
 } from "react";
-import { useTranslations } from "next-intl";
 import {
   ADMIN_MOBILE_NAV_LIMIT,
   AdminMobileNav,
 } from "@/components/layout/admin-mobile-nav";
-import { SaveFeedbackBinder, ThemeBinder } from "@/components/layout/binders";
-import { LanguageSwitcher } from "@/i18n/components/LanguageSwitcher";
-import { LocaleSync } from "@/i18n/components/LocaleSync";
+import { SaveFeedbackBinder } from "@/components/layout/binders";
 import {
   ADMIN_NAV_ITEM,
   DesktopSidebar,
@@ -65,10 +61,16 @@ import {
   clearAppSession,
   useAppSession,
 } from "@/features/auth/client/session-query";
+import { LanguageSwitcher } from "@/i18n/components/LanguageSwitcher";
+import { LocaleSync } from "@/i18n/components/LocaleSync";
+import { useTranslation } from "@/i18n/hooks";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 
 import { EnrollmentModal } from "@/modules/enrollment";
 import { HomeRightSection } from "@/modules/home";
 import { useLearnerStore } from "@/store/learner-store";
+import { THEMES } from "@/themes";
+import { useAppTheme } from "@/themes/use-app-theme";
 
 const MOBILE_NAV = [
   { href: "/dashboard", labelKey: "dashboard", icon: Home, parent: "home" },
@@ -137,8 +139,15 @@ function OnboardingGuardInner({
   return <>{children}</>;
 }
 
-function OnboardingGuard(props: { children: React.ReactNode; bypass?: boolean }) {
-  return (<Suspense fallback={<div className="min-h-[100dvh] bg-[#FAF8F2]" />}><OnboardingGuardInner {...props} /></Suspense>);
+function OnboardingGuard(props: {
+  children: React.ReactNode;
+  bypass?: boolean;
+}) {
+  return (
+    <Suspense fallback={<div className="min-h-[100dvh] bg-[#FAF8F2]" />}>
+      <OnboardingGuardInner {...props} />
+    </Suspense>
+  );
 }
 
 function AppShellInner({
@@ -148,8 +157,8 @@ function AppShellInner({
   children: React.ReactNode;
   isAdmin?: boolean;
 }) {
-  const t = useTranslations("nav");
-  const tc = useTranslations("common");
+  const t = useTranslation("nav");
+  const tc = useTranslation("common");
   const pathname = usePathname();
   const router = useRouter();
   const sidebarExpanded = useLearnerStore((s) => s.sidebarExpanded);
@@ -161,11 +170,9 @@ function AppShellInner({
   const [moreDragY, setMoreDragY] = useState(0);
   const moreDraggingRef = useRef(false);
   const moreStartYRef = useRef(0);
-  const { resolvedTheme, setTheme } = useTheme();
-  const setThemeMode = useLearnerStore((s) => s.setThemeMode);
+  const { theme: activeTheme, setTheme, mounted: themeMounted } = useAppTheme();
   const queryClient = useQueryClient();
   const { data: session } = useAppSession();
-  const [mounted, setMounted] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
 
   const handleSignOut = useCallback(async () => {
@@ -192,11 +199,8 @@ function AppShellInner({
     } finally {
       setIsSigningOut(false);
     }
-  }, [queryClient, router, isSigningOut]);
+  }, [queryClient, router, isSigningOut, t]);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
   const activeParent = getSidebarParent(pathname);
   const mobileNav = MOBILE_NAV;
   const mobileNavIds = new Set<string>(mobileNav.map((item) => item.parent));
@@ -288,7 +292,6 @@ function AppShellInner({
       ) : (
         <div className="app-theme min-h-[100dvh] overflow-x-clip bg-[var(--bg)]">
           {isSigningOut ? <FullScreenLoading label={tc("signingOut")} /> : null}
-          <ThemeBinder />
           <SaveFeedbackBinder />
           <Toast />
           <EnrollmentModal />
@@ -328,38 +331,32 @@ function AppShellInner({
                     role="group"
                     aria-label={t("themeMode")}
                   >
-                    <button
-                      type="button"
-                      aria-label={t("themeLight")}
-                      aria-pressed={mounted && resolvedTheme !== "dark"}
-                      onClick={() => {
-                        setTheme("light");
-                        setThemeMode("light");
-                      }}
-                      className={`h-8 w-8 rounded-full grid place-items-center transition-colors ${
-                        mounted && resolvedTheme !== "dark"
-                          ? "bg-[var(--primary-soft)] text-[var(--primary)]"
-                          : "text-[var(--muted)] hover:text-[var(--ink)]"
-                      }`}
-                    >
-                      <Sun size={16} />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={t("themeDark")}
-                      aria-pressed={mounted && resolvedTheme === "dark"}
-                      onClick={() => {
-                        setTheme("dark");
-                        setThemeMode("dark");
-                      }}
-                      className={`h-8 w-8 rounded-full grid place-items-center transition-colors ${
-                        mounted && resolvedTheme === "dark"
-                          ? "bg-[var(--primary-soft)] text-[var(--primary)]"
-                          : "text-[var(--muted)] hover:text-[var(--ink)]"
-                      }`}
-                    >
-                      <Moon size={16} />
-                    </button>
+                    {THEMES.map((item) => {
+                      const Icon =
+                        item.id === "dark"
+                          ? Moon
+                          : item.id === "vermilion"
+                            ? Flame
+                            : Sun;
+                      const active = themeMounted && activeTheme === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          aria-label={item.label}
+                          aria-pressed={active}
+                          title={item.label}
+                          onClick={() => setTheme(item.id)}
+                          className={`h-8 w-8 rounded-full grid place-items-center transition-colors ${
+                            active
+                              ? "bg-[var(--primary-soft)] text-[var(--primary)]"
+                              : "text-[var(--muted)] hover:text-[var(--ink)]"
+                          }`}
+                        >
+                          <Icon size={16} />
+                        </button>
+                      );
+                    })}
                   </div>
                   <button
                     type="button"
@@ -555,7 +552,9 @@ function AppShellInner({
                                 {Icon ? (
                                   <Icon size={18} className="shrink-0" />
                                 ) : null}
-                                <span className="truncate">{t.has(child.id) ? t(child.id) : child.label}</span>
+                                <span className="truncate">
+                                  {t.has(child.id) ? t(child.id) : child.label}
+                                </span>
                               </Link>
                             );
                           }
@@ -582,7 +581,9 @@ function AppShellInner({
                                     <Icon size={18} className="shrink-0" />
                                   ) : null}
                                   <span className="truncate text-sm font-semibold">
-                                    {t.has(child.id) ? t(child.id) : child.label}
+                                    {t.has(child.id)
+                                      ? t(child.id)
+                                      : child.label}
                                   </span>
                                 </Link>
                                 <button
@@ -632,7 +633,9 @@ function AppShellInner({
                                           />
                                         ) : null}
                                         <span className="truncate">
-                                          {t.has(sub.id) ? t(sub.id) : sub.label}
+                                          {t.has(sub.id)
+                                            ? t(sub.id)
+                                            : sub.label}
                                         </span>
                                       </Link>
                                     );
@@ -663,7 +666,8 @@ function AppShellInner({
                               href={item.href}
                               aria-current={isActiveParent ? "page" : undefined}
                               onClick={() => {
-                                if (hasChildren) setSidebarGroupExpanded(item.id, true);
+                                if (hasChildren)
+                                  setSidebarGroupExpanded(item.id, true);
                                 closeMore();
                               }}
                               className="flex-1 flex items-center gap-3 px-3 min-h-[44px] text-left min-w-0"
@@ -675,22 +679,22 @@ function AppShellInner({
                             </Link>
                             {hasChildren && (
                               <button
-                              type="button"
-                              aria-label={`${isExpanded ? t("collapse") : t("expand")} ${t.has(item.id) ? t(item.id) : item.label}`}
-                              aria-expanded={isExpanded}
-                              onClick={() => toggleSidebarGroup(item.id)}
-                              className="w-9 h-9 mr-1 grid place-items-center rounded-lg hover:bg-black/5 dark:hover:bg-white/10"
-                            >
-                              <ChevronDown
-                                size={16}
-                                className="transition-transform"
-                                style={{
-                                  transform: isExpanded
-                                    ? "rotate(180deg)"
-                                    : "none",
-                                }}
-                              />
-                            </button>
+                                type="button"
+                                aria-label={`${isExpanded ? t("collapse") : t("expand")} ${t.has(item.id) ? t(item.id) : item.label}`}
+                                aria-expanded={isExpanded}
+                                onClick={() => toggleSidebarGroup(item.id)}
+                                className="w-9 h-9 mr-1 grid place-items-center rounded-lg hover:bg-black/5 dark:hover:bg-white/10"
+                              >
+                                <ChevronDown
+                                  size={16}
+                                  className="transition-transform"
+                                  style={{
+                                    transform: isExpanded
+                                      ? "rotate(180deg)"
+                                      : "none",
+                                  }}
+                                />
+                              </button>
                             )}
                           </div>
 
@@ -711,7 +715,9 @@ function AppShellInner({
                                     }`}
                                   >
                                     <span className="truncate">
-                                      {t.has(child.id) ? t(child.id) : child.label}
+                                      {t.has(child.id)
+                                        ? t(child.id)
+                                        : child.label}
                                     </span>
                                   </Link>
                                 );
@@ -838,10 +844,13 @@ function AppShellInner({
   );
 }
 
-export function AppShell(props: { children: React.ReactNode; isAdmin?: boolean }) {
-  return (<Suspense fallback={<div className="min-h-[100dvh] bg-[#FAF8F2]" />}><AppShellInner {...props} /></Suspense>);
+export function AppShell(props: {
+  children: React.ReactNode;
+  isAdmin?: boolean;
+}) {
+  return (
+    <Suspense fallback={<div className="min-h-[100dvh] bg-[#FAF8F2]" />}>
+      <AppShellInner {...props} />
+    </Suspense>
+  );
 }
-
-
-
-

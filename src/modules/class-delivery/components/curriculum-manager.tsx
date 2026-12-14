@@ -1,7 +1,7 @@
 "use client";
 
 import { BookOpen, Eye, Pencil, Plus, Trash2 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useTranslation } from "@/i18n/hooks";
 import { useRouter } from "@/i18n/navigation";
 import { useState, useTransition } from "react";
 import {
@@ -37,7 +37,7 @@ const emptyForm = {
 };
 
 export function CurriculumManager({ initial }: { initial: Curriculum[] }) {
-  const t = useTranslations("classes");
+  const t = useTranslation("classes");
   const router = useRouter();
   const [pending, start] = useTransition();
   const [items, setItems] = useState(initial);

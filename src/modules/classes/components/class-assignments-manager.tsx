@@ -1,6 +1,6 @@
 "use client";
 import { useState, useTransition } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslation, useLocale } from "@/i18n/hooks";
 import { useRouter } from "@/i18n/navigation";
 import { formatDateTime } from "@/i18n/formatters";
 import type { AppLocale } from "@/i18n/routing";
@@ -38,7 +38,7 @@ export function ClassAssignmentsManager({
   classId: string;
   initial: Assignment[];
 }) {
-  const t = useTranslations("classes");
+  const t = useTranslation("classes");
   const locale = useLocale() as AppLocale;
   const fmt = (v: any) => (v ? formatDateTime(v, locale) : "—");
   const router = useRouter();

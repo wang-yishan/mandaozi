@@ -1,8 +1,18 @@
 "use client";
 
-import type { ThemeProviderProps } from "next-themes";
 import { ThemeProvider as NextThemesProvider } from "next-themes";
+import { DEFAULT_THEME, THEMES } from "@/themes";
 
-export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
-  return <NextThemesProvider {...props}>{children}</NextThemesProvider>;
+export function ThemeProvider({ children }: { children: React.ReactNode }) {
+  return (
+    <NextThemesProvider
+      attribute="data-theme"
+      defaultTheme={DEFAULT_THEME}
+      enableSystem={false}
+      disableTransitionOnChange
+      themes={THEMES.map((theme) => theme.id)}
+    >
+      {children}
+    </NextThemesProvider>
+  );
 }

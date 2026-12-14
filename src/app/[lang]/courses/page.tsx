@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { getTranslations } from "next-intl/server";
+import { getTranslations } from "@/i18n/server";
 import { CourseCatalog } from "@/modules/class-catalog/CourseCatalog";
 import { CoursesFooter } from "@/modules/class-catalog/CoursesFooter";
 import { CoursesHero } from "@/modules/class-catalog/CoursesHero";

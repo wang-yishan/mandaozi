@@ -67,5 +67,6 @@
   "light": "Terang",
   "dark": "Gelap",
   "system": "Sistem",
-  "themeToast": "Tema: {mode}"
+  "themeToast": "Tema: {mode}",
+  "vermilion": "Merah China"
 }

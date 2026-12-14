@@ -1,7 +1,7 @@
 "use client";
 
 import { Sparkles, X } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslation, useLocale } from "@/i18n/hooks";
 import { useEffect, useId, useRef, useState } from "react";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { toIntlLocale } from "@/i18n/formatters";
@@ -26,7 +26,7 @@ interface CultivatorHeroProps {
 }
 
 export function CultivatorHero({ profile }: CultivatorHeroProps) {
-  const t = useTranslations("dashboard");
+  const t = useTranslation("dashboard");
   const locale = useLocale() as AppLocale;
   const intlLocale = toIntlLocale(locale);
   const [avatar, setAvatar] = useState<string>(DEFAULT_AVATAR);
