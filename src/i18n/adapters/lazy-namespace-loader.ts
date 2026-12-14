@@ -26,6 +26,8 @@ const ROUTE_NAMESPACE_MAP: Array<{
   prefix: string;
   namespaces: readonly MessageNamespace[];
 }> = [
+  { prefix: "/login", namespaces: ["auth"] },
+  { prefix: "/signup", namespaces: ["auth"] },
   { prefix: "/auth", namespaces: ["auth"] },
   { prefix: "/dashboard", namespaces: ["dashboard"] },
   { prefix: "/courses", namespaces: ["courses"] },
