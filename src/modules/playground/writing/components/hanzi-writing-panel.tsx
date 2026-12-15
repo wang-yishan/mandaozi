@@ -1,14 +1,17 @@
 "use client";
 
-import { ArrowLeft, Pause, Play, RotateCcw, StepForward } from "lucide-react";
-import { useState } from "react";
+import { ArrowLeft, Pause, Play, RotateCcw, StepForward, Volume2 } from "lucide-react";
+import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTranslation } from "@/i18n/hooks";
+import { convertHanziScript } from "@/lib/hanzi";
+import type { HanziScript } from "@/lib/hanzi";
 import type { HanziCategory, HanziVocabItem } from "../../shared/types";
+import { isSpeechSupported, speakHanzi, stopSpeech } from "../../shared/lib/speech";
 import type {
   HanziWriterMode,
   HanziWriterStatus,
@@ -22,6 +25,7 @@ type HanziWritingPanelProps = {
 };
 
 const MODES: HanziWriterMode[] = ["animation", "stroke", "test"];
+const SCRIPTS: HanziScript[] = ["simplified", "traditional"];
 
 function StatusMessage({
   status,
@@ -57,6 +61,33 @@ export function HanziWritingPanel({
   const t = useTranslation("playground");
   const [mode, setMode] = useState<HanziWriterMode>("animation");
   const [isPaused, setIsPaused] = useState(false);
+  const [script, setScript] = useState<HanziScript>("simplified");
+  const [activeChar, setActiveChar] = useState(item.char);
+  const [speechSupported, setSpeechSupported] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (script === "simplified") {
+      setActiveChar(item.char);
+      return;
+    }
+    void convertHanziScript(item.char, "traditional").then((converted) => {
+      if (!cancelled) setActiveChar(converted);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [item.char, script]);
+
+  useEffect(() => {
+    setSpeechSupported(isSpeechSupported());
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      stopSpeech();
+    };
+  }, []);
 
   const {
     containerRef,
@@ -69,10 +100,16 @@ export function HanziWritingPanel({
     resume,
     nextStroke,
     restart,
-  } = useHanziWriter({ char: item.char, mode });
+  } = useHanziWriter({ char: activeChar, mode });
 
   const handleModeChange = (nextMode: HanziWriterMode) => {
     setMode(nextMode);
+    setIsPaused(false);
+  };
+
+  const handleScriptChange = (nextScript: HanziScript) => {
+    stopSpeech();
+    setScript(nextScript);
     setIsPaused(false);
   };
 
@@ -94,6 +131,10 @@ export function HanziWritingPanel({
   const handleRestart = () => {
     restart();
     setIsPaused(false);
+  };
+
+  const handlePronounce = () => {
+    speakHanzi(activeChar);
   };
 
   return (
@@ -132,9 +173,39 @@ export function HanziWritingPanel({
                   {t(item.meaningKey)}
                 </p>
               </div>
-              <span className="hanzi text-5xl font-semibold text-foreground">
-                {item.char}
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="hanzi text-5xl font-semibold text-foreground">
+                  {activeChar}
+                </span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={handlePronounce}
+                  disabled={!speechSupported}
+                  aria-label={t("writing.controls.pronounce")}
+                  title={t("writing.controls.pronounce")}
+                >
+                  <Volume2 className="size-5" aria-hidden="true" />
+                </Button>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <p className="text-xs font-medium text-muted-foreground">
+                {t("writing.script.label")}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {SCRIPTS.map((value) => (
+                  <Chip
+                    key={value}
+                    active={script === value}
+                    onClick={() => handleScriptChange(value)}
+                  >
+                    {t(`writing.script.${value}`)}
+                  </Chip>
+                ))}
+              </div>
             </div>
 
             <div className="flex flex-wrap gap-2">
@@ -157,7 +228,7 @@ export function HanziWritingPanel({
                 <div
                   ref={containerRef}
                   role="img"
-                  aria-label={item.char}
+                  aria-label={activeChar}
                   className={status === "loading" ? "hidden" : "block"}
                 />
               </div>
@@ -266,7 +337,7 @@ export function HanziWritingPanel({
         <Card className="p-5">
           <div className="space-y-4">
             <h3 className="text-base font-semibold text-foreground">
-              {item.char} · {t(item.meaningKey)}
+              {activeChar} · {t(item.meaningKey)}
             </h3>
 
             {status === "loading" && !info ? (

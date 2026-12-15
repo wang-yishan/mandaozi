@@ -48,6 +48,26 @@ export function resetCncharAdapterForTests(): void {
   cncharPromise = null;
 }
 
+export type HanziScript = "simplified" | "traditional";
+
+/** Convert a character/string between Simplified and Traditional using cnchar. */
+export async function convertHanziScript(
+  text: string,
+  script: HanziScript,
+): Promise<string> {
+  const cnchar = (await loadCnchar()) as CncharLike & {
+    convert?: {
+      simpleToTrad(input: string): string;
+      tradToSimple(input: string): string;
+    };
+  };
+  const convert = cnchar.convert;
+  if (!convert) return text;
+  return script === "traditional"
+    ? String(convert.simpleToTrad(text))
+    : String(convert.tradToSimple(text));
+}
+
 function firstChar(input: string): string {
   // Use Array.from to handle surrogate pairs.
   const [char] = Array.from(input);

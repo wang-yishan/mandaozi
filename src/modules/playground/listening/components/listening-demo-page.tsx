@@ -10,7 +10,7 @@ import { Link } from "@/i18n/navigation";
 
 import { HANZI_CATEGORIES } from "../../shared/data/hanzi-vocab";
 import { useListeningDrill } from "../hooks/use-listening-drill";
-import { isSpeechSupported, speakHanzi, stopSpeech } from "../lib/speech";
+import { isSpeechSupported, speakHanzi, stopSpeech } from "../../shared/lib/speech";
 
 function optionStateClass(args: {
   isAnswered: boolean;

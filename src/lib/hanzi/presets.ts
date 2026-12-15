@@ -84,7 +84,7 @@ export function test(overrides: HanziDrawOptions = {}): HanziDrawOptions {
       strokeHighlightSpeed: 20,
       highlightColor: "#93c5fd",
       drawingColor: "#1f2937",
-      drawingWidth: 4,
+      drawingWidth: 12,
       showHintAfterMisses: 2,
       highlightOnComplete: true,
       ...overrides.test,

@@ -59,7 +59,8 @@
       "pause": "Pause",
       "resume": "Resume",
       "nextStroke": "Next stroke",
-      "restart": "Restart"
+      "restart": "Restart",
+      "pronounce": "Pronounce"
     },
     "status": {
       "loading": "Preparing canvas...",
@@ -72,7 +73,12 @@
       "mistake": "Try again — that stroke order is not right.",
       "complete": "Done! You wrote this character correctly."
     },
-    "empty": "Select a character to start writing."
+    "empty": "Select a character to start writing.",
+    "script": {
+      "label": "Character script",
+      "simplified": "Simplified",
+      "traditional": "Traditional"
+    }
   },
   "reading": {
     "title": "Hanzi Reading",

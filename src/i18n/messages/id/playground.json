@@ -59,7 +59,8 @@
       "pause": "Jeda",
       "resume": "Lanjut",
       "nextStroke": "Gores berikutnya",
-      "restart": "Ulangi"
+      "restart": "Ulangi",
+      "pronounce": "Ucapkan"
     },
     "status": {
       "loading": "Menyiapkan kanvas...",
@@ -72,7 +73,12 @@
       "mistake": "Coba lagi, urutan goresannya belum tepat.",
       "complete": "Selesai! Karakter ini sudah kamu tulis dengan benar."
     },
-    "empty": "Pilih karakter untuk mulai menulis."
+    "empty": "Pilih karakter untuk mulai menulis.",
+    "script": {
+      "label": "Jenis aksara",
+      "simplified": "Sederhana",
+      "traditional": "Tradisional"
+    }
   },
   "reading": {
     "title": "Baca Hanzi",

@@ -1,8 +1,10 @@
 export {
   CncharHanziInfoProvider,
   CncharHanziRenderer,
+  convertHanziScript,
   resetCncharAdapterForTests,
 } from "./cnchar-adapter";
+export type { HanziScript } from "./cnchar-adapter";
 export type { CreateHanziServiceConfig } from "./factory";
 export {
   createHanziService,
