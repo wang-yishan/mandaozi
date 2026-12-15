@@ -1,10 +1,10 @@
+export type { HanziScript } from "./cnchar-adapter";
 export {
   CncharHanziInfoProvider,
   CncharHanziRenderer,
   convertHanziScript,
   resetCncharAdapterForTests,
 } from "./cnchar-adapter";
-export type { HanziScript } from "./cnchar-adapter";
 export type { CreateHanziServiceConfig } from "./factory";
 export {
   createHanziService,
@@ -13,6 +13,7 @@ export {
 } from "./factory";
 export type { HanziServiceDeps } from "./hanzi-service";
 export { HanziService } from "./hanzi-service";
+export { alignPinyinToChars } from "./pinyin";
 export type {
   HanziInfoProvider,
   HanziRenderer,

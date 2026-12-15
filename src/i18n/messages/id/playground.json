@@ -13,7 +13,7 @@
       },
       "reading": {
         "title": "Baca Hanzi",
-        "description": "Baca karakter berdasarkan lokasi dengan pinyin, arti, dan detail karakter."
+        "description": "Baca karakter berdasarkan lokasi, atau ikuti cerita dialog singkat dengan pinyin dan arti."
       },
       "listening": {
         "title": "Mendengar",
@@ -82,7 +82,7 @@
   },
   "reading": {
     "title": "Baca Hanzi",
-    "subtitle": "Pilih lokasi, lalu baca karakter dengan pinyin dan artinya.",
+    "subtitle": "Pilih lokasi, lalu baca karakter atau dialog singkat dengan pinyin dan artinya.",
     "steps": {
       "location": "Pilih lokasi",
       "object": "Pilih karakter",
@@ -122,7 +122,48 @@
       "reviewCount": "{count} perlu ulangi"
     },
     "retry": "Coba lagi",
-    "breadcrumbHome": "Playground"
+    "breadcrumbHome": "Playground",
+    "modes": {
+      "label": "Mode baca",
+      "character": "Per karakter",
+      "story": "Cerita dialog"
+    },
+    "story": {
+      "label": "Cerita dialog",
+      "backToLocations": "Kembali ke lokasi",
+      "showPinyin": "Tampilkan pinyin",
+      "hidePinyin": "Sembunyikan pinyin",
+      "speakLine": "Ucapkan baris ini",
+      "dialogueLabel": "Baris dialog",
+      "loadingPinyin": "Memuat pinyin...",
+      "error": "Gagal memuat pinyin cerita.",
+      "speakers": {
+        "a": "A",
+        "b": "B"
+      }
+    },
+    "stories": {
+      "home": {
+        "title": "Di Rumah",
+        "lines": {
+          "1": "Ini rumah saya.",
+          "2": "Rumahmu besar!",
+          "3": "Buku ada di meja, lampu ada di samping tempat tidur.",
+          "4": "Pintu dan jendela sama-sama baru.",
+          "5": "Ayo, duduk di kursi ini."
+        }
+      },
+      "cafe": {
+        "title": "Di Kafe",
+        "lines": {
+          "1": "Halo! Selamat datang di toko.",
+          "2": "Saya mau satu cangkir kopi.",
+          "3": "Mau tambah gula dan susu?",
+          "4": "Tidak pakai gula, terima kasih. Saya duduk di sini.",
+          "5": "Baik, tehnya juga sudah siap."
+        }
+      }
+    }
   },
   "vocab": {
     "categories": {

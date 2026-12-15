@@ -10,6 +10,7 @@ import type { HanziDrawOptions, HanziDrawTarget, HanziInfo } from "./types";
 
 class FakeInfoProvider implements HanziInfoProvider {
   calls: string[] = [];
+  spellCalls: string[] = [];
 
   async getInfo(char: string): Promise<HanziInfo> {
     this.calls.push(char);
@@ -31,6 +32,14 @@ class FakeInfoProvider implements HanziInfoProvider {
       strokeCount: 1,
       strokeOrder: ["横"],
     }));
+  }
+
+  async spell(text: string): Promise<string[]> {
+    this.spellCalls.push(text);
+    return Array.from(text).map((char) => {
+      if (/\s|\p{P}/u.test(char)) return "";
+      return "pīn";
+    });
   }
 }
 
@@ -171,5 +180,18 @@ describe("HanziService", () => {
     await service.describe("你");
 
     expect(provider.calls).toEqual(["你", "你"]);
+  });
+
+  it("delegates spell() to the injected provider", async () => {
+    const provider = new FakeInfoProvider();
+    const service = new HanziService({
+      infoProvider: provider,
+      renderer: new FakeRenderer(),
+    });
+
+    const result = await service.spell("你好。");
+
+    expect(provider.spellCalls).toEqual(["你好。"]);
+    expect(result).toEqual(["pīn", "pīn", ""]);
   });
 });

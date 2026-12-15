@@ -32,6 +32,11 @@ export interface HanziInfoProvider {
   getInfo(char: string): Promise<HanziInfo>;
   /** Return info for a sequence of characters, preserving input order. */
   getInfos(chars: string): Promise<HanziInfo[]>;
+  /**
+   * Return pinyin for each character in the input, preserving order.
+   * Punctuation/whitespace entries are empty strings.
+   */
+  spell(text: string): Promise<string[]>;
 }
 
 /**

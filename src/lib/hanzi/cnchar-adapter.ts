@@ -1,3 +1,4 @@
+import { alignPinyinToChars } from "./pinyin";
 import type {
   HanziInfoProvider,
   HanziRenderer,
@@ -85,6 +86,30 @@ function toStringValue(value: unknown): string {
   return "";
 }
 
+function normalizeSpellArray(value: unknown, expectedLength: number): string[] {
+  if (Array.isArray(value)) {
+    // Flat string[] (expected for "array" mode).
+    if (value.every((item) => typeof item === "string")) {
+      return value as string[];
+    }
+    // Nested arrays: take first element of each.
+    if (value.every((item) => Array.isArray(item))) {
+      return (value as unknown[][]).map((item) =>
+        typeof item[0] === "string" ? (item[0] as string) : "",
+      );
+    }
+  }
+
+  if (typeof value === "string") {
+    // Fallback: split by space when a single string is returned.
+    const parts = value.trim().split(/\s+/).filter(Boolean);
+    if (parts.length === expectedLength) return parts;
+    if (expectedLength === 1) return [value];
+  }
+
+  return Array.from({ length: expectedLength }, () => "");
+}
+
 function toStrokeCount(value: unknown): number {
   if (typeof value === "number" && Number.isFinite(value)) return value;
   if (Array.isArray(value) && typeof value[0] === "number") {
@@ -163,6 +188,16 @@ export class CncharHanziInfoProvider implements HanziInfoProvider {
       results.push(await this.getInfo(c));
     }
     return results;
+  }
+
+  async spell(text: string): Promise<string[]> {
+    const chars = Array.from(text);
+    if (chars.length === 0) return [];
+
+    const cnchar = await loadCnchar();
+    const raw = cnchar.spell(text, "tone", "array");
+    const rawList = normalizeSpellArray(raw, chars.length);
+    return alignPinyinToChars(text, rawList);
   }
 }
 

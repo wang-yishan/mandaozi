@@ -13,7 +13,7 @@
       },
       "reading": {
         "title": "Hanzi Reading",
-        "description": "Read characters by location with pinyin, meaning, and character details."
+        "description": "Read characters by location, or follow a short dialogue story with pinyin and meaning."
       },
       "listening": {
         "title": "Listening",
@@ -82,7 +82,7 @@
   },
   "reading": {
     "title": "Hanzi Reading",
-    "subtitle": "Pick a location, then read characters with pinyin and meaning.",
+    "subtitle": "Pick a location, then read characters or a short dialogue with pinyin and meaning.",
     "steps": {
       "location": "Choose a location",
       "object": "Choose a character",
@@ -122,7 +122,48 @@
       "reviewCount": "{count} to review"
     },
     "retry": "Retry",
-    "breadcrumbHome": "Playground"
+    "breadcrumbHome": "Playground",
+    "modes": {
+      "label": "Reading mode",
+      "character": "Per character",
+      "story": "Story dialogue"
+    },
+    "story": {
+      "label": "Dialogue story",
+      "backToLocations": "Back to locations",
+      "showPinyin": "Show pinyin",
+      "hidePinyin": "Hide pinyin",
+      "speakLine": "Speak this line",
+      "dialogueLabel": "Dialogue lines",
+      "loadingPinyin": "Loading pinyin...",
+      "error": "Failed to load the story pinyin.",
+      "speakers": {
+        "a": "A",
+        "b": "B"
+      }
+    },
+    "stories": {
+      "home": {
+        "title": "At Home",
+        "lines": {
+          "1": "This is my home.",
+          "2": "Your home is big!",
+          "3": "The book is on the table, and the lamp is by the bed.",
+          "4": "The door and the window are both new.",
+          "5": "Come, sit on this chair."
+        }
+      },
+      "cafe": {
+        "title": "At the Cafe",
+        "lines": {
+          "1": "Hello! Welcome to the shop.",
+          "2": "I'd like a cup of coffee.",
+          "3": "Would you like sugar and milk?",
+          "4": "No sugar, thanks. I'll sit here.",
+          "5": "Okay, your tea is ready too."
+        }
+      }
+    }
   },
   "vocab": {
     "categories": {

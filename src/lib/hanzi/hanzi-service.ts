@@ -46,6 +46,14 @@ export class HanziService {
   }
 
   /**
+   * Return pinyin for each character in the input, preserving order.
+   * Punctuation/whitespace entries are empty strings.
+   */
+  async spell(text: string): Promise<string[]> {
+    return this.infoProvider.spell(text);
+  }
+
+  /**
    * Render a character into a container and return a writer handle.
    * Must be called in a browser environment.
    */

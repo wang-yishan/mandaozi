@@ -41,10 +41,10 @@ function Reveal({
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y: 24 }}
+      initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.45, ease: "easeOut", delay }}
+      viewport={{ once: true, amount: 0.05 }}
+      transition={{ duration: 0.35, ease: "easeOut", delay }}
     >
       {children}
     </motion.div>
@@ -66,9 +66,10 @@ export default function LandingPage() {
   const t = useTranslation("landing");
 
   return (
-    <main className="app-theme min-h-[100dvh] overflow-x-clip bg-[var(--bg)] text-[var(--ink)]">
+    <main className="app-theme min-h-[100dvh] bg-[var(--bg)] text-[var(--ink)]">
       <LandingNavbar />
-      <div className="relative w-full overflow-visible min-h-[100dvh]">
+      <div className="overflow-x-clip">
+      <div className="relative w-full min-h-[100dvh]">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_82%_13%,rgba(128,117,255,0.15),transparent_32%),radial-gradient(ellipse_at_8%_80%,rgba(183,155,255,0.13),transparent_34%)]" />
         <div className="relative mx-auto flex w-full max-w-7xl flex-col px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
           {/* HERO / WHAT */}
@@ -564,6 +565,7 @@ export default function LandingPage() {
             <p>{t("footer.tagline")}</p>
           </footer>
         </div>
+      </div>
       </div>
 
       <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3 sm:bottom-6 sm:right-6">
