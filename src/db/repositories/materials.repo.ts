@@ -1,6 +1,7 @@
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { classInstructors, classMaterials } from "@/db/schema";
+import { buildMaterialRow, buildMaterialStatusPatch } from "@mandaozi/business/class-delivery";
 
 function now() {
   return new Date();
@@ -34,20 +35,7 @@ export async function createMaterial(input: {
   status?: "draft" | "published" | "archived";
 }) {
   const ts = now();
-  const row = {
-    id: id("mat"),
-    classId: input.classId,
-    lessonId: input.lessonId ?? null,
-    uploadedBy: input.uploadedBy,
-    title: input.title.trim(),
-    fileUrl: input.fileUrl,
-    storageKey: input.storageKey ?? null,
-    materialType: input.materialType ?? "file",
-    status: input.status ?? "draft",
-    publishedAt: input.status === "published" ? ts : null,
-    createdAt: ts,
-    updatedAt: ts,
-  };
+  const row = buildMaterialRow({ ...input, id: id("mat"), now: ts });
   await db.insert(classMaterials).values(row).run();
   return row;
 }
@@ -59,11 +47,7 @@ export async function setMaterialStatus(
   const ts = now();
   await db
     .update(classMaterials)
-    .set({
-      status,
-      publishedAt: status === "published" ? ts : null,
-      updatedAt: ts,
-    })
+    .set(buildMaterialStatusPatch({ status, now: ts }))
     .where(eq(classMaterials.id, materialId))
     .run();
   return db

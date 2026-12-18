@@ -19,7 +19,13 @@
       }
     ],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@mandaozi/shared": ["./packages/shared/src/index.ts"],
+      "@mandaozi/shared/*": ["./packages/shared/src/*"],
+      "@mandaozi/business": ["./packages/business/src/index.ts"],
+      "@mandaozi/business/*": ["./packages/business/src/*"],
+      "@mandaozi/config": ["./packages/config/src/index.ts"],
+      "@mandaozi/config/*": ["./packages/config/src/*"]
     }
   },
   "include": [

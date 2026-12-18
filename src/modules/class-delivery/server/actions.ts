@@ -1,6 +1,39 @@
 "use server";
 
+import {
+  activateEnrollment as activateEnrollmentUseCase,
+  assessmentResultRecordSchema,
+  assignmentCreateSchema,
+  assignmentStatusSchema,
+  assignmentSubmissionSchema,
+  attendanceMarkSchema,
+  batchSchema as batchContractSchema,
+  buildAssessmentResultCommand,
+  buildAssignmentCreateCommand,
+  buildAssignmentSubmissionCommand,
+  buildAttendanceMarkCommand,
+  buildBatchCommand,
+  buildClassAssessmentCommand,
+  buildCurriculumCommand,
+  buildProgramCommand,
+  buildSubmissionReviewCommand,
+  changeEnrollmentStatus,
+  classAssessmentCreateSchema,
+  classScheduleCreateSchema,
+  classSessionCreateSchema,
+  certificateIssueSchema,
+  createMaterialFromUpload,
+  curriculumSchema as curriculumContractSchema,
+  enrollmentCreateSchema,
+  enrollmentStatusSchema,
+  graduationRequirementsSchema,
+  grantEnrollmentAccess as grantEnrollmentAccessUseCase,
+  materialStatusSchema,
+  programSchema as programContractSchema,
+  submissionReviewSchema,
+} from "@mandaozi/business/class-delivery";
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { z } from "zod";
 import {
   createAssignment,
@@ -18,12 +51,10 @@ import {
   updateCurriculum,
 } from "@/db/repositories/curriculum.repo";
 import {
-  activateEnrollment,
+  applyEnrollmentStatusPatch,
   backfillClassStudentsToEnrollments,
   createEnrollment,
-  grantEnrollmentAccess,
   listEnrollmentsByClass,
-  setEnrollmentStatus,
 } from "@/db/repositories/enrollments.repo";
 import {
   canManageClassMaterials,
@@ -58,6 +89,8 @@ import {
   markAttendance,
 } from "@/db/repositories/sessions.repo";
 import { getCurrentAdmin } from "@/features/auth/server/admin/session";
+import { auth } from "@/features/auth/server/config";
+import { requireActiveEnrollmentAccess } from "./access";
 
 async function requireAdmin() {
   const admin = await getCurrentAdmin();
@@ -65,29 +98,9 @@ async function requireAdmin() {
   return admin;
 }
 
-const programSchema = z.object({
-  name: z.string().trim().min(1),
-  code: z.string().trim().min(1),
-  description: z.string().trim().optional(),
-  status: z.string().trim().optional(),
-});
-const batchSchema = z.object({
-  programId: z.string().trim().min(1),
-  name: z.string().trim().min(1),
-  code: z.string().trim().min(1),
-  batchNumber: z.coerce.number().int().nullable().optional(),
-  startDate: z.string().nullable().optional(),
-  endDate: z.string().nullable().optional(),
-  capacity: z.coerce.number().int().nullable().optional(),
-  status: z.string().trim().optional(),
-});
-const curriculumSchema = z.object({
-  name: z.string().trim().min(1),
-  description: z.string().trim().optional(),
-  content: z.string().optional(),
-  contentFormat: z.enum(["md", "html", "text"]).optional(),
-  status: z.string().trim().optional(),
-});
+const programSchema = programContractSchema;
+const batchSchema = batchContractSchema;
+const curriculumSchema = curriculumContractSchema;
 
 export async function listProgramsAction() {
   await requireAdmin();
@@ -96,14 +109,14 @@ export async function listProgramsAction() {
 export async function createProgramAction(input: unknown) {
   const admin = await requireAdmin();
   const p = programSchema.parse(input);
-  const r = await createProgram(p, admin.id);
+  const r = await createProgram(buildProgramCommand(p), admin.id);
   revalidatePath("/admin/online-class/programs");
   return r;
 }
 export async function updateProgramAction(id: string, input: unknown) {
   await requireAdmin();
   const p = programSchema.parse(input);
-  const r = await updateProgram(id, p);
+  const r = await updateProgram(id, buildProgramCommand(p));
   revalidatePath("/admin/online-class/programs");
   return r;
 }
@@ -115,14 +128,14 @@ export async function listBatchesAction(programId?: string) {
 export async function createBatchAction(input: unknown) {
   const admin = await requireAdmin();
   const p = batchSchema.parse(input);
-  const r = await createBatch(p, admin.id);
+  const r = await createBatch(buildBatchCommand(p), admin.id);
   revalidatePath("/admin/online-class/batches");
   return r;
 }
 export async function updateBatchAction(id: string, input: unknown) {
   await requireAdmin();
   const p = batchSchema.parse(input);
-  const r = await updateBatch(id, p);
+  const r = await updateBatch(id, buildBatchCommand(p));
   revalidatePath("/admin/online-class/batches");
   return r;
 }
@@ -138,14 +151,14 @@ export async function getCurriculumByIdAction(id: string) {
 export async function createCurriculumAction(input: unknown) {
   const admin = await requireAdmin();
   const p = curriculumSchema.parse(input);
-  const r = await createCurriculum(p, admin.id);
+  const r = await createCurriculum(buildCurriculumCommand(p), admin.id);
   revalidatePath("/admin/online-class/curriculum");
   return r;
 }
 export async function updateCurriculumAction(id: string, input: unknown) {
   await requireAdmin();
   const p = curriculumSchema.parse(input);
-  const r = await updateCurriculum(id, p);
+  const r = await updateCurriculum(id, buildCurriculumCommand(p));
   revalidatePath("/admin/online-class/curriculum");
   return r;
 }
@@ -162,17 +175,7 @@ export async function listEnrollmentsByClassAction(classId: string) {
 }
 export async function createEnrollmentAction(input: unknown) {
   const admin = await requireAdmin();
-  const schema = z.object({
-    classId: z.string().min(1),
-    studentType: z.enum(["user", "intensive_registration"]),
-    userId: z.string().nullable().optional(),
-    intensiveRegistrationId: z.string().nullable().optional(),
-    studentName: z.string().min(1),
-    studentPhone: z.string().nullable().optional(),
-    studentEmail: z.string().nullable().optional(),
-    status: z.string().optional(),
-  });
-  const p = schema.parse(input);
+  const p = enrollmentCreateSchema.parse(input);
   const r = await createEnrollment(p as any, admin.id);
   revalidatePath("/admin/online-class/classes");
   return r;
@@ -182,21 +185,34 @@ export async function setEnrollmentStatusAction(
   status: "pending" | "active" | "completed" | "dropped" | "cancelled",
 ) {
   const admin = await requireAdmin();
-  const r = await setEnrollmentStatus(enrollmentId, status, admin.id);
+  const r = await changeEnrollmentStatus(
+    { applyStatusPatch: applyEnrollmentStatusPatch },
+    {
+      enrollmentId,
+      status: enrollmentStatusSchema.parse(status),
+      adminId: admin.id,
+    },
+  );
   revalidatePath("/admin/online-class/classes");
   return r;
 }
 
 export async function activateEnrollmentAction(enrollmentId: string) {
   const admin = await requireAdmin();
-  const r = await activateEnrollment(enrollmentId, admin.id);
+  const r = await activateEnrollmentUseCase(
+    { applyStatusPatch: applyEnrollmentStatusPatch },
+    { enrollmentId, adminId: admin.id },
+  );
   revalidatePath("/admin/online-class/classes");
   return r;
 }
 
 export async function grantEnrollmentAccessAction(enrollmentId: string) {
   const admin = await requireAdmin();
-  const r = await grantEnrollmentAccess(enrollmentId, admin.id);
+  const r = await grantEnrollmentAccessUseCase(
+    { applyStatusPatch: applyEnrollmentStatusPatch },
+    { enrollmentId, adminId: admin.id },
+  );
   revalidatePath("/admin/online-class/classes");
   return r;
 }
@@ -209,40 +225,15 @@ export async function backfillEnrollmentsAction() {
 }
 
 export async function getStudentClassAccessAction(classId: string) {
-  const { auth } = await import("@/features/auth/server/config");
-  const { headers } = await import("next/headers");
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session?.user?.id) throw new Error("UNAUTHORIZED");
-  const { requireActiveEnrollmentAccess } = await import("./access");
   await requireActiveEnrollmentAccess(session.user.id, classId);
   return { ok: true };
 }
 
-const scheduleSchema = z.object({
-  classId: z.string().min(1),
-  title: z.string().min(1),
-  dayOfWeek: z.coerce.number().int().min(0).max(6).nullable().optional(),
-  startTime: z.string().nullable().optional(),
-  endTime: z.string().nullable().optional(),
-  timezone: z.string().optional(),
-  meetingUrl: z.string().nullable().optional(),
-});
-const sessionSchema = z.object({
-  classId: z.string().min(1),
-  scheduleId: z.string().nullable().optional(),
-  title: z.string().min(1),
-  startsAt: z.string().min(1),
-  endsAt: z.string().min(1),
-  meetingUrl: z.string().nullable().optional(),
-  status: z.string().optional(),
-  notes: z.string().optional(),
-});
-const attendanceSchema = z.object({
-  sessionId: z.string().min(1),
-  enrollmentId: z.string().min(1),
-  status: z.enum(["present", "late", "absent", "excused"]),
-  notes: z.string().optional(),
-});
+const scheduleSchema = classScheduleCreateSchema;
+const sessionSchema = classSessionCreateSchema;
+const attendanceSchema = attendanceMarkSchema;
 
 export async function listSchedulesByClassAction(classId: string) {
   await requireAdmin();
@@ -273,7 +264,9 @@ export async function listAttendanceBySessionAction(sessionId: string) {
 export async function markAttendanceAction(input: unknown) {
   const admin = await requireAdmin();
   const p = attendanceSchema.parse(input);
-  const r = await markAttendance({ ...p, markedBy: admin.id });
+  const r = await markAttendance(
+    buildAttendanceMarkCommand({ ...p, markedBy: admin.id }),
+  );
   return r;
 }
 
@@ -291,31 +284,39 @@ export async function uploadClassMaterialAction(formData: FormData) {
   const publish = String(formData.get("publish") || "") === "true";
   const file = formData.get("file");
   if (!classId || !title) throw new Error("INVALID_INPUT");
-  const allowed = await canManageClassMaterials(admin.id, classId, admin.role);
-  if (!allowed) throw new Error("FORBIDDEN");
 
-  let fileUrl = String(formData.get("fileUrl") || "").trim();
-  let storageKey: string | null = null;
-  if (file instanceof File && file.size > 0) {
-    const { uploadClassMaterialFile } = await import("@/lib/supabase-storage");
-    const uploaded = await uploadClassMaterialFile({ classId, file });
-    fileUrl = uploaded.fileUrl;
-    storageKey = uploaded.storageKey;
-  }
-  if (!fileUrl) throw new Error("FILE_OR_URL_REQUIRED");
+  const result = await createMaterialFromUpload(
+    {
+      canManage: (userId, targetClassId, role) =>
+        canManageClassMaterials(userId, targetClassId, role),
+      upload: async ({ classId: targetClassId, file: uploadFile }) => {
+        const { uploadClassMaterialFile } = await import(
+          "@/lib/supabase-storage"
+        );
+        return uploadClassMaterialFile({
+          classId: targetClassId,
+          file: uploadFile as File,
+        });
+      },
+      createMaterial: (input) => createMaterial(input),
+    },
+    {
+      userId: admin.id,
+      role: admin.role,
+      classId,
+      title,
+      lessonId: lessonIdRaw || null,
+      materialType,
+      publish,
+      fileUrl: String(formData.get("fileUrl") || "").trim(),
+      file: file instanceof File && file.size > 0 ? file : null,
+      hasFile: file instanceof File && file.size > 0,
+    },
+  );
 
-  const r = await createMaterial({
-    classId,
-    lessonId: lessonIdRaw || null,
-    uploadedBy: admin.id,
-    title,
-    fileUrl,
-    storageKey,
-    materialType,
-    status: publish ? "published" : "draft",
-  });
+  if (!result.ok) throw new Error(result.reason);
   revalidatePath(`/admin/online-class/classes/${classId}`);
-  return r;
+  return result.value;
 }
 
 export async function setMaterialStatusAction(
@@ -326,7 +327,10 @@ export async function setMaterialStatusAction(
   const admin = await requireAdmin();
   const allowed = await canManageClassMaterials(admin.id, classId, admin.role);
   if (!allowed) throw new Error("FORBIDDEN");
-  const r = await setMaterialStatus(materialId, status);
+  const r = await setMaterialStatus(
+    materialId,
+    materialStatusSchema.parse(status),
+  );
   revalidatePath(`/admin/online-class/classes/${classId}`);
   return r;
 }
@@ -341,16 +345,7 @@ export async function listPublishedMaterialsForStudentAction(classId: string) {
   return listMaterialsByClass(classId, { publishedOnly: true });
 }
 
-const assignmentSchema = z.object({
-  classId: z.string().min(1),
-  lessonId: z.string().nullable().optional(),
-  sessionId: z.string().nullable().optional(),
-  title: z.string().min(1),
-  instructions: z.string().optional(),
-  dueAt: z.string().nullable().optional(),
-  maxScore: z.coerce.number().int().nullable().optional(),
-  status: z.enum(["draft", "published", "closed"]).optional(),
-});
+const assignmentSchema = assignmentCreateSchema;
 export async function listAssignmentsByClassAction(classId: string) {
   await requireAdmin();
   return listAssignmentsByClass(classId);
@@ -358,7 +353,9 @@ export async function listAssignmentsByClassAction(classId: string) {
 export async function createAssignmentAction(input: unknown) {
   const admin = await requireAdmin();
   const p = assignmentSchema.parse(input);
-  const r = await createAssignment({ ...p, createdBy: admin.id });
+  const r = await createAssignment(
+    buildAssignmentCreateCommand({ ...p, createdBy: admin.id }),
+  );
   revalidatePath(`/admin/online-class/classes/${p.classId}`);
   return r;
 }
@@ -368,7 +365,10 @@ export async function setAssignmentStatusAction(
   status: "draft" | "published" | "closed",
 ) {
   await requireAdmin();
-  const r = await setAssignmentStatus(assignmentId, status);
+  const r = await setAssignmentStatus(
+    assignmentId,
+    assignmentStatusSchema.parse(status),
+  );
   revalidatePath(`/admin/online-class/classes/${classId}`);
   return r;
 }
@@ -378,21 +378,10 @@ export async function listSubmissionsByAssignmentAction(assignmentId: string) {
 }
 export async function reviewSubmissionAction(input: unknown) {
   const admin = await requireAdmin();
-  const schema = z.object({
-    submissionId: z.string().min(1),
-    score: z.coerce.number().int().nullable().optional(),
-    feedback: z.string().nullable().optional(),
-    status: z.enum(["reviewed", "returned"]).optional(),
-    classId: z.string().min(1),
-  });
-  const p = schema.parse(input);
-  const r = await reviewSubmission({
-    submissionId: p.submissionId,
-    score: p.score,
-    feedback: p.feedback,
-    reviewedBy: admin.id,
-    status: p.status,
-  });
+  const p = submissionReviewSchema.parse(input);
+  const r = await reviewSubmission(
+    buildSubmissionReviewCommand({ ...p, reviewedBy: admin.id }),
+  );
   revalidatePath(`/admin/online-class/classes/${p.classId}`);
   return r;
 }
@@ -401,13 +390,10 @@ export async function submitAssignmentAction(input: unknown) {
   const { headers } = await import("next/headers");
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session?.user?.id) throw new Error("UNAUTHORIZED");
-  const schema = z.object({
-    assignmentId: z.string().min(1),
-    content: z.string().nullable().optional(),
-    fileUrl: z.string().nullable().optional(),
-  });
-  const p = schema.parse(input);
-  return submitAssignment({ ...p, userId: session.user.id });
+  const p = assignmentSubmissionSchema.parse(input);
+  return submitAssignment(
+    buildAssignmentSubmissionCommand({ ...p, userId: session.user.id }),
+  );
 }
 
 export async function getGraduationRequirementsAction(classId: string) {
@@ -416,14 +402,7 @@ export async function getGraduationRequirementsAction(classId: string) {
 }
 export async function upsertGraduationRequirementsAction(input: unknown) {
   await requireAdmin();
-  const schema = z.object({
-    classId: z.string().min(1),
-    minAttendanceRate: z.coerce.number().int().min(0).max(100),
-    minAssignmentCompletion: z.coerce.number().int().min(0).max(100),
-    minAssessmentScore: z.coerce.number().int().min(0).max(100),
-    requireInstructorApproval: z.coerce.boolean(),
-  });
-  const p = schema.parse(input);
+  const p = graduationRequirementsSchema.parse(input);
   const r = await upsertGraduationRequirements(p);
   revalidatePath(`/admin/online-class/classes/${p.classId}`);
   return r;
@@ -434,31 +413,15 @@ export async function listClassAssessmentsAction(classId: string) {
 }
 export async function createClassAssessmentAction(input: unknown) {
   await requireAdmin();
-  const schema = z.object({
-    classId: z.string().min(1),
-    title: z.string().min(1),
-    type: z.string().optional(),
-    maxScore: z.coerce.number().int().optional(),
-    weight: z.coerce.number().int().optional(),
-    status: z.string().optional(),
-  });
-  const p = schema.parse(input);
-  const r = await createClassAssessment(p);
+  const p = classAssessmentCreateSchema.parse(input);
+  const r = await createClassAssessment(buildClassAssessmentCommand(p));
   revalidatePath(`/admin/online-class/classes/${p.classId}`);
   return r;
 }
 export async function recordAssessmentResultAction(input: unknown) {
   await requireAdmin();
-  const schema = z.object({
-    assessmentId: z.string().min(1),
-    enrollmentId: z.string().min(1),
-    score: z.coerce.number().int(),
-    passed: z.coerce.boolean(),
-    notes: z.string().nullable().optional(),
-    classId: z.string().min(1),
-  });
-  const p = schema.parse(input);
-  const r = await recordAssessmentResult(p);
+  const p = assessmentResultRecordSchema.parse(input);
+  const r = await recordAssessmentResult(buildAssessmentResultCommand(p));
   revalidatePath(`/admin/online-class/classes/${p.classId}`);
   return r;
 }
@@ -471,9 +434,9 @@ export async function issueCertificateAction(
   enrollmentId: string,
 ) {
   const admin = await requireAdmin();
+  const p = certificateIssueSchema.parse({ classId, enrollmentId });
   const r = await issueCertificate({
-    classId,
-    enrollmentId,
+    ...p,
     issuedBy: admin.id,
   });
   revalidatePath(`/admin/online-class/classes/${classId}`);

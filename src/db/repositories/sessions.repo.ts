@@ -6,6 +6,7 @@ import {
   classSchedules,
   classSessions,
 } from "@/db/schema";
+import { buildAttendancePatch, buildAttendanceRow, buildScheduleRow, buildSessionRow } from "@mandaozi/business/class-delivery";
 
 function now() {
   return new Date();
@@ -33,19 +34,7 @@ export async function createSchedule(input: {
   meetingUrl?: string | null;
 }) {
   const ts = now();
-  const row = {
-    id: id("sch"),
-    classId: input.classId,
-    title: input.title.trim(),
-    dayOfWeek: input.dayOfWeek ?? null,
-    startTime: input.startTime ?? null,
-    endTime: input.endTime ?? null,
-    timezone: input.timezone ?? "Asia/Jakarta",
-    meetingUrl: input.meetingUrl ?? null,
-    isActive: true,
-    createdAt: ts,
-    updatedAt: ts,
-  };
+  const row = buildScheduleRow({ ...input, id: id("sch"), now: ts });
   await db.insert(classSchedules).values(row).run();
   return row;
 }
@@ -130,14 +119,7 @@ export async function markAttendance(input: {
   if (existing) {
     await db
       .update(classAttendance)
-      .set({
-        status: input.status,
-        notes: input.notes ?? "",
-        markedBy: input.markedBy,
-        checkedInAt:
-          input.status === "present" || input.status === "late" ? ts : null,
-        updatedAt: ts,
-      })
+      .set(buildAttendancePatch({ ...input, now: ts }))
       .where(eq(classAttendance.id, existing.id))
       .run();
     return db
@@ -146,18 +128,7 @@ export async function markAttendance(input: {
       .where(eq(classAttendance.id, existing.id))
       .get();
   }
-  const row = {
-    id: id("att"),
-    sessionId: input.sessionId,
-    enrollmentId: input.enrollmentId,
-    status: input.status,
-    checkedInAt:
-      input.status === "present" || input.status === "late" ? ts : null,
-    markedBy: input.markedBy,
-    notes: input.notes ?? "",
-    createdAt: ts,
-    updatedAt: ts,
-  };
+  const row = buildAttendanceRow({ ...input, id: id("att"), now: ts });
   await db.insert(classAttendance).values(row).run();
   return row;
 }

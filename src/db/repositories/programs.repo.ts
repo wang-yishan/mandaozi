@@ -1,6 +1,7 @@
 import { asc, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { batches, intensivePrograms } from "@/db/schema";
+import { buildBatchPatch, buildBatchRow, buildProgramPatch, buildProgramRow } from "@mandaozi/business/class-delivery";
 
 function now() {
   return new Date();
@@ -21,16 +22,7 @@ export async function createProgram(
   input: { name: string; code: string; description?: string; status?: string },
   adminId: string,
 ) {
-  const row = {
-    id: id("prog"),
-    name: input.name.trim(),
-    code: input.code.trim().toUpperCase(),
-    description: input.description ?? "",
-    status: input.status ?? "draft",
-    createdBy: adminId,
-    createdAt: now(),
-    updatedAt: now(),
-  };
+  const row = buildProgramRow({ ...input, id: id("prog"), adminId, now: now() });
   await db.insert(intensivePrograms).values(row).run();
   return row;
 }
@@ -41,13 +33,7 @@ export async function updateProgram(
 ) {
   await db
     .update(intensivePrograms)
-    .set({
-      name: input.name.trim(),
-      code: input.code.trim().toUpperCase(),
-      description: input.description ?? "",
-      status: input.status ?? "draft",
-      updatedAt: now(),
-    })
+    .set(buildProgramPatch({ ...input, now: now() }))
     .where(eq(intensivePrograms.id, programId))
     .run();
   return db
@@ -81,20 +67,7 @@ export async function createBatch(
   },
   adminId: string,
 ) {
-  const row = {
-    id: id("batch"),
-    programId: input.programId,
-    name: input.name.trim(),
-    code: input.code.trim().toUpperCase(),
-    batchNumber: input.batchNumber ?? null,
-    startDate: input.startDate ? new Date(input.startDate) : null,
-    endDate: input.endDate ? new Date(input.endDate) : null,
-    capacity: input.capacity ?? null,
-    status: input.status ?? "draft",
-    createdBy: adminId,
-    createdAt: now(),
-    updatedAt: now(),
-  };
+  const row = buildBatchRow({ ...input, id: id("batch"), adminId, now: now() });
   await db.insert(batches).values(row).run();
   return row;
 }
@@ -114,17 +87,7 @@ export async function updateBatch(
 ) {
   await db
     .update(batches)
-    .set({
-      programId: input.programId,
-      name: input.name.trim(),
-      code: input.code.trim().toUpperCase(),
-      batchNumber: input.batchNumber ?? null,
-      startDate: input.startDate ? new Date(input.startDate) : null,
-      endDate: input.endDate ? new Date(input.endDate) : null,
-      capacity: input.capacity ?? null,
-      status: input.status ?? "draft",
-      updatedAt: now(),
-    })
+    .set(buildBatchPatch({ ...input, now: now() }))
     .where(eq(batches.id, batchId))
     .run();
   return db.select().from(batches).where(eq(batches.id, batchId)).get();

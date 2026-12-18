@@ -13,7 +13,7 @@
       },
       "reading": {
         "title": "Hanzi Reading",
-        "description": "Read characters by location, or follow a short dialogue story with pinyin and meaning."
+        "description": "Choose standard reading by location, or read song lyrics with pinyin and meaning."
       },
       "listening": {
         "title": "Listening",
@@ -163,6 +163,21 @@
           "5": "Okay, your tea is ready too."
         }
       }
+    },
+    "variants": {
+      "label": "Choose reading version",
+      "standard": {
+        "title": "Standard",
+        "description": "Read characters or short dialogues by location."
+      },
+      "song": {
+        "title": "Song version",
+        "description": "Read song lyrics line by line with pinyin and meaning."
+      }
+    },
+    "song": {
+      "label": "Song lyrics",
+      "backToVariants": "Back to versions"
     }
   },
   "vocab": {

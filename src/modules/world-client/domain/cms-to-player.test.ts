@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { cmsAggregateToPlayerWorld } from "../../domain/cms-to-player";
+import { cmsAggregateToPlayerWorld } from "./cms-to-player";
 
 describe("cmsAggregateToPlayerWorld", () => {
   it("treats lowest-order location/quest as available (1-based orders)", () => {

@@ -6,10 +6,14 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useTranslation } from "@/i18n/hooks";
 
-import type { HanziCategory, HanziVocabItem } from "../../shared/types";
+import type { HanziVocabItem } from "../../shared/types";
+import type { ReadingCategory } from "../types";
 
 type Props = {
-  category: HanziCategory;
+  category: Pick<
+    ReadingCategory,
+    "id" | "titleKey" | "descriptionKey" | "items"
+  >;
   onBack: () => void;
   onSelect: (item: HanziVocabItem) => void;
 };

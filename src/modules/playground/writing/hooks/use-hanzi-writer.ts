@@ -2,14 +2,16 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type {
-  HanziDrawOptions,
   HanziInfo,
   HanziTestStatusEvent,
   HanziWriterHandle,
 } from "@/lib/hanzi";
-import { getHanziService, presets } from "@/lib/hanzi";
+import { getHanziService } from "@/lib/hanzi";
+import { buildWriterOptions } from "@/lib/playground/writing/options";
 
-export type HanziWriterMode = "animation" | "stroke" | "test";
+export type { HanziWriterMode } from "@/lib/playground/writing/options";
+
+import type { HanziWriterMode } from "@/lib/playground/writing/options";
 
 export type HanziWriterStatus = "idle" | "loading" | "ready" | "error";
 
@@ -30,37 +32,6 @@ type UseHanziWriterResult = {
   nextStroke: () => void;
   restart: () => void;
 };
-
-function buildOptions(
-  mode: HanziWriterMode,
-  onTestStatus: (event: HanziTestStatusEvent) => void,
-): HanziDrawOptions {
-  if (mode === "stroke") {
-    return presets.stroke({
-      animation: {
-        autoAnimate: false,
-        stepByStep: true,
-        showCharacter: true,
-      },
-    });
-  }
-
-  if (mode === "test") {
-    return presets.test({
-      test: {
-        onTestStatus,
-      },
-    });
-  }
-
-  return presets.animation({
-    animation: {
-      autoAnimate: true,
-      loopAnimate: false,
-      showCharacter: false,
-    },
-  });
-}
 
 export function useHanziWriter({
   char,
@@ -112,7 +83,7 @@ export function useHanziWriter({
           service.write(
             container,
             char,
-            buildOptions(mode, (event) => {
+            buildWriterOptions(mode, (event) => {
               if (!cancelled) {
                 setTestStatus(event);
               }

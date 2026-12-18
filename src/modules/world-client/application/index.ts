@@ -1,1 +1,1 @@
-export * from "./record-world-event";
+export * from "@mandaozi/business/world-client/application";

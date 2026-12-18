@@ -1,3 +1,9 @@
+import {
+  buildEnrollmentCreateCommand,
+  buildEnrollmentStatusPatch,
+  canAccessClassContent as canAccessEnrollment,
+  type EnrollmentStatus as DomainEnrollmentStatus,
+} from "@mandaozi/business/class-delivery";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import { classEnrollments, classes, classStudents } from "@/db/schema";
@@ -9,12 +15,7 @@ function id(prefix: string) {
   return `${prefix}_${crypto.randomUUID()}`;
 }
 
-export type EnrollmentStatus =
-  | "pending"
-  | "active"
-  | "completed"
-  | "dropped"
-  | "cancelled";
+export type EnrollmentStatus = DomainEnrollmentStatus;
 
 export async function listEnrollmentsByClass(classId: string) {
   return db
@@ -39,47 +40,20 @@ export async function createEnrollment(
   adminId: string,
 ) {
   const ts = now();
-  const status = input.status ?? "pending";
-  const row = {
+  const row = buildEnrollmentCreateCommand({
+    ...input,
     id: id("enr"),
-    classId: input.classId,
-    studentType: input.studentType,
-    userId: input.userId ?? null,
-    intensiveRegistrationId: input.intensiveRegistrationId ?? null,
-    studentName: input.studentName,
-    studentPhone: input.studentPhone ?? null,
-    studentEmail: input.studentEmail ?? null,
-    status,
-    enrolledAt: ts,
-    activatedAt: status === "active" ? ts : null,
-    accessGrantedAt: status === "active" ? ts : null,
-    completedAt: status === "completed" ? ts : null,
-    assignedBy: adminId,
-    createdAt: ts,
-    updatedAt: ts,
-  };
+    adminId,
+    now: ts,
+  });
   await db.insert(classEnrollments).values(row).run();
   return row;
 }
 
-export async function setEnrollmentStatus(
+export async function applyEnrollmentStatusPatch(
   enrollmentId: string,
-  status: EnrollmentStatus,
-  adminId?: string,
+  patch: ReturnType<typeof buildEnrollmentStatusPatch>,
 ) {
-  const ts = now();
-  const patch: any = { status, updatedAt: ts };
-  if (status === "active") {
-    patch.activatedAt = ts;
-    patch.accessGrantedAt = ts;
-  }
-  if (status === "completed") {
-    patch.completedAt = ts;
-  }
-  if (status === "dropped" || status === "cancelled") {
-    patch.accessGrantedAt = null;
-  }
-  if (adminId) patch.assignedBy = adminId;
   await db
     .update(classEnrollments)
     .set(patch)
@@ -90,6 +64,15 @@ export async function setEnrollmentStatus(
     .from(classEnrollments)
     .where(eq(classEnrollments.id, enrollmentId))
     .get();
+}
+
+export async function setEnrollmentStatus(
+  enrollmentId: string,
+  status: EnrollmentStatus,
+  adminId?: string,
+) {
+  const patch = buildEnrollmentStatusPatch({ status, now: now(), adminId });
+  return applyEnrollmentStatusPatch(enrollmentId, patch);
 }
 
 export async function activateEnrollment(
@@ -184,8 +167,11 @@ export async function backfillClassStudentsToEnrollments() {
   return { scanned: students.length, inserted };
 }
 
-export async function canAccessClassContent(userId: string, classId: string) {
-  const row = await db
+export async function getEnrollmentAccessRecord(
+  userId: string,
+  classId: string,
+) {
+  return db
     .select({
       id: classEnrollments.id,
       status: classEnrollments.status,
@@ -199,8 +185,11 @@ export async function canAccessClassContent(userId: string, classId: string) {
       ),
     )
     .get();
-  if (!row) return false;
-  return row.status === "active" && !!row.accessGrantedAt;
+}
+
+export async function canAccessClassContent(userId: string, classId: string) {
+  const row = await getEnrollmentAccessRecord(userId, classId);
+  return canAccessEnrollment(row);
 }
 
 export async function listActiveEnrollmentsForUser(userId: string) {

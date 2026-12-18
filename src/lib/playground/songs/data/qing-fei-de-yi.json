@@ -1,0 +1,255 @@
+{
+  "id": "qing-fei-de-yi",
+  "title": {
+    "id": "情非得已",
+    "en": "Qing Fei De Yi"
+  },
+  "artist": "庾澄庆 (Harlem Yu)",
+  "lines": [
+    {
+      "id": "qing-fei-de-yi-01",
+      "hanzi": "难以忘记初次见你",
+      "pinyin": ["nán", "yǐ", "wàng", "jì", "chū", "cì", "jiàn", "nǐ"],
+      "meaning": {
+        "id": "Sulit melupakan saat pertama kali melihatmu.",
+        "en": "It's hard to forget the first time I saw you."
+      }
+    },
+    {
+      "id": "qing-fei-de-yi-02",
+      "hanzi": "一双迷人的眼睛",
+      "pinyin": ["yī", "shuāng", "mí", "rén", "de", "yǎn", "jīng"],
+      "meaning": {
+        "id": "Sepasang mata yang memikat.",
+        "en": "A pair of captivating eyes."
+      }
+    },
+    {
+      "id": "qing-fei-de-yi-03",
+      "hanzi": "在我脑海里 你的身影 挥散不去",
+      "pinyin": [
+        "zài",
+        "wǒ",
+        "nǎo",
+        "hǎi",
+        "lǐ",
+        "",
+        "nǐ",
+        "de",
+        "shēn",
+        "yǐng",
+        "",
+        "huī",
+        "sàn",
+        "bù",
+        "qù"
+      ],
+      "meaning": {
+        "id": "Di pikiranku, bayanganmu tak mau pergi.",
+        "en": "In my mind, your shadow just won't fade away."
+      }
+    },
+    {
+      "id": "qing-fei-de-yi-04",
+      "hanzi": "握你的双手感觉你的温柔",
+      "pinyin": [
+        "wò",
+        "nǐ",
+        "de",
+        "shuāng",
+        "shǒu",
+        "gǎn",
+        "jiào",
+        "nǐ",
+        "de",
+        "wēn",
+        "róu"
+      ],
+      "meaning": {
+        "id": "Menggenggam tanganmu, kurasakan kelembutanmu.",
+        "en": "Holding your hands, I feel your gentleness."
+      }
+    },
+    {
+      "id": "qing-fei-de-yi-05",
+      "hanzi": "真的有点透不过气",
+      "pinyin": ["zhēn", "de", "yǒu", "diǎn", "tòu", "bù", "guò", "qì"],
+      "meaning": {
+        "id": "Sungguh membuatku agak sesak napas.",
+        "en": "It really takes my breath away a little."
+      }
+    },
+    {
+      "id": "qing-fei-de-yi-06",
+      "hanzi": "你的天真 我想珍惜",
+      "pinyin": ["nǐ", "de", "tiān", "zhēn", "", "wǒ", "xiǎng", "zhēn", "xī"],
+      "meaning": {
+        "id": "Kepolosanmu ingin kujaga.",
+        "en": "I want to cherish your innocence."
+      }
+    },
+    {
+      "id": "qing-fei-de-yi-07",
+      "hanzi": "看到你受委屈 我会伤心 喔...",
+      "pinyin": [
+        "kàn",
+        "dào",
+        "nǐ",
+        "shòu",
+        "wěi",
+        "qū",
+        "",
+        "wǒ",
+        "huì",
+        "shāng",
+        "xīn",
+        "",
+        "wō",
+        "",
+        "",
+        ""
+      ],
+      "meaning": {
+        "id": "Melihatmu disakiti, hatiku ikut sedih.",
+        "en": "Seeing you wronged makes my heart ache."
+      }
+    },
+    {
+      "id": "qing-fei-de-yi-08",
+      "hanzi": "只怕我自己会爱上你",
+      "pinyin": ["zhǐ", "pà", "wǒ", "zì", "jǐ", "huì", "ài", "shàng", "nǐ"],
+      "meaning": {
+        "id": "Aku hanya takut aku akan jatuh cinta padamu.",
+        "en": "I'm just afraid I'll fall in love with you."
+      }
+    },
+    {
+      "id": "qing-fei-de-yi-09",
+      "hanzi": "不敢让自己靠得太近",
+      "pinyin": ["bù", "gǎn", "ràng", "zì", "jǐ", "kào", "de", "tài", "jìn"],
+      "meaning": {
+        "id": "Tak berani membiarkan diriku terlalu dekat.",
+        "en": "I don't dare let myself get too close."
+      }
+    },
+    {
+      "id": "qing-fei-de-yi-10",
+      "hanzi": "怕我没什么能够给你",
+      "pinyin": ["pà", "wǒ", "méi", "shén", "me", "néng", "gòu", "gěi", "nǐ"],
+      "meaning": {
+        "id": "Takut aku tak punya apa pun untuk kuberikan padamu.",
+        "en": "Afraid I don't have much to give you."
+      }
+    },
+    {
+      "id": "qing-fei-de-yi-11",
+      "hanzi": "爱你也需要很大的勇气",
+      "pinyin": [
+        "ài",
+        "nǐ",
+        "yě",
+        "xū",
+        "yào",
+        "hěn",
+        "dà",
+        "de",
+        "yǒng",
+        "qì"
+      ],
+      "meaning": {
+        "id": "Mencintaimu juga butuh keberanian yang besar.",
+        "en": "Loving you also takes a lot of courage."
+      }
+    },
+    {
+      "id": "qing-fei-de-yi-12",
+      "hanzi": "也许有天会情不自禁",
+      "pinyin": ["yě", "xǔ", "yǒu", "tiān", "huì", "qíng", "bù", "zì", "jìn"],
+      "meaning": {
+        "id": "Mungkin suatu hari aku tak bisa menahan perasaan ini.",
+        "en": "Maybe one day I won't be able to hold back my feelings."
+      }
+    },
+    {
+      "id": "qing-fei-de-yi-13",
+      "hanzi": "想念只让自己苦了自己",
+      "pinyin": [
+        "xiǎng",
+        "niàn",
+        "zhǐ",
+        "ràng",
+        "zì",
+        "jǐ",
+        "kǔ",
+        "le",
+        "zì",
+        "jǐ"
+      ],
+      "meaning": {
+        "id": "Rindu hanya membuat diriku menyiksa diriku sendiri.",
+        "en": "Missing you only makes me suffer."
+      }
+    },
+    {
+      "id": "qing-fei-de-yi-14",
+      "hanzi": "爱上你是我情非得已",
+      "pinyin": ["ài", "shàng", "nǐ", "shì", "wǒ", "qíng", "fēi", "děi", "yǐ"],
+      "meaning": {
+        "id": "Jatuh cinta padamu adalah hal yang tak bisa kutahan.",
+        "en": "Falling in love with you is something I can't help."
+      }
+    },
+    {
+      "id": "qing-fei-de-yi-15",
+      "hanzi": "什么原因 ye...",
+      "pinyin": ["shén", "me", "yuán", "yīn", "", "", "", "", "", ""],
+      "meaning": {
+        "id": "Karena alasan apa, ya...",
+        "en": "For what reason, yeah..."
+      }
+    },
+    {
+      "id": "qing-fei-de-yi-16",
+      "hanzi": "我竟然又会遇见你",
+      "pinyin": ["wǒ", "jìng", "rán", "yòu", "huì", "yù", "jiàn", "nǐ"],
+      "meaning": {
+        "id": "Aku ternyata bertemu denganmu lagi.",
+        "en": "I actually ran into you again."
+      }
+    },
+    {
+      "id": "qing-fei-de-yi-17",
+      "hanzi": "我真的真的不愿意",
+      "pinyin": ["wǒ", "zhēn", "de", "zhēn", "de", "bù", "yuàn", "yì"],
+      "meaning": {
+        "id": "Aku sungguh, sungguh tidak ingin.",
+        "en": "I really, truly don't want to."
+      }
+    },
+    {
+      "id": "qing-fei-de-yi-18",
+      "hanzi": "就这样陷入爱的陷阱 oh...",
+      "pinyin": [
+        "jiù",
+        "zhè",
+        "yàng",
+        "xiàn",
+        "rù",
+        "ài",
+        "de",
+        "xiàn",
+        "jǐng",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "meaning": {
+        "id": "Begitu saja jatuh ke dalam perangkap cinta.",
+        "en": "Just like that, falling into love's trap."
+      }
+    }
+  ]
+}

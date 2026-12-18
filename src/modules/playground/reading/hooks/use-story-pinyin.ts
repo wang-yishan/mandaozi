@@ -3,6 +3,10 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { getHanziService } from "@/lib/hanzi";
+import {
+  buildPinyinIndex,
+  hasPrecomputedPinyin,
+} from "@/lib/playground/reading/pinyin";
 
 import type { ReadingDialogLine } from "../types";
 
@@ -29,22 +33,25 @@ export function useStoryPinyin(lines: ReadingDialogLine[], active: boolean) {
       return;
     }
 
+    // Lines that ship with pinyin (songs) are used directly.
+    if (hasPrecomputedPinyin(lines)) {
+      setPinyinByLine(
+        new Map(lines.map((line) => [line.id, line.pinyin ?? []])),
+      );
+      setStatus("ready");
+      setError(null);
+      return;
+    }
+
     let cancelled = false;
     setStatus("loading");
     setError(null);
 
     void (async () => {
       try {
-        const service = getHanziService();
-        const entries = await Promise.all(
-          lines.map(async (line) => {
-            const pinyin = await service.spell(line.hanzi);
-            return [line.id, pinyin] as const;
-          }),
-        );
-
+        const index = await buildPinyinIndex(lines, getHanziService());
         if (cancelled) return;
-        setPinyinByLine(new Map(entries));
+        setPinyinByLine(index);
         setStatus("ready");
       } catch (cause) {
         if (cancelled) return;

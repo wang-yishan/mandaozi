@@ -6,30 +6,31 @@ import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/i18n/hooks";
 import { Link } from "@/i18n/navigation";
-
-import {
-  getCategoryById,
-  HANZI_CATEGORIES,
-} from "../../shared/data/hanzi-vocab";
-import type { HanziCategoryId, HanziVocabItem } from "../../shared/types";
+import type { HanziVocabItem } from "../../shared/types";
+import { getReadingCategoryById, READING_CATEGORIES } from "../data/categories";
 import { getStoryByLocationId } from "../data/stories";
 import { useHanziInfos } from "../hooks/use-hanzi-infos";
+import type { ReadingCategoryId } from "../types";
 import { ReadingDetailPanel } from "./reading-detail-panel";
 import { ReadingLocationPicker } from "./reading-location-picker";
 import { ReadingStoryPanel } from "./reading-story-panel";
+import { ReadingVariantPicker } from "./reading-variant-picker";
 import { ReadingVocabularyGrid } from "./reading-vocabulary-grid";
+import { SongReadingPanel } from "./song-reading-panel";
 
 type ReadingMode = "character" | "story";
+type ReadingVariant = "standard" | "song";
 
 export function ReadingDemoPage() {
   const t = useTranslation("playground");
+  const [variant, setVariant] = useState<ReadingVariant | null>(null);
   const [mode, setMode] = useState<ReadingMode>("character");
   const [selectedCategoryId, setSelectedCategoryId] =
-    useState<HanziCategoryId | null>(null);
+    useState<ReadingCategoryId | null>(null);
   const [selectedItem, setSelectedItem] = useState<HanziVocabItem | null>(null);
 
   const selectedCategory = selectedCategoryId
-    ? getCategoryById(selectedCategoryId)
+    ? getReadingCategoryById(selectedCategoryId)
     : undefined;
 
   const selectedStory =
@@ -37,16 +38,18 @@ export function ReadingDemoPage() {
       ? getStoryByLocationId(selectedCategoryId)
       : undefined;
 
+  const songStory = getStoryByLocationId("song");
+
   const categoryChars = useMemo(
     () => selectedCategory?.items.map((item) => item.char) ?? [],
     [selectedCategory],
   );
   const { infos } = useHanziInfos(
     categoryChars,
-    mode === "character" && Boolean(selectedCategory),
+    variant === "standard" && mode === "character" && Boolean(selectedCategory),
   );
 
-  const handleSelectCategory = (categoryId: HanziCategoryId) => {
+  const handleSelectCategory = (categoryId: ReadingCategoryId) => {
     setSelectedCategoryId(categoryId);
     setSelectedItem(null);
   };
@@ -57,6 +60,20 @@ export function ReadingDemoPage() {
     setSelectedCategoryId(null);
     setSelectedItem(null);
   };
+
+  const handleBackToVariants = () => {
+    setVariant(null);
+    setMode("character");
+    setSelectedCategoryId(null);
+    setSelectedItem(null);
+  };
+
+  const variantLabel =
+    variant === "standard"
+      ? t("reading.variants.standard.title")
+      : variant === "song"
+        ? t("reading.variants.song.title")
+        : null;
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
@@ -74,12 +91,10 @@ export function ReadingDemoPage() {
               <span>{t("reading.breadcrumbHome")}</span>
               <span className="mx-2">/</span>
               <span>{t("reading.title")}</span>
-              {selectedCategory ? (
+              {variantLabel ? (
                 <>
                   <span className="mx-2">/</span>
-                  <span className="text-foreground">
-                    {t(selectedCategory.titleKey)}
-                  </span>
+                  <span className="text-foreground">{variantLabel}</span>
                 </>
               ) : null}
             </p>
@@ -92,45 +107,69 @@ export function ReadingDemoPage() {
           </div>
         </div>
 
-        <div className="space-y-2">
-          <p className="text-sm font-medium text-muted-foreground">
-            {t("reading.modes.label")}
-          </p>
-          <section
-            className="inline-flex rounded-xl border border-[var(--line)] bg-[var(--bg)] p-1"
-            aria-label={t("reading.modes.label")}
-          >
+        {variant === "standard" && !selectedCategory ? (
+          <div>
             <Button
               type="button"
+              variant="ghost"
               size="sm"
-              variant={mode === "character" ? "default" : "ghost"}
-              className="min-h-10"
-              aria-pressed={mode === "character"}
-              onClick={() => handleModeChange("character")}
+              className="min-h-10 px-0 text-muted-foreground hover:text-foreground"
+              onClick={handleBackToVariants}
             >
-              {t("reading.modes.character")}
+              <ArrowLeft className="size-4" aria-hidden="true" />
+              {t("reading.song.backToVariants")}
             </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant={mode === "story" ? "default" : "ghost"}
-              className="min-h-10"
-              aria-pressed={mode === "story"}
-              onClick={() => handleModeChange("story")}
-            >
-              {t("reading.modes.story")}
-            </Button>
-          </section>
-        </div>
+          </div>
+        ) : null}
 
-        {!selectedCategory ? (
+        {variant === null ? (
+          <ReadingVariantPicker onSelect={setVariant} />
+        ) : null}
+
+        {variant === "standard" ? (
+          <div className="space-y-2">
+            <p className="text-sm font-medium text-muted-foreground">
+              {t("reading.modes.label")}
+            </p>
+            <section
+              className="inline-flex rounded-xl border border-[var(--line)] bg-[var(--bg)] p-1"
+              aria-label={t("reading.modes.label")}
+            >
+              <Button
+                type="button"
+                size="sm"
+                variant={mode === "character" ? "default" : "ghost"}
+                className="min-h-10"
+                aria-pressed={mode === "character"}
+                onClick={() => handleModeChange("character")}
+              >
+                {t("reading.modes.character")}
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant={mode === "story" ? "default" : "ghost"}
+                className="min-h-10"
+                aria-pressed={mode === "story"}
+                onClick={() => handleModeChange("story")}
+              >
+                {t("reading.modes.story")}
+              </Button>
+            </section>
+          </div>
+        ) : null}
+
+        {variant === "standard" && !selectedCategory ? (
           <ReadingLocationPicker
-            categories={HANZI_CATEGORIES}
+            categories={READING_CATEGORIES}
             onSelect={handleSelectCategory}
           />
         ) : null}
 
-        {mode === "character" && selectedCategory && !selectedItem ? (
+        {variant === "standard" &&
+        mode === "character" &&
+        selectedCategory &&
+        !selectedItem ? (
           <ReadingVocabularyGrid
             category={selectedCategory}
             onBack={() => {
@@ -141,7 +180,10 @@ export function ReadingDemoPage() {
           />
         ) : null}
 
-        {mode === "character" && selectedCategory && selectedItem ? (
+        {variant === "standard" &&
+        mode === "character" &&
+        selectedCategory &&
+        selectedItem ? (
           <ReadingDetailPanel
             key={selectedItem.char}
             category={selectedCategory}
@@ -152,7 +194,10 @@ export function ReadingDemoPage() {
           />
         ) : null}
 
-        {mode === "story" && selectedCategory && selectedStory ? (
+        {variant === "standard" &&
+        mode === "story" &&
+        selectedCategory &&
+        selectedStory ? (
           <ReadingStoryPanel
             category={selectedCategory}
             story={selectedStory}
@@ -161,6 +206,10 @@ export function ReadingDemoPage() {
               setSelectedItem(null);
             }}
           />
+        ) : null}
+
+        {variant === "song" && songStory ? (
+          <SongReadingPanel story={songStory} onBack={handleBackToVariants} />
         ) : null}
       </div>
     </main>

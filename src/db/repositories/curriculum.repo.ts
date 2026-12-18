@@ -1,3 +1,7 @@
+import {
+  buildCurriculumPatch,
+  buildCurriculumRow,
+} from "@mandaozi/business/class-delivery";
 import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { curricula } from "@/db/schema/curriculum";
@@ -31,17 +35,12 @@ export async function createCurriculum(
   },
   adminId: string,
 ) {
-  const row = {
+  const row = buildCurriculumRow({
+    ...input,
     id: id("cur"),
-    name: input.name.trim(),
-    description: input.description ?? "",
-    content: input.content ?? "",
-    contentFormat: input.contentFormat ?? "md",
-    status: input.status ?? "draft",
-    createdBy: adminId,
-    createdAt: now(),
-    updatedAt: now(),
-  };
+    adminId,
+    now: now(),
+  });
   await db.insert(curricula).values(row).run();
   return row;
 }
@@ -58,14 +57,7 @@ export async function updateCurriculum(
 ) {
   await db
     .update(curricula)
-    .set({
-      name: input.name.trim(),
-      description: input.description ?? "",
-      content: input.content ?? "",
-      contentFormat: input.contentFormat ?? "md",
-      status: input.status ?? "draft",
-      updatedAt: now(),
-    })
+    .set(buildCurriculumPatch({ ...input, now: now() }))
     .where(eq(curricula.id, curriculumId))
     .run();
   return getCurriculumById(curriculumId);

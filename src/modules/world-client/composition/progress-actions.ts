@@ -1,6 +1,7 @@
 "use server";
 
 import { getServerSession } from "@/features/auth/server/session";
+import { recordWorldEventInputSchema } from "@mandaozi/business/world-client";
 import { recordWorldEvent } from "../application/record-world-event";
 import { dbWorldContentReader } from "../infrastructure/adapters/db-world-content-reader";
 import { dbWorldProgressStore } from "../infrastructure/adapters/db-world-progress-store";
@@ -18,8 +19,9 @@ export async function recordWorldEventAction(
     const userId = session?.user?.id;
     if (!userId) return { ok: false, reason: "no-session" };
 
+    const parsed = recordWorldEventInputSchema.parse(input);
     return await recordWorldEvent(
-      { ...input, userId },
+      { ...parsed, userId },
       {
         content: dbWorldContentReader,
         progressStore: dbWorldProgressStore,

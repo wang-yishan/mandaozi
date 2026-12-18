@@ -1,3 +1,18 @@
+import {
+  averagePercent,
+  buildCertificateNumber,
+  buildCertificateRow,
+  buildClassAssessmentRow,
+  buildClassCompletionRow,
+  buildEnrollmentCompletionPatch,
+  buildGraduationRequirementsPatch,
+  buildGraduationRequirementsRow,
+  completionRate,
+  countsAsPresent,
+  isGraduationEligible,
+  issueCertificateForEnrollment,
+  overallProgressRate,
+} from "@mandaozi/business/class-delivery";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
@@ -41,7 +56,7 @@ export async function upsertGraduationRequirements(input: {
   if (existing) {
     await db
       .update(graduationRequirements)
-      .set({ ...input, updatedAt: ts })
+      .set(buildGraduationRequirementsPatch({ ...input, now: ts }))
       .where(eq(graduationRequirements.id, existing.id))
       .run();
     return db
@@ -50,7 +65,11 @@ export async function upsertGraduationRequirements(input: {
       .where(eq(graduationRequirements.id, existing.id))
       .get();
   }
-  const row = { id: id("gradreq"), ...input, createdAt: ts, updatedAt: ts };
+  const row = buildGraduationRequirementsRow({
+    ...input,
+    id: id("gradreq"),
+    now: ts,
+  });
   await db.insert(graduationRequirements).values(row).run();
   return row;
 }
@@ -73,17 +92,7 @@ export async function createClassAssessment(input: {
   status?: string;
 }) {
   const ts = now();
-  const row = {
-    id: id("asm"),
-    classId: input.classId,
-    title: input.title.trim(),
-    type: input.type ?? "quiz",
-    maxScore: input.maxScore ?? 100,
-    weight: input.weight ?? 1,
-    status: input.status ?? "draft",
-    createdAt: ts,
-    updatedAt: ts,
-  };
+  const row = buildClassAssessmentRow({ ...input, id: id("asm"), now: ts });
   await db.insert(classAssessments).values(row).run();
   return row;
 }
@@ -165,11 +174,10 @@ async function computeEnrollmentProgress(
     const relevant = attRows.filter((a: any) =>
       sessionIds.includes(a.sessionId),
     );
-    const present = relevant.filter(
-      (a: any) =>
-        a.status === "present" || a.status === "late" || a.status === "excused",
+    const present = relevant.filter((a: any) =>
+      countsAsPresent(a.status),
     ).length;
-    attendanceRate = Math.round((present / sessionIds.length) * 100);
+    attendanceRate = completionRate(present, sessionIds.length);
   }
 
   const assignments = await db
@@ -192,7 +200,7 @@ async function computeEnrollmentProgress(
     const done = assignments.filter((a: any) =>
       subs.some((s: any) => s.assignmentId === a.id),
     ).length;
-    assignmentCompletionRate = Math.round((done / assignments.length) * 100);
+    assignmentCompletionRate = completionRate(done, assignments.length);
   }
 
   const assessments = await db
@@ -219,14 +227,14 @@ async function computeEnrollmentProgress(
         ? Math.round((r.score / a.maxScore) * 100)
         : r.score;
     });
-    assessmentScore = Math.round(
-      scores.reduce((acc: number, v: number) => acc + v, 0) / scores.length,
-    );
+    assessmentScore = averagePercent(scores);
   }
 
-  const overallProgress = Math.round(
-    (attendanceRate + assignmentCompletionRate + assessmentScore) / 3,
-  );
+  const overallProgress = overallProgressRate({
+    attendanceRate,
+    assignmentCompletionRate,
+    assessmentScore,
+  });
   const req = await getGraduationRequirements(classId);
   const minA = req?.minAttendanceRate ?? 80;
   const minAsg = req?.minAssignmentCompletion ?? 80;
@@ -296,50 +304,60 @@ export async function issueCertificate(input: {
   enrollmentId: string;
   issuedBy: string;
 }) {
-  const progress = await refreshEnrollmentProgress(
-    input.classId,
-    input.enrollmentId,
+  const result = await issueCertificateForEnrollment(
+    {
+      async getIssuanceState(stateInput) {
+        const progress = await refreshEnrollmentProgress(
+          stateInput.classId,
+          stateInput.enrollmentId,
+        );
+        const existingCertificate = await db
+          .select()
+          .from(certificates)
+          .where(eq(certificates.enrollmentId, stateInput.enrollmentId))
+          .get();
+        return { progress, existingCertificate: existingCertificate ?? null };
+      },
+      async persistIssuance(issueInput) {
+        const ts = now();
+        const cert = buildCertificateRow({
+          id: id("cert"),
+          enrollmentId: issueInput.enrollmentId,
+          classId: issueInput.classId,
+          issuedBy: issueInput.issuedBy,
+          now: ts,
+          certificateNumber: buildCertificateNumber(
+            Date.now(),
+            Math.random().toString(36).slice(2, 8),
+          ),
+        });
+        await db.insert(certificates).values(cert).run();
+        await db
+          .insert(classCompletions)
+          .values(
+            buildClassCompletionRow({
+              id: id("comp"),
+              classId: issueInput.classId,
+              enrollmentId: issueInput.enrollmentId,
+              completedBy: issueInput.issuedBy,
+              now: ts,
+            }),
+          )
+          .onConflictDoNothing()
+          .run();
+        await db
+          .update(classEnrollments)
+          .set(buildEnrollmentCompletionPatch({ now: ts }))
+          .where(eq(classEnrollments.id, issueInput.enrollmentId))
+          .run();
+        return cert;
+      },
+    },
+    input,
   );
-  if (!progress?.graduationEligible)
-    throw new Error("NOT_ELIGIBLE_FOR_GRADUATION");
-  const existing = await db
-    .select()
-    .from(certificates)
-    .where(eq(certificates.enrollmentId, input.enrollmentId))
-    .get();
-  if (existing) return existing;
-  const ts = now();
-  const cert = {
-    id: id("cert"),
-    enrollmentId: input.enrollmentId,
-    classId: input.classId,
-    certificateNumber: `CERT-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`,
-    issuedAt: ts,
-    issuedBy: input.issuedBy,
-    fileUrl: null,
-    storageKey: null,
-    status: "issued",
-    createdAt: ts,
-  };
-  await db.insert(certificates).values(cert).run();
-  await db
-    .insert(classCompletions)
-    .values({
-      id: id("comp"),
-      classId: input.classId,
-      enrollmentId: input.enrollmentId,
-      completedAt: ts,
-      completedBy: input.issuedBy,
-      status: "completed",
-    })
-    .onConflictDoNothing()
-    .run();
-  await db
-    .update(classEnrollments)
-    .set({ status: "completed", completedAt: ts, updatedAt: ts })
-    .where(eq(classEnrollments.id, input.enrollmentId))
-    .run();
-  return cert;
+
+  if (!result.ok) throw new Error(result.reason);
+  return result.certificate;
 }
 
 export async function listCertificatesByClass(classId: string) {
@@ -351,17 +369,4 @@ export async function listCertificatesByClass(classId: string) {
     .all();
 }
 
-export function isGraduationEligible(input: {
-  attendanceRate: number;
-  assignmentCompletionRate: number;
-  assessmentScore: number;
-  minAttendanceRate: number;
-  minAssignmentCompletion: number;
-  minAssessmentScore: number;
-}) {
-  return (
-    input.attendanceRate >= input.minAttendanceRate &&
-    input.assignmentCompletionRate >= input.minAssignmentCompletion &&
-    input.assessmentScore >= input.minAssessmentScore
-  );
-}
+export { isGraduationEligible };

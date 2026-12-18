@@ -14,12 +14,17 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTranslation } from "@/i18n/hooks";
 import { getPinyinTone, type HanziInfo } from "@/lib/hanzi";
+import { getAdjacentItems } from "@/lib/playground/shared/catalog";
 
-import type { HanziCategory, HanziVocabItem } from "../../shared/types";
+import type { HanziVocabItem } from "../../shared/types";
 import { useHanziInfo } from "../hooks/use-hanzi-info";
+import type { ReadingCategory } from "../types";
 
 type Props = {
-  category: HanziCategory;
+  category: Pick<
+    ReadingCategory,
+    "id" | "titleKey" | "descriptionKey" | "items"
+  >;
   item: HanziVocabItem;
   initialInfo?: HanziInfo | null;
   onBack: () => void;
@@ -47,12 +52,7 @@ export function ReadingDetailPanel({
     {},
   );
 
-  const index = category.items.findIndex((entry) => entry.char === item.char);
-  const prev = index > 0 ? category.items[index - 1] : null;
-  const next =
-    index >= 0 && index < category.items.length - 1
-      ? category.items[index + 1]
-      : null;
+  const { index, prev, next } = getAdjacentItems(category.items, item.char);
 
   const displayInfo = info ?? initialInfo ?? null;
   const tone = useMemo(

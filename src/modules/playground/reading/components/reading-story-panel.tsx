@@ -5,67 +5,34 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { useTranslation } from "@/i18n/hooks";
-
+import { useLocale, useTranslation } from "@/i18n/hooks";
+import {
+  resolveLineMeaning,
+  resolveStoryTitle,
+} from "@/lib/playground/reading/meaning";
 import { speakHanzi } from "../../shared/lib/speech";
 import type { HanziCategory } from "../../shared/types";
 import { useStoryPinyin } from "../hooks/use-story-pinyin";
 import type { ReadingStory } from "../types";
+import { RubyLine } from "./ruby-line";
 
 type Props = {
-  category: HanziCategory;
+  category: Pick<HanziCategory, "titleKey">;
   story: ReadingStory;
   onBack: () => void;
 };
 
-function RubyLine({
-  text,
-  pinyin,
-  showPinyin,
-}: {
-  text: string;
-  pinyin: string[] | undefined;
-  showPinyin: boolean;
-}) {
-  const chars = Array.from(text);
-
-  return (
-    <p className="hanzi text-2xl leading-relaxed text-foreground sm:text-3xl">
-      {chars.map((char, index) => {
-        const reading = pinyin?.[index] ?? "";
-        const key = `${char}-${index}`;
-
-        if (!showPinyin || !reading) {
-          return (
-            <span key={key} className="inline-block whitespace-pre">
-              {char}
-            </span>
-          );
-        }
-
-        return (
-          <ruby key={key} className="mx-[1px]">
-            {char}
-            <rp>(</rp>
-            <rt className="text-[0.55em] font-sans font-medium text-[var(--primary)]">
-              {reading}
-            </rt>
-            <rp>)</rp>
-          </ruby>
-        );
-      })}
-    </p>
-  );
-}
-
 export function ReadingStoryPanel({ category, story, onBack }: Props) {
   const t = useTranslation("playground");
+  const locale = useLocale();
   const { pinyinByLine, status, error, retry } = useStoryPinyin(
     story.lines,
     true,
   );
   const [showPinyin, setShowPinyin] = useState(true);
   const [showMeaning, setShowMeaning] = useState(false);
+
+  const storyTitle = resolveStoryTitle(story, locale as "id" | "en", t);
 
   return (
     <div className="space-y-4">
@@ -88,7 +55,7 @@ export function ReadingStoryPanel({ category, story, onBack }: Props) {
             {t("reading.story.label")}
           </p>
           <h2 className="text-xl font-semibold tracking-tight text-foreground">
-            {t(story.titleKey)}
+            {storyTitle}
           </h2>
           <p className="text-sm text-muted-foreground">
             {t("reading.selectedLocation")}:{" "}
@@ -166,14 +133,17 @@ export function ReadingStoryPanel({ category, story, onBack }: Props) {
       >
         {story.lines.map((line) => {
           const pinyin = pinyinByLine.get(line.id);
+          const meaning = resolveLineMeaning(line, locale as "id" | "en", t);
 
           return (
             <Card key={line.id} className="p-4 sm:p-5">
               <div className="flex gap-3">
                 <div className="flex shrink-0 flex-col items-center gap-2">
-                  <span className="inline-flex size-9 items-center justify-center rounded-full bg-[var(--primary-soft)] text-sm font-semibold text-[var(--primary)]">
-                    {t(line.speakerKey)}
-                  </span>
+                  {line.speakerKey ? (
+                    <span className="inline-flex size-9 items-center justify-center rounded-full bg-[var(--primary-soft)] text-sm font-semibold text-[var(--primary)]">
+                      {t(line.speakerKey)}
+                    </span>
+                  ) : null}
                   <Button
                     type="button"
                     variant="ghost"
@@ -196,7 +166,7 @@ export function ReadingStoryPanel({ category, story, onBack }: Props) {
                   <div className="min-h-6" aria-live="polite">
                     {showMeaning ? (
                       <p className="text-sm text-muted-foreground sm:text-base">
-                        {t(line.meaningKey)}
+                        {meaning}
                       </p>
                     ) : (
                       <p className="text-sm text-muted-foreground/60">••••</p>

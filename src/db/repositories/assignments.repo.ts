@@ -1,3 +1,12 @@
+import {
+  buildAssignmentRow,
+  buildAssignmentStatusPatch,
+  buildAssignmentSubmissionPatch,
+  buildAssignmentSubmissionRow,
+  buildSubmissionReviewPatch,
+  canAccessClassContent,
+  isAssignmentOpen,
+} from "@mandaozi/business/class-delivery";
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import {
@@ -34,20 +43,7 @@ export async function createAssignment(input: {
   createdBy: string;
 }) {
   const ts = now();
-  const row = {
-    id: id("asn"),
-    classId: input.classId,
-    lessonId: input.lessonId ?? null,
-    sessionId: input.sessionId ?? null,
-    title: input.title.trim(),
-    instructions: input.instructions ?? "",
-    dueAt: input.dueAt ? new Date(input.dueAt) : null,
-    maxScore: input.maxScore ?? null,
-    status: input.status ?? "draft",
-    createdBy: input.createdBy,
-    createdAt: ts,
-    updatedAt: ts,
-  };
+  const row = buildAssignmentRow({ ...input, id: id("asn"), now: ts });
   await db.insert(classAssignments).values(row).run();
   return row;
 }
@@ -59,7 +55,7 @@ export async function setAssignmentStatus(
   const ts = now();
   await db
     .update(classAssignments)
-    .set({ status, updatedAt: ts })
+    .set(buildAssignmentStatusPatch({ status, now: ts }))
     .where(eq(classAssignments.id, assignmentId))
     .run();
   return db
@@ -118,7 +114,7 @@ export async function submitAssignment(input: {
       ),
     )
     .get();
-  if (!enrollment?.accessGrantedAt)
+  if (!canAccessClassContent(enrollment))
     throw new Error("ACTIVE_ENROLLMENT_REQUIRED");
   const ts = now();
   const existing = await db
@@ -131,20 +127,17 @@ export async function submitAssignment(input: {
       ),
     )
     .get();
-  const late = assignment.dueAt
-    ? ts.getTime() > new Date(assignment.dueAt).getTime()
-    : false;
-  const status = late ? "late" : "submitted";
   if (existing) {
     await db
       .update(assignmentSubmissions)
-      .set({
-        content: input.content ?? null,
-        fileUrl: input.fileUrl ?? null,
-        submittedAt: ts,
-        status,
-        updatedAt: ts,
-      })
+      .set(
+        buildAssignmentSubmissionPatch({
+          content: input.content,
+          fileUrl: input.fileUrl,
+          submittedAt: ts,
+          dueAt: assignment.dueAt,
+        }),
+      )
       .where(eq(assignmentSubmissions.id, existing.id))
       .run();
     return db
@@ -153,22 +146,16 @@ export async function submitAssignment(input: {
       .where(eq(assignmentSubmissions.id, existing.id))
       .get();
   }
-  const row = {
+  const row = buildAssignmentSubmissionRow({
     id: id("sub"),
     assignmentId: input.assignmentId,
     enrollmentId: enrollment.id,
-    content: input.content ?? null,
-    fileUrl: input.fileUrl ?? null,
+    content: input.content,
+    fileUrl: input.fileUrl,
     storageKey: null,
     submittedAt: ts,
-    status,
-    score: null,
-    feedback: null,
-    reviewedBy: null,
-    reviewedAt: null,
-    createdAt: ts,
-    updatedAt: ts,
-  };
+    dueAt: assignment.dueAt,
+  });
   await db.insert(assignmentSubmissions).values(row).run();
   return row;
 }
@@ -183,14 +170,7 @@ export async function reviewSubmission(input: {
   const ts = now();
   await db
     .update(assignmentSubmissions)
-    .set({
-      score: input.score ?? null,
-      feedback: input.feedback ?? null,
-      reviewedBy: input.reviewedBy,
-      reviewedAt: ts,
-      status: input.status ?? "reviewed",
-      updatedAt: ts,
-    })
+    .set(buildSubmissionReviewPatch({ ...input, now: ts }))
     .where(eq(assignmentSubmissions.id, input.submissionId))
     .run();
   return db

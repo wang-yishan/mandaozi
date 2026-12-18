@@ -5,14 +5,14 @@ import { Coffee, House } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { useTranslation } from "@/i18n/hooks";
 
-import type { HanziCategory } from "../../shared/types";
+import type { ReadingCategory } from "../types";
 
 type Props = {
-  categories: readonly HanziCategory[];
-  onSelect: (categoryId: HanziCategory["id"]) => void;
+  categories: readonly ReadingCategory[];
+  onSelect: (categoryId: ReadingCategory["id"]) => void;
 };
 
-function CategoryIcon({ icon }: { icon: HanziCategory["icon"] }) {
+function CategoryIcon({ icon }: { icon: ReadingCategory["icon"] }) {
   if (icon === "coffee")
     return <Coffee className="size-5" aria-hidden="true" />;
   return <House className="size-5" aria-hidden="true" />;

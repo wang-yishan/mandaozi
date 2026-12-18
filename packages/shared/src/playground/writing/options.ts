@@ -1,0 +1,35 @@
+import { presets } from "../../hanzi/presets";
+import type { HanziDrawOptions, HanziTestStatusEvent } from "../../hanzi/types";
+
+export type HanziWriterMode = "animation" | "stroke" | "test";
+
+export function buildWriterOptions(
+  mode: HanziWriterMode,
+  onTestStatus: (event: HanziTestStatusEvent) => void,
+): HanziDrawOptions {
+  if (mode === "stroke") {
+    return presets.stroke({
+      animation: {
+        autoAnimate: false,
+        stepByStep: true,
+        showCharacter: true,
+      },
+    });
+  }
+
+  if (mode === "test") {
+    return presets.test({
+      test: {
+        onTestStatus,
+      },
+    });
+  }
+
+  return presets.animation({
+    animation: {
+      autoAnimate: true,
+      loopAnimate: false,
+      showCharacter: false,
+    },
+  });
+}

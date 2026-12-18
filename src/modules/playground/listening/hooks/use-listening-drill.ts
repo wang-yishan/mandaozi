@@ -3,32 +3,38 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { HanziInfo } from "@/lib/hanzi";
 import { getHanziService } from "@/lib/hanzi";
-
+import {
+  advanceQuestion,
+  createDrillState,
+  getFeedback,
+  getScore,
+  isAnswered as isAnsweredFn,
+  isComplete as isCompleteFn,
+  isCorrect as isCorrectFn,
+  newRound as newRoundFn,
+  selectAnswer,
+} from "@/lib/playground/listening/drill";
 import type { HanziVocabItem } from "../../shared/types";
 import { buildListeningQuestions } from "../lib/questions";
 
-export type ListeningFeedback = "correct" | "incorrect" | null;
+export type { ListeningFeedback } from "@/lib/playground/listening/drill";
 
 export function useListeningDrill(items: readonly HanziVocabItem[]) {
-  const [seed, setSeed] = useState(1);
-  const [index, setIndex] = useState(0);
-  const [selected, setSelected] = useState<string | null>(null);
-  const [correctCount, setCorrectCount] = useState(0);
-  const [answeredCount, setAnsweredCount] = useState(0);
+  const [state, setState] = useState(createDrillState(1));
   const [infoMap, setInfoMap] = useState<Map<string, HanziInfo>>(new Map());
 
   const questions = useMemo(
-    () => buildListeningQuestions(items, seed),
-    [items, seed],
+    () => buildListeningQuestions(items, state.seed),
+    [items, state.seed],
   );
 
   const total = questions.length;
-  const current = index < total ? questions[index] : null;
-  const isAnswered = selected !== null;
-  const isCorrect = selected !== null && current?.char === selected;
-  const feedback: ListeningFeedback =
-    selected === null ? null : isCorrect ? "correct" : "incorrect";
-  const isComplete = index >= total;
+  const current = state.index < total ? (questions[state.index] ?? null) : null;
+  const answered = isAnsweredFn(state);
+  const complete = isCompleteFn(state.index, total);
+  const feedback = getFeedback(state, current);
+  const correct = isCorrectFn(state, current);
+  const score = getScore(state);
 
   // Prefetch hanzi info for the pool (warms cache + gives pinyin/meaning details).
   useEffect(() => {
@@ -54,28 +60,17 @@ export function useListeningDrill(items: readonly HanziVocabItem[]) {
 
   const select = useCallback(
     (option: string) => {
-      if (!current || selected !== null) return;
-      setSelected(option);
-      setAnsweredCount((value) => value + 1);
-      if (option === current.char) {
-        setCorrectCount((value) => value + 1);
-      }
+      setState((prev) => selectAnswer(prev, current, option));
     },
-    [current, selected],
+    [current],
   );
 
   const next = useCallback(() => {
-    if (!isAnswered) return;
-    setIndex((value) => value + 1);
-    setSelected(null);
-  }, [isAnswered]);
+    setState((prev) => advanceQuestion(prev));
+  }, []);
 
   const newRound = useCallback(() => {
-    setSeed((value) => value + 1);
-    setIndex(0);
-    setSelected(null);
-    setCorrectCount(0);
-    setAnsweredCount(0);
+    setState((prev) => newRoundFn(prev));
   }, []);
 
   const currentInfo = current ? (infoMap.get(current.char) ?? null) : null;
@@ -84,15 +79,15 @@ export function useListeningDrill(items: readonly HanziVocabItem[]) {
     questions,
     current,
     currentInfo,
-    index,
+    index: state.index,
     total,
-    selected,
-    isAnswered,
-    isCorrect,
-    isComplete,
+    selected: state.selected,
+    isAnswered: answered,
+    isCorrect: correct,
+    isComplete: complete,
     feedback,
-    correctCount,
-    answeredCount,
+    correctCount: score.correctCount,
+    answeredCount: score.answeredCount,
     select,
     next,
     newRound,

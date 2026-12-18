@@ -13,7 +13,7 @@
       },
       "reading": {
         "title": "Baca Hanzi",
-        "description": "Baca karakter berdasarkan lokasi, atau ikuti cerita dialog singkat dengan pinyin dan arti."
+        "description": "Pilih baca biasa berdasarkan lokasi, atau baca lirik lagu dengan pinyin dan arti."
       },
       "listening": {
         "title": "Mendengar",
@@ -163,6 +163,21 @@
           "5": "Baik, tehnya juga sudah siap."
         }
       }
+    },
+    "variants": {
+      "label": "Pilih versi baca",
+      "standard": {
+        "title": "Biasa",
+        "description": "Baca karakter atau dialog singkat berdasarkan lokasi."
+      },
+      "song": {
+        "title": "Versi lagu",
+        "description": "Baca lirik lagu baris per baris dengan pinyin dan arti."
+      }
+    },
+    "song": {
+      "label": "Lirik lagu",
+      "backToVariants": "Kembali ke pilihan versi"
     }
   },
   "vocab": {

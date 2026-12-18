@@ -39,6 +39,39 @@
       "react": "recommended"
     }
   },
+  "overrides": [
+    {
+      "includes": ["packages/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["next", "next/*", "react-dom", "react-dom/*"],
+                    "message": "Shared packages must stay framework-agnostic. Move web-only code to src/."
+                  }
+                ]
+              }
+            },
+            "noRestrictedGlobals": {
+              "level": "error",
+              "options": {
+                "deniedGlobals": {
+                  "window": "Shared packages must not access window. Use a port/adapter.",
+                  "document": "Shared packages must not access document. Use a port/adapter.",
+                  "localStorage": "Shared packages must not access localStorage. Use a port/adapter.",
+                  "sessionStorage": "Shared packages must not access sessionStorage. Use a port/adapter."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
   "assist": {
     "actions": {
       "source": {
