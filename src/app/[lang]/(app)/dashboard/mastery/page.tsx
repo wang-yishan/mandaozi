@@ -1,13 +1,13 @@
+import { BookOpen, GraduationCap } from "lucide-react";
+import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { connection } from "next/server";
-import type { Metadata } from "next";
-import { getTranslations } from "@/i18n/server";
-import { Link } from "@/i18n/navigation";
-import { BookOpen, GraduationCap } from "lucide-react";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { auth } from "@/features/auth/server/config";
-import { listMasteryCards } from "@/modules/mastery/lib/mastery-service";
+import { Link } from "@/i18n/navigation";
+import { getTranslations } from "@/i18n/server";
+import { listMasteryCards } from "@/features/mastery/server";
 
 type Props = {
   searchParams?: Promise<{ roadmapId?: string }>;
@@ -30,11 +30,24 @@ function MasterySkeleton() {
   );
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
   const { lang } = await params;
   const t = await getTranslations({ locale: lang, namespace: "dashboard" });
   const base = "/dashboard/mastery";
-  return { title: t("mastery"), alternates: { languages: { id: `/id${base}`, en: `/en${base}`, "x-default": `/id${base}` } } };
+  return {
+    title: t("mastery"),
+    alternates: {
+      languages: {
+        id: `/id${base}`,
+        en: `/en${base}`,
+        "x-default": `/id${base}`,
+      },
+    },
+  };
 }
 
 export default function MasteryPage(props: Props) {
@@ -62,7 +75,9 @@ async function MasteryPageContent({ searchParams }: Props) {
     <section className="max-w-[980px] mx-auto space-y-4">
       <div>
         <p className="text-sm text-[var(--muted)]">{t("progress")}</p>
-        <h1 className="text-[28px] font-black leading-tight mt-1">{t("mastery")}</h1>
+        <h1 className="text-[28px] font-black leading-tight mt-1">
+          {t("mastery")}
+        </h1>
         <p className="text-[var(--muted)]">
           Kartu pembelajaran individual. Buka kartu untuk belajar, lalu
           progression roadmap akan terbuka otomatis saat requirement terpenuhi.
@@ -110,8 +125,12 @@ async function MasteryPageContent({ searchParams }: Props) {
                 </div>
                 <div className="mt-3 flex items-center gap-2 text-xs text-[var(--muted)]">
                   <BookOpen size={14} />
-                  <span>{card.roadmapOccurrences.length} {t("roadmapOccurrences")}</span>
-                  {card.estimatedMin ? <span>· {card.estimatedMin} min</span> : null}
+                  <span>
+                    {card.roadmapOccurrences.length} {t("roadmapOccurrences")}
+                  </span>
+                  {card.estimatedMin ? (
+                    <span>· {card.estimatedMin} min</span>
+                  ) : null}
                 </div>
               </Link>
             );

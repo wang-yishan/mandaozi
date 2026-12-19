@@ -299,63 +299,63 @@ export async function listClassProgress(classId: string) {
   return out;
 }
 
+export function createCertificateIssuancePorts() {
+  return {
+    async getIssuanceState(stateInput: { classId: string; enrollmentId: string }) {
+      const progress = await refreshEnrollmentProgress(
+        stateInput.classId,
+        stateInput.enrollmentId,
+      );
+      const existingCertificate = await db
+        .select()
+        .from(certificates)
+        .where(eq(certificates.enrollmentId, stateInput.enrollmentId))
+        .get();
+      return { progress, existingCertificate: existingCertificate ?? null };
+    },
+    async persistIssuance(issueInput: { classId: string; enrollmentId: string; issuedBy: string }) {
+      const ts = now();
+      const cert = buildCertificateRow({
+        id: id("cert"),
+        enrollmentId: issueInput.enrollmentId,
+        classId: issueInput.classId,
+        issuedBy: issueInput.issuedBy,
+        now: ts,
+        certificateNumber: buildCertificateNumber(
+          Date.now(),
+          Math.random().toString(36).slice(2, 8),
+        ),
+      });
+      await db.insert(certificates).values(cert).run();
+      await db
+        .insert(classCompletions)
+        .values(
+          buildClassCompletionRow({
+            id: id("comp"),
+            classId: issueInput.classId,
+            enrollmentId: issueInput.enrollmentId,
+            completedBy: issueInput.issuedBy,
+            now: ts,
+          }),
+        )
+        .onConflictDoNothing()
+        .run();
+      await db
+        .update(classEnrollments)
+        .set(buildEnrollmentCompletionPatch({ now: ts }))
+        .where(eq(classEnrollments.id, issueInput.enrollmentId))
+        .run();
+      return cert;
+    },
+  };
+}
+
 export async function issueCertificate(input: {
   classId: string;
   enrollmentId: string;
   issuedBy: string;
 }) {
-  const result = await issueCertificateForEnrollment(
-    {
-      async getIssuanceState(stateInput) {
-        const progress = await refreshEnrollmentProgress(
-          stateInput.classId,
-          stateInput.enrollmentId,
-        );
-        const existingCertificate = await db
-          .select()
-          .from(certificates)
-          .where(eq(certificates.enrollmentId, stateInput.enrollmentId))
-          .get();
-        return { progress, existingCertificate: existingCertificate ?? null };
-      },
-      async persistIssuance(issueInput) {
-        const ts = now();
-        const cert = buildCertificateRow({
-          id: id("cert"),
-          enrollmentId: issueInput.enrollmentId,
-          classId: issueInput.classId,
-          issuedBy: issueInput.issuedBy,
-          now: ts,
-          certificateNumber: buildCertificateNumber(
-            Date.now(),
-            Math.random().toString(36).slice(2, 8),
-          ),
-        });
-        await db.insert(certificates).values(cert).run();
-        await db
-          .insert(classCompletions)
-          .values(
-            buildClassCompletionRow({
-              id: id("comp"),
-              classId: issueInput.classId,
-              enrollmentId: issueInput.enrollmentId,
-              completedBy: issueInput.issuedBy,
-              now: ts,
-            }),
-          )
-          .onConflictDoNothing()
-          .run();
-        await db
-          .update(classEnrollments)
-          .set(buildEnrollmentCompletionPatch({ now: ts }))
-          .where(eq(classEnrollments.id, issueInput.enrollmentId))
-          .run();
-        return cert;
-      },
-    },
-    input,
-  );
-
+  const result = await issueCertificateForEnrollment(createCertificateIssuancePorts(), input);
   if (!result.ok) throw new Error(result.reason);
   return result.certificate;
 }

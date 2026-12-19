@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "@/i18n/server";
-import { HanziWritingDemoPage } from "@/modules/playground/writing";
+import { HanziWritingDemoPage } from "@/features/playground/writing";
 
 export async function generateMetadata({
   params,

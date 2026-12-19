@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/shared/page-skeleton";
 import { listPrograms } from "@/db/repositories/programs.repo";
-import { ProgramsManager } from "@/modules/class-delivery/components/programs-manager";
+import { ProgramsManager } from "@/features/class-delivery/components/programs-manager";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;

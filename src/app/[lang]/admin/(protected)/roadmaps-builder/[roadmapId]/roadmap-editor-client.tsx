@@ -14,7 +14,7 @@ import type {
   RoadmapDef,
   RoadmapEdgeDef,
   RoadmapNodeDef,
-} from "@/modules/roadmaps/types/roadmap";
+} from "@mandaozi/business/roadmaps";
 
 type TabKey = "general" | "nodes" | "edges";
 

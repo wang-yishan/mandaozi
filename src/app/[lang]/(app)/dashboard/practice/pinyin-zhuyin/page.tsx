@@ -3,8 +3,8 @@ import { getTranslations } from "@/i18n/server";
 import { PageSkeleton } from "@/components/shared/page-skeleton";
 import { Suspense } from "react";
 import { listPhonicsLessonsByScope } from "@/db/repositories/phonics.repo";
-import { PhonicsOverviewPage } from "@/modules/practice-pinyin-zhuyin";
-import type { PhonicsLesson, PhonicsScope } from "@/modules/practice-pinyin-zhuyin";
+import { PhonicsOverviewPage } from "@/features/practice/pinyin-zhuyin";
+import type { PhonicsLesson, PhonicsScope } from "@/lib/practice-pinyin-zhuyin";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;

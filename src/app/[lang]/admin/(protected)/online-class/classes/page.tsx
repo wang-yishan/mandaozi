@@ -10,7 +10,7 @@ import { listBatches, listPrograms } from "@/db/repositories/programs.repo";
 import { getCurrentAdmin } from "@/features/auth/server/admin/session";
 import { getTranslations } from "@/i18n/server";
 import type { Metadata } from "next";
-import { ClassesManager } from "@/modules/classes/components/classes-manager";
+import { ClassesManager } from "@/features/classes/components/classes-manager";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;

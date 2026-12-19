@@ -66,8 +66,8 @@ import { LocaleSync } from "@/i18n/components/LocaleSync";
 import { useTranslation } from "@/i18n/hooks";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 
-import { EnrollmentModal } from "@/modules/enrollment";
-import { HomeRightSection } from "@/modules/home";
+import { EnrollmentModal } from "@/features/enrollment/components/intensive-gate";
+import { HomeRightSection } from "@/features/home";
 import { useLearnerStore } from "@/store/learner-store";
 import { THEMES } from "@/themes";
 import { useAppTheme } from "@/themes/use-app-theme";

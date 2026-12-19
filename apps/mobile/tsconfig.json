@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "lib": ["ES2022"],
+    "noEmit": true,
+    "skipLibCheck": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./*"],
+      "@mandaozi/shared": ["../../packages/shared/src/index.ts"],
+      "@mandaozi/shared/*": ["../../packages/shared/src/*"],
+      "@mandaozi/business": ["../../packages/business/src/index.ts"],
+      "@mandaozi/business/*": ["../../packages/business/src/*"],
+      "@mandaozi/api": ["../../packages/api/src/index.ts"],
+      "@mandaozi/api/*": ["../../packages/api/src/*"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx"]
+}

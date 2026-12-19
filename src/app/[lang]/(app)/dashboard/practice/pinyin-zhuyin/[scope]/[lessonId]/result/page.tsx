@@ -7,7 +7,7 @@ import {
   getPhonicsLesson,
   listPhonicsLessonsByScope,
 } from "@/db/repositories/phonics.repo";
-import { ResultPage } from "@/modules/practice-pinyin-zhuyin";
+import { ResultPage } from "@/features/practice/pinyin-zhuyin";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string; scope: string; lessonId: string }> }): Promise<Metadata> {
   const { lang, scope, lessonId } = await params;

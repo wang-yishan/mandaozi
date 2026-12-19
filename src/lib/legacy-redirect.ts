@@ -1,4 +1,4 @@
-﻿import { CATALOG } from "@/modules/catalog";
+﻿import { CATALOG } from "@/features/catalog";
 
 const PAGE_MAP: Record<string, string> = {
   public: "/dashboard",

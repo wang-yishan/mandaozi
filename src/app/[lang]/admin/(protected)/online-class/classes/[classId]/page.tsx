@@ -31,14 +31,14 @@ import {
   listSchedulesByClass,
   listSessionsByClass,
 } from "@/db/repositories/sessions.repo";
-import { ClassAssessmentsManager } from "@/modules/classes/components/class-assessments-manager";
-import { ClassAssignmentsManager } from "@/modules/classes/components/class-assignments-manager";
-import { ClassEnrollmentManager } from "@/modules/classes/components/class-enrollment-manager";
-import { ClassMaterialsManager } from "@/modules/classes/components/class-materials-manager";
-import { ClassPreviewDetail } from "@/modules/classes/components/class-preview-detail";
-import { ClassProgressManager } from "@/modules/classes/components/class-progress-manager";
-import { ClassSchedulesManager } from "@/modules/classes/components/class-schedules-manager";
-import { ClassSessionsManager } from "@/modules/classes/components/class-sessions-manager";
+import { ClassAssessmentsManager } from "@/features/classes/components/class-assessments-manager";
+import { ClassAssignmentsManager } from "@/features/classes/components/class-assignments-manager";
+import { ClassEnrollmentManager } from "@/features/classes/components/class-enrollment-manager";
+import { ClassMaterialsManager } from "@/features/classes/components/class-materials-manager";
+import { ClassPreviewDetail } from "@/features/classes/components/class-preview-detail";
+import { ClassProgressManager } from "@/features/classes/components/class-progress-manager";
+import { ClassSchedulesManager } from "@/features/classes/components/class-schedules-manager";
+import { ClassSessionsManager } from "@/features/classes/components/class-sessions-manager";
 
 function Stat({
   icon,

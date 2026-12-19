@@ -14,7 +14,7 @@ import {
   intensiveRegistrationSchema,
   normalizeReferralCode,
 } from "@/features/intensive/schemas";
-import type { UpcomingClassOption } from "@/modules/classes/types";
+import type { UpcomingClassOption } from "@mandaozi/business/classes";
 
 export type IntensiveRegistrationSuccess = {
   id: string;

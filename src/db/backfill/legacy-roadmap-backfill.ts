@@ -1,5 +1,5 @@
 import { and, eq } from "drizzle-orm";
-import { legacyPrerequisiteRule } from "@/modules/progression/engine";
+import { legacyPrerequisiteRule } from "@mandaozi/business/progression";
 import type { Db } from "../index";
 import {
   assessmentCompetencies,

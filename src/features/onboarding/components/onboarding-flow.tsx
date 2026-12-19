@@ -1,0 +1,202 @@
+"use client";
+
+import { Check } from "lucide-react";
+import {
+  DAILY_GOAL_OPTIONS,
+  PROFILE_LEVELS,
+} from "@mandaozi/business/profile";
+import { useTranslation } from "@/i18n/hooks";
+import { useOnboardingFlow } from "../hooks/use-onboarding-flow";
+
+export function OnboardingFlow() {
+  const t = useTranslation("onboarding");
+  const {
+    step,
+    totalSteps,
+    isFirstStep,
+    isLastStep,
+    goal,
+    level,
+    dailyGoal,
+    goalOptions,
+    setGoal,
+    setLevel,
+    setDailyGoal,
+    goBack,
+    goNextOrComplete,
+    skip,
+  } = useOnboardingFlow();
+
+  return (
+    <div
+      className="app-theme min-h-[100dvh] bg-[var(--bg)] flex items-start sm:items-center justify-center p-4"
+      style={{ paddingTop: "max(1rem, var(--safe-area-inset-top))" }}
+    >
+      <div className="w-full max-w-[520px] rounded-[28px] bg-[var(--surface)] border border-[var(--line)] p-6 sm:p-8 shadow-[var(--shadow)]">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <span className="hanzi text-[22px] font-black leading-none">
+              你好<span style={{ color: "#C83C3C" }}>。</span>
+            </span>
+            <span className="font-black tracking-[0.28em] text-[13px]">
+              MANDAOZI
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={skip}
+            className="text-sm font-bold text-[var(--muted)] min-h-[44px] px-2"
+          >
+            {t("skip")}
+          </button>
+        </div>
+
+        <fieldset
+          className="flex gap-2 mt-6 border-0 p-0 m-0 min-w-0"
+          aria-label={t("progress")}
+        >
+          {Array.from({ length: totalSteps }, (_, i) => i).map((i) => (
+            <div
+              key={i}
+              className="h-2 flex-1 rounded-full"
+              style={{
+                background: i <= step ? "var(--primary)" : "var(--line)",
+              }}
+            />
+          ))}
+        </fieldset>
+
+        {step === 0 && (
+          <div className="mt-6">
+            <p className="text-xs font-black tracking-widest text-[var(--primary)]">
+              {t("step1of3")}
+            </p>
+            <h1 className="text-[30px] font-black leading-tight mt-2">
+              {t("goalTitle")}
+            </h1>
+            <p className="text-[var(--muted)] mt-2">{t("goalDesc")}</p>
+            <div className="grid gap-3 mt-6">
+              {goalOptions.map((g) => (
+                <button
+                  key={g.id}
+                  type="button"
+                  onClick={() => setGoal(g.id)}
+                  className="flex items-center gap-3 p-4 rounded-2xl border-2 text-left"
+                  style={{
+                    borderColor:
+                      goal === g.id ? "var(--primary)" : "var(--line)",
+                    background:
+                      goal === g.id ? "var(--primary-soft)" : "var(--surface)",
+                  }}
+                >
+                  <span className="text-2xl">{g.emoji}</span>
+                  <span className="flex-1 min-w-0">
+                    <span className="block font-bold">{g.id}</span>
+                    <span className="block text-sm text-[var(--muted)]">
+                      {t(g.descKey)}
+                    </span>
+                  </span>
+                  {goal === g.id && (
+                    <span className="w-6 h-6 rounded-full bg-[var(--primary)] text-white grid place-items-center">
+                      <Check size={14} />
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {step === 1 && (
+          <div className="mt-6">
+            <p className="text-xs font-black tracking-widest text-[var(--primary)]">
+              {t("step2of3")}
+            </p>
+            <h1 className="text-[30px] font-black leading-tight mt-2">
+              {t("levelTitle")}
+            </h1>
+            <p className="text-[var(--muted)] mt-2">{t("levelDesc")}</p>
+            <div className="grid gap-2 mt-6">
+              {PROFILE_LEVELS.map((l) => (
+                <button
+                  key={l}
+                  type="button"
+                  onClick={() => setLevel(l)}
+                  className="min-h-[56px] px-4 rounded-2xl border-2 text-left font-bold"
+                  style={{
+                    borderColor: level === l ? "var(--primary)" : "var(--line)",
+                    background:
+                      level === l ? "var(--primary-soft)" : "var(--surface)",
+                  }}
+                >
+                  {l}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {step === 2 && (
+          <div className="mt-6">
+            <p className="text-xs font-black tracking-widest text-[var(--primary)]">
+              {t("step3of3")}
+            </p>
+            <h1 className="text-[30px] font-black leading-tight mt-2">
+              {t("dailyTitle")}
+            </h1>
+            <p className="text-[var(--muted)] mt-2">{t("dailyDesc")}</p>
+            <div className="grid grid-cols-3 gap-2 mt-6">
+              {DAILY_GOAL_OPTIONS.map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => setDailyGoal(m as 5 | 10 | 15)}
+                  className="rounded-2xl border-2 p-4 text-center"
+                  style={{
+                    borderColor:
+                      dailyGoal === m ? "var(--primary)" : "var(--line)",
+                    background:
+                      dailyGoal === m
+                        ? "var(--primary-soft)"
+                        : "var(--surface)",
+                  }}
+                >
+                  <div className="text-2xl font-black">{m}</div>
+                  <div className="text-xs font-bold text-[var(--muted)]">
+                    {t("minutes")}
+                  </div>
+                </button>
+              ))}
+            </div>
+            <div className="mt-5 rounded-2xl bg-[var(--bg)] p-4 text-sm">
+              <b>{t("goalLabel")}</b> {goal} · <b>{t("levelLabel")}</b> {level} ·{" "}
+              <b>{dailyGoal} {t("minPerDay")}</b>
+            </div>
+          </div>
+        )}
+
+        <div className="mt-6 flex gap-2">
+          {!isFirstStep && (
+            <button
+              type="button"
+              onClick={goBack}
+              className="min-h-[48px] px-4 rounded-full border border-[var(--line)] font-bold"
+            >
+              {t("back")}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={goNextOrComplete}
+            className="flex-1 min-h-[48px] rounded-full bg-[var(--primary)] text-white font-bold"
+          >
+            {isLastStep ? t("start") : t("next")}
+          </button>
+        </div>
+        <p className="text-center text-xs text-[var(--muted)] mt-3">
+          {t("savedLocal")}
+        </p>
+      </div>
+    </div>
+  );
+}

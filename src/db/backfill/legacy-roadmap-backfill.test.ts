@@ -182,9 +182,9 @@ describe("legacy roadmap backfill", () => {
     runLegacyRoadmapBackfill(db);
 
     const { buildRoadmapNodeVMsWithProgression } = await import(
-      "@/modules/roadmaps/utils/roadmap-progression-adapter"
+      "@mandaozi/business/roadmaps"
     );
-    const { progressionRuleSchema } = await import("@/modules/progression/rule-schema");
+    const { progressionRuleSchema } = await import("@mandaozi/business/progression");
 
     const ruleRows = db.select().from(schema.roadmapNodeRules).all();
     const unlockRulesByNodeId: Record<string, any> = {};

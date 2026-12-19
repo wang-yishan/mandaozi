@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { ROADMAPS } from "../../modules/roadmaps/constants/roadmap-data";
+import { ROADMAPS } from "@mandaozi/business/roadmaps";
 import { db } from "../index";
 import { upsertLearningItem } from "../repositories/learning-resources.repo";
 import {

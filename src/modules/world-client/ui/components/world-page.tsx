@@ -6,7 +6,7 @@ import { useEffect } from "react";
 import { completeLearningItemBySourceAction } from "@/app/actions/learning-items";
 import { PageSubnav } from "@/components/layout/page-subnav";
 import { Card } from "@/components/ui/card";
-import type { RoadmapDef } from "@/modules/roadmaps/types/roadmap";
+import type { RoadmapDef } from "@mandaozi/business/roadmaps";
 import type { WorldCategory } from "@/modules/world-client/constants/world";
 import { isCategoryCompletedByRefs } from "@/modules/world-client/utils/world-progress-view";
 import { useLearnerStore } from "@/store/learner-store";

@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import { useState } from "react";
-import type { UpcomingClassOption } from "@/modules/classes/types";
+import type { UpcomingClassOption } from "@mandaozi/business/classes";
 import {
   IntensiveRegistrationForm,
   type IntensiveRegistrationSuccess,

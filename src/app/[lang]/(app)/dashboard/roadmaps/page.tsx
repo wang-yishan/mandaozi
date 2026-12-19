@@ -3,7 +3,7 @@ import { getTranslations } from "@/i18n/server";
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/shared/page-skeleton";
 import { getDefaultRoadmapId, listRoadmaps } from "@/db/repositories/roadmaps.repo";
-import { RoadmapsPage } from "@/modules/roadmaps";
+import { RoadmapsPage } from "@/features/roadmaps";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;

@@ -3,7 +3,7 @@ import { getTranslations } from "@/i18n/server";
 import { PageSkeleton } from "@/components/shared/page-skeleton";
 import { Suspense } from "react";
 import { listVocabulary } from "@/db/repositories/vocabulary.repo";
-import { AllWordsPage } from "@/modules/dictionary";
+import { AllWordsPage } from "@/features/dictionary";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;

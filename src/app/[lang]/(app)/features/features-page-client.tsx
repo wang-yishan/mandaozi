@@ -4,7 +4,7 @@ import { List, Search } from "lucide-react";
 import { useTranslation } from "@/i18n/hooks";
 import { useRouter } from "@/i18n/navigation";
 import { useState } from "react";
-import { CatalogSections } from "@/modules/catalog";
+import { CatalogSections } from "@/features/catalog";
 import { useLearnerStore } from "@/store/learner-store";
 
 export function FeaturesPageClient() {

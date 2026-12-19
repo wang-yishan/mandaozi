@@ -3,10 +3,12 @@
 import { ArrowRight, BookOpenCheck, CheckCircle2, Route } from "lucide-react";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
-import { RoadmapPathSelectButton } from "@/modules/roadmaps/components/roadmap-path-select-button";
-import type { RoadmapDef } from "@/modules/roadmaps/types/roadmap";
-import { getRoadmapCompletion } from "@/modules/roadmaps/utils/roadmap-progress";
-import { buildRoadmapNodeVMsWithProgression } from "@/modules/roadmaps/utils/roadmap-progression-adapter";
+import { RoadmapPathSelectButton } from "@/features/roadmaps";
+import {
+  buildRoadmapNodeVMsWithProgression,
+  getRoadmapCompletion,
+  type RoadmapDef,
+} from "@mandaozi/business/roadmaps";
 import { useLearnerStore } from "@/store/learner-store";
 
 interface Props {

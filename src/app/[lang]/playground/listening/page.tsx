@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "@/i18n/server";
-import { ListeningDemoPage } from "@/modules/playground/listening";
+import { ListeningDemoPage } from "@/features/playground/listening";
 
 export async function generateMetadata({
   params,

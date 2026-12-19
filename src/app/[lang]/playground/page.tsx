@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "@/i18n/server";
-import { PlaygroundMenuPage } from "@/modules/playground/menu";
+import { PlaygroundMenuPage } from "@/features/playground/menu";
 
 export async function generateMetadata({
   params,

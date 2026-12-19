@@ -9,7 +9,7 @@ import { getClassDetailForAdmin } from "@/db/repositories/classes.repo";
 import { getActiveEnrollmentForUserClass } from "@/db/repositories/enrollments.repo";
 import { listCertificatesByClass } from "@/db/repositories/progress.repo";
 import { auth } from "@/features/auth/server/config";
-import { requireActiveEnrollmentAccess } from "@/modules/class-delivery/server/access";
+import { requireActiveEnrollmentAccess } from "@/features/class-delivery/server/access";
 import { formatDate } from "@/i18n/formatters";
 import type { AppLocale } from "@/i18n/routing";
 

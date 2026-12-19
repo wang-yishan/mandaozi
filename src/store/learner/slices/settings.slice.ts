@@ -1,4 +1,5 @@
 import type { StateCreator } from "zustand";
+import { toggleProfileLanguage } from "@mandaozi/business/profile";
 import type { LearnerState, SettingsActions } from "../types";
 
 export const createSettingsSlice: StateCreator<
@@ -14,9 +15,6 @@ export const createSettingsSlice: StateCreator<
   setSound: (sound) => set({ sound }),
   toggleLanguage: () =>
     set((state) => ({
-      language:
-        state.language === "Indonesian / English"
-          ? "English / Indonesian"
-          : "Indonesian / English",
+      language: toggleProfileLanguage(state.language),
     })),
 });

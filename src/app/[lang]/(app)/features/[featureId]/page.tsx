@@ -5,7 +5,7 @@ import {
   CATALOG,
   FeatureDetailView,
   getP3Placeholder,
-} from "@/modules/catalog";
+} from "@/features/catalog";
 
 export default function Page(props: {
   params: Promise<{ featureId: string }>;

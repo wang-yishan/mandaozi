@@ -27,25 +27,8 @@ export async function listEnrollmentsByClass(classId: string) {
 }
 
 export async function createEnrollment(
-  input: {
-    classId: string;
-    studentType: "user" | "intensive_registration";
-    userId?: string | null;
-    intensiveRegistrationId?: string | null;
-    studentName: string;
-    studentPhone?: string | null;
-    studentEmail?: string | null;
-    status?: EnrollmentStatus;
-  },
-  adminId: string,
+  row: ReturnType<typeof buildEnrollmentCreateCommand>,
 ) {
-  const ts = now();
-  const row = buildEnrollmentCreateCommand({
-    ...input,
-    id: id("enr"),
-    adminId,
-    now: ts,
-  });
   await db.insert(classEnrollments).values(row).run();
   return row;
 }
@@ -120,51 +103,46 @@ export async function grantEnrollmentAccess(
     .get();
 }
 
+export function createBackfillEnrollmentsPorts() {
+  return {
+    async listLegacyStudents() {
+      return (await db.select().from(classStudents).all()) as any[];
+    },
+    async hasEnrollment(input: {
+      classId: string;
+      studentType: "user" | "intensive_registration";
+      userId: string | null;
+      intensiveRegistrationId: string | null;
+    }) {
+      const existing = await db
+        .select({ id: classEnrollments.id })
+        .from(classEnrollments)
+        .where(
+          and(
+            eq(classEnrollments.classId, input.classId),
+            input.studentType === "user"
+              ? eq(classEnrollments.userId, input.userId as string)
+              : eq(
+                  classEnrollments.intensiveRegistrationId,
+                  input.intensiveRegistrationId as string,
+                ),
+          ),
+        )
+        .get();
+      return !!existing;
+    },
+    async insertEnrollment(row: any) {
+      await db.insert(classEnrollments).values(row).run();
+    },
+  };
+}
+
 export async function backfillClassStudentsToEnrollments() {
-  const students = await db.select().from(classStudents).all();
-  let inserted = 0;
-  for (const s of students as any[]) {
-    const existing = await db
-      .select({ id: classEnrollments.id })
-      .from(classEnrollments)
-      .where(
-        and(
-          eq(classEnrollments.classId, s.classId),
-          s.studentType === "user"
-            ? eq(classEnrollments.userId, s.userId)
-            : eq(
-                classEnrollments.intensiveRegistrationId,
-                s.intensiveRegistrationId,
-              ),
-        ),
-      )
-      .get();
-    if (existing) continue;
-    const ts = s.createdAt ? new Date(s.createdAt) : now();
-    await db
-      .insert(classEnrollments)
-      .values({
-        id: id("enr"),
-        classId: s.classId,
-        studentType: s.studentType,
-        userId: s.userId ?? null,
-        intensiveRegistrationId: s.intensiveRegistrationId ?? null,
-        studentName: s.studentName,
-        studentPhone: s.studentPhone ?? null,
-        studentEmail: s.studentEmail ?? null,
-        status: "active",
-        enrolledAt: ts,
-        activatedAt: ts,
-        accessGrantedAt: ts,
-        completedAt: null,
-        assignedBy: s.assignedByAdminId ?? null,
-        createdAt: ts,
-        updatedAt: now(),
-      })
-      .run();
-    inserted++;
-  }
-  return { scanned: students.length, inserted };
+  const { backfillClassEnrollments } = await import("@mandaozi/business/class-delivery");
+  return backfillClassEnrollments(createBackfillEnrollmentsPorts(), {
+    ids: { next: (prefix: string) => id(prefix) },
+    clock: { now: () => now() },
+  });
 }
 
 export async function getEnrollmentAccessRecord(

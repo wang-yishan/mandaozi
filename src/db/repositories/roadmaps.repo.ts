@@ -4,7 +4,7 @@ import type {
   RoadmapDef,
   RoadmapEdgeDef,
   RoadmapNodeDef,
-} from "@/modules/roadmaps/types/roadmap";
+} from "@mandaozi/business/roadmaps";
 import { db } from "../index";
 import {
   roadmapEdges,

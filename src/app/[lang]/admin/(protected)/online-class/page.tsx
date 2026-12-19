@@ -16,8 +16,8 @@ import type { AppLocale } from "@/i18n/routing";
 import { PageSkeleton } from "@/components/shared/page-skeleton";
 import { listClassesForAdmin } from "@/db/repositories/classes.repo";
 import { listIntensiveRegistrationsForAdmin } from "@/db/repositories/intensive.repo";
-import { CATALOG } from "@/modules/catalog/constants/catalog";
-import { AssignIntensiveToClassShortcut } from "@/modules/classes/components/assign-intensive-to-class";
+import { CATALOG } from "@/features/catalog/constants/catalog";
+import { AssignIntensiveToClassShortcut } from "@/features/classes/components/assign-intensive-to-class";
 
 function formatDate(value: Date | number | string | null | undefined, locale: AppLocale) {
   if (!value) return "—";

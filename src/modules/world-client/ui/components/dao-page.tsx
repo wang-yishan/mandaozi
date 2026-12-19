@@ -20,25 +20,19 @@ import {
 } from "@/app/actions/roadmap";
 import { PageSubnav } from "@/components/layout/page-subnav";
 import { Card } from "@/components/ui/card";
-import { getGuidedRecommendation } from "@/modules/guided-learning/engine";
-import { RoadmapRecommendedNext } from "@/modules/roadmaps/components/roadmap-recommended-next";
-import type {
-  RoadmapDef,
-  RoadmapNodeVM,
-} from "@/modules/roadmaps/types/roadmap";
+import { getGuidedRecommendation } from "@mandaozi/business/guided-learning";
+import { RoadmapRecommendedNext } from "@/features/roadmaps";
 import {
   applyNodeVariant,
   buildDaoRoadmap,
-  getSelectedChoice,
-} from "@/modules/roadmaps/utils/roadmap-choices";
-import {
-  getRoadmapCompletion,
-  normalizeRoadmapProgress,
-} from "@/modules/roadmaps/utils/roadmap-progress";
-import {
   buildRoadmapNodeVMsWithProgression,
+  getRoadmapCompletion,
+  getSelectedChoice,
+  normalizeRoadmapProgress,
+  type RoadmapDef,
+  type RoadmapNodeVM,
   type RoadmapProgressionInput,
-} from "@/modules/roadmaps/utils/roadmap-progression-adapter";
+} from "@mandaozi/business/roadmaps";
 import { useLearnerStore } from "@/store/learner-store";
 
 interface Props {

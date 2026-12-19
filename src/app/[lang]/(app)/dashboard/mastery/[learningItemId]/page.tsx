@@ -1,8 +1,3 @@
-import { headers } from "next/headers";
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { getTranslations } from "@/i18n/server";
-import { Link } from "@/i18n/navigation";
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -10,14 +5,17 @@ import {
   CheckCircle2,
   Lock,
 } from "lucide-react";
+import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { auth } from "@/features/auth/server/config";
-import {
-  getMasteryCardDetail,
-  isSafeSourceHref,
-} from "@/modules/mastery/lib/mastery-service";
-import { MasteryCompleteButton } from "@/modules/mastery/components/mastery-complete-button";
+import { Link } from "@/i18n/navigation";
+import { getTranslations } from "@/i18n/server";
+import { isSafeSourceHref } from "@mandaozi/business/mastery";
+import { MasteryCompleteButton } from "@/features/mastery/components/mastery-complete-button";
+import { getMasteryCardDetail } from "@/features/mastery/server/mastery-service";
 
 type Props = {
   params: Promise<{ learningItemId: string }>;
@@ -49,13 +47,23 @@ function MasteryDetailSkeleton() {
   );
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ lang: string; learningItemId: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string; learningItemId: string }>;
+}): Promise<Metadata> {
   const { lang, learningItemId } = await params;
   const t = await getTranslations({ locale: lang, namespace: "dashboard" });
   const base = `/dashboard/mastery/${encodeURIComponent(learningItemId)}`;
   return {
     title: t("masteryDetailTitle"),
-    alternates: { languages: { id: `/id${base}`, en: `/en${base}`, "x-default": `/id${base}` } },
+    alternates: {
+      languages: {
+        id: `/id${base}`,
+        en: `/en${base}`,
+        "x-default": `/id${base}`,
+      },
+    },
   };
 }
 
@@ -138,9 +146,9 @@ async function MasteryDetailContent({ params, searchParams }: Props) {
               <Lock size={16} /> {t("lockedByPrereqs")}
             </div>
             <p className="mt-2">
-              Selesaikan prerequisite di roadmap terlebih dahulu. Kartu ini tetap
-              bisa dilihat, tapi tidak bisa diselesaikan sebelum requirement
-              terpenuhi.
+              Selesaikan prerequisite di roadmap terlebih dahulu. Kartu ini
+              tetap bisa dilihat, tapi tidak bisa diselesaikan sebelum
+              requirement terpenuhi.
             </p>
           </div>
         ) : null}
@@ -187,13 +195,18 @@ async function MasteryDetailContent({ params, searchParams }: Props) {
                 {card.roadmapContext.prerequisites.map((p) => (
                   <li key={p.id} className="flex items-center gap-2 text-sm">
                     {p.completed ? (
-                      <CheckCircle2 size={16} className="text-[var(--success)]" />
+                      <CheckCircle2
+                        size={16}
+                        className="text-[var(--success)]"
+                      />
                     ) : (
                       <Lock size={16} className="text-[var(--muted)]" />
                     )}
                     <span
                       className={
-                        p.completed ? "text-[var(--ink)]" : "text-[var(--muted)]"
+                        p.completed
+                          ? "text-[var(--ink)]"
+                          : "text-[var(--muted)]"
                       }
                     >
                       {p.title}

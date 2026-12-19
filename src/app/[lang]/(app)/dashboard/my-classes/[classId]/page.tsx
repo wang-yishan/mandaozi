@@ -6,8 +6,8 @@ import { connection } from "next/server";
 import { ArrowLeft, GraduationCap } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { notFound } from "next/navigation";
-import { MyClassDelivery } from "@/modules/class-delivery/components/my-class-delivery";
-import { getMyClassDeliveryAction } from "@/modules/class-delivery/server/student-actions";
+import { MyClassDelivery } from "@/features/class-delivery/components/my-class-delivery";
+import { getMyClassDeliveryAction } from "@/features/class-delivery/server/student-actions";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string; classId: string }> }): Promise<Metadata> {
   const { lang, classId } = await params;

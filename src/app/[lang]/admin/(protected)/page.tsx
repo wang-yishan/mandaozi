@@ -18,7 +18,7 @@ import { intensiveRegistrations, users } from "@/db/schema";
 import { listClassesForAdmin } from "@/db/repositories/classes.repo";
 import { adminLogoutAction } from "@/features/auth/server/admin/actions";
 import { getCurrentAdmin } from "@/features/auth/server/admin/session";
-import { AssignIntensiveToClassShortcut } from "@/modules/classes/components/assign-intensive-to-class";
+import { AssignIntensiveToClassShortcut } from "@/features/classes/components/assign-intensive-to-class";
 
 type CountRow = { value: number | string | bigint | null };
 

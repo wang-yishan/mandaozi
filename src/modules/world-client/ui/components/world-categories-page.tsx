@@ -1,6 +1,6 @@
 "use client";
 
-import type { RoadmapDef } from "@/modules/roadmaps/types/roadmap";
+import type { RoadmapDef } from "@mandaozi/business/roadmaps";
 import type { WorldCategory } from "@/modules/world-client/constants/world";
 import { CategoryPage } from "./world-page";
 

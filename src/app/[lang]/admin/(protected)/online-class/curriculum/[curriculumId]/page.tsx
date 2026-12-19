@@ -4,7 +4,7 @@ import { getTranslations } from "@/i18n/server";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getCurriculumById } from "@/db/repositories/curriculum.repo";
-import { CurriculumContentMdx } from "@/modules/class-delivery/components/curriculum-content-mdx";
+import { CurriculumContentMdx } from "@/features/class-delivery/components/curriculum-content-mdx";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string; curriculumId: string }> }): Promise<Metadata> {
   const { lang, curriculumId } = await params;

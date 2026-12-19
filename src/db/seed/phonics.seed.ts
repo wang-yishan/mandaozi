@@ -3,13 +3,13 @@ import {
   PINYIN_LESSONS,
   PINYIN_RULES,
   PINYIN_SYMBOLS,
-} from "../../modules/practice-pinyin-zhuyin/constants/pinyin";
+} from "@mandaozi/business/practice-pinyin-zhuyin/constants/pinyin";
 import {
   ZHUYIN_EXERCISES,
   ZHUYIN_LESSONS,
   ZHUYIN_RULES,
   ZHUYIN_SYMBOLS,
-} from "../../modules/practice-pinyin-zhuyin/constants/zhuyin";
+} from "@mandaozi/business/practice-pinyin-zhuyin/constants/zhuyin";
 import { db } from "../index";
 import {
   phonicsExercises,

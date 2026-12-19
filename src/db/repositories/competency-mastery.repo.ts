@@ -1,9 +1,9 @@
 import { and, eq } from "drizzle-orm";
-import { applyCompetencyEvidence } from "@/modules/competencies/engine";
+import { applyCompetencyEvidence } from "@mandaozi/business/competencies";
 import type {
   CompetencyEvidence,
   CompetencyMastery,
-} from "@/modules/competencies/types";
+} from "@mandaozi/business/competencies";
 import { db } from "../index";
 import { userCompetencyMastery } from "../schema";
 

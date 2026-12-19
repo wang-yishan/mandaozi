@@ -1,0 +1,14 @@
+{
+  "extends": "../config/tsconfig.base.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@mandaozi/shared": ["../shared/src/index.ts"],
+      "@mandaozi/shared/*": ["../shared/src/*"],
+      "@mandaozi/validation": ["./src/index.ts"],
+      "@mandaozi/validation/*": ["./src/*"]
+    }
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["node_modules", "dist", "**/*.test.ts", "**/*.test.tsx"]
+}

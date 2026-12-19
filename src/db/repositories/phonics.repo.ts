@@ -5,7 +5,7 @@ import type {
   PhonicsRule,
   PhonicsScope,
   PhonicsSymbol,
-} from "@/modules/practice-pinyin-zhuyin/types";
+} from "@/lib/practice-pinyin-zhuyin";
 import { db } from "../index";
 import {
   phonicsExercises,

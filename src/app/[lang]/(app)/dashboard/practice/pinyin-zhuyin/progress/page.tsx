@@ -3,7 +3,7 @@ import { getTranslations } from "@/i18n/server";
 import { PageSkeleton } from "@/components/shared/page-skeleton";
 import { Suspense } from "react";
 import { listPhonicsLessonsByScope } from "@/db/repositories/phonics.repo";
-import { PhonicsProgressPage } from "@/modules/practice-pinyin-zhuyin";
+import { PhonicsProgressPage } from "@/features/practice/pinyin-zhuyin";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;

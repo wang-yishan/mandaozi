@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "Mandaozi",
+    "slug": "mandaozi-mobile",
+    "scheme": "mandaozi",
+    "version": "0.0.0",
+    "orientation": "portrait",
+    "platforms": ["ios", "android"],
+    "plugins": ["expo-router"],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

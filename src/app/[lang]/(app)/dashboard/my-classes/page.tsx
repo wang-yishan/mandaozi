@@ -11,7 +11,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { listMyEnrollmentsAction } from "@/modules/class-delivery/server/student-actions";
+import { listMyEnrollmentsAction } from "@/features/class-delivery/server/student-actions";
 
 function statusTone(status?: string) {
   switch (status) {

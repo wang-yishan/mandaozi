@@ -11,7 +11,7 @@ import type {
   LearnerPersistedState,
   PhonicsPersistedState,
 } from "@/db/repositories/user-state.repo";
-import { usePhonicsStore } from "@/modules/practice-pinyin-zhuyin/store";
+import { usePhonicsStore } from "@/features/practice/pinyin-zhuyin/state/store";
 import {
   selectLearnerPersistedState,
   useLearnerStore,

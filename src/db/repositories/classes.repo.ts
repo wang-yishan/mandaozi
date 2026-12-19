@@ -11,18 +11,21 @@ import {
   intensiveRegistrations,
   users,
 } from "@/db/schema";
-import type {
-  AssignableAdminOption,
-  AssignableStudentOption,
-  ClassBatchListItem,
-  ClassInstructorRecord,
-  ClassLevel,
-  ClassPreviewDetail,
-  ClassStatus,
-  ClassStudentRecord,
-  ClassStudentType,
-  UpcomingClassOption,
-} from "@/modules/classes/types";
+import {
+  assertClassEditable,
+  canArchiveClass,
+  normalizeClassCode,
+  type AssignableAdminOption,
+  type AssignableStudentOption,
+  type ClassBatchListItem,
+  type ClassInstructorRecord,
+  type ClassLevel,
+  type ClassPreviewDetail,
+  type ClassStatus,
+  type ClassStudentRecord,
+  type ClassStudentType,
+  type UpcomingClassOption,
+} from "@mandaozi/business/classes";
 
 type ClassRow = typeof classes.$inferSelect;
 
@@ -37,7 +40,7 @@ function toIsoRequired(v: Date | number | string): string {
 }
 
 function normalizeCode(code: string) {
-  return code.trim().toUpperCase();
+  return normalizeClassCode(code);
 }
 
 function makeId(prefix: string) {
@@ -178,6 +181,27 @@ export async function listClassesForAdmin(filters?: {
   );
 }
 
+export async function getClassPolicyRecord(classId: string) {
+  const row = await db
+    .select({ id: classes.id, status: classes.status })
+    .from(classes)
+    .where(eq(classes.id, classId))
+    .get();
+  if (!row) return null;
+  return { id: row.id, status: row.status as ClassStatus };
+}
+
+export async function isClassCodeTaken(code: string, excludeClassId?: string) {
+  const row = await db
+    .select({ id: classes.id })
+    .from(classes)
+    .where(eq(classes.code, normalizeClassCode(code)))
+    .get();
+  if (!row) return false;
+  if (excludeClassId && row.id === excludeClassId) return false;
+  return true;
+}
+
 export async function getClassDetailForAdmin(
   classId: string,
 ): Promise<ClassBatchListItem | null> {
@@ -305,8 +329,7 @@ export async function updateClassForAdmin(
     .where(eq(classes.id, classId))
     .get();
   if (!existing) throw new Error("Class not found");
-  if (existing.status === "archived")
-    throw new Error("Archived class cannot be edited");
+  assertClassEditable(existing.status as ClassStatus);
 
   const code = normalizeCode(input.code);
   const codeOwner = await db
@@ -363,7 +386,7 @@ export async function archiveClassForAdmin(
     .where(eq(classes.id, classId))
     .get();
   if (!existing) throw new Error("Class not found");
-  if (existing.status !== "archived") {
+  if (canArchiveClass(existing.status as ClassStatus)) {
     await db
       .update(classes)
       .set({

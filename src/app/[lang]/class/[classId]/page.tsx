@@ -5,7 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { getClassPreviewDetail } from "@/db/repositories/classes.repo";
 import { getLocale, getTranslations } from "@/i18n/server";
 import type { AppLocale } from "@/i18n/routing";
-import { ClassPreviewDetail } from "@/modules/classes/components/class-preview-detail";
+import { ClassPreviewDetail } from "@/features/classes/components/class-preview-detail";
 
 export async function generateMetadata({
   params,

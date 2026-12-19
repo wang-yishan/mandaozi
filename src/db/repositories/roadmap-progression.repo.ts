@@ -1,6 +1,6 @@
 import { and, eq, inArray } from "drizzle-orm";
-import { progressionRuleSchema } from "@/modules/progression/rule-schema";
-import type { RoadmapProgressionInput } from "@/modules/roadmaps/utils/roadmap-progression-adapter";
+import { progressionRuleSchema } from "@mandaozi/business/progression";
+import type { RoadmapProgressionInput } from "@mandaozi/business/roadmaps";
 import { db } from "../index";
 import {
   assessments,

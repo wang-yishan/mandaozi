@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/shared/page-skeleton";
 import { listBatches, listPrograms } from "@/db/repositories/programs.repo";
-import { BatchesManager } from "@/modules/class-delivery/components/batches-manager";
+import { BatchesManager } from "@/features/class-delivery/components/batches-manager";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;

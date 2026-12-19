@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "@/i18n/server";
-import { PlayerAvatarPage } from "@/modules/home/components/player-avatar/player-avatar-page";
+import { PlayerAvatarPage } from "@/features/home";
 
 export async function generateMetadata({
   params,

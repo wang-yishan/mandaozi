@@ -1,3 +1,4 @@
+import { DEFAULT_PROFILE_PREFERENCES } from "@mandaozi/business/profile";
 import type {
   LearnerProgress,
   LearnerSettings,
@@ -20,11 +21,7 @@ export const initialProgress: LearnerProgress = {
 
 export const initialSettings: LearnerSettings = {
   goal: "Conversation",
-  level: "Beginner · HSK 1–2",
-  dailyGoal: 10,
-  reminders: true,
-  sound: true,
-  language: "Indonesian / English",
+  ...DEFAULT_PROFILE_PREFERENCES,
 };
 
 export const initialUI: LearnerUIState = {

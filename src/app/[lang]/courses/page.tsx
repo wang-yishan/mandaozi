@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { getTranslations } from "@/i18n/server";
-import { CourseCatalog } from "@/modules/class-catalog/CourseCatalog";
-import { CoursesFooter } from "@/modules/class-catalog/CoursesFooter";
-import { CoursesHero } from "@/modules/class-catalog/CoursesHero";
-import { CoursesNavbar } from "@/modules/class-catalog/CoursesNavbar";
-import { DEMO_COURSES } from "@/modules/class-catalog/data";
+import { CourseCatalog } from "@/features/class-catalog/CourseCatalog";
+import { CoursesFooter } from "@/features/class-catalog/CoursesFooter";
+import { CoursesHero } from "@/features/class-catalog/CoursesHero";
+import { CoursesNavbar } from "@/features/class-catalog/CoursesNavbar";
+import { DEMO_COURSES } from "@mandaozi/business/class-catalog";
 import "./courses.css";
 
 export async function generateMetadata({

@@ -29,3 +29,41 @@ export function buildEnrollmentCreateCommand(
     updatedAt: input.now,
   };
 }
+
+export type LegacyClassStudentRow = {
+  classId: string;
+  studentType: "user" | "intensive_registration";
+  userId?: string | null;
+  intensiveRegistrationId?: string | null;
+  studentName: string;
+  studentPhone?: string | null;
+  studentEmail?: string | null;
+  assignedByAdminId?: string | null;
+  createdAt?: Date | string | number | null;
+};
+
+export function buildBackfilledEnrollmentRow(input: {
+  student: LegacyClassStudentRow;
+  id: string;
+  now: Date;
+}) {
+  const ts = input.student.createdAt ? new Date(input.student.createdAt) : input.now;
+  return {
+    id: input.id,
+    classId: input.student.classId,
+    studentType: input.student.studentType,
+    userId: input.student.userId ?? null,
+    intensiveRegistrationId: input.student.intensiveRegistrationId ?? null,
+    studentName: input.student.studentName,
+    studentPhone: input.student.studentPhone ?? null,
+    studentEmail: input.student.studentEmail ?? null,
+    status: "active" as const,
+    enrolledAt: ts,
+    activatedAt: ts,
+    accessGrantedAt: ts,
+    completedAt: null,
+    assignedBy: input.student.assignedByAdminId ?? null,
+    createdAt: ts,
+    updatedAt: input.now,
+  };
+}

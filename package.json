@@ -15,8 +15,8 @@
     "test": "bun test",
     "test:packages": "bun test packages/business/src packages/shared/src",
     "typecheck": "bunx tsc --noEmit",
-    "typecheck:packages": "bunx tsc -p packages/shared/tsconfig.json && bunx tsc -p packages/business/tsconfig.json && bunx tsc -p packages/config/tsconfig.json",
-    "check:boundaries": "biome check packages/shared packages/business packages/config docs/SHARED-PACKAGES.md",
+    "typecheck:packages": "bunx tsc -p packages/shared/tsconfig.json && bunx tsc -p packages/business/tsconfig.json && bunx tsc -p packages/config/tsconfig.json && bunx tsc -p packages/api/tsconfig.json && bunx tsc -p packages/validation/tsconfig.json",
+    "check:boundaries": "biome check packages/shared packages/business packages/config packages/api packages/validation docs/SHARED-PACKAGES.md",
     "check": "bun run check:boundaries && bun run typecheck:packages && bun run test:packages",
     "db:generate": "drizzle-kit generate --config drizzle.config.ts",
     "db:migrate": "drizzle-kit migrate --config drizzle.config.ts",
@@ -27,7 +27,7 @@
     "db:flush": "bun src/db/reset/flush.ts --yes",
     "db:flush:jwks": "bun src/db/reset/flush.ts --yes --only=jwks",
     "db:reset": "bun run db:migrate && bun run db:flush && bun run db:seed",
-    "lyrics:convert": "bun scripts/convert-lyrics.ts --input data/songs/qing-fei-de-yi --translations data/songs/qing-fei-de-yi.translations.json --out-json src/lib/playground/songs/data/qing-fei-de-yi.json --out-txt data/songs/qing-fei-de-yi.clean.txt --id qing-fei-de-yi --title-id \"情非得已\" --title-en \"Qing Fei De Yi\" --artist \"庾澄庆 (Harlem Yu)\""
+    "lyrics:convert": "bun scripts/convert-lyrics.ts --input data/songs/qing-fei-de-yi --translations data/songs/qing-fei-de-yi.translations.json --out-json packages/shared/src/playground/songs/data/qing-fei-de-yi.json --out-txt data/songs/qing-fei-de-yi.clean.txt --id qing-fei-de-yi --title-id \"情非得已\" --title-en \"Qing Fei De Yi\" --artist \"庾澄庆 (Harlem Yu)\""
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

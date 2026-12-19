@@ -1,10 +1,12 @@
 import { and, eq } from "drizzle-orm";
-import { submitAssessmentAttempt } from "@/modules/assessments/engine";
+import { submitAssessment } from "@mandaozi/business/assessments";
 import type {
   AssessmentAttempt,
+  AssessmentAttemptStore,
   AssessmentDef,
-  SubmitAssessmentResult,
-} from "@/modules/assessments/types";
+  Clock,
+  SubmitAssessmentUseCaseResult,
+} from "@mandaozi/business/assessments";
 import { db } from "../index";
 import { userAssessmentAttempts } from "../schema";
 import { applyAndPersistCompetencyEvidenceBatch } from "./competency-mastery.repo";
@@ -80,6 +82,44 @@ export async function listUserAssessmentAttempts(args: {
   return rows.map(toDomain).slice(0, args.limit ?? 50);
 }
 
+function createDrizzleAssessmentAttemptStore(): AssessmentAttemptStore {
+  return {
+    async getById(id) {
+      return getAssessmentAttemptById(id);
+    },
+    async findByIdempotency(key) {
+      return getAssessmentAttemptByIdempotency(key);
+    },
+    async save(attempt) {
+      await db.transaction(async (tx: any) => {
+        await tx
+          .insert(userAssessmentAttempts)
+          .values({
+            id: attempt.id,
+            userId: attempt.userId,
+            assessmentId: attempt.assessmentId,
+            roadmapId: attempt.roadmapId ?? null,
+            nodeId: attempt.nodeId ?? null,
+            score: attempt.score ?? null,
+            maxScore: attempt.maxScore ?? null,
+            passed: attempt.passed ?? null,
+            status: attempt.status,
+            responseJson: attempt.responseJson ?? null,
+            evaluationJson: attempt.evaluationJson ?? null,
+            idempotencyKey: attempt.idempotencyKey ?? null,
+            startedAt: attempt.startedAt ?? attempt.submittedAt ?? attempt.createdAt,
+            submittedAt: attempt.submittedAt ?? null,
+            createdAt: attempt.createdAt,
+            updatedAt: attempt.updatedAt,
+          })
+          .run();
+      });
+    },
+  };
+}
+
+const systemClock: Clock = { now: () => new Date() };
+
 export async function submitAndPersistAssessmentAttempt(args: {
   attemptId: string;
   userId: string;
@@ -92,64 +132,29 @@ export async function submitAndPersistAssessmentAttempt(args: {
   evaluationJson?: unknown;
   idempotencyKey?: string | null;
   submittedAt?: Date;
-}): Promise<SubmitAssessmentResult & { idempotentReplay: boolean }> {
-  const submittedAt = args.submittedAt ?? new Date();
-
-  if (args.idempotencyKey) {
-    const existing = await getAssessmentAttemptByIdempotency({
+}): Promise<SubmitAssessmentUseCaseResult> {
+  const store = createDrizzleAssessmentAttemptStore();
+  const result = await submitAssessment(
+    { store, clock: systemClock },
+    {
+      attemptId: args.attemptId,
       userId: args.userId,
-      assessmentId: args.assessment.id,
+      assessment: args.assessment,
+      roadmapId: args.roadmapId,
+      nodeId: args.nodeId,
+      score: args.score,
+      maxScore: args.maxScore,
+      responseJson: args.responseJson,
+      evaluationJson: args.evaluationJson,
       idempotencyKey: args.idempotencyKey,
-    });
-    if (existing) {
-      return {
-        attempt: existing,
-        evidence: [],
-        idempotentReplay: true,
-      };
-    }
-  }
-
-  const result = submitAssessmentAttempt({
-    attemptId: args.attemptId,
-    userId: args.userId,
-    assessment: args.assessment,
-    roadmapId: args.roadmapId,
-    nodeId: args.nodeId,
-    score: args.score,
-    maxScore: args.maxScore,
-    responseJson: args.responseJson,
-    evaluationJson: args.evaluationJson,
-    idempotencyKey: args.idempotencyKey,
-    submittedAt,
-  });
-
-  await db.transaction(async (tx: any) => {
-    await tx
-      .insert(userAssessmentAttempts)
-      .values({
-        id: result.attempt.id,
-        userId: result.attempt.userId,
-        assessmentId: result.attempt.assessmentId,
-        roadmapId: result.attempt.roadmapId ?? null,
-        nodeId: result.attempt.nodeId ?? null,
-        score: result.attempt.score ?? null,
-        maxScore: result.attempt.maxScore ?? null,
-        passed: result.attempt.passed ?? null,
-        status: result.attempt.status,
-        responseJson: result.attempt.responseJson ?? null,
-        evaluationJson: result.attempt.evaluationJson ?? null,
-        idempotencyKey: result.attempt.idempotencyKey ?? null,
-        startedAt: result.attempt.startedAt ?? submittedAt,
-        submittedAt: result.attempt.submittedAt ?? submittedAt,
-        createdAt: result.attempt.createdAt,
-        updatedAt: result.attempt.updatedAt,
-      })
-      .run();
-  });
+      submittedAt: args.submittedAt,
+    },
+  );
 
   // Persist emitted competency evidence (lesson completion != mastery; assessment evidence does).
-  await applyAndPersistCompetencyEvidenceBatch(result.evidence);
+  if (!result.idempotentReplay && result.evidence.length > 0) {
+    await applyAndPersistCompetencyEvidenceBatch(result.evidence);
+  }
 
-  return { ...result, idempotentReplay: false };
+  return result;
 }

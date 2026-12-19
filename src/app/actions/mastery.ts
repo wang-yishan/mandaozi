@@ -9,7 +9,7 @@ import {
 } from "@/db/repositories/mastery.repo";
 import { loadRoadmapProgressionContext } from "@/db/repositories/roadmap-progression.repo";
 import { getRoadmapById } from "@/db/repositories/roadmaps.repo";
-import { buildRoadmapNodeVMsWithProgression } from "@/modules/roadmaps/utils/roadmap-progression-adapter";
+import { buildRoadmapNodeVMsWithProgression } from "@mandaozi/business/roadmaps";
 
 const completeMasteryCardSchema = z.object({
   learningItemId: z.string().min(1),

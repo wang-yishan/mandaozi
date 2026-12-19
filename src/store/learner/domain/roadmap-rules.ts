@@ -1,4 +1,4 @@
-import type { RoadmapChoiceById } from "@/modules/roadmaps/types/roadmap";
+import type { RoadmapChoiceById } from "@mandaozi/business/roadmaps";
 import type {
   RoadmapProgressById,
   RoadmapProgressState,

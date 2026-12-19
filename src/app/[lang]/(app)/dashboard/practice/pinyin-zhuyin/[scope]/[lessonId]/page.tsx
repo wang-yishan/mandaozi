@@ -8,7 +8,7 @@ import {
   getPhonicsRulesByIds,
   getPhonicsSymbolsByIds,
 } from "@/db/repositories/phonics.repo";
-import { LessonDetailPage } from "@/modules/practice-pinyin-zhuyin";
+import { LessonDetailPage } from "@/features/practice/pinyin-zhuyin";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string; scope: string; lessonId: string }> }): Promise<Metadata> {
   const { lang, scope, lessonId } = await params;

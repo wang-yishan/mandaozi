@@ -2,7 +2,7 @@ import { PageSkeleton } from "@/components/shared/page-skeleton";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { listPhonicsLessonsByScope } from "@/db/repositories/phonics.repo";
-import { ScopePage } from "@/modules/practice-pinyin-zhuyin";
+import { ScopePage } from "@/features/practice/pinyin-zhuyin";
 
 export default function Page(props: {
   params: Promise<{ scope: string }>;

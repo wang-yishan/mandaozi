@@ -1,8 +1,17 @@
 import type { AssessmentAttempt, SubmitAssessmentResult } from "../types";
 
+export interface AssessmentAttemptIdempotencyKey {
+  userId: string;
+  assessmentId: string;
+  idempotencyKey: string;
+}
+
 /** Port: assessment attempt persistence boundary. */
 export interface AssessmentAttemptStore {
   getById(id: string): Promise<AssessmentAttempt | null>;
+  findByIdempotency(
+    key: AssessmentAttemptIdempotencyKey,
+  ): Promise<AssessmentAttempt | null>;
   save(attempt: AssessmentAttempt): Promise<void>;
 }
 

@@ -1,54 +1,19 @@
-import type { CompetencyEvidence } from "@mandaozi/business/competencies/types";
 import type {
   AssessmentAttempt,
   AssessmentDef,
   SubmitAssessmentInput,
   SubmitAssessmentResult,
 } from "../types";
+import { gradeAttempt } from "./attempt-factory";
+import { buildAssessmentEvidence } from "./evidence";
+import {
+  clampScore,
+  isAssessmentPassed,
+  normalizeAssessmentScore,
+} from "./scoring";
 
-function clamp(n: number, min: number, max: number) {
-  return Math.max(min, Math.min(max, n));
-}
-
-export function normalizeAssessmentScore(score: number, maxScore: number) {
-  if (maxScore <= 0) return 0;
-  return clamp((score / maxScore) * 100, 0, 100);
-}
-
-export function isAssessmentPassed(
-  assessment: Pick<AssessmentDef, "passScore">,
-  normalizedScore: number,
-) {
-  return normalizedScore >= assessment.passScore;
-}
-
-export function createAttempt(args: {
-  id: string;
-  userId: string;
-  assessmentId: string;
-  roadmapId?: string | null;
-  nodeId?: string | null;
-  idempotencyKey?: string | null;
-  now?: Date;
-}): AssessmentAttempt {
-  const now = args.now ?? new Date();
-  return {
-    id: args.id,
-    userId: args.userId,
-    assessmentId: args.assessmentId,
-    roadmapId: args.roadmapId ?? null,
-    nodeId: args.nodeId ?? null,
-    score: null,
-    maxScore: null,
-    passed: null,
-    status: "started",
-    idempotencyKey: args.idempotencyKey ?? null,
-    startedAt: now,
-    submittedAt: null,
-    createdAt: now,
-    updatedAt: now,
-  };
-}
+export { createAttempt } from "./attempt-factory";
+export { clampScore, isAssessmentPassed, normalizeAssessmentScore };
 
 /**
  * Server/domain-authoritative submission evaluation for auto-gradable assessments.
@@ -59,20 +24,24 @@ export function submitAssessmentAttempt(
 ): SubmitAssessmentResult {
   const submittedAt = input.submittedAt ?? new Date();
   const maxScore = input.maxScore ?? input.assessment.maxScore;
-  const rawScore = clamp(input.score, 0, maxScore);
+  const rawScore = clampScore(input.score, 0, maxScore);
   const normalized = normalizeAssessmentScore(rawScore, maxScore);
   const passed = isAssessmentPassed(input.assessment, normalized);
 
-  const attempt: AssessmentAttempt = {
-    id: input.attemptId,
-    userId: input.userId,
-    assessmentId: input.assessment.id,
-    roadmapId: input.roadmapId ?? null,
-    nodeId: input.nodeId ?? null,
+  const attempt: AssessmentAttempt = gradeAttempt({
+    attempt: {
+      id: input.attemptId,
+      userId: input.userId,
+      assessmentId: input.assessment.id,
+      roadmapId: input.roadmapId ?? null,
+      nodeId: input.nodeId ?? null,
+      idempotencyKey: input.idempotencyKey ?? null,
+      startedAt: submittedAt,
+      createdAt: submittedAt,
+    },
     score: rawScore,
     maxScore,
     passed,
-    status: "graded",
     responseJson: input.responseJson,
     evaluationJson: {
       ...(typeof input.evaluationJson === "object" && input.evaluationJson
@@ -81,24 +50,17 @@ export function submitAssessmentAttempt(
       normalizedScore: normalized,
       passScore: input.assessment.passScore,
     },
-    idempotencyKey: input.idempotencyKey ?? null,
-    startedAt: submittedAt,
     submittedAt,
-    createdAt: submittedAt,
-    updatedAt: submittedAt,
-  };
+  });
 
-  const evidence: CompetencyEvidence[] = (
-    input.assessment.competencyIds ?? []
-  ).map((competencyId) => ({
+  const evidence = buildAssessmentEvidence({
     userId: input.userId,
-    competencyId,
-    type: passed ? "assessment_passed" : "assessment_failed",
-    score: Math.round(normalized * 100) / 100,
+    competencyIds: input.assessment.competencyIds,
     passed,
-    sourceId: attempt.id,
+    normalizedScore: normalized,
+    attemptId: attempt.id,
     occurredAt: submittedAt,
-  }));
+  });
 
   return { attempt, evidence };
 }
