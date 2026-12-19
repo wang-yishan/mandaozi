@@ -1,37 +1,23 @@
+import { AnnotatedText } from "./character-annotated";
+
 type Props = {
   text: string;
-  pinyin: string[] | undefined;
+  pinyin?: string[];
+  zhuyin?: string[];
   showPinyin: boolean;
 };
 
-export function RubyLine({ text, pinyin, showPinyin }: Props) {
-  const chars = Array.from(text);
-
+export function RubyLine({ text, pinyin, zhuyin, showPinyin }: Props) {
   return (
-    <p className="hanzi text-2xl leading-relaxed text-foreground sm:text-3xl">
-      {chars.map((char, index) => {
-        const reading = pinyin?.[index] ?? "";
-        const key = `${char}-${index}`;
-
-        if (!showPinyin || !reading) {
-          return (
-            <span key={key} className="inline-block whitespace-pre">
-              {char}
-            </span>
-          );
-        }
-
-        return (
-          <ruby key={key} className="mx-[1px]">
-            {char}
-            <rp>(</rp>
-            <rt className="text-[0.55em] font-sans font-medium text-[var(--primary)]">
-              {reading}
-            </rt>
-            <rp>)</rp>
-          </ruby>
-        );
-      })}
+    <p className="leading-relaxed text-foreground">
+      <AnnotatedText
+        text={text}
+        pinyin={pinyin}
+        zhuyin={zhuyin}
+        showAnnotation={showPinyin}
+        hanziClassName="text-2xl font-semibold sm:text-3xl"
+      />
     </p>
   );
 }
+

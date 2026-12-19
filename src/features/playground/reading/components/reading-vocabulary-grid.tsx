@@ -1,13 +1,16 @@
 "use client";
 
 import { ArrowLeft } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useTranslation } from "@/i18n/hooks";
+import { getHanziService, type HanziInfo } from "@/lib/hanzi";
 
 import type { HanziVocabItem } from "../../shared/types";
 import type { ReadingCategory } from "../types";
+import { AnnotatedText } from "./character-annotated";
 
 type Props = {
   category: Pick<
@@ -18,8 +21,55 @@ type Props = {
   onSelect: (item: HanziVocabItem) => void;
 };
 
+type CharAnnotation = {
+  pinyin: string[];
+  zhuyin: string[];
+};
+
+function toAnnotation(item: HanziVocabItem, infos: Map<string, HanziInfo>) {
+  const chars = Array.from(item.char);
+  const pinyin: string[] = [];
+  const zhuyin: string[] = [];
+
+  for (const char of chars) {
+    const info = infos.get(char);
+    pinyin.push(info?.pinyin ?? "");
+    zhuyin.push(info?.zhuyin ?? "");
+  }
+
+  return { pinyin, zhuyin } satisfies CharAnnotation;
+}
+
 export function ReadingVocabularyGrid({ category, onBack, onSelect }: Props) {
   const t = useTranslation("playground");
+  const [infos, setInfos] = useState<Map<string, HanziInfo>>(new Map());
+
+  const charsKey = useMemo(
+    () => category.items.map((item) => item.char).join(""),
+    [category.items],
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+
+    void (async () => {
+      try {
+        const results = await getHanziService().describeMany(charsKey);
+        if (cancelled) return;
+        const next = new Map<string, HanziInfo>();
+        for (const info of results) {
+          if (info.char) next.set(info.char, info);
+        }
+        setInfos(next);
+      } catch {
+        if (!cancelled) setInfos(new Map());
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [charsKey]);
 
   return (
     <div className="space-y-4">
@@ -47,24 +97,33 @@ export function ReadingVocabularyGrid({ category, onBack, onSelect }: Props) {
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {category.items.map((item) => (
-          <button
-            key={item.char}
-            type="button"
-            aria-label={`${item.char} - ${t(item.meaningKey)}`}
-            onClick={() => onSelect(item)}
-            className="text-left min-h-11"
-          >
-            <Card className="flex h-full flex-col items-center gap-2 p-4 text-center transition hover:border-[var(--primary)] hover:shadow-sm">
-              <span className="hanzi text-4xl font-semibold text-foreground">
-                {item.char}
-              </span>
-              <span className="text-sm text-muted-foreground">
-                {t(item.meaningKey)}
-              </span>
-            </Card>
-          </button>
-        ))}
+        {category.items.map((item) => {
+          const annotation = toAnnotation(item, infos);
+
+          return (
+            <button
+              key={item.char}
+              type="button"
+              aria-label={`${item.char} - ${t(item.meaningKey)}`}
+              onClick={() => onSelect(item)}
+              className="min-h-11 text-left"
+            >
+              <Card className="flex h-full flex-col items-center gap-2 p-4 text-center transition hover:border-[var(--primary)] hover:shadow-sm">
+                <AnnotatedText
+                  text={item.char}
+                  pinyin={annotation.pinyin}
+                  zhuyin={annotation.zhuyin}
+                  showAnnotation={annotation.pinyin.some(Boolean)}
+                  hanziClassName="text-4xl font-semibold"
+                  annotationClassName="text-[10px] sm:text-[11px]"
+                />
+                <span className="text-sm text-muted-foreground">
+                  {t(item.meaningKey)}
+                </span>
+              </Card>
+            </button>
+          );
+        })}
       </div>
     </div>
   );

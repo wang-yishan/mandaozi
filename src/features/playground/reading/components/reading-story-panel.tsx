@@ -25,7 +25,7 @@ type Props = {
 export function ReadingStoryPanel({ category, story, onBack }: Props) {
   const t = useTranslation("playground");
   const locale = useLocale();
-  const { pinyinByLine, status, error, retry } = useStoryPinyin(
+  const { annotationByLine, status, error, retry } = useStoryPinyin(
     story.lines,
     true,
   );
@@ -132,7 +132,7 @@ export function ReadingStoryPanel({ category, story, onBack }: Props) {
         aria-label={t("reading.story.dialogueLabel")}
       >
         {story.lines.map((line) => {
-          const pinyin = pinyinByLine.get(line.id);
+          const annotation = annotationByLine.get(line.id);
           const meaning = resolveLineMeaning(line, locale as "id" | "en", t);
 
           return (
@@ -159,7 +159,8 @@ export function ReadingStoryPanel({ category, story, onBack }: Props) {
                 <div className="min-w-0 flex-1 space-y-2">
                   <RubyLine
                     text={line.hanzi}
-                    pinyin={pinyin}
+                    pinyin={annotation?.pinyin ?? line.pinyin}
+                    zhuyin={annotation?.zhuyin ?? line.zhuyin}
                     showPinyin={showPinyin}
                   />
 

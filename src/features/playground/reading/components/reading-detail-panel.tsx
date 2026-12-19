@@ -19,6 +19,7 @@ import { getAdjacentItems } from "@mandaozi/shared/playground/shared/catalog";
 import type { HanziVocabItem } from "../../shared/types";
 import { useHanziInfo } from "../hooks/use-hanzi-info";
 import type { ReadingCategory } from "../types";
+import { AnnotatedText } from "./character-annotated";
 
 type Props = {
   category: Pick<
@@ -59,6 +60,17 @@ export function ReadingDetailPanel({
     () => getPinyinTone(displayInfo?.pinyin ?? ""),
     [displayInfo?.pinyin],
   );
+  const chars = Array.from(item.char);
+  const pinyinList =
+    chars.length === 1 && displayInfo?.pinyin
+      ? [displayInfo.pinyin]
+      : displayInfo?.pinyin
+        ? displayInfo.pinyin.trim().split(/\s+/).filter(Boolean)
+        : [];
+  const zhuyinList =
+    chars.length === 1 && displayInfo?.zhuyin
+      ? [displayInfo.zhuyin]
+      : undefined;
 
   const goPrev = useCallback(() => {
     if (prev) onSelect(prev);
@@ -136,9 +148,14 @@ export function ReadingDetailPanel({
         <Card className="p-6">
           <div className="flex min-h-[320px] flex-col items-center justify-center gap-4 text-center">
             <p className="text-sm text-muted-foreground">{t("reading.hint")}</p>
-            <span className="hanzi text-[clamp(4rem,18vw,9rem)] font-semibold leading-none text-foreground">
-              {item.char}
-            </span>
+            <AnnotatedText
+              text={item.char}
+              pinyin={pinyinList}
+              zhuyin={zhuyinList}
+              showAnnotation={Boolean(displayInfo?.pinyin)}
+              hanziClassName="text-[clamp(4rem,18vw,9rem)] font-semibold"
+              annotationClassName="text-xs sm:text-sm"
+            />
             <div aria-live="polite" className="space-y-2">
               {status === "loading" && !displayInfo ? (
                 <Skeleton className="mx-auto h-7 w-24" />
@@ -160,16 +177,13 @@ export function ReadingDetailPanel({
                 </div>
               ) : (
                 <>
-                  <div className="flex items-center justify-center gap-2">
-                    <p className="text-2xl font-medium text-[var(--primary)]">
-                      {displayInfo?.pinyin || "—"}
-                    </p>
-                    {displayInfo?.pinyin ? (
+                  {displayInfo?.pinyin ? (
+                    <div className="flex items-center justify-center gap-2">
                       <span className="rounded-full bg-[var(--primary-soft)] px-2 py-0.5 text-xs font-medium text-[var(--primary)]">
                         {t(toneLabelKey(tone))}
                       </span>
-                    ) : null}
-                  </div>
+                    </div>
+                  ) : null}
                   <div className="min-h-7">
                     {showMeaning ? (
                       <p className="text-lg text-foreground">

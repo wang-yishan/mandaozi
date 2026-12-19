@@ -17,6 +17,7 @@ class FakeInfoProvider implements HanziInfoProvider {
     return {
       char,
       pinyin: char === "你" ? "nǐ" : "mock",
+      zhuyin: char === "你" ? "ㄋㄧˇ" : "mock",
       strokeCount: char === "你" ? 7 : 1,
       strokeOrder:
         char === "你" ? ["撇", "竖", "撇", "点", "竖", "竖弯钩", "横"] : ["横"],
@@ -29,6 +30,7 @@ class FakeInfoProvider implements HanziInfoProvider {
     return Array.from(chars).map((char) => ({
       char,
       pinyin: "mock",
+      zhuyin: "mock",
       strokeCount: 1,
       strokeOrder: ["横"],
     }));
@@ -99,6 +101,7 @@ describe("HanziService", () => {
     expect(info).toEqual({
       char: "你",
       pinyin: "nǐ",
+      zhuyin: "ㄋㄧˇ",
       strokeCount: 7,
       strokeOrder: ["撇", "竖", "撇", "点", "竖", "竖弯钩", "横"],
       radical: "亻",

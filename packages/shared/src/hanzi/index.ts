@@ -1,6 +1,11 @@
 export type { HanziServiceDeps } from "./hanzi-service";
 export { HanziService } from "./hanzi-service";
 export { alignPinyinToChars } from "./pinyin";
+export { toZhuyin, toZhuyinList } from "./pinyin-to-zhuyin";
+export { BOPOMOFO_SYLLABLES, TONE_MARK_TO_BASE, ZHUYIN_TONE_MARK } from "./data";
+export type { ZhuyinTone } from "./data";
+export type { CharacterAnnotation, AnnotatedText } from "./annotation";
+export { annotateText, buildCharacterAnnotations } from "./annotation";
 export type {
   HanziInfoProvider,
   HanziRenderer,

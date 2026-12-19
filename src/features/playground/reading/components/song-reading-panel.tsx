@@ -80,7 +80,12 @@ export function SongReadingPanel({ story, onBack }: Props) {
                 </div>
 
                 <div className="min-w-0 flex-1 space-y-2">
-                  <RubyLine text={line.hanzi} pinyin={line.pinyin} showPinyin />
+                  <RubyLine
+                    text={line.hanzi}
+                    pinyin={line.pinyin}
+                    zhuyin={line.zhuyin}
+                    showPinyin
+                  />
                   {meaning ? (
                     <p className="text-sm text-muted-foreground sm:text-base">
                       {meaning}

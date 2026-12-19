@@ -24,6 +24,8 @@ export type ReadingDialogLine = {
   meaningKey?: string;
   /** Precomputed pinyin per character (songs). */
   pinyin?: string[];
+  /** Precomputed zhuyin per character (songs). */
+  zhuyin?: string[];
   /** Inline meaning (songs). */
   meaning?: LocalizedText;
 };

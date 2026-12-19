@@ -1,4 +1,5 @@
 import { alignPinyinToChars } from "./pinyin";
+import { toZhuyin } from "./pinyin-to-zhuyin";
 import type {
   HanziInfoProvider,
   HanziRenderer,
@@ -156,7 +157,13 @@ export class CncharHanziInfoProvider implements HanziInfoProvider {
     const c = firstChar(char);
 
     if (!c) {
-      return { char: "", pinyin: "", strokeCount: 0, strokeOrder: [] };
+      return {
+        char: "",
+        pinyin: "",
+        zhuyin: "",
+        strokeCount: 0,
+        strokeOrder: [],
+      };
     }
 
     const pinyin = toStringValue(cnchar.spell(c, "tone")).toLowerCase();
@@ -176,7 +183,15 @@ export class CncharHanziInfoProvider implements HanziInfoProvider {
       // Radical data can be incomplete for some characters; keep info usable.
     }
 
-    return { char: c, pinyin, strokeCount, strokeOrder, radical, structure };
+    return {
+      char: c,
+      pinyin,
+      zhuyin: toZhuyin(pinyin),
+      strokeCount,
+      strokeOrder,
+      radical,
+      structure,
+    };
   }
 
   async getInfos(chars: string): Promise<HanziInfo[]> {

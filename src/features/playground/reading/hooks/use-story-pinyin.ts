@@ -4,8 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 
 import { getHanziService } from "@/lib/hanzi";
 import {
-  buildPinyinIndex,
-  hasPrecomputedPinyin,
+  buildReadingAnnotationIndex,
+  type ReadingLineAnnotation,
 } from "@mandaozi/shared/playground/reading/pinyin";
 
 import type { ReadingDialogLine } from "../types";
@@ -13,9 +13,9 @@ import type { ReadingDialogLine } from "../types";
 type Status = "idle" | "loading" | "ready" | "error";
 
 export function useStoryPinyin(lines: ReadingDialogLine[], active: boolean) {
-  const [pinyinByLine, setPinyinByLine] = useState<Map<string, string[]>>(
-    () => new Map(),
-  );
+  const [annotationByLine, setAnnotationByLine] = useState<
+    Map<string, ReadingLineAnnotation>
+  >(() => new Map());
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -27,18 +27,8 @@ export function useStoryPinyin(lines: ReadingDialogLine[], active: boolean) {
   useEffect(() => {
     void attempt;
     if (!active || lines.length === 0) {
-      setPinyinByLine(new Map());
+      setAnnotationByLine(new Map());
       setStatus("idle");
-      setError(null);
-      return;
-    }
-
-    // Lines that ship with pinyin (songs) are used directly.
-    if (hasPrecomputedPinyin(lines)) {
-      setPinyinByLine(
-        new Map(lines.map((line) => [line.id, line.pinyin ?? []])),
-      );
-      setStatus("ready");
       setError(null);
       return;
     }
@@ -49,9 +39,9 @@ export function useStoryPinyin(lines: ReadingDialogLine[], active: boolean) {
 
     void (async () => {
       try {
-        const index = await buildPinyinIndex(lines, getHanziService());
+        const index = await buildReadingAnnotationIndex(lines, getHanziService());
         if (cancelled) return;
-        setPinyinByLine(index);
+        setAnnotationByLine(index);
         setStatus("ready");
       } catch (cause) {
         if (cancelled) return;
@@ -59,7 +49,7 @@ export function useStoryPinyin(lines: ReadingDialogLine[], active: boolean) {
         setError(
           cause instanceof Error
             ? cause.message
-            : "Failed to load pinyin for the story.",
+            : "Failed to load reading annotations.",
         );
       }
     })();
@@ -69,5 +59,10 @@ export function useStoryPinyin(lines: ReadingDialogLine[], active: boolean) {
     };
   }, [active, attempt, lines]);
 
-  return { pinyinByLine, status, error, retry };
+  const pinyinByLine = new Map(
+    Array.from(annotationByLine.entries()).map(([id, value]) => [id, value.pinyin]),
+  );
+
+  return { annotationByLine, pinyinByLine, status, error, retry };
 }
+

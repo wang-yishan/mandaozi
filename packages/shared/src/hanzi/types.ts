@@ -11,6 +11,8 @@ export type HanziInfo = {
   char: string;
   /** Pinyin with tone marks (e.g. "nǐ"). Empty when unavailable. */
   pinyin: string;
+  /** Zhuyin/Bopomofo derived from pinyin (e.g. "ㄋㄧˇ"). Empty when unavailable. */
+  zhuyin: string;
   /** Total stroke count. 0 when unavailable. */
   strokeCount: number;
   /** Ordered stroke names (e.g. ["撇", "竖弯钩"]). Empty when unavailable. */

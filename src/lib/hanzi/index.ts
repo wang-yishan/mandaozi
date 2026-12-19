@@ -14,6 +14,9 @@ export {
 export type { HanziServiceDeps } from "./hanzi-service";
 export { HanziService } from "./hanzi-service";
 export { alignPinyinToChars } from "./pinyin";
+export { toZhuyin, toZhuyinList } from "./pinyin-to-zhuyin";
+export type { CharacterAnnotation, AnnotatedText } from "./annotation";
+export { annotateText, buildCharacterAnnotations } from "./annotation";
 export type {
   HanziInfoProvider,
   HanziRenderer,
