@@ -177,7 +177,29 @@
     },
     "song": {
       "label": "Song lyrics",
-      "backToVariants": "Back to versions"
+      "backToVariants": "Back to versions",
+      "backToCatalog": "Back to song list",
+      "annotationLabel": "Annotation",
+      "togglePinyin": "Toggle pinyin",
+      "toggleZhuyin": "Toggle zhuyin",
+      "toggleMeaning": "Toggle translation",
+      "meaningLabel": "Meaning",
+      "catalog": {
+        "title": "Choose a song",
+        "subtitle": "Pick a song to read line by line with pinyin and meaning.",
+        "searchLabel": "Search songs",
+        "searchPlaceholder": "Search by title, artist, or lyrics...",
+        "filterLabel": "Category",
+        "allCategories": "All",
+        "resultCount": "{count, plural, =0 {No songs} one {# song} other {# songs}}",
+        "lineCount": "{count, plural, one {# line} other {# lines}}",
+        "empty": "No songs match your search.",
+        "categories": {
+          "mandopop": "Mandopop",
+          "ballad": "Ballad",
+          "ost": "OST"
+        }
+      }
     }
   },
   "vocab": {

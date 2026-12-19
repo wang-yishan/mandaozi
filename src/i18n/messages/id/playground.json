@@ -177,7 +177,29 @@
     },
     "song": {
       "label": "Lirik lagu",
-      "backToVariants": "Kembali ke pilihan versi"
+      "backToVariants": "Kembali ke pilihan versi",
+      "backToCatalog": "Kembali ke daftar lagu",
+      "annotationLabel": "Anotasi",
+      "togglePinyin": "Tampilkan/sembunyikan pinyin",
+      "toggleZhuyin": "Tampilkan/sembunyikan zhuyin",
+      "toggleMeaning": "Tampilkan/sembunyikan arti",
+      "meaningLabel": "Arti",
+      "catalog": {
+        "title": "Pilih lagu",
+        "subtitle": "Pilih lagu untuk dibaca baris per baris dengan pinyin dan arti.",
+        "searchLabel": "Cari lagu",
+        "searchPlaceholder": "Cari judul, artis, atau lirik...",
+        "filterLabel": "Kategori",
+        "allCategories": "Semua",
+        "resultCount": "{count, plural, =0 {Tidak ada lagu} other {# lagu}}",
+        "lineCount": "{count, plural, other {# baris}}",
+        "empty": "Tidak ada lagu yang cocok dengan pencarianmu.",
+        "categories": {
+          "mandopop": "Mandopop",
+          "ballad": "Balada",
+          "ost": "OST"
+        }
+      }
     }
   },
   "vocab": {

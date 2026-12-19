@@ -5,7 +5,7 @@
  *   bun scripts/convert-lyrics.ts \
  *     --input data/songs/qing-fei-de-yi \
  *     --translations data/songs/qing-fei-de-yi.translations.json \
- *     --out-json packages/shared/src/playground/songs/data/qing-fei-de-yi.json \
+ *     --out-json packages/shared/src/playground/songs/catalog/qing-fei-de-yi/song.json \
  *     --out-txt data/songs/qing-fei-de-yi.clean.txt \
  *     --id qing-fei-de-yi --title-id 情非得已 --title-en "Qing Fei De Yi" \
  *     --artist "庾澄庆 (Harlem Yu)"

@@ -6,8 +6,10 @@ import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/i18n/hooks";
 import { Link } from "@/i18n/navigation";
+import { getSongById } from "@mandaozi/shared/playground/songs/catalog/registry";
+
 import type { HanziVocabItem } from "../../shared/types";
-import { getReadingCategoryById, READING_CATEGORIES } from "../data/categories";
+import { READING_CATEGORIES, getReadingCategoryById } from "../data/categories";
 import { getStoryByLocationId } from "../data/stories";
 import { useHanziInfos } from "../hooks/use-hanzi-infos";
 import type { ReadingCategoryId } from "../types";
@@ -16,6 +18,7 @@ import { ReadingLocationPicker } from "./reading-location-picker";
 import { ReadingStoryPanel } from "./reading-story-panel";
 import { ReadingVariantPicker } from "./reading-variant-picker";
 import { ReadingVocabularyGrid } from "./reading-vocabulary-grid";
+import { SongCatalogPanel } from "./song-catalog-panel";
 import { SongReadingPanel } from "./song-reading-panel";
 
 type ReadingMode = "character" | "story";
@@ -28,6 +31,7 @@ export function ReadingDemoPage() {
   const [selectedCategoryId, setSelectedCategoryId] =
     useState<ReadingCategoryId | null>(null);
   const [selectedItem, setSelectedItem] = useState<HanziVocabItem | null>(null);
+  const [selectedSongId, setSelectedSongId] = useState<string | null>(null);
 
   const selectedCategory = selectedCategoryId
     ? getReadingCategoryById(selectedCategoryId)
@@ -38,7 +42,7 @@ export function ReadingDemoPage() {
       ? getStoryByLocationId(selectedCategoryId)
       : undefined;
 
-  const songStory = getStoryByLocationId("song");
+  const selectedSong = selectedSongId ? getSongById(selectedSongId) : undefined;
 
   const categoryChars = useMemo(
     () => selectedCategory?.items.map((item) => item.char) ?? [],
@@ -66,6 +70,7 @@ export function ReadingDemoPage() {
     setMode("character");
     setSelectedCategoryId(null);
     setSelectedItem(null);
+    setSelectedSongId(null);
   };
 
   const variantLabel =
@@ -208,8 +213,18 @@ export function ReadingDemoPage() {
           />
         ) : null}
 
-        {variant === "song" && songStory ? (
-          <SongReadingPanel story={songStory} onBack={handleBackToVariants} />
+        {variant === "song" && !selectedSongId ? (
+          <SongCatalogPanel
+            onBack={handleBackToVariants}
+            onSelect={setSelectedSongId}
+          />
+        ) : null}
+
+        {variant === "song" && selectedSong ? (
+          <SongReadingPanel
+            song={selectedSong.data}
+            onBack={() => setSelectedSongId(null)}
+          />
         ) : null}
       </div>
     </main>

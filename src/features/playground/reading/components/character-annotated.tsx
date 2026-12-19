@@ -6,7 +6,10 @@ type AnnotatedTextProps = {
   text: string;
   pinyin?: readonly string[];
   zhuyin?: readonly string[];
+  /** Legacy toggle for both rows. Prefer showPinyin/showZhuyin. */
   showAnnotation?: boolean;
+  showPinyin?: boolean;
+  showZhuyin?: boolean;
   className?: string;
   hanziClassName?: string;
   annotationClassName?: string;
@@ -17,12 +20,17 @@ export function AnnotatedText({
   pinyin = [],
   zhuyin,
   showAnnotation = true,
+  showPinyin,
+  showZhuyin,
   className,
   hanziClassName,
   annotationClassName,
 }: AnnotatedTextProps) {
-  const resolvedZhuyin = zhuyin ?? (pinyin.length > 0 ? toZhuyinList(pinyin) : []);
+  const resolvedZhuyin =
+    zhuyin ?? (pinyin.length > 0 ? toZhuyinList(pinyin) : []);
   const characters = buildCharacterAnnotations(text, pinyin, resolvedZhuyin);
+  const showPinyinRow = showPinyin ?? showAnnotation;
+  const showZhuyinRow = showZhuyin ?? showAnnotation;
 
   return (
     <span
@@ -33,15 +41,13 @@ export function AnnotatedText({
     >
       {characters.map((char, index) => {
         const key = `${char.hanzi}-${index}`;
-        const hasAnnotation =
-          showAnnotation && (char.zhuyin.length > 0 || char.pinyin.length > 0);
 
         return (
           <span
             key={key}
             className="inline-flex min-w-[1ch] flex-col items-center leading-none"
           >
-            {showAnnotation ? (
+            {showZhuyinRow ? (
               <span
                 className={cn(
                   "min-h-[0.9em] font-sans text-[10px] leading-none text-muted-foreground sm:text-[11px]",
@@ -62,7 +68,7 @@ export function AnnotatedText({
               {char.hanzi}
             </span>
 
-            {showAnnotation ? (
+            {showPinyinRow ? (
               <span
                 className={cn(
                   "min-h-[0.9em] font-sans text-[10px] leading-none text-muted-foreground sm:text-[11px]",

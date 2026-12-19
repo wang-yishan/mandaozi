@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 
-import songJson from "./data/qing-fei-de-yi.json";
+import songJson from "./catalog/qing-fei-de-yi/song.json";
 import { songDataSchema, songTranslationMapSchema } from "./schema";
 
 describe("song schema", () => {

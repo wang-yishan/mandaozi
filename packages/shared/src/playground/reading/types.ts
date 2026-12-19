@@ -4,14 +4,13 @@ import type {
   LocalizedText,
 } from "../shared/types";
 
-export type ReadingCategoryId = HanziCategoryId | "song";
+export type ReadingCategoryId = HanziCategoryId;
 
 export type ReadingVariant = "standard" | "song";
 export type ReadingMode = "character" | "story";
 
-export type ReadingCategory = Omit<HanziCategory, "id" | "icon"> & {
+export type ReadingCategory = Omit<HanziCategory, "id"> & {
   id: ReadingCategoryId;
-  icon: HanziCategory["icon"] | "music";
 };
 
 export type ReadingDialogLine = {

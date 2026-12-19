@@ -1,6 +1,9 @@
-import qingFeiDeYi from "../songs/data/qing-fei-de-yi.json";
 import type { ReadingStory } from "./types";
 
+/**
+ * Dialogue stories for standard reading locations.
+ * Songs are registered separately in playground/songs/catalog.
+ */
 export const READING_STORIES: readonly ReadingStory[] = [
   {
     id: "home-scene",
@@ -75,13 +78,6 @@ export const READING_STORIES: readonly ReadingStory[] = [
         meaningKey: "reading.stories.cafe.lines.5",
       },
     ],
-  },
-  {
-    id: qingFeiDeYi.id,
-    locationId: "song",
-    title: qingFeiDeYi.title,
-    artist: qingFeiDeYi.artist,
-    lines: qingFeiDeYi.lines,
   },
 ] as const;
 

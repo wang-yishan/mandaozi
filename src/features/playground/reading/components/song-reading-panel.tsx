@@ -1,31 +1,53 @@
 "use client";
 
 import { ArrowLeft, Volume2 } from "lucide-react";
+import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useLocale, useTranslation } from "@/i18n/hooks";
-import {
-  resolveLineMeaning,
-  resolveStoryTitle,
-} from "@mandaozi/shared/playground/reading/meaning";
+import type { SongData } from "@mandaozi/shared/playground/songs/schema";
 import { speakHanzi } from "../../shared/lib/speech";
-import type { ReadingStory } from "../types";
 import { RubyLine } from "./ruby-line";
 
 type Props = {
-  story: ReadingStory;
+  song: SongData;
   onBack: () => void;
+  backLabelKey?: string;
+};
+
+type LineVisibility = { pinyin: boolean; zhuyin: boolean; meaning: boolean };
+const DEFAULT_VISIBILITY: LineVisibility = {
+  pinyin: true,
+  zhuyin: true,
+  meaning: true,
 };
 
 function lineNumber(index: number) {
   return String(index + 1).padStart(2, "0");
 }
 
-export function SongReadingPanel({ story, onBack }: Props) {
+export function SongReadingPanel({
+  song,
+  onBack,
+  backLabelKey = "reading.song.backToCatalog",
+}: Props) {
   const t = useTranslation("playground");
   const locale = useLocale() as "id" | "en";
-  const title = resolveStoryTitle(story, locale, t);
+  const title = song.title[locale] ?? song.title.en;
+  const [visibility, setVisibility] = useState<Record<string, LineVisibility>>(
+    {},
+  );
+
+  const getVisibility = (lineId: string): LineVisibility =>
+    visibility[lineId] ?? DEFAULT_VISIBILITY;
+
+  const toggle = (lineId: string, key: keyof LineVisibility) => {
+    setVisibility((prev) => {
+      const current = prev[lineId] ?? DEFAULT_VISIBILITY;
+      return { ...prev, [lineId]: { ...current, [key]: !current[key] } };
+    });
+  };
 
   return (
     <div className="space-y-4">
@@ -38,7 +60,7 @@ export function SongReadingPanel({ story, onBack }: Props) {
           onClick={onBack}
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
-          {t("reading.song.backToVariants")}
+          {t(backLabelKey)}
         </Button>
       </div>
 
@@ -49,16 +71,15 @@ export function SongReadingPanel({ story, onBack }: Props) {
         <h2 className="text-xl font-semibold tracking-tight text-foreground">
           {title}
         </h2>
-        {story.artist ? (
-          <p className="text-sm text-muted-foreground">{story.artist}</p>
+        {song.artist ? (
+          <p className="text-sm text-muted-foreground">{song.artist}</p>
         ) : null}
       </div>
 
       <section className="space-y-3" aria-label={t("reading.song.label")}>
-        {story.lines.map((line, index) => {
-          const meaning =
-            line.meaning?.[locale] ??
-            (line.meaningKey ? t(line.meaningKey) : "");
+        {song.lines.map((line, index) => {
+          const meaning = line.meaning[locale] ?? line.meaning.en;
+          const lineVisibility = getVisibility(line.id);
 
           return (
             <Card key={line.id} className="p-4 sm:p-5">
@@ -79,14 +100,53 @@ export function SongReadingPanel({ story, onBack }: Props) {
                   </Button>
                 </div>
 
-                <div className="min-w-0 flex-1 space-y-2">
+                <div className="min-w-0 flex-1 space-y-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs text-muted-foreground">
+                      {t("reading.song.annotationLabel")}
+                    </span>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant={lineVisibility.pinyin ? "secondary" : "outline"}
+                      className="h-8 min-h-8 px-2 text-xs"
+                      aria-pressed={lineVisibility.pinyin}
+                      aria-label={t("reading.song.togglePinyin")}
+                      onClick={() => toggle(line.id, "pinyin")}
+                    >
+                      Pinyin
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant={lineVisibility.zhuyin ? "secondary" : "outline"}
+                      className="h-8 min-h-8 px-2 text-xs"
+                      aria-pressed={lineVisibility.zhuyin}
+                      aria-label={t("reading.song.toggleZhuyin")}
+                      onClick={() => toggle(line.id, "zhuyin")}
+                    >
+                      Zhuyin
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant={lineVisibility.meaning ? "secondary" : "outline"}
+                      className="h-8 min-h-8 px-2 text-xs"
+                      aria-pressed={lineVisibility.meaning}
+                      aria-label={t("reading.song.toggleMeaning")}
+                      onClick={() => toggle(line.id, "meaning")}
+                    >
+                      {t("reading.song.meaningLabel")}
+                    </Button>
+                  </div>
+
                   <RubyLine
                     text={line.hanzi}
                     pinyin={line.pinyin}
-                    zhuyin={line.zhuyin}
-                    showPinyin
+                    showPinyin={lineVisibility.pinyin}
+                    showZhuyin={lineVisibility.zhuyin}
                   />
-                  {meaning ? (
+                  {meaning && lineVisibility.meaning ? (
                     <p className="text-sm text-muted-foreground sm:text-base">
                       {meaning}
                     </p>
