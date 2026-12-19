@@ -52,13 +52,16 @@ const songs: RegisteredSong[] = [
 describe("filterSongs", () => {
   it("returns all songs when filter is empty", () => {
     expect(filterSongs(songs, {})).toHaveLength(2);
+    expect(filterSongs(songs, { categories: [] })).toHaveLength(2);
   });
 
-  it("filters by category", () => {
-    expect(filterSongs(songs, { category: "ost" }).map((s) => s.meta.id)).toEqual([
+  it("filters by one or more categories", () => {
+    expect(filterSongs(songs, { categories: ["ost"] }).map((s) => s.meta.id)).toEqual([
       "song-a",
     ]);
-    expect(filterSongs(songs, { category: "all" })).toHaveLength(2);
+    expect(
+      filterSongs(songs, { categories: ["ost", "ballad"] }).map((s) => s.meta.id),
+    ).toEqual(["song-a", "song-b"]);
   });
 
   it("filters by query (title/artist/hanzi)", () => {
@@ -74,8 +77,12 @@ describe("filterSongs", () => {
     expect(filterSongs(songs, { query: "zzz" })).toHaveLength(0);
   });
 
-  it("combines category and query", () => {
-    expect(filterSongs(songs, { query: "harlem", category: "ost" })).toHaveLength(1);
-    expect(filterSongs(songs, { query: "harlem", category: "ballad" })).toHaveLength(0);
+  it("combines categories and query", () => {
+    expect(
+      filterSongs(songs, { query: "harlem", categories: ["ost"] }),
+    ).toHaveLength(1);
+    expect(
+      filterSongs(songs, { query: "harlem", categories: ["ballad"] }),
+    ).toHaveLength(0);
   });
 });

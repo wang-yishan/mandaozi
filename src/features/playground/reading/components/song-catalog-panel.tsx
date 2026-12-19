@@ -1,10 +1,22 @@
 "use client";
 
 import { ArrowLeft, Music2, Search } from "lucide-react";
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import {
+  Combobox,
+  ComboboxChip,
+  ComboboxChips,
+  ComboboxChipsInput,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxValue,
+  useComboboxAnchor,
+} from "@/components/ui/combobox";
 import { Input } from "@/components/ui/input";
 import { useLocale, useTranslation } from "@/i18n/hooks";
 import { SONG_CATEGORIES } from "@mandaozi/shared/playground/songs/catalog/categories";
@@ -12,7 +24,7 @@ import { filterSongs } from "@mandaozi/shared/playground/songs/catalog/filter-so
 import { SONG_CATALOG } from "@mandaozi/shared/playground/songs/catalog/registry";
 import type {
   RegisteredSong,
-  SongCategoryId,
+  SongCategoryOption,
 } from "@mandaozi/shared/playground/songs/catalog/types";
 
 type Props = {
@@ -20,8 +32,6 @@ type Props = {
   onSelect: (songId: string) => void;
   onBack: () => void;
 };
-
-type CategoryFilter = "all" | SongCategoryId;
 
 export function SongCatalogPanel({
   songs = SONG_CATALOG,
@@ -31,11 +41,18 @@ export function SongCatalogPanel({
   const t = useTranslation("playground");
   const locale = useLocale() as "id" | "en";
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState<CategoryFilter>("all");
+  const [selectedCategories, setSelectedCategories] = useState<
+    SongCategoryOption[]
+  >([]);
+  const anchor = useComboboxAnchor();
 
   const visibleSongs = useMemo(
-    () => filterSongs(songs, { query, category }),
-    [songs, query, category],
+    () =>
+      filterSongs(songs, {
+        query,
+        categories: selectedCategories.map((category) => category.id),
+      }),
+    [songs, query, selectedCategories],
   );
 
   return (
@@ -85,31 +102,50 @@ export function SongCatalogPanel({
           <p className="text-xs font-medium tracking-wide text-muted-foreground">
             {t("reading.song.catalog.filterLabel")}
           </p>
-          <div className="flex flex-wrap gap-2" aria-label={t("reading.song.catalog.filterLabel")}>
-            <Button
-              type="button"
-              size="sm"
-              variant={category === "all" ? "default" : "outline"}
-              className="min-h-9"
-              aria-pressed={category === "all"}
-              onClick={() => setCategory("all")}
-            >
-              {t("reading.song.catalog.allCategories")}
-            </Button>
-            {SONG_CATEGORIES.map((option) => (
-              <Button
-                key={option.id}
-                type="button"
-                size="sm"
-                variant={category === option.id ? "default" : "outline"}
-                className="min-h-9"
-                aria-pressed={category === option.id}
-                onClick={() => setCategory(option.id)}
-              >
-                {t(option.labelKey)}
-              </Button>
-            ))}
-          </div>
+          <Combobox
+            multiple
+            autoHighlight
+            items={[...SONG_CATEGORIES]}
+            value={selectedCategories}
+            onValueChange={(value) =>
+              setSelectedCategories(value as SongCategoryOption[])
+            }
+            itemToStringLabel={(item) =>
+              item ? t((item as SongCategoryOption).labelKey) : ""
+            }
+          >
+            <ComboboxChips ref={anchor} className="min-h-11 w-full">
+              <ComboboxValue>
+                {(values: SongCategoryOption[]) => (
+                  <Fragment>
+                    {values.map((value) => (
+                      <ComboboxChip key={value.id} aria-label={t(value.labelKey)}>
+                        {t(value.labelKey)}
+                      </ComboboxChip>
+                    ))}
+                    <ComboboxChipsInput
+                      placeholder={
+                        values.length > 0
+                          ? ""
+                          : t("reading.song.catalog.allCategories")
+                      }
+                      aria-label={t("reading.song.catalog.filterLabel")}
+                    />
+                  </Fragment>
+                )}
+              </ComboboxValue>
+            </ComboboxChips>
+            <ComboboxContent anchor={anchor}>
+              <ComboboxEmpty>{t("reading.song.catalog.empty")}</ComboboxEmpty>
+              <ComboboxList>
+                {(item: SongCategoryOption) => (
+                  <ComboboxItem key={item.id} value={item}>
+                    {t(item.labelKey)}
+                  </ComboboxItem>
+                )}
+              </ComboboxList>
+            </ComboboxContent>
+          </Combobox>
         </div>
       </div>
 

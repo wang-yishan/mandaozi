@@ -2,7 +2,7 @@ import type { RegisteredSong, SongCategoryId } from "./types";
 
 export type SongCatalogFilter = {
   query?: string;
-  category?: SongCategoryId | "all";
+  categories?: readonly SongCategoryId[];
 };
 
 function normalize(value: string): string {
@@ -26,12 +26,12 @@ function matchesQuery(song: RegisteredSong, query: string): boolean {
   return haystacks.some((value) => normalize(value).includes(q));
 }
 
-function matchesCategory(
+function matchesCategories(
   song: RegisteredSong,
-  category: SongCategoryId | "all" | undefined,
+  categories: readonly SongCategoryId[] | undefined,
 ): boolean {
-  if (!category || category === "all") return true;
-  return song.meta.categories.includes(category);
+  if (!categories || categories.length === 0) return true;
+  return categories.some((category) => song.meta.categories.includes(category));
 }
 
 /**
@@ -43,6 +43,7 @@ export function filterSongs(
 ): RegisteredSong[] {
   return songs.filter(
     (song) =>
-      matchesCategory(song, filter.category) && matchesQuery(song, filter.query ?? ""),
+      matchesCategories(song, filter.categories) &&
+      matchesQuery(song, filter.query ?? ""),
   );
 }

@@ -78,16 +78,16 @@ describe("song catalog (registered songs)", () => {
     }
   });
 
-  it("filters songs by query and category (business logic)", () => {
+  it("filters songs by query and categories (business logic)", () => {
     expect(filterSongs(SONG_CATALOG, { query: "qing" })).toHaveLength(1);
     expect(filterSongs(SONG_CATALOG, { query: "庾澄庆" })).toHaveLength(1);
     expect(filterSongs(SONG_CATALOG, { query: "no-match-value" })).toHaveLength(
       0,
     );
-    expect(filterSongs(SONG_CATALOG, { category: "mandopop" }).length).toBe(
+    expect(filterSongs(SONG_CATALOG, { categories: ["mandopop"] }).length).toBe(
       SONG_CATALOG.length,
     );
-    expect(filterSongs(SONG_CATALOG, { category: "ost" }).length).toBeGreaterThan(
+    expect(filterSongs(SONG_CATALOG, { categories: ["ost"] }).length).toBeGreaterThan(
       0,
     );
   });

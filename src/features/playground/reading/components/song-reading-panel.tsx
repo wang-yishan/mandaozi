@@ -108,7 +108,7 @@ export function SongReadingPanel({
                     <Button
                       type="button"
                       size="sm"
-                      variant={lineVisibility.pinyin ? "secondary" : "outline"}
+                      variant={lineVisibility.pinyin ? "default" : "outline"}
                       className="h-8 min-h-8 px-2 text-xs"
                       aria-pressed={lineVisibility.pinyin}
                       aria-label={t("reading.song.togglePinyin")}
@@ -119,7 +119,7 @@ export function SongReadingPanel({
                     <Button
                       type="button"
                       size="sm"
-                      variant={lineVisibility.zhuyin ? "secondary" : "outline"}
+                      variant={lineVisibility.zhuyin ? "default" : "outline"}
                       className="h-8 min-h-8 px-2 text-xs"
                       aria-pressed={lineVisibility.zhuyin}
                       aria-label={t("reading.song.toggleZhuyin")}
@@ -130,7 +130,7 @@ export function SongReadingPanel({
                     <Button
                       type="button"
                       size="sm"
-                      variant={lineVisibility.meaning ? "secondary" : "outline"}
+                      variant={lineVisibility.meaning ? "default" : "outline"}
                       className="h-8 min-h-8 px-2 text-xs"
                       aria-pressed={lineVisibility.meaning}
                       aria-label={t("reading.song.toggleMeaning")}

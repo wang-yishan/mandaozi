@@ -191,8 +191,8 @@
         "searchPlaceholder": "Cari judul, artis, atau lirik...",
         "filterLabel": "Kategori",
         "allCategories": "Semua",
-        "resultCount": "{count, plural, =0 {Tidak ada lagu} other {# lagu}}",
-        "lineCount": "{count, plural, other {# baris}}",
+        "resultCount": "{count} lagu",
+        "lineCount": "{count} baris",
         "empty": "Tidak ada lagu yang cocok dengan pencarianmu.",
         "categories": {
           "mandopop": "Mandopop",

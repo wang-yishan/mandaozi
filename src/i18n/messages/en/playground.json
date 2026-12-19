@@ -191,8 +191,8 @@
         "searchPlaceholder": "Search by title, artist, or lyrics...",
         "filterLabel": "Category",
         "allCategories": "All",
-        "resultCount": "{count, plural, =0 {No songs} one {# song} other {# songs}}",
-        "lineCount": "{count, plural, one {# line} other {# lines}}",
+        "resultCount": "{count} songs",
+        "lineCount": "{count} lines",
         "empty": "No songs match your search.",
         "categories": {
           "mandopop": "Mandopop",
