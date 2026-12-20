@@ -1,0 +1,138 @@
+{
+  "meta": {
+    "title": "Terms & Conditions",
+    "description": "The rules and conditions that govern your use of Mandaozi, including accounts, learning services, community features, and user responsibilities.",
+    "updatedLabel": "Last updated",
+    "updatedDate": "December 20, 2026",
+    "backToTop": "Back to top",
+    "tocLabel": "On this page",
+    "relatedLabel": "Legal documents",
+    "sectionsLabel": "sections",
+    "closing": "© 2026 Mandaozi. All rights reserved."
+  },
+  "intro": "Welcome to Mandaozi. These Terms & Conditions (\"Terms\") govern your access to and use of the Mandaozi website, applications, and related services (collectively, the \"Service\").\n\nBy creating an account, accessing, or using Mandaozi, you agree to these Terms. If you do not agree, please do not use the Service.",
+  "sections": [
+    {
+      "id": "acceptance-of-terms",
+      "title": "1. Acceptance of Terms",
+      "paragraphs": [
+        "These Terms form a binding agreement between you and Mandaozi regarding your use of the Service.",
+        "You must be able to form a legally binding agreement under applicable law to use the Service. If you use Mandaozi on behalf of an organization, you represent that you have authority to bind that organization to these Terms."
+      ],
+      "note": "This document is a general template and should be reviewed for legal compliance in the jurisdictions where Mandaozi operates."
+    },
+    {
+      "id": "accounts-and-eligibility",
+      "title": "2. User Accounts & Eligibility",
+      "paragraphs": [
+        "You may need an account to access certain features. When creating an account, you agree to:"
+      ],
+      "bullets": [
+        "Provide accurate, current, and complete information.",
+        "Keep your login credentials confidential and secure.",
+        "Notify us promptly if you suspect unauthorized access to your account.",
+        "Be responsible for all activity that occurs under your account."
+      ],
+      "afterBullets": [
+        "If a child uses Mandaozi, use of the Service must comply with applicable age and parental-consent requirements."
+      ]
+    },
+    {
+      "id": "user-responsibilities",
+      "title": "3. User Responsibilities & Prohibited Conduct",
+      "paragraphs": [
+        "You agree to use Mandaozi lawfully and respectfully. You must not:"
+      ],
+      "bullets": [
+        "Use the Service for unlawful, harmful, fraudulent, or abusive purposes.",
+        "Attempt to gain unauthorized access to accounts, systems, or data.",
+        "Interfere with or disrupt the Service, including by introducing malware or automated abuse.",
+        "Harass, threaten, impersonate, or harm other users.",
+        "Scrape, copy, or exploit Service content or data except as permitted by law or by us in writing.",
+        "Misrepresent your identity, affiliation, or learning activity."
+      ]
+    },
+    {
+      "id": "learning-content-and-ip",
+      "title": "4. Learning Content & Intellectual Property",
+      "paragraphs": [
+        "Mandaozi and its original content, features, design, software, text, graphics, logos, and learning materials are owned by Mandaozi or its licensors and are protected by applicable intellectual property laws.",
+        "We grant you a limited, non-exclusive, non-transferable, revocable license to access and use the Service for your personal, non-commercial learning purposes, subject to these Terms.",
+        "You may not reproduce, distribute, modify, create derivative works from, publicly display, or commercially exploit Service content without our prior written permission."
+      ]
+    },
+    {
+      "id": "community-and-user-content",
+      "title": "5. Community & User-Generated Content",
+      "paragraphs": [
+        "The Service may allow you to post or share content such as profile information, posts, comments, replies, notes, or other materials (\"User Content\").",
+        "You retain ownership of your User Content, but you grant Mandaozi a non-exclusive, worldwide, royalty-free license to host, store, display, reproduce, and distribute that content as needed to operate and improve the Service.",
+        "You are responsible for your User Content. You represent that you have the necessary rights to share it and that it does not violate these Terms or applicable law. We may remove or restrict content that violates these Terms."
+      ]
+    },
+    {
+      "id": "xp-achievements-rankings",
+      "title": "6. XP, Achievements & Rankings",
+      "paragraphs": [
+        "Mandaozi may offer experience points (XP), levels, achievements, badges, streaks, leaderboards, or similar gamification features. These features are provided for motivation and learning engagement only."
+      ],
+      "bullets": [
+        "XP, levels, and rankings have no monetary value unless explicitly stated otherwise.",
+        "Scores and progress are calculated and validated by Mandaozi systems; server records are the authoritative source.",
+        "We may correct, reset, or revoke progress obtained through errors, abuse, cheating, or manipulation.",
+        "We may modify or discontinue gamification features at any time."
+      ]
+    },
+    {
+      "id": "third-party-services",
+      "title": "7. Third-Party Services & Links",
+      "paragraphs": [
+        "The Service may integrate with or link to third-party services (for example, authentication, hosting, analytics, communications, or payment providers).",
+        "Third-party services are governed by their own terms and privacy policies. Mandaozi is not responsible for third-party content, services, or practices."
+      ]
+    },
+    {
+      "id": "fees-and-payments",
+      "title": "8. Fees & Payments",
+      "paragraphs": [
+        "Some Mandaozi features may be offered for free, while others may require payment now or in the future. If paid features are offered, applicable prices, billing terms, taxes, and refund rules will be presented at the point of purchase or in a separate agreement.",
+        "Unless otherwise stated, fees are non-refundable to the extent permitted by applicable law. We may change pricing for future purchases or billing periods with reasonable notice where required."
+      ]
+    },
+    {
+      "id": "suspension-and-termination",
+      "title": "9. Suspension & Termination",
+      "paragraphs": [
+        "We may suspend or terminate your access to the Service if we reasonably believe you have violated these Terms, created risk for other users or Mandaozi, or if we are required to do so by law.",
+        "You may stop using the Service at any time. You may also request account deletion by contacting us. Some information may be retained as described in our Privacy Policy or as required by law."
+      ]
+    },
+    {
+      "id": "disclaimers-and-liability",
+      "title": "10. Disclaimers & Limitation of Liability",
+      "paragraphs": [
+        "The Service is provided on an \"as is\" and \"as available\" basis. To the extent permitted by law, Mandaozi disclaims warranties of any kind, whether express, implied, or statutory, including warranties of merchantability, fitness for a particular purpose, and non-infringement.",
+        "Mandaozi does not guarantee uninterrupted, error-free, or completely secure operation of the Service, nor does it guarantee specific learning outcomes.",
+        "To the maximum extent permitted by applicable law, Mandaozi and its operators, affiliates, and service providers will not be liable for any indirect, incidental, special, consequential, or punitive damages, or any loss of data, profits, or goodwill arising from or related to your use of the Service."
+      ]
+    },
+    {
+      "id": "changes-to-these-terms",
+      "title": "11. Changes to These Terms",
+      "paragraphs": [
+        "We may update these Terms from time to time. When we do, we will publish the updated version on this page and revise the \"Last updated\" date.",
+        "Your continued use of the Service after updated Terms become effective means you accept the updated Terms, to the extent permitted by law."
+      ]
+    },
+    {
+      "id": "governing-law-and-contact",
+      "title": "12. Governing Law & Contact",
+      "paragraphs": [
+        "These Terms are intended to be applied in accordance with applicable laws. Any dispute-resolution or governing-law details required for a specific jurisdiction should be reviewed and added by Mandaozi as the Service expands.",
+        "If you have questions about these Terms, please contact us:",
+        "Mandaozi\nMandarin Learning & Community Ecosystem"
+      ],
+      "bullets": ["Email: office@mandaozi.com"]
+    }
+  ]
+}

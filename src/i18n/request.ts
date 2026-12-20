@@ -44,6 +44,8 @@ const loaders: Record<
       ),
     legal: () =>
       import("./messages/id/legal.json").then((m) => m.default as Messages),
+    terms: () =>
+      import("./messages/id/terms.json").then((m) => m.default as Messages),
   },
   en: {
     common: () =>
@@ -72,6 +74,8 @@ const loaders: Record<
       ),
     legal: () =>
       import("./messages/en/legal.json").then((m) => m.default as Messages),
+    terms: () =>
+      import("./messages/en/terms.json").then((m) => m.default as Messages),
   },
 };
 

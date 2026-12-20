@@ -125,7 +125,8 @@
   "footer": {
     "rights": "© {year} Mandaozi. All rights reserved.",
     "tagline": "Learn Mandarin, one step at a time.",
-    "privacy": "Privacy Policy"
+    "privacy": "Privacy Policy",
+    "terms": "Terms & Conditions"
   },
   "whatsapp": {
     "bubble": "Hi! 👋 How can we help you with learning Mandarin?",

@@ -10,6 +10,7 @@ const publicPaths = [
   "/courses",
   "/kelas-mandarin",
   "/privacy",
+  "/terms-and-conditions",
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

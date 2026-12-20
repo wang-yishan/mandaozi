@@ -1,0 +1,138 @@
+{
+  "meta": {
+    "title": "Syarat & Ketentuan",
+    "description": "Aturan dan ketentuan yang mengatur penggunaan Mandaozi, termasuk akun, layanan pembelajaran, fitur komunitas, dan tanggung jawab pengguna.",
+    "updatedLabel": "Terakhir diperbarui",
+    "updatedDate": "20 Desember 2026",
+    "backToTop": "Kembali ke atas",
+    "tocLabel": "Di halaman ini",
+    "relatedLabel": "Dokumen legal",
+    "sectionsLabel": "bagian",
+    "closing": "© 2026 Mandaozi. Hak cipta dilindungi."
+  },
+  "intro": "Selamat datang di Mandaozi. Syarat & Ketentuan ini (\"Syarat\") mengatur akses dan penggunaan Anda atas situs web, aplikasi, dan layanan terkait Mandaozi (secara bersama-sama disebut \"Layanan\").\n\nDengan membuat akun, mengakses, atau menggunakan Mandaozi, Anda menyetujui Syarat ini. Jika Anda tidak setuju, mohon untuk tidak menggunakan Layanan.",
+  "sections": [
+    {
+      "id": "acceptance-of-terms",
+      "title": "1. Penerimaan Syarat",
+      "paragraphs": [
+        "Syarat ini merupakan perjanjian yang mengikat antara Anda dan Mandaozi terkait penggunaan Layanan.",
+        "Anda harus memiliki kemampuan hukum untuk membuat perjanjian yang mengikat berdasarkan hukum yang berlaku untuk menggunakan Layanan. Jika Anda menggunakan Mandaozi atas nama suatu organisasi, Anda menyatakan bahwa Anda memiliki kewenangan untuk mengikat organisasi tersebut pada Syarat ini."
+      ],
+      "note": "Dokumen ini adalah templat umum dan perlu ditinjau untuk kepatuhan hukum di yurisdiksi tempat Mandaozi beroperasi."
+    },
+    {
+      "id": "accounts-and-eligibility",
+      "title": "2. Akun Pengguna & Kelayakan",
+      "paragraphs": [
+        "Anda mungkin memerlukan akun untuk mengakses fitur tertentu. Saat membuat akun, Anda setuju untuk:"
+      ],
+      "bullets": [
+        "Memberikan informasi yang akurat, terkini, dan lengkap.",
+        "Menjaga kerahasiaan dan keamanan kredensial login Anda.",
+        "Memberi tahu kami segera jika Anda mencurigai akses tidak sah ke akun Anda.",
+        "Bertanggung jawab atas semua aktivitas yang terjadi pada akun Anda."
+      ],
+      "afterBullets": [
+        "Jika seorang anak menggunakan Mandaozi, penggunaan Layanan harus mematuhi persyaratan usia dan persetujuan orang tua yang berlaku."
+      ]
+    },
+    {
+      "id": "user-responsibilities",
+      "title": "3. Tanggung Jawab Pengguna & Larangan",
+      "paragraphs": [
+        "Anda setuju untuk menggunakan Mandaozi secara sah dan dengan hormat. Anda tidak boleh:"
+      ],
+      "bullets": [
+        "Menggunakan Layanan untuk tujuan yang melanggar hukum, berbahaya, menipu, atau menyalahgunakan.",
+        "Mencoba mendapatkan akses tidak sah ke akun, sistem, atau data.",
+        "Mengganggu atau merusak Layanan, termasuk dengan memasukkan malware atau penyalahgunaan otomatis.",
+        "Melecehkan, mengancam, menyamar, atau merugikan pengguna lain.",
+        "Mengambil data, menyalin, atau mengeksploitasi konten atau data Layanan kecuali diizinkan oleh hukum atau oleh kami secara tertulis.",
+        "Memberikan informasi palsu tentang identitas, afiliasi, atau aktivitas belajar Anda."
+      ]
+    },
+    {
+      "id": "learning-content-and-ip",
+      "title": "4. Konten Pembelajaran & Kekayaan Intelektual",
+      "paragraphs": [
+        "Mandaozi beserta konten asli, fitur, desain, perangkat lunak, teks, grafis, logo, dan materi pembelajarannya dimiliki oleh Mandaozi atau pemberi lisensinya dan dilindungi oleh hukum kekayaan intelektual yang berlaku.",
+        "Kami memberikan Anda lisensi terbatas, non-eksklusif, tidak dapat dialihkan, dan dapat dicabut untuk mengakses serta menggunakan Layanan bagi tujuan pembelajaran pribadi dan non-komersial, dengan tunduk pada Syarat ini.",
+        "Anda tidak boleh mereproduksi, mendistribusikan, memodifikasi, membuat karya turunan, menampilkan secara publik, atau mengeksploitasi konten Layanan secara komersial tanpa izin tertulis sebelumnya dari kami."
+      ]
+    },
+    {
+      "id": "community-and-user-content",
+      "title": "5. Komunitas & Konten Buatan Pengguna",
+      "paragraphs": [
+        "Layanan dapat memungkinkan Anda memposting atau membagikan konten seperti informasi profil, postingan, komentar, balasan, catatan, atau materi lain (\"Konten Pengguna\").",
+        "Anda tetap memiliki kepemilikan atas Konten Pengguna Anda, tetapi Anda memberikan Mandaozi lisensi non-eksklusif, berlaku di seluruh dunia, dan bebas royalti untuk menyimpan, menampilkan, mereproduksi, dan mendistribusikan konten tersebut sebagaimana diperlukan untuk mengoperasikan dan meningkatkan Layanan.",
+        "Anda bertanggung jawab atas Konten Pengguna Anda. Anda menyatakan bahwa Anda memiliki hak yang diperlukan untuk membagikannya dan bahwa konten tersebut tidak melanggar Syarat ini atau hukum yang berlaku. Kami dapat menghapus atau membatasi konten yang melanggar Syarat ini."
+      ]
+    },
+    {
+      "id": "xp-achievements-rankings",
+      "title": "6. XP, Pencapaian & Peringkat",
+      "paragraphs": [
+        "Mandaozi dapat menawarkan poin pengalaman (XP), level, pencapaian, lencana, streak, papan peringkat, atau fitur gamifikasi serupa. Fitur ini disediakan hanya untuk motivasi dan keterlibatan belajar."
+      ],
+      "bullets": [
+        "XP, level, dan peringkat tidak memiliki nilai uang kecuali dinyatakan lain secara eksplisit.",
+        "Skor dan progres dihitung serta divalidasi oleh sistem Mandaozi; catatan server adalah sumber yang berwenang.",
+        "Kami dapat memperbaiki, mengatur ulang, atau mencabut progres yang diperoleh melalui kesalahan, penyalahgunaan, kecurangan, atau manipulasi.",
+        "Kami dapat mengubah atau menghentikan fitur gamifikasi kapan saja."
+      ]
+    },
+    {
+      "id": "third-party-services",
+      "title": "7. Layanan Pihak Ketiga & Tautan",
+      "paragraphs": [
+        "Layanan dapat terintegrasi dengan atau menautkan ke layanan pihak ketiga (misalnya penyedia autentikasi, hosting, analitik, komunikasi, atau pembayaran).",
+        "Layanan pihak ketiga diatur oleh syarat dan kebijakan privasi mereka sendiri. Mandaozi tidak bertanggung jawab atas konten, layanan, atau praktik pihak ketiga."
+      ]
+    },
+    {
+      "id": "fees-and-payments",
+      "title": "8. Biaya & Pembayaran",
+      "paragraphs": [
+        "Beberapa fitur Mandaozi dapat ditawarkan secara gratis, sementara fitur lain mungkin memerlukan pembayaran sekarang atau di masa mendatang. Jika fitur berbayar ditawarkan, harga, ketentuan penagihan, pajak, dan aturan pengembalian dana yang berlaku akan ditampilkan pada saat pembelian atau dalam perjanjian terpisah.",
+        "Kecuali dinyatakan lain, biaya tidak dapat dikembalikan sepanjang diizinkan oleh hukum yang berlaku. Kami dapat mengubah harga untuk pembelian atau periode penagihan mendatang dengan pemberitahuan yang wajar jika diwajibkan."
+      ]
+    },
+    {
+      "id": "suspension-and-termination",
+      "title": "9. Penangguhan & Penghentian",
+      "paragraphs": [
+        "Kami dapat menangguhkan atau menghentikan akses Anda ke Layanan jika kami secara wajar meyakini Anda telah melanggar Syarat ini, menimbulkan risiko bagi pengguna lain atau Mandaozi, atau jika kami diwajibkan melakukannya oleh hukum.",
+        "Anda dapat berhenti menggunakan Layanan kapan saja. Anda juga dapat meminta penghapusan akun dengan menghubungi kami. Beberapa informasi dapat disimpan sebagaimana dijelaskan dalam Kebijakan Privasi kami atau sebagaimana diwajibkan oleh hukum."
+      ]
+    },
+    {
+      "id": "disclaimers-and-liability",
+      "title": "10. Penafian & Batasan Tanggung Jawab",
+      "paragraphs": [
+        "Layanan disediakan sebagaimana adanya (\"as is\") dan sebagaimana tersedia (\"as available\"). Sepanjang diizinkan oleh hukum, Mandaozi menafikan jaminan apa pun, baik tersurat, tersirat, maupun berdasarkan undang-undang, termasuk jaminan kelayakan jual, kesesuaian untuk tujuan tertentu, dan tidak adanya pelanggaran.",
+        "Mandaozi tidak menjamin operasi Layanan yang tanpa gangguan, bebas kesalahan, atau sepenuhnya aman, dan tidak menjamin hasil belajar tertentu.",
+        "Sejauh diizinkan oleh hukum yang berlaku, Mandaozi serta operator, afiliasi, dan penyedia layanannya tidak bertanggung jawab atas kerusakan tidak langsung, insidental, khusus, konsekuensial, atau hukuman, maupun kehilangan data, keuntungan, atau reputasi yang timbul dari atau terkait dengan penggunaan Layanan oleh Anda."
+      ]
+    },
+    {
+      "id": "changes-to-these-terms",
+      "title": "11. Perubahan pada Syarat Ini",
+      "paragraphs": [
+        "Kami dapat memperbarui Syarat ini dari waktu ke waktu. Saat kami melakukannya, kami akan mempublikasikan versi terbaru di halaman ini dan memperbarui tanggal \"Terakhir diperbarui\".",
+        "Penggunaan Layanan yang berkelanjutan oleh Anda setelah Syarat yang diperbarui berlaku berarti Anda menerima Syarat yang diperbarui, sepanjang diizinkan oleh hukum."
+      ]
+    },
+    {
+      "id": "governing-law-and-contact",
+      "title": "12. Hukum yang Berlaku & Kontak",
+      "paragraphs": [
+        "Syarat ini dimaksudkan untuk diterapkan sesuai dengan hukum yang berlaku. Rincian penyelesaian sengketa atau hukum yang berlaku untuk yurisdiksi tertentu perlu ditinjau dan ditambahkan oleh Mandaozi seiring berkembangnya Layanan.",
+        "Jika Anda memiliki pertanyaan tentang Syarat ini, silakan hubungi kami:",
+        "Mandaozi\nEkosistem Pembelajaran & Komunitas Mandarin"
+      ],
+      "bullets": ["Email: office@mandaozi.com"]
+    }
+  ]
+}

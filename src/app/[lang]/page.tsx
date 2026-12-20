@@ -622,12 +622,20 @@ export default function LandingPage() {
             </p>
             <div className="flex flex-col items-center gap-1 sm:items-end">
               <p>{t("footer.tagline")}</p>
-              <Link
-                href="/privacy"
-                className="font-semibold text-[var(--muted)] underline underline-offset-2 transition hover:text-[var(--primary)]"
-              >
-                {t("footer.privacy")}
-              </Link>
+              <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 sm:justify-end">
+                <Link
+                  href="/privacy"
+                  className="font-semibold text-[var(--muted)] underline underline-offset-2 transition hover:text-[var(--primary)]"
+                >
+                  {t("footer.privacy")}
+                </Link>
+                <Link
+                  href="/terms-and-conditions"
+                  className="font-semibold text-[var(--muted)] underline underline-offset-2 transition hover:text-[var(--primary)]"
+                >
+                  {t("footer.terms")}
+                </Link>
+              </div>
             </div>
           </footer>
         </div>

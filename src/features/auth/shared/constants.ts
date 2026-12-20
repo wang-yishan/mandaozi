@@ -31,6 +31,7 @@ export const PUBLIC_PATH_PREFIXES = [
   "/courses",
   "/playground",
   "/privacy",
+  "/terms-and-conditions",
 ] as const;
 
 /**
