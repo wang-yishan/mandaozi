@@ -1,0 +1,149 @@
+{
+  "meta": {
+    "title": "Privacy Policy",
+    "description": "How Mandaozi collects, uses, stores, and protects your personal information when you use our website, applications, and related services.",
+    "updatedLabel": "Last updated",
+    "updatedDate": "December 20, 2026",
+    "backToTop": "Back to top",
+    "closing": "© 2026 Mandaozi. All rights reserved."
+  },
+  "intro": "Welcome to Mandaozi, a Mandarin learning and community ecosystem. We respect your privacy and are committed to protecting your personal information.\n\nThis Privacy Policy explains how we collect, use, store, and protect your information when you use our website, applications, and related services.",
+  "sections": [
+    {
+      "id": "information-we-collect",
+      "title": "1. Information We Collect",
+      "paragraphs": ["We may collect the following information:"],
+      "bullets": [
+        "Account Information: Name, username, email address, and account credentials.",
+        "Profile Information: Profile picture, avatar, biography, and user preferences.",
+        "Learning Data: Learning progress, completed lessons, quiz results, experience points (XP), and achievements.",
+        "Community Activity: Posts, comments, replies, and other content you share.",
+        "Technical Information: IP address, browser type, device information, and usage logs."
+      ]
+    },
+    {
+      "id": "how-we-use-your-information",
+      "title": "2. How We Use Your Information",
+      "paragraphs": ["We use your information to:"],
+      "bullets": [
+        "Create and manage your account.",
+        "Provide Mandarin learning features.",
+        "Track learning progress and achievements.",
+        "Enable community interactions.",
+        "Personalize your learning experience.",
+        "Improve our services and user experience.",
+        "Maintain platform security.",
+        "Send service-related notifications."
+      ]
+    },
+    {
+      "id": "cookies-and-tracking-technologies",
+      "title": "3. Cookies and Tracking Technologies",
+      "paragraphs": ["Mandaozi may use cookies and similar technologies to:"],
+      "bullets": [
+        "Maintain login sessions.",
+        "Remember user preferences.",
+        "Analyze platform usage.",
+        "Improve website performance.",
+        "Measure advertising effectiveness."
+      ],
+      "afterBullets": [
+        "You can manage cookie preferences through your browser settings."
+      ]
+    },
+    {
+      "id": "information-sharing",
+      "title": "4. Information Sharing",
+      "paragraphs": [
+        "We do not sell your personal information.",
+        "We may share limited information with trusted third-party service providers that help us operate Mandaozi, including:"
+      ],
+      "bullets": [
+        "Hosting and cloud infrastructure providers.",
+        "Authentication services.",
+        "Analytics providers.",
+        "Payment service providers.",
+        "Communication and email services."
+      ],
+      "afterBullets": [
+        "We may also disclose information when required by applicable law."
+      ]
+    },
+    {
+      "id": "community-and-public-information",
+      "title": "5. Community and Public Information",
+      "paragraphs": [
+        "Information you voluntarily share in public community features may be visible to other users, including:"
+      ],
+      "bullets": [
+        "Username and public profile.",
+        "Avatar and achievement level.",
+        "Community posts and replies.",
+        "Publicly displayed achievements."
+      ],
+      "afterBullets": [
+        "Please avoid sharing sensitive personal information in public areas."
+      ]
+    },
+    {
+      "id": "data-security",
+      "title": "6. Data Security",
+      "paragraphs": [
+        "We implement reasonable technical and organizational measures to protect your personal information against unauthorized access, disclosure, alteration, and destruction.",
+        "However, no electronic storage or internet transmission method is completely secure."
+      ]
+    },
+    {
+      "id": "data-retention",
+      "title": "7. Data Retention",
+      "paragraphs": [
+        "We retain personal information for as long as necessary to provide our services, maintain accounts, comply with legal obligations, and resolve disputes."
+      ]
+    },
+    {
+      "id": "your-privacy-rights",
+      "title": "8. Your Privacy Rights",
+      "paragraphs": [
+        "Depending on applicable laws, you may have the right to:"
+      ],
+      "bullets": [
+        "Access your personal information.",
+        "Correct inaccurate information.",
+        "Request deletion of your account and personal data.",
+        "Withdraw consent where applicable.",
+        "Request information about how your data is processed."
+      ]
+    },
+    {
+      "id": "childrens-privacy",
+      "title": "9. Children's Privacy",
+      "paragraphs": [
+        "If a child uses Mandaozi, their personal information must be handled in accordance with applicable laws and parental consent requirements.",
+        "Parents or guardians may contact us regarding concerns about their child's personal information."
+      ]
+    },
+    {
+      "id": "third-party-services",
+      "title": "10. Third-Party Services",
+      "paragraphs": [
+        "Our platform may contain links to third-party websites or integrate with external services. We are not responsible for the privacy practices of those third parties."
+      ]
+    },
+    {
+      "id": "changes-to-this-privacy-policy",
+      "title": "11. Changes to This Privacy Policy",
+      "paragraphs": [
+        "We may update this Privacy Policy from time to time. Any changes will be published on this page with an updated effective date."
+      ]
+    },
+    {
+      "id": "contact-us",
+      "title": "12. Contact Us",
+      "paragraphs": [
+        "If you have questions, concerns, or requests regarding this Privacy Policy or your personal information, please contact us.",
+        "Mandaozi\nMandarin Learning & Community Ecosystem"
+      ],
+      "bullets": ["Email: office@mandaozi.com"]
+    }
+  ]
+}

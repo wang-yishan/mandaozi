@@ -3,7 +3,14 @@ import { routing } from "@/i18n/routing";
 
 const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://mandaozi.com";
 
-const publicPaths = ["/", "/login", "/signup", "/courses", "/kelas-mandarin"];
+const publicPaths = [
+  "/",
+  "/login",
+  "/signup",
+  "/courses",
+  "/kelas-mandarin",
+  "/privacy",
+];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();

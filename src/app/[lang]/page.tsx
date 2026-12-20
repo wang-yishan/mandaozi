@@ -620,7 +620,15 @@ export default function LandingPage() {
             <p>
               © <CurrentYear /> Mandaozi. All rights reserved.
             </p>
-            <p>{t("footer.tagline")}</p>
+            <div className="flex flex-col items-center gap-1 sm:items-end">
+              <p>{t("footer.tagline")}</p>
+              <Link
+                href="/privacy"
+                className="font-semibold text-[var(--muted)] underline underline-offset-2 transition hover:text-[var(--primary)]"
+              >
+                {t("footer.privacy")}
+              </Link>
+            </div>
           </footer>
         </div>
       </div>

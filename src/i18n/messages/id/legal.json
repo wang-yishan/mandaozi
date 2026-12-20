@@ -1,0 +1,151 @@
+{
+  "meta": {
+    "title": "Kebijakan Privasi",
+    "description": "Bagaimana Mandaozi mengumpulkan, menggunakan, menyimpan, dan melindungi informasi pribadi Anda saat Anda menggunakan situs web, aplikasi, dan layanan terkait kami.",
+    "updatedLabel": "Terakhir diperbarui",
+    "updatedDate": "20 Desember 2026",
+    "backToTop": "Kembali ke atas",
+    "closing": "© 2026 Mandaozi. Hak cipta dilindungi."
+  },
+  "intro": "Selamat datang di Mandaozi, ekosistem pembelajaran dan komunitas bahasa Mandarin. Kami menghargai privasi Anda dan berkomitmen untuk melindungi informasi pribadi Anda.\n\nKebijakan Privasi ini menjelaskan bagaimana kami mengumpulkan, menggunakan, menyimpan, dan melindungi informasi Anda saat Anda menggunakan situs web, aplikasi, dan layanan terkait kami.",
+  "sections": [
+    {
+      "id": "information-we-collect",
+      "title": "1. Informasi yang Kami Kumpulkan",
+      "paragraphs": ["Kami dapat mengumpulkan informasi berikut:"],
+      "bullets": [
+        "Informasi Akun: Nama, nama pengguna, alamat email, dan kredensial akun.",
+        "Informasi Profil: Foto profil, avatar, biografi, dan preferensi pengguna.",
+        "Data Pembelajaran: Progres belajar, pelajaran yang diselesaikan, hasil kuis, poin pengalaman (XP), dan pencapaian.",
+        "Aktivitas Komunitas: Postingan, komentar, balasan, dan konten lain yang Anda bagikan.",
+        "Informasi Teknis: Alamat IP, jenis browser, informasi perangkat, dan log penggunaan."
+      ]
+    },
+    {
+      "id": "how-we-use-your-information",
+      "title": "2. Bagaimana Kami Menggunakan Informasi Anda",
+      "paragraphs": ["Kami menggunakan informasi Anda untuk:"],
+      "bullets": [
+        "Membuat dan mengelola akun Anda.",
+        "Menyediakan fitur pembelajaran bahasa Mandarin.",
+        "Melacak progres dan pencapaian belajar.",
+        "Mengaktifkan interaksi komunitas.",
+        "Mempersonalisasi pengalaman belajar Anda.",
+        "Meningkatkan layanan dan pengalaman pengguna kami.",
+        "Menjaga keamanan platform.",
+        "Mengirim notifikasi terkait layanan."
+      ]
+    },
+    {
+      "id": "cookies-and-tracking-technologies",
+      "title": "3. Cookie dan Teknologi Pelacakan",
+      "paragraphs": [
+        "Mandaozi dapat menggunakan cookie dan teknologi serupa untuk:"
+      ],
+      "bullets": [
+        "Mempertahankan sesi login.",
+        "Mengingat preferensi pengguna.",
+        "Menganalisis penggunaan platform.",
+        "Meningkatkan kinerja situs web.",
+        "Mengukur efektivitas iklan."
+      ],
+      "afterBullets": [
+        "Anda dapat mengelola preferensi cookie melalui pengaturan browser Anda."
+      ]
+    },
+    {
+      "id": "information-sharing",
+      "title": "4. Pembagian Informasi",
+      "paragraphs": [
+        "Kami tidak menjual informasi pribadi Anda.",
+        "Kami dapat membagikan informasi terbatas kepada penyedia layanan pihak ketiga tepercaya yang membantu kami mengoperasikan Mandaozi, termasuk:"
+      ],
+      "bullets": [
+        "Penyedia hosting dan infrastruktur cloud.",
+        "Layanan autentikasi.",
+        "Penyedia analitik.",
+        "Penyedia layanan pembayaran.",
+        "Layanan komunikasi dan email."
+      ],
+      "afterBullets": [
+        "Kami juga dapat mengungkapkan informasi jika diwajibkan oleh hukum yang berlaku."
+      ]
+    },
+    {
+      "id": "community-and-public-information",
+      "title": "5. Informasi Komunitas dan Publik",
+      "paragraphs": [
+        "Informasi yang Anda bagikan secara sukarela di fitur komunitas publik dapat terlihat oleh pengguna lain, termasuk:"
+      ],
+      "bullets": [
+        "Nama pengguna dan profil publik.",
+        "Avatar dan level pencapaian.",
+        "Postingan dan balasan komunitas.",
+        "Pencapaian yang ditampilkan secara publik."
+      ],
+      "afterBullets": [
+        "Harap hindari membagikan informasi pribadi sensitif di area publik."
+      ]
+    },
+    {
+      "id": "data-security",
+      "title": "6. Keamanan Data",
+      "paragraphs": [
+        "Kami menerapkan langkah-langkah teknis dan organisasi yang wajar untuk melindungi informasi pribadi Anda dari akses, pengungkapan, perubahan, dan perusakan yang tidak sah.",
+        "Namun, tidak ada metode penyimpanan elektronik atau transmisi internet yang sepenuhnya aman."
+      ]
+    },
+    {
+      "id": "data-retention",
+      "title": "7. Retensi Data",
+      "paragraphs": [
+        "Kami menyimpan informasi pribadi selama diperlukan untuk menyediakan layanan kami, memelihara akun, mematuhi kewajiban hukum, dan menyelesaikan sengketa."
+      ]
+    },
+    {
+      "id": "your-privacy-rights",
+      "title": "8. Hak Privasi Anda",
+      "paragraphs": [
+        "Tergantung pada hukum yang berlaku, Anda mungkin memiliki hak untuk:"
+      ],
+      "bullets": [
+        "Mengakses informasi pribadi Anda.",
+        "Memperbaiki informasi yang tidak akurat.",
+        "Meminta penghapusan akun dan data pribadi Anda.",
+        "Menarik persetujuan jika berlaku.",
+        "Meminta informasi tentang bagaimana data Anda diproses."
+      ]
+    },
+    {
+      "id": "childrens-privacy",
+      "title": "9. Privasi Anak",
+      "paragraphs": [
+        "Jika seorang anak menggunakan Mandaozi, informasi pribadinya harus ditangani sesuai dengan hukum yang berlaku dan persyaratan persetujuan orang tua.",
+        "Orang tua atau wali dapat menghubungi kami terkait kekhawatiran mengenai informasi pribadi anak mereka."
+      ]
+    },
+    {
+      "id": "third-party-services",
+      "title": "10. Layanan Pihak Ketiga",
+      "paragraphs": [
+        "Platform kami dapat berisi tautan ke situs web pihak ketiga atau terintegrasi dengan layanan eksternal. Kami tidak bertanggung jawab atas praktik privasi pihak ketiga tersebut."
+      ]
+    },
+    {
+      "id": "changes-to-this-privacy-policy",
+      "title": "11. Perubahan pada Kebijakan Privasi Ini",
+      "paragraphs": [
+        "Kami dapat memperbarui Kebijakan Privasi ini dari waktu ke waktu. Setiap perubahan akan dipublikasikan di halaman ini dengan tanggal berlaku yang diperbarui."
+      ]
+    },
+    {
+      "id": "contact-us",
+      "title": "12. Hubungi Kami",
+      "paragraphs": [
+        "Jika Anda memiliki pertanyaan, kekhawatiran, atau permintaan terkait Kebijakan Privasi ini atau informasi pribadi Anda, silakan hubungi kami.",
+        "Mandaozi\nEkosistem Pembelajaran & Komunitas Mandarin"
+      ],
+      "bullets": ["Email: office@mandaozi.com"]
+    }
+  ]
+}

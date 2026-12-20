@@ -42,6 +42,8 @@ const loaders: Record<
       import("./messages/id/playground.json").then(
         (m) => m.default as Messages,
       ),
+    legal: () =>
+      import("./messages/id/legal.json").then((m) => m.default as Messages),
   },
   en: {
     common: () =>
@@ -68,6 +70,8 @@ const loaders: Record<
       import("./messages/en/playground.json").then(
         (m) => m.default as Messages,
       ),
+    legal: () =>
+      import("./messages/en/legal.json").then((m) => m.default as Messages),
   },
 };
 
