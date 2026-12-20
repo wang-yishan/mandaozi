@@ -102,6 +102,19 @@
       "desc": "Listen and recognize Mandarin sounds."
     }
   },
+  "course": {
+    "eyebrow": "Learn More Intensively",
+    "title": "Want more guided learning? Learn through a course.",
+    "subtitle": "Beyond self-study, you can join courses and intensive classes with a more structured learning path, clear guidance, and easy-to-measure goals.",
+    "b1Title": "Structured curriculum",
+    "b1Desc": "Follow a step-by-step materials path without guessing what comes next.",
+    "b2Title": "Instructor guidance",
+    "b2Desc": "Get direction and feedback so you know exactly what to strengthen.",
+    "b3Title": "More focused progress",
+    "b3Desc": "A clear schedule and goals help you learn more consistently and measurably.",
+    "ctaPrimary": "Browse Courses",
+    "ctaSecondary": "Join Intensive Class"
+  },
   "finalCta": {
     "eyebrow": "Start Today",
     "title": "Ready to make Mandarin part of your daily life?",

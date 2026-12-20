@@ -364,6 +364,64 @@ export default function LandingPage() {
 
       <div className="w-full">
         <div className="mx-auto flex w-full max-w-7xl flex-col px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
+          {/* INTENSIVE COURSE */}
+          <section
+            id="kursus"
+            className="border-t border-[var(--line)] py-10 sm:py-14"
+          >
+            <Reveal>
+              <div className="grid gap-10 rounded-[28px] border border-[var(--line)] bg-[linear-gradient(120deg,color-mix(in_srgb,var(--primary)_10%,var(--surface)),var(--surface)_72%)] p-6 sm:p-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-16">
+                <div className="max-w-xl">
+                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--primary)]">
+                    {t("course.eyebrow")}
+                  </p>
+                  <h2 className="mt-3 text-2xl font-black tracking-tight text-[var(--ink)] sm:text-3xl">
+                    {t("course.title")}
+                  </h2>
+                  <p className="mt-3 text-sm leading-relaxed text-[var(--muted)] sm:text-base">
+                    {t("course.subtitle")}
+                  </p>
+                  <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+                    <Link
+                      href="/courses"
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-[13px] bg-[var(--primary)] px-5 py-3 text-sm font-bold text-white shadow-[var(--shadow)] transition hover:-translate-y-px hover:bg-[var(--primary-strong)] sm:w-auto"
+                    >
+                      {t("course.ctaPrimary")} <ArrowRight className="size-4" />
+                    </Link>
+                    <Link
+                      href="/kelas-mandarin"
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-[13px] border border-[var(--line)] bg-[var(--surface)] px-5 py-3 text-sm font-bold text-[var(--ink)] transition hover:border-[var(--primary)]/40 hover:text-[var(--primary)] sm:w-auto"
+                    >
+                      {t("course.ctaSecondary")}
+                      <ArrowRight className="size-4" />
+                    </Link>
+                  </div>
+                </div>
+                <div className="grid gap-3">
+                  <CourseBenefit
+                    icon={<BookOpen className="size-5" />}
+                    title={t("course.b1Title")}
+                    description={t("course.b1Desc")}
+                  />
+                  <CourseBenefit
+                    icon={<Users className="size-5" />}
+                    title={t("course.b2Title")}
+                    description={t("course.b2Desc")}
+                  />
+                  <CourseBenefit
+                    icon={<Target className="size-5" />}
+                    title={t("course.b3Title")}
+                    description={t("course.b3Desc")}
+                  />
+                </div>
+              </div>
+            </Reveal>
+          </section>
+        </div>
+      </div>
+
+      <div className="w-full">
+        <div className="mx-auto flex w-full max-w-7xl flex-col px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
           {/* COMMUNITY / DISCUSSION */}
           <section
             id="komunitas"
@@ -712,6 +770,30 @@ function PreviewRow({
       <div>
         <p className="text-sm font-bold text-[var(--ink)]">{title}</p>
         <p className="text-sm text-[var(--muted)]">{text}</p>
+      </div>
+    </div>
+  );
+}
+
+function CourseBenefit({
+  icon,
+  title,
+  description,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  description: string;
+}) {
+  return (
+    <div className="flex items-start gap-3 rounded-[18px] border border-[var(--line)] bg-[var(--surface)]/80 p-4">
+      <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
+        {icon}
+      </span>
+      <div>
+        <p className="text-sm font-bold text-[var(--ink)]">{title}</p>
+        <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
+          {description}
+        </p>
       </div>
     </div>
   );

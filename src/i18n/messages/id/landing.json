@@ -102,6 +102,19 @@
       "desc": "Dengar dan kenali bunyi Mandarin."
     }
   },
+  "course": {
+    "eyebrow": "Belajar Lebih Intensif",
+    "title": "Butuh arahan lebih terarah? Belajar lewat kursus.",
+    "subtitle": "Selain belajar mandiri, kamu bisa mengikuti kursus dan kelas intensif dengan jalur belajar yang lebih terstruktur, bimbingan yang jelas, dan target yang mudah diukur.",
+    "b1Title": "Kurikulum terstruktur",
+    "b1Desc": "Ikuti alur materi yang disusun bertahap, tanpa perlu menebak langkah berikutnya.",
+    "b2Title": "Bimbingan instructor",
+    "b2Desc": "Dapatkan arahan dan umpan balik agar lebih tahu mana yang perlu diperkuat.",
+    "b3Title": "Progres lebih fokus",
+    "b3Desc": "Jadwal dan target yang jelas membantu belajar lebih konsisten dan terukur.",
+    "ctaPrimary": "Lihat Kursus",
+    "ctaSecondary": "Daftar Kelas Intensif"
+  },
   "finalCta": {
     "eyebrow": "Mulai Hari Ini",
     "title": "Siap menjadikan Mandarin bagian dari keseharianmu?",

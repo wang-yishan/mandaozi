@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { DM_Sans, Plus_Jakarta_Sans } from "next/font/google";
-import { Link } from "@/i18n/navigation";
 import { getTranslations } from "@/i18n/server";
 import { Suspense } from "react";
+import { LandingNavbar } from "@/components/layout/landing-navbar";
 import { PageSkeleton } from "@/components/shared/page-skeleton";
 import { Toast } from "@/components/ui/toast";
 import { listUpcomingClassesForRegistration } from "@/db/repositories/classes.repo";
@@ -78,18 +78,9 @@ async function PageContent({
     <div
       className={`kelas-intensive-page ${dmSans.variable} ${plusJakartaSans.variable}`}
     >
-      <header className="topbar">
-        <div className="wrap nav">
-          <Link className="brand" href="/" aria-label="Mandaozi">
-            <span className="brand-mark">文</span>
-            <span>mandaozi</span>
-          </Link>
-          <div className="nav-note">
-            <span className="secure" aria-hidden="true" />
-            Pendaftaran resmi Mandaozi
-          </div>
-        </div>
-      </header>
+      <div className="app-theme">
+        <LandingNavbar />
+      </div>
 
       <main className="wrap">
         <section className="hero">
