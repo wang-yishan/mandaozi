@@ -3,21 +3,10 @@
 import { and, eq, isNotNull } from "drizzle-orm";
 import { headers } from "next/headers";
 import { db } from "@/db";
-import { accounts, userProfiles, userProgress, users } from "@/db/schema";
+import { accounts, users } from "@/db/schema";
 import { isAuthSystemActive } from "./auth-system";
 import { auth } from "./config";
-
-async function ensureUserRows(userId: string, now: Date) {
-  await db
-    .insert(userProfiles)
-    .values({ userId, updatedAt: now })
-    .onConflictDoNothing();
-
-  await db
-    .insert(userProgress)
-    .values({ userId, updatedAt: now })
-    .onConflictDoNothing();
-}
+import { ensureUserRows } from "./user-rows";
 
 export async function hasCredentialPassword(userId: string) {
   const row = await db
@@ -30,6 +19,15 @@ export async function hasCredentialPassword(userId: string) {
         isNotNull(accounts.password),
       ),
     )
+    .limit(1);
+  return row.length > 0;
+}
+
+export async function hasGoogleAccount(userId: string) {
+  const row = await db
+    .select({ id: accounts.id })
+    .from(accounts)
+    .where(and(eq(accounts.userId, userId), eq(accounts.providerId, "google")))
     .limit(1);
   return row.length > 0;
 }
@@ -52,7 +50,10 @@ export async function getAuthRegistrationState() {
     };
   }
 
-  const registrationComplete = await hasCredentialPassword(session.user.id);
+  // Phone-only users still need to set a password; Google users are complete.
+  const registrationComplete =
+    (await hasCredentialPassword(session.user.id)) ||
+    (await hasGoogleAccount(session.user.id));
   const user = session.user as typeof session.user & {
     phoneNumber?: string | null;
     phoneNumberVerified?: boolean | null;

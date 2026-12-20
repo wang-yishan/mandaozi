@@ -5,6 +5,7 @@ import { bearer, jwt, phoneNumber } from "better-auth/plugins";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
 import { sendAuthOtp } from "@/features/auth/server/otp/whatsapp-otp";
+import { ensureUserRows } from "@/features/auth/server/user-rows";
 
 function normalizePhoneNumber(phoneNumber: string) {
   return phoneNumber.replace(/[\s()-]/g, "");
@@ -39,8 +40,28 @@ export const auth = betterAuth({
       },
     },
   },
+  socialProviders: {
+    google: {
+      clientId: process.env.GOOGLE_CLIENT_ID as string,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
+    },
+  },
+  account: {
+    accountLinking: {
+      enabled: true,
+      trustedProviders: ["google"],
+    },
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        after: async (user) => {
+          await ensureUserRows(user.id);
+        },
+      },
+    },
+  },
   plugins: [
-    nextCookies(),
     bearer(),
     jwt(),
     phoneNumber({
@@ -58,6 +79,8 @@ export const auth = betterAuth({
         getTempName: (phoneNumber) => normalizePhoneNumber(phoneNumber),
       },
     }),
+    // Cookie integration must run last so Set-Cookie headers are forwarded.
+    nextCookies(),
   ],
   advanced: {
     database: {

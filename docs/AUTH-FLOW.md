@@ -7,7 +7,7 @@ Source of truth code: `src/features/auth/` (lihat juga `src/features/auth/README
 
 Ada **2 sistem auth** yang berjalan berdampingan:
 
-1. **User auth** — Better Auth (phone number + OTP + password).
+1. **User auth** — Better Auth (phone number + OTP + password sebagai metode default; Google OAuth sebagai alternatif).
 2. **Admin auth** — login username/password custom (cookie HMAC) + sinkronisasi session Better Auth.
 
 Gatekeeper request **tunggal**: `src/proxy.ts` -> `src/features/auth/server/route-guard.ts`.
@@ -25,7 +25,8 @@ src/features/auth/
     config.ts                  # Better Auth config (DB adapter, phoneNumber plugin, OTP hook)
     session.ts                 # getServerSession(), requireServerSession()
     auth-system.ts             # isAuthSystemActive() (AUTH_SYSTEM)
-    registration.ts            # state registrasi + complete signup + ensure user rows
+    registration.ts            # state registrasi + complete signup phone + cek akun Google
+    user-rows.ts               # ensureUserRows() via databaseHooks.user.create.after
     route-guard.ts             # logic proxy/gatekeeper
     otp/whatsapp-otp.ts        # kirim OTP (TextBee / Meta WhatsApp / console dev)
     admin/
@@ -33,7 +34,7 @@ src/features/auth/
       helpers.ts               # helper session/migrasi legacy admin
       session.ts               # getAdminAuthState(), getCurrentAdmin()
       actions.ts               # admin login/logout/change-password (server actions)
-  components/                  # form login/signup/admin
+  components/                  # form phone/OTP/password + tombol Google + admin
 ```
 
 Entrypoint Next.js (wajib di lokasi ini):
@@ -46,14 +47,15 @@ Entrypoint Next.js (wajib di lokasi ini):
 
 | Variable | Fungsi |
 |---|---|
-| `AUTH_SYSTEM` | `NONACTIVE` = matikan guard user (login/signup redirect ke `/home`). Selain itu aktif. |
-| `BETTER_AUTH_URL` | Base URL Better Auth / trusted origin. |
+| `AUTH_SYSTEM` | `NONACTIVE` = matikan guard user (login/signup redirect ke `/dashboard`). Selain itu aktif. |
+| `BETTER_AUTH_URL` | Base URL Better Auth / trusted origin; dipakai untuk callback URL Google. |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | OAuth Google; authorized redirect URI `{BETTER_AUTH_URL}/api/auth/callback/google`. |
 | `BETTER_AUTH_SECRET` / `AUTH_SECRET` | Secret Better Auth; juga dipakai signing cookie admin. |
 | `OTP_PROVIDER` | `textbee-sms` / `whatsapp-meta` / (kosong: fallback dev console). |
 | `TEXTBEE_API_KEY` (+ opsional `TEXTBEE_DEVICE_ID`, `TEXTBEE_BASE_URL`) | Provider SMS TextBee. |
 | `WHATSAPP_API_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` (+ opsional template/lang) | Provider WhatsApp Meta. |
 
-## 1) Alur Signup User (phone + OTP + password)
+## 1) Alur Signup User (default: phone + OTP + password)
 
 ```mermaid
 flowchart TD
@@ -68,21 +70,21 @@ flowchart TD
   H -- ya --> I[Session Better Auth terbentuk / user terverifikasi]
   I --> J[User isi nama + password]
   J --> K["completePhoneSignupAction()"]
-  K --> L["auth.api.setPassword() + update nama + ensure user_profiles/user_progress"]
-  L --> M[Redirect ke /home atau next]
+  K --> L["set password + update nama + ensure user_profiles/user_progress"]
+  L --> M[Redirect ke next atau /dashboard]
 ```
 
 Catatan:
 - Nomor HP dinormalisasi ke format internasional (`+...`).
 - Validasi input: `src/features/auth/shared/schemas.ts`.
-- User yang sudah terverifikasi tapi belum set password akan diarahkan dari `/login` ke `/signup?next=...` untuk melengkapi profil/password.
+- User yang sudah terverifikasi tapi belum set password diarahkan dari `/login` ke `/signup?next=...` untuk melengkapi profil/password.
 
-## 2) Alur Login User
+## 2) Alur Login User (default: phone + password)
 
 ```mermaid
 flowchart TD
   A[User buka /login] --> B{AUTH_SYSTEM aktif?}
-  B -- NONACTIVE --> C[Redirect /home]
+  B -- NONACTIVE --> C[Redirect /dashboard]
   B -- aktif --> D{Sudah punya session + registrasi lengkap?}
   D -- ya --> C
   D -- session ada tapi belum lengkap --> E[Redirect /signup]
@@ -90,16 +92,26 @@ flowchart TD
   F --> G[authClient.signIn.phoneNumber]
   G --> H{Berhasil?}
   H -- tidak --> I[Tampilkan error]
-  H -- ya --> J[Redirect next atau /home]
+  H -- ya --> J[Redirect next atau /dashboard]
 ```
 
-## 3) Alur Logout User
+## 3) Alternatif Google (opsional)
+
+- Tombol "Continue with Google" tampil di bawah form phone pada `/login` dan langkah phone `/signup`.
+- Alur: `revokeAdminSessionForCurrentBrowser()` -> `authClient.signIn.social({ provider: "google", callbackURL, errorCallbackURL })`
+  -> OAuth Google -> callback Better Auth.
+- User baru dibuat otomatis; `databaseHooks.user.create.after` membuat `user_profiles/user_progress`.
+- Email yang sudah terdaftar di-link otomatis (`account.accountLinking.trustedProviders: ["google"]`).
+- `callbackURL`/`errorCallbackURL` diawali locale aktif (`/id` atau `/en`); `next` divalidasi (`/` dan bukan `//`).
+- User Google tidak diwajibkan set password: `registrationComplete` bernilai true jika punya password credential **atau** akun Google.
+
+## 4) Alur Logout User
 
 - UI (`app-shell`, profile account) memanggil `authClient.signOut()`.
 - Client membersihkan local storage app (`mandaozi-learner-v1`, `mandaozi-phonics-v1`).
 - Redirect ke `/login`.
 
-## 4) Route Guard (proxy)
+## 5) Route Guard (proxy)
 
 File: `src/features/auth/server/route-guard.ts` (dipanggil oleh `src/proxy.ts`).
 
@@ -113,7 +125,7 @@ Urutan keputusan:
 
 Public path (tanpa session user): `/login`, `/signup`, `/api/auth`, `/class`, `/kelas-intensive`, `/courses`.
 
-## 5) Guard Server-side (data/layout)
+## 6) Guard Server-side (data/layout)
 
 - `getServerSession()` — ambil session Better Auth dari request headers.
 - `requireServerSession(next?)`:
@@ -125,7 +137,7 @@ Public path (tanpa session user): `/login`, `/signup`, `/api/auth`, `/class`, `/
 
 Dipakai oleh layout app dan aksi server yang butuh konteks user.
 
-## 6) Alur Admin Login / Logout / Change Password
+## 7) Alur Admin Login / Logout / Change Password
 
 ```mermaid
 flowchart TD
@@ -147,7 +159,7 @@ flowchart TD
 
 Logout admin (`adminLogoutAction`): hapus cookie admin, sign out Better Auth, redirect `/admin/login`.
 
-## 7) Guard Admin
+## 8) Guard Admin
 
 - Proxy: blokir `/admin/*` tanpa cookie admin valid.
 - Layout `src/app/admin/(protected)/layout.tsx`: `getCurrentAdmin()` wajib ada; jika `mustChangePassword` paksa ke `/admin/change-password`.
@@ -158,4 +170,5 @@ Logout admin (`adminLogoutAction`): hapus cookie admin, sign out Better Auth, re
 - Ada 2 mekanisme identitas: session Better Auth (user) dan cookie admin HMAC (admin). Keduanya bisa saling melengkapi di guard tertentu.
 - `requireServerSession()` mengizinkan admin-cookie-only lewat sebagai `null` (historis) — ubah hanya dengan keputusan produk yang jelas.
 - File `src/lib/auth*.ts` dan beberapa file lama di `features/auth` adalah **compat shim**; jangan tambah logic baru di sana.
-- Setelah ubah auth, smoke test minimal: signup OTP, login, logout, akses `/home` tanpa session, login admin, change password, guard `/admin/*`, `AUTH_SYSTEM=NONACTIVE`.
+- Registrasi lengkap = punya password credential atau akun Google; user baru hasil OTP belum lengkap sampai set password.
+- Setelah ubah auth, smoke test minimal: signup OTP + set password, login phone, alternatif Google (user baru & existing), logout, akses `/dashboard` tanpa session, login admin, change password, guard `/admin/*`, `AUTH_SYSTEM=NONACTIVE`.

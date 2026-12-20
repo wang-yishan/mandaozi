@@ -5,12 +5,13 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Eye, EyeOff, Loader2, MessageCircle } from "lucide-react";
 import { useState } from "react";
 import { type Resolver, useForm } from "react-hook-form";
-import { useTranslation } from "@/i18n/hooks";
-import { Link, useRouter } from "@/i18n/navigation";
 import { authClient } from "@/features/auth/client/auth-client";
 import { invalidateAppSession } from "@/features/auth/client/session-query";
+import { GoogleSignInButton } from "@/features/auth/components/google-sign-in-button";
 import { revokeAdminSessionForCurrentBrowser } from "@/features/auth/server/session-actions";
 import { type LoginInput, loginSchema } from "@/features/auth/shared/schemas";
+import { useTranslation } from "@/i18n/hooks";
+import { Link, useRouter } from "@/i18n/navigation";
 
 function normalizePhone(value: string) {
   return value.replace(/[\s()-]/g, "");
@@ -85,7 +86,9 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
 
     if (error) {
       const mapped = getLoginErrorKey(error);
-      setServerError(mapped.key ? t(mapped.key) : error.message || t("errors.generic"));
+      setServerError(
+        mapped.key ? t(mapped.key) : error.message || t("errors.generic"),
+      );
       setShowSignupLink(mapped.showSignupLink);
       return;
     }
@@ -131,7 +134,9 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
         </label>
 
         <label className="block">
-          <span className="mb-1.5 block text-sm font-bold">{t("fields.password")}</span>
+          <span className="mb-1.5 block text-sm font-bold">
+            {t("fields.password")}
+          </span>
           <div className="relative">
             <input
               {...form.register("password")}
@@ -145,7 +150,9 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
               onClick={() => setShowPassword((v) => !v)}
               className="absolute right-2 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-lg text-[var(--muted)] hover:bg-[var(--bg)]"
               aria-label={
-                showPassword ? t("fields.hidePassword") : t("fields.showPassword")
+                showPassword
+                  ? t("fields.hidePassword")
+                  : t("fields.showPassword")
               }
             >
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -197,6 +204,16 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
           {t("login.submit")}
         </button>
       </form>
+
+      <div className="my-6 flex items-center gap-3">
+        <span className="h-px flex-1 bg-[var(--line)]" />
+        <span className="text-xs font-bold uppercase tracking-wide text-[var(--muted)]">
+          {t("google.or")}
+        </span>
+        <span className="h-px flex-1 bg-[var(--line)]" />
+      </div>
+
+      <GoogleSignInButton nextPath={nextPath} />
 
       <p className="mt-6 text-center text-sm text-[var(--muted)]">
         {t("login.noAccount")}{" "}

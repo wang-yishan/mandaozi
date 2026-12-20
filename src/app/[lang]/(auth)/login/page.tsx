@@ -1,12 +1,12 @@
 ﻿import type { Metadata } from "next";
-import { redirect } from "@/i18n/navigation";
-import { getLocale, getTranslations } from "@/i18n/server";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LoginForm } from "@/features/auth/components/login-form";
 import { getAdminAuthState } from "@/features/auth/server/admin/session";
 import { isAuthSystemActive } from "@/features/auth/server/auth-system";
 import { getAuthRegistrationState } from "@/features/auth/server/registration";
+import { redirect } from "@/i18n/navigation";
+import { getLocale, getTranslations } from "@/i18n/server";
 
 function LoginSkeleton() {
   return (

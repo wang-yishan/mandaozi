@@ -1,11 +1,11 @@
-﻿import { redirect } from "@/i18n/navigation";
-import { getLocale } from "@/i18n/server";
-import { Suspense } from "react";
+﻿import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SignupForm } from "@/features/auth/components/signup-form";
 import { getAdminAuthState } from "@/features/auth/server/admin/session";
 import { isAuthSystemActive } from "@/features/auth/server/auth-system";
 import { getAuthRegistrationState } from "@/features/auth/server/registration";
+import { redirect } from "@/i18n/navigation";
+import { getLocale } from "@/i18n/server";
 
 function SignupSkeleton() {
   return (

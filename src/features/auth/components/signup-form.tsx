@@ -12,10 +12,9 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { type Resolver, useForm } from "react-hook-form";
-import { useTranslation } from "@/i18n/hooks";
-import { Link, useRouter } from "@/i18n/navigation";
 import { authClient } from "@/features/auth/client/auth-client";
 import { invalidateAppSession } from "@/features/auth/client/session-query";
+import { GoogleSignInButton } from "@/features/auth/components/google-sign-in-button";
 import { completePhoneSignupAction } from "@/features/auth/server/registration";
 import { revokeAdminSessionForCurrentBrowser } from "@/features/auth/server/session-actions";
 import {
@@ -25,6 +24,8 @@ import {
   signupCompleteSchema,
   signupPhoneSchema,
 } from "@/features/auth/shared/schemas";
+import { useTranslation } from "@/i18n/hooks";
+import { Link, useRouter } from "@/i18n/navigation";
 
 function normalizePhone(value: string) {
   return value.replace(/[\s()-]/g, "");
@@ -48,7 +49,8 @@ function getSafeNext(nextPath?: string) {
 function getOtpErrorKey(message?: string | null) {
   if (!message) return "errors.otpInvalidOrExpired" as const;
   const upper = message.toUpperCase();
-  if (upper.includes("TOO_MANY_ATTEMPTS")) return "errors.otpTooManyAttempts" as const;
+  if (upper.includes("TOO_MANY_ATTEMPTS"))
+    return "errors.otpTooManyAttempts" as const;
   if (upper.includes("OTP_EXPIRED")) return "errors.otpExpired" as const;
   if (upper.includes("INVALID_OTP") || upper.includes("OTP_NOT_FOUND"))
     return "errors.otpInvalid" as const;
@@ -128,7 +130,9 @@ export function SignupForm({
 
     const parsed = otpSchema.safeParse({ phoneNumber, code: otpCode });
     if (!parsed.success) {
-      setOtpError(parsed.error.issues[0]?.message ?? t("errors.otpInvalidGeneric"));
+      setOtpError(
+        parsed.error.issues[0]?.message ?? t("errors.otpInvalidGeneric"),
+      );
       return;
     }
 
@@ -146,7 +150,11 @@ export function SignupForm({
 
       if (verify.error) {
         const key = getOtpErrorKey(verify.error.message);
-        setOtpError(key ? t(key) : (verify.error.message ?? t("errors.otpInvalidOrExpired")));
+        setOtpError(
+          key
+            ? t(key)
+            : (verify.error.message ?? t("errors.otpInvalidOrExpired")),
+        );
         return;
       }
 
@@ -175,7 +183,10 @@ export function SignupForm({
         newPassword: data.password,
       });
 
-      if (complete.error === "UNAUTHORIZED" || complete.error === "AUTH_DISABLED") {
+      if (
+        complete.error === "UNAUTHORIZED" ||
+        complete.error === "AUTH_DISABLED"
+      ) {
         setServerError(t("errors.verificationExpired"));
         setStep("phone");
         return;
@@ -248,7 +259,11 @@ export function SignupForm({
               <span
                 className={active ? "text-[var(--ink)]" : "text-[var(--muted)]"}
               >
-                {s === "phone" ? t("signup.stepPhone") : s === "otp" ? t("signup.stepOtp") : t("signup.stepAccount")}
+                {s === "phone"
+                  ? t("signup.stepPhone")
+                  : s === "otp"
+                    ? t("signup.stepOtp")
+                    : t("signup.stepAccount")}
               </span>
               {i < 2 ? <span className="text-[var(--line)]">/</span> : null}
             </div>
@@ -297,6 +312,16 @@ export function SignupForm({
             ) : null}
             {t("signup.sendOtp")}
           </button>
+
+          <div className="my-6 flex items-center gap-3">
+            <span className="h-px flex-1 bg-[var(--line)]" />
+            <span className="text-xs font-bold uppercase tracking-wide text-[var(--muted)]">
+              {t("google.or")}
+            </span>
+            <span className="h-px flex-1 bg-[var(--line)]" />
+          </div>
+
+          <GoogleSignInButton nextPath={nextPath} />
         </form>
       )}
 
@@ -308,7 +333,9 @@ export function SignupForm({
           </div>
 
           <label className="block">
-            <span className="mb-1.5 block text-sm font-bold">{t("signup.otpCode")}</span>
+            <span className="mb-1.5 block text-sm font-bold">
+              {t("signup.otpCode")}
+            </span>
             <input
               value={otpCode}
               onChange={(e) =>
@@ -380,7 +407,9 @@ export function SignupForm({
           </div>
 
           <label className="block">
-            <span className="mb-1.5 block text-sm font-bold">{t("signup.name")}</span>
+            <span className="mb-1.5 block text-sm font-bold">
+              {t("signup.name")}
+            </span>
             <input
               {...completeForm.register("name")}
               type="text"
@@ -396,7 +425,9 @@ export function SignupForm({
           </label>
 
           <label className="block">
-            <span className="mb-1.5 block text-sm font-bold">{t("fields.password")}</span>
+            <span className="mb-1.5 block text-sm font-bold">
+              {t("fields.password")}
+            </span>
             <div className="relative">
               <input
                 {...completeForm.register("password")}
@@ -410,7 +441,9 @@ export function SignupForm({
                 onClick={() => setShowPassword((v) => !v)}
                 className="absolute right-2 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-lg text-[var(--muted)] hover:bg-[var(--bg)]"
                 aria-label={
-                  showPassword ? t("fields.hidePassword") : t("fields.showPassword")
+                  showPassword
+                    ? t("fields.hidePassword")
+                    : t("fields.showPassword")
                 }
               >
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
