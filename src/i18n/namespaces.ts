@@ -19,6 +19,7 @@ export const messageNamespaces = [
   "terms",
   "contact",
   "communityGuidelines",
+  "community",
   "cookiePolicy",
   "refunds",
   "pricing",

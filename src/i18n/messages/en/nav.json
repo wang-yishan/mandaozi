@@ -62,5 +62,8 @@
   "themeMode": "Theme mode",
   "moreMenu": "More menu",
   "features": "Features",
-  "playground": "Playground"
+  "playground": "Playground",
+  "community": "Community",
+  "communityExplore": "Explore",
+  "communityCreate": "Create Community"
 }

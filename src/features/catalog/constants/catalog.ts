@@ -267,8 +267,8 @@ export const CATALOG: CatalogItem[] = [
     title: "Discussion Forum",
     desc: "Ruang diskusi untuk bertanya dan berbagi tips belajar Mandarin.",
     icon: MessageSquare,
-    action: "Kembali ke Beranda",
-    actionHref: "/dashboard",
+    action: "Buka Komunitas",
+    actionHref: "/community",
   },
   {
     id: "study-groups",
@@ -276,8 +276,8 @@ export const CATALOG: CatalogItem[] = [
     title: "Study Groups",
     desc: "Belajar bersama dalam kelompok kecil dengan tujuan yang sama.",
     icon: Users,
-    action: "Jelajahi Dunia",
-    actionHref: "/dashboard/world",
+    action: "Lihat Komunitas",
+    actionHref: "/community",
   },
   {
     id: "friends",
@@ -285,8 +285,8 @@ export const CATALOG: CatalogItem[] = [
     title: "Friends",
     desc: "Terhubung dengan teman belajar dan saling menyemangati.",
     icon: UserCheck,
-    action: "Lihat Profil",
-    actionHref: "/profile/overview",
+    action: "Temukan Teman Belajar",
+    actionHref: "/community",
   },
   {
     id: "community-challenges",
@@ -294,8 +294,8 @@ export const CATALOG: CatalogItem[] = [
     title: "Community Challenges",
     desc: "Tantangan bersama komunitas untuk tetap konsisten.",
     icon: Trophy,
-    action: "Coba Daily Challenge",
-    actionHref: "/dashboard/practice/daily-challenge",
+    action: "Lihat Acara Komunitas",
+    actionHref: "/community",
   },
   {
     id: "student-rankings",

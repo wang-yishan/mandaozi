@@ -52,6 +52,8 @@ const loaders: Record<
       import("./messages/id/community-guidelines.json").then(
         (m) => m.default as Messages,
       ),
+    community: () =>
+      import("./messages/id/community.json").then((m) => m.default as Messages),
     cookiePolicy: () =>
       import("./messages/id/cookie-policy.json").then(
         (m) => m.default as Messages,
@@ -96,6 +98,8 @@ const loaders: Record<
       import("./messages/en/community-guidelines.json").then(
         (m) => m.default as Messages,
       ),
+    community: () =>
+      import("./messages/en/community.json").then((m) => m.default as Messages),
     cookiePolicy: () =>
       import("./messages/en/cookie-policy.json").then(
         (m) => m.default as Messages,

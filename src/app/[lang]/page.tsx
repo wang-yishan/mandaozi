@@ -441,10 +441,10 @@ export default function LandingPage() {
                   {t("community.subtitle")}
                 </p>
                 <Link
-                  href="/signup"
+                  href="/community-preview"
                   className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-[13px] bg-[var(--primary)] px-5 py-3 text-sm font-bold text-white shadow-[var(--shadow)] transition hover:-translate-y-px hover:bg-[var(--primary-strong)] sm:w-auto"
                 >
-                  {t("community.cta")} <ArrowRight className="size-4" />
+                  {t("community.previewCta")} <ArrowRight className="size-4" />
                 </Link>
               </div>
               <div className="grid gap-3 sm:grid-cols-2">

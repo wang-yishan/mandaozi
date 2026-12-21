@@ -64,15 +64,21 @@ export function validateClanRule(value: string): string | undefined {
   return undefined;
 }
 
+export type ClanCreationSubmit = (
+  value: ClanCreationValues,
+) => void | Promise<void>;
+
 /**
  * Headless clan creation form: form + field APIs from TanStack Form, with
  * typed values, validators, and defaults. Rendering stays with the UI layer.
  */
-export function useClanCreationForm() {
+export function useClanCreationForm(options?: {
+  onSubmit?: ClanCreationSubmit;
+}) {
   return useForm({
     defaultValues: defaultClanCreationValues,
-    onSubmit: () => {
-      // The clan creation call goes here once the clan service is wired to the backend.
+    onSubmit: async ({ value }) => {
+      await options?.onSubmit?.(value);
     },
   });
 }

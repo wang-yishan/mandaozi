@@ -12,6 +12,7 @@ import {
   Trophy,
   User,
   UserRound,
+  Users,
 } from "lucide-react";
 
 export interface SidebarChildNavItem {
@@ -56,6 +57,16 @@ export const SIDEBAR_NAV: SidebarNavItem[] = [
         href: "/dashboard/world/progress",
       },
       { id: "world-dao", label: "Dao", href: "/dashboard/world/dao" },
+    ],
+  },
+  {
+    id: "community",
+    label: "Community",
+    icon: Users,
+    href: "/community",
+    children: [
+      { id: "communityExplore", label: "Explore", href: "/community" },
+      { id: "communityCreate", label: "Create Community", href: "/community/new" },
     ],
   },
   {
