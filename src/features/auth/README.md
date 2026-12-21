@@ -41,9 +41,10 @@ Tujuan folder ini: semua logic autentikasi/otorisasi user + admin berada di satu
 
 ## Alur singkat
 
-1. **Signup (default, phone)**: user kirim nomor HP -> `authClient.phoneNumber.sendOtp()` -> OTP via `sendAuthOtp()` -> `authClient.phoneNumber.verify()` -> `completePhoneSignupAction()` set nama + password + ensure `user_profiles/user_progress`.
-2. **Login (default, phone)**: `authClient.signIn.phoneNumber()` -> Better Auth session cookie -> redirect `next` atau `/dashboard`.
-3. **Alternatif Google**: tombol "Continue with Google" di bawah form phone -> `authClient.signIn.social({ provider: "google", callbackURL, errorCallbackURL })`. User baru dibuat otomatis; email yang sudah ada di-link (`trustedProviders: ["google"]`). Google user tidak diwajibkan set password.
+1. **Signup (phone)**: user kirim nomor HP -> `authClient.phoneNumber.sendOtp()` -> OTP via `sendAuthOtp()` -> `authClient.phoneNumber.verify()` -> `completePhoneSignupAction()` set nama + password + ensure `user_profiles/user_progress`.
+2. **Signup (email, OTP via Resend)**: user kirim email -> `requestEmailSignupOtpAction()` (tolak jika email sudah terdaftar) -> `auth.api.sendVerificationOTP()` kirim OTP via `sendEmailOtp()`/Resend -> `verifyEmailSignupOtpAction()` memvalidasi OTP (`auth.api.signInEmailOTP()`) untuk email baru saja lalu membuat session -> `completePhoneSignupAction()` set nama + password. Email yang sudah terdaftar **tidak** bisa didaftarkan ulang lewat jalur ini.
+3. **Login (manual, password)**: toggle Email/Phone -> `authClient.signIn.email()` atau `authClient.signIn.phoneNumber()` -> Better Auth session cookie -> redirect `next` atau `/dashboard`.
+4. **Alternatif Google**: tombol "Continue with Google" -> `authClient.signIn.social({ provider: "google", callbackURL, errorCallbackURL })`. User baru dibuat otomatis; email yang sudah ada di-link (`trustedProviders: ["google"]`). Google user tidak diwajibkan set password.
 4. **Guard user**: `src/proxy.ts` -> `route-guard.ts` cek cookie sesi Better Auth + `Authorization: Bearer <token>` + public paths + `AUTH_SYSTEM`. Cookie HMAC admin lama **tidak** lagi dipakai sebagai bypass.
 5. **Guard server component**: layout/app memanggil `requireServerSession()`; modul server sensitif memanggil `getServerSession()` (via `auth.api.getSession({ headers })`, mendukung session cookie dan bearer token).
 6. **Admin login**: username/password diverifikasi terhadap `users` (role admin/owner) atau fallback legacy `admin_users` (lalu dimigrasi) -> **mencabut semua sesi admin lama** (single active admin session) -> membuat satu Better Auth session (stateful, TTL 12 jam). Cookie HMAC lama hanya dihapus.
@@ -57,9 +58,11 @@ Tujuan folder ini: semua logic autentikasi/otorisasi user + admin berada di satu
 - `AUTH_SYSTEM` — `NONACTIVE` menonaktifkan guard user.
 - `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET` / `AUTH_SECRET`.
 - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` — OAuth Google; redirect URI `{BETTER_AUTH_URL}/api/auth/callback/google`.
-- `OTP_PROVIDER` (`textbee-sms` | `whatsapp-meta` | `console` dev).
+- `OTP_PROVIDER` (`textbee-sms` | `whatsapp-meta` | `console` dev) — untuk OTP nomor HP.
 - TextBee: `TEXTBEE_API_KEY`, `TEXTBEE_DEVICE_ID`, `TEXTBEE_BASE_URL`.
 - WhatsApp Meta: `WHATSAPP_API_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_OTP_TEMPLATE_NAME`, `WHATSAPP_OTP_TEMPLATE_LANG`.
+- `EMAIL_PROVIDER` (`resend` | `console`) — untuk OTP email pendaftaran.
+- Resend: `RESEND_API_KEY`, `EMAIL_FROM` (sender terverifikasi, mis. `Mandaozi <no-reply@mandaozi.com>`).
 
 ## Catatan audit / risiko yang diketahui
 

@@ -1,13 +1,17 @@
-﻿"use client";
+"use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
-import { Eye, EyeOff, Loader2, MessageCircle } from "lucide-react";
+import { Eye, EyeOff, Loader2, Mail, MessageCircle } from "lucide-react";
 import { useState } from "react";
 import { type Resolver, useForm } from "react-hook-form";
 import { authClient } from "@/features/auth/client/auth-client";
 import { invalidateAppSession } from "@/features/auth/client/session-query";
 import { GoogleSignInButton } from "@/features/auth/components/google-sign-in-button";
+import {
+  type IdentifierMethod,
+  IdentifierToggle,
+} from "@/features/auth/components/identifier-toggle";
 import { revokeAdminSessionForCurrentBrowser } from "@/features/auth/server/session-actions";
 import { type LoginInput, loginSchema } from "@/features/auth/shared/schemas";
 import { useTranslation } from "@/i18n/hooks";
@@ -42,6 +46,8 @@ function getLoginErrorKey(error: {
   if (
     code.includes("INVALID_PHONE_NUMBER_OR_PASSWORD") ||
     message.includes("INVALID_PHONE_NUMBER_OR_PASSWORD") ||
+    code.includes("INVALID_EMAIL_OR_PASSWORD") ||
+    message.includes("INVALID_EMAIL_OR_PASSWORD") ||
     error.status === 401
   ) {
     return { key: "errors.invalidCredentials" as const, showSignupLink: false };
@@ -54,6 +60,7 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
   const t = useTranslation("auth");
   const router = useRouter();
   const queryClient = useQueryClient();
+  const [method, setMethod] = useState<IdentifierMethod>("phone");
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [showSignupLink, setShowSignupLink] = useState(false);
@@ -61,7 +68,9 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
   const form = useForm<LoginInput>({
     resolver: zodResolver(loginSchema) as Resolver<LoginInput>,
     defaultValues: {
+      method: "phone",
       phoneNumber: "",
+      email: "",
       password: "",
       rememberMe: true,
     },
@@ -69,25 +78,42 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
 
   const isSubmitting = form.formState.isSubmitting;
 
+  function switchMethod(next: IdentifierMethod) {
+    setMethod(next);
+    form.setValue("method", next);
+    form.clearErrors("phoneNumber");
+    form.clearErrors("email");
+    setServerError(null);
+    setShowSignupLink(false);
+  }
+
   async function onSubmit(values: LoginInput) {
     setServerError(null);
     setShowSignupLink(false);
-    const phoneNumber = normalizePhone(values.phoneNumber);
 
     // Mutually exclusive roles per browser: a user login revokes an active
     // admin session instead of only overwriting its cookie.
     await revokeAdminSessionForCurrentBrowser().catch(() => undefined);
 
-    const { error } = await authClient.signIn.phoneNumber({
-      phoneNumber,
-      password: values.password,
-      rememberMe: values.rememberMe,
-    });
+    const result =
+      values.method === "email"
+        ? await authClient.signIn.email({
+            email: values.email.trim().toLowerCase(),
+            password: values.password,
+            rememberMe: values.rememberMe,
+          })
+        : await authClient.signIn.phoneNumber({
+            phoneNumber: normalizePhone(values.phoneNumber),
+            password: values.password,
+            rememberMe: values.rememberMe,
+          });
 
-    if (error) {
-      const mapped = getLoginErrorKey(error);
+    if (result.error) {
+      const mapped = getLoginErrorKey(result.error);
       setServerError(
-        mapped.key ? t(mapped.key) : error.message || t("errors.generic"),
+        mapped.key
+          ? t(mapped.key)
+          : result.error.message || t("errors.generic"),
       );
       setShowSignupLink(mapped.showSignupLink);
       return;
@@ -103,6 +129,11 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
     router.refresh();
   }
 
+  const identifierError =
+    method === "email"
+      ? form.formState.errors.email?.message
+      : form.formState.errors.phoneNumber?.message;
+
   return (
     <div className="rounded-[24px] border border-[var(--line)] bg-[var(--surface)] p-6 shadow-[var(--shadow-card)] sm:p-8">
       <div className="mb-6">
@@ -113,25 +144,45 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
       </div>
 
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-        <label className="block">
+        <input type="hidden" {...form.register("method")} value={method} />
+
+        <div className="block">
           <span className="mb-1.5 flex items-center gap-2 text-sm font-bold">
-            <MessageCircle size={16} className="text-[var(--primary)]" />
-            {t("fields.phone")}
+            {method === "email" ? (
+              <Mail size={16} className="text-[var(--primary)]" />
+            ) : (
+              <MessageCircle size={16} className="text-[var(--primary)]" />
+            )}
+            {method === "email" ? t("fields.email") : t("fields.phone")}
           </span>
-          <input
-            {...form.register("phoneNumber")}
-            type="tel"
-            inputMode="tel"
-            autoComplete="tel"
-            placeholder="+6281234567890"
-            className="h-12 w-full rounded-xl border border-[var(--input-border)] bg-[var(--input)] px-4 text-[15px] outline-none focus:border-[var(--primary)] focus:[box-shadow:var(--focus-ring)]"
-          />
-          {form.formState.errors.phoneNumber && (
+          <div className="mb-2">
+            <IdentifierToggle value={method} onChange={switchMethod} />
+          </div>
+          {method === "email" ? (
+            <input
+              {...form.register("email")}
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              placeholder={t("fields.emailPlaceholder")}
+              className="h-12 w-full rounded-xl border border-[var(--input-border)] bg-[var(--input)] px-4 text-[15px] outline-none focus:border-[var(--primary)] focus:[box-shadow:var(--focus-ring)]"
+            />
+          ) : (
+            <input
+              {...form.register("phoneNumber")}
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              placeholder={t("fields.phonePlaceholder")}
+              className="h-12 w-full rounded-xl border border-[var(--input-border)] bg-[var(--input)] px-4 text-[15px] outline-none focus:border-[var(--primary)] focus:[box-shadow:var(--focus-ring)]"
+            />
+          )}
+          {identifierError && (
             <p className="mt-1.5 text-xs font-medium text-[var(--danger)]">
-              {form.formState.errors.phoneNumber.message}
+              {identifierError}
             </p>
           )}
-        </label>
+        </div>
 
         <label className="block">
           <span className="mb-1.5 block text-sm font-bold">

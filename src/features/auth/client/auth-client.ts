@@ -1,10 +1,14 @@
-﻿"use client";
+"use client";
 
-import { jwtClient, phoneNumberClient } from "better-auth/client/plugins";
+import {
+  emailOTPClient,
+  jwtClient,
+  phoneNumberClient,
+} from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
 
 export const authClient = createAuthClient({
-  plugins: [phoneNumberClient(), jwtClient()],
+  plugins: [phoneNumberClient(), emailOTPClient(), jwtClient()],
 });
 
 export type AuthClientSession = typeof authClient.$Infer.Session;

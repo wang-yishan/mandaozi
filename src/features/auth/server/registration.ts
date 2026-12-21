@@ -142,3 +142,94 @@ export async function ensureCurrentUserRowsAction() {
   await ensureUserRows(session.user.id, new Date());
   return { ok: true as const };
 }
+
+function normalizeEmail(email: string) {
+  return email.trim().toLowerCase();
+}
+
+export async function requestEmailSignupOtpAction(input: { email: string }) {
+  if (!isAuthSystemActive()) {
+    return { ok: false as const, error: "AUTH_DISABLED" as const };
+  }
+
+  const email = normalizeEmail(input.email);
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { ok: false as const, error: "INVALID_EMAIL" as const };
+  }
+
+  const existing = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(eq(users.email, email))
+    .get();
+  if (existing) {
+    return { ok: false as const, error: "EMAIL_ALREADY_REGISTERED" as const };
+  }
+
+  try {
+    await auth.api.sendVerificationOTP({
+      body: { email, type: "sign-in" },
+      headers: await headers(),
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    console.error("[auth] failed to send email signup OTP", message);
+    return { ok: false as const, error: "SEND_OTP_FAILED" as const };
+  }
+
+  return { ok: true as const };
+}
+
+export async function verifyEmailSignupOtpAction(input: {
+  email: string;
+  code: string;
+}) {
+  if (!isAuthSystemActive()) {
+    return { ok: false as const, error: "AUTH_DISABLED" as const };
+  }
+
+  const email = normalizeEmail(input.email);
+  const code = input.code.trim();
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { ok: false as const, error: "INVALID_EMAIL" as const };
+  }
+  if (!/^\d{6}$/.test(code)) {
+    return { ok: false as const, error: "INVALID_OTP" as const };
+  }
+
+  const existing = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(eq(users.email, email))
+    .get();
+  if (existing) {
+    return { ok: false as const, error: "EMAIL_ALREADY_REGISTERED" as const };
+  }
+
+  try {
+    await auth.api.signInEmailOTP({
+      body: { email, otp: code },
+      headers: await headers(),
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message.toUpperCase() : "";
+    if (message.includes("TOO_MANY_ATTEMPTS")) {
+      return { ok: false as const, error: "OTP_TOO_MANY_ATTEMPTS" as const };
+    }
+    if (message.includes("EXPIRED")) {
+      return { ok: false as const, error: "OTP_EXPIRED" as const };
+    }
+    if (message.includes("INVALID_OTP") || message.includes("INVALID OTP")) {
+      return { ok: false as const, error: "OTP_INVALID" as const };
+    }
+    return { ok: false as const, error: "OTP_VERIFY_FAILED" as const };
+  }
+
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session?.user?.id) {
+    return { ok: false as const, error: "UNAUTHORIZED" as const };
+  }
+
+  await ensureUserRows(session.user.id, new Date());
+  return { ok: true as const };
+}

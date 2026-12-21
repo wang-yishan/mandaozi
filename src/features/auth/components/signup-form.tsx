@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
@@ -8,6 +8,7 @@ import {
   Eye,
   EyeOff,
   Loader2,
+  Mail,
   MessageCircle,
 } from "lucide-react";
 import { useState } from "react";
@@ -15,13 +16,25 @@ import { type Resolver, useForm } from "react-hook-form";
 import { authClient } from "@/features/auth/client/auth-client";
 import { invalidateAppSession } from "@/features/auth/client/session-query";
 import { GoogleSignInButton } from "@/features/auth/components/google-sign-in-button";
-import { completePhoneSignupAction } from "@/features/auth/server/registration";
+import {
+  type IdentifierMethod,
+  IdentifierToggle,
+} from "@/features/auth/components/identifier-toggle";
+import {
+  completePhoneSignupAction,
+  requestEmailSignupOtpAction,
+  verifyEmailSignupOtpAction,
+} from "@/features/auth/server/registration";
 import { revokeAdminSessionForCurrentBrowser } from "@/features/auth/server/session-actions";
 import {
+  emailOtpSchema,
+  emailSchema,
   otpSchema,
   type SignupCompleteInput,
+  type SignupEmailInput,
   type SignupPhoneInput,
   signupCompleteSchema,
+  signupEmailSchema,
   signupPhoneSchema,
 } from "@/features/auth/shared/schemas";
 import { useTranslation } from "@/i18n/hooks";
@@ -31,12 +44,17 @@ function normalizePhone(value: string) {
   return value.replace(/[\s()-]/g, "");
 }
 
+function normalizeEmail(value: string) {
+  return value.trim().toLowerCase();
+}
+
 type Step = "phone" | "otp" | "complete";
 
 type SignupFormProps = {
   nextPath?: string;
   initialStep?: Step;
   initialPhoneNumber?: string;
+  initialEmail?: string;
   initialName?: string;
 };
 
@@ -61,15 +79,20 @@ export function SignupForm({
   nextPath,
   initialStep = "phone",
   initialPhoneNumber = "",
+  initialEmail = "",
   initialName = "",
 }: SignupFormProps) {
   const t = useTranslation("auth");
   const router = useRouter();
   const queryClient = useQueryClient();
+  const initialMethod: IdentifierMethod =
+    initialEmail && !initialPhoneNumber ? "email" : "phone";
+  const [method, setMethod] = useState<IdentifierMethod>(initialMethod);
   const [step, setStep] = useState<Step>(initialStep);
   const [phoneNumber, setPhoneNumber] = useState(
     normalizePhone(initialPhoneNumber),
   );
+  const [email, setEmail] = useState(normalizeEmail(initialEmail));
   const [otpCode, setOtpCode] = useState("");
   const [info, setInfo] = useState<string | null>(
     initialStep === "complete" ? t("signup.verifiedInfo") : null,
@@ -87,6 +110,13 @@ export function SignupForm({
     },
   });
 
+  const emailForm = useForm<SignupEmailInput>({
+    resolver: zodResolver(signupEmailSchema) as Resolver<SignupEmailInput>,
+    defaultValues: {
+      email: initialEmail,
+    },
+  });
+
   const completeForm = useForm<SignupCompleteInput>({
     resolver: zodResolver(
       signupCompleteSchema,
@@ -98,7 +128,10 @@ export function SignupForm({
     },
   });
 
-  async function sendOtp(rawPhone: string) {
+  const identifier =
+    method === "email" ? email || phoneNumber : phoneNumber || email;
+
+  async function sendPhoneOtp(rawPhone: string) {
     setServerError(null);
     setOtpError(null);
     setInfo(null);
@@ -120,21 +153,48 @@ export function SignupForm({
     return true;
   }
 
+  async function sendEmailOtpRequest(rawEmail: string) {
+    setServerError(null);
+    setOtpError(null);
+    setInfo(null);
+
+    const normalized = normalizeEmail(rawEmail);
+    const parsed = emailSchema.safeParse(normalized);
+    if (!parsed.success) {
+      setServerError(t("errors.invalidEmail"));
+      return false;
+    }
+
+    const result = await requestEmailSignupOtpAction({ email: normalized });
+    if (!result.ok) {
+      if (result.error === "EMAIL_ALREADY_REGISTERED") {
+        setServerError(t("errors.emailAlreadyRegistered"));
+      } else if (result.error === "INVALID_EMAIL") {
+        setServerError(t("errors.invalidEmail"));
+      } else {
+        setServerError(t("errors.sendOtpFailed"));
+      }
+      return false;
+    }
+
+    setEmail(normalized);
+    setStep("otp");
+    setOtpCode("");
+    setInfo(t("signup.otpSentInfo", { phone: normalized }));
+    return true;
+  }
+
   async function onPhoneSubmit(data: SignupPhoneInput) {
-    await sendOtp(data.phoneNumber);
+    await sendPhoneOtp(data.phoneNumber);
+  }
+
+  async function onEmailSubmit(data: SignupEmailInput) {
+    await sendEmailOtpRequest(data.email);
   }
 
   async function onVerifyOtp() {
     setOtpError(null);
     setServerError(null);
-
-    const parsed = otpSchema.safeParse({ phoneNumber, code: otpCode });
-    if (!parsed.success) {
-      setOtpError(
-        parsed.error.issues[0]?.message ?? t("errors.otpInvalidGeneric"),
-      );
-      return;
-    }
 
     setPending(true);
     try {
@@ -142,20 +202,60 @@ export function SignupForm({
       // admin session instead of only overwriting its cookie.
       await revokeAdminSessionForCurrentBrowser().catch(() => undefined);
 
-      const verify = await authClient.phoneNumber.verify({
-        phoneNumber,
-        code: otpCode,
-        disableSession: false,
-      });
+      if (method === "email") {
+        const parsed = emailOtpSchema.safeParse({ email, code: otpCode });
+        if (!parsed.success) {
+          setOtpError(
+            parsed.error.issues[0]?.message ?? t("errors.otpInvalidGeneric"),
+          );
+          return;
+        }
 
-      if (verify.error) {
-        const key = getOtpErrorKey(verify.error.message);
-        setOtpError(
-          key
-            ? t(key)
-            : (verify.error.message ?? t("errors.otpInvalidOrExpired")),
-        );
-        return;
+        const result = await verifyEmailSignupOtpAction({
+          email: parsed.data.email,
+          code: parsed.data.code,
+        });
+
+        if (!result.ok) {
+          if (result.error === "EMAIL_ALREADY_REGISTERED") {
+            setServerError(t("errors.emailAlreadyRegistered"));
+            return;
+          }
+          const key =
+            result.error === "OTP_TOO_MANY_ATTEMPTS"
+              ? ("errors.otpTooManyAttempts" as const)
+              : result.error === "OTP_EXPIRED"
+                ? ("errors.otpExpired" as const)
+                : result.error === "OTP_INVALID"
+                  ? ("errors.otpInvalid" as const)
+                  : ("errors.otpInvalidOrExpired" as const);
+          setOtpError(t(key));
+          return;
+        }
+      } else {
+        const parsed = otpSchema.safeParse({ phoneNumber, code: otpCode });
+        if (!parsed.success) {
+          setOtpError(
+            parsed.error.issues[0]?.message ?? t("errors.otpInvalidGeneric"),
+          );
+          return;
+        }
+
+        const verify = await authClient.phoneNumber.verify({
+          phoneNumber,
+          code: otpCode,
+          disableSession: false,
+        });
+
+        if (verify.error) {
+          const key = getOtpErrorKey(verify.error.message);
+          setOtpError(
+            key
+              ? t(key)
+              : (verify.error.message ?? t("errors.otpInvalidOrExpired")),
+          );
+          return;
+        }
       }
 
       // A session now exists after OTP verification.
@@ -171,7 +271,11 @@ export function SignupForm({
   async function onResendOtp() {
     setOtpError(null);
     setServerError(null);
-    await sendOtp(phoneNumber);
+    if (method === "email") {
+      await sendEmailOtpRequest(email);
+    } else {
+      await sendPhoneOtp(phoneNumber);
+    }
   }
 
   async function onCompleteSubmit(data: SignupCompleteInput) {
@@ -226,12 +330,18 @@ export function SignupForm({
     ? `/login?next=${encodeURIComponent(nextPath)}`
     : "/login";
 
+  const verifiedLabel =
+    method === "email" ? t("signup.emailVerified") : t("signup.phoneVerified");
+
   return (
     <div className="rounded-[24px] border border-[var(--line)] bg-[var(--surface)] p-6 shadow-[var(--shadow-card)] sm:p-8">
       <div className="mb-6">
         <h1 className="text-2xl font-black">{t("signup.title")}</h1>
         <p className="mt-1 text-sm text-[var(--muted)]">
-          {step === "phone" && t("signup.subtitlePhone")}
+          {step === "phone" &&
+            (method === "email"
+              ? t("signup.subtitleEmail")
+              : t("signup.subtitlePhone"))}
           {step === "otp" && t("signup.subtitleOtp")}
           {step === "complete" && t("signup.subtitleComplete")}
         </p>
@@ -260,7 +370,9 @@ export function SignupForm({
                 className={active ? "text-[var(--ink)]" : "text-[var(--muted)]"}
               >
                 {s === "phone"
-                  ? t("signup.stepPhone")
+                  ? method === "email"
+                    ? t("signup.stepEmail")
+                    : t("signup.stepPhone")
                   : s === "otp"
                     ? t("signup.stepOtp")
                     : t("signup.stepAccount")}
@@ -272,48 +384,107 @@ export function SignupForm({
       </div>
 
       {step === "phone" && (
-        <form
-          onSubmit={phoneForm.handleSubmit(onPhoneSubmit)}
-          className="space-y-4"
-        >
-          <label className="block">
+        <div className="space-y-4">
+          <div className="block">
             <span className="mb-1.5 flex items-center gap-2 text-sm font-bold">
-              <MessageCircle size={16} className="text-[var(--primary)]" />
-              {t("signup.stepPhone")}
+              {method === "email" ? (
+                <Mail size={16} className="text-[var(--primary)]" />
+              ) : (
+                <MessageCircle size={16} className="text-[var(--primary)]" />
+              )}
+              {method === "email" ? t("fields.email") : t("fields.phone")}
             </span>
-            <input
-              {...phoneForm.register("phoneNumber")}
-              type="tel"
-              inputMode="tel"
-              autoComplete="tel"
-              placeholder="+6281234567890"
-              className="h-12 w-full rounded-xl border border-[var(--input-border)] bg-[var(--input)] px-4 text-[15px] outline-none focus:border-[var(--primary)] focus:[box-shadow:var(--focus-ring)]"
-            />
-            {phoneForm.formState.errors.phoneNumber && (
-              <p className="mt-1.5 text-xs font-medium text-[var(--danger)]">
-                {phoneForm.formState.errors.phoneNumber.message}
-              </p>
-            )}
-          </label>
-
-          {serverError && (
-            <div className="rounded-xl border border-[var(--danger)]/20 bg-[var(--danger-bg)] px-4 py-3 text-sm text-[var(--danger)]">
-              {serverError}
+            <div className="mb-2">
+              <IdentifierToggle
+                value={method}
+                onChange={(next) => {
+                  setMethod(next);
+                  setServerError(null);
+                }}
+              />
             </div>
-          )}
 
-          <button
-            type="submit"
-            disabled={phoneForm.formState.isSubmitting}
-            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-4 text-sm font-bold text-white transition hover:bg-[var(--primary-strong)] disabled:opacity-60"
-          >
-            {phoneForm.formState.isSubmitting ? (
-              <Loader2 size={18} className="animate-spin" />
-            ) : null}
-            {t("signup.sendOtp")}
-          </button>
+            {method === "email" ? (
+              <form
+                onSubmit={emailForm.handleSubmit(onEmailSubmit)}
+                className="space-y-4"
+              >
+                <div>
+                  <input
+                    {...emailForm.register("email")}
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    placeholder={t("fields.emailPlaceholder")}
+                    className="h-12 w-full rounded-xl border border-[var(--input-border)] bg-[var(--input)] px-4 text-[15px] outline-none focus:border-[var(--primary)] focus:[box-shadow:var(--focus-ring)]"
+                  />
+                  {emailForm.formState.errors.email && (
+                    <p className="mt-1.5 text-xs font-medium text-[var(--danger)]">
+                      {emailForm.formState.errors.email.message}
+                    </p>
+                  )}
+                </div>
+                {serverError && (
+                  <div className="rounded-xl border border-[var(--danger)]/20 bg-[var(--danger-bg)] px-4 py-3 text-sm text-[var(--danger)]">
+                    {serverError}{" "}
+                    {serverError === t("errors.emailAlreadyRegistered") ? (
+                      <Link href={loginHref} className="font-bold underline">
+                        {t("signup.loginCta")}
+                      </Link>
+                    ) : null}
+                  </div>
+                )}
+                <button
+                  type="submit"
+                  disabled={emailForm.formState.isSubmitting}
+                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-4 text-sm font-bold text-white transition hover:bg-[var(--primary-strong)] disabled:opacity-60"
+                >
+                  {emailForm.formState.isSubmitting ? (
+                    <Loader2 size={18} className="animate-spin" />
+                  ) : null}
+                  {t("signup.sendOtp")}
+                </button>
+              </form>
+            ) : (
+              <form
+                onSubmit={phoneForm.handleSubmit(onPhoneSubmit)}
+                className="space-y-4"
+              >
+                <div>
+                  <input
+                    {...phoneForm.register("phoneNumber")}
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    placeholder={t("fields.phonePlaceholder")}
+                    className="h-12 w-full rounded-xl border border-[var(--input-border)] bg-[var(--input)] px-4 text-[15px] outline-none focus:border-[var(--primary)] focus:[box-shadow:var(--focus-ring)]"
+                  />
+                  {phoneForm.formState.errors.phoneNumber && (
+                    <p className="mt-1.5 text-xs font-medium text-[var(--danger)]">
+                      {phoneForm.formState.errors.phoneNumber.message}
+                    </p>
+                  )}
+                </div>
+                {serverError && (
+                  <div className="rounded-xl border border-[var(--danger)]/20 bg-[var(--danger-bg)] px-4 py-3 text-sm text-[var(--danger)]">
+                    {serverError}
+                  </div>
+                )}
+                <button
+                  type="submit"
+                  disabled={phoneForm.formState.isSubmitting}
+                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-4 text-sm font-bold text-white transition hover:bg-[var(--primary-strong)] disabled:opacity-60"
+                >
+                  {phoneForm.formState.isSubmitting ? (
+                    <Loader2 size={18} className="animate-spin" />
+                  ) : null}
+                  {t("signup.sendOtp")}
+                </button>
+              </form>
+            )}
+          </div>
 
-          <div className="my-6 flex items-center gap-3">
+          <div className="my-2 flex items-center gap-3">
             <span className="h-px flex-1 bg-[var(--line)]" />
             <span className="text-xs font-bold uppercase tracking-wide text-[var(--muted)]">
               {t("google.or")}
@@ -322,14 +493,14 @@ export function SignupForm({
           </div>
 
           <GoogleSignInButton nextPath={nextPath} mode="signup" />
-        </form>
+        </div>
       )}
 
       {step === "otp" && (
         <div className="space-y-4">
           <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] px-4 py-3 text-sm text-[var(--muted)]">
             {t("signup.otpSentTo")}{" "}
-            <span className="font-bold text-[var(--ink)]">{phoneNumber}</span>.
+            <span className="font-bold text-[var(--ink)]">{identifier}</span>.
           </div>
 
           <label className="block">
@@ -356,7 +527,12 @@ export function SignupForm({
           {info && <p className="text-xs text-[var(--muted)]">{info}</p>}
           {serverError && (
             <div className="rounded-xl border border-[var(--danger)]/20 bg-[var(--danger-bg)] px-4 py-3 text-sm text-[var(--danger)]">
-              {serverError}
+              {serverError}{" "}
+              {serverError === t("errors.emailAlreadyRegistered") ? (
+                <Link href={loginHref} className="font-bold underline">
+                  {t("signup.loginCta")}
+                </Link>
+              ) : null}
             </div>
           )}
 
@@ -382,7 +558,10 @@ export function SignupForm({
               }}
               className="inline-flex items-center gap-1 font-bold text-[var(--muted)] hover:text-[var(--ink)]"
             >
-              <ArrowLeft size={14} /> {t("signup.changeNumber")}
+              <ArrowLeft size={14} />{" "}
+              {method === "email"
+                ? t("signup.changeEmail")
+                : t("signup.changeNumber")}
             </button>
             <button
               type="button"
@@ -402,8 +581,8 @@ export function SignupForm({
           className="space-y-4"
         >
           <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] px-4 py-3 text-sm text-[var(--muted)]">
-            {t("signup.phoneVerified")}{" "}
-            <span className="font-bold text-[var(--ink)]">{phoneNumber}</span>
+            {verifiedLabel}{" "}
+            <span className="font-bold text-[var(--ink)]">{identifier}</span>
           </div>
 
           <label className="block">

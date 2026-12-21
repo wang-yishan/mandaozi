@@ -68,6 +68,12 @@ async function SignupContent({
         nextPath={nextPath}
         initialStep="complete"
         initialPhoneNumber={state.user.phoneNumber ?? ""}
+        initialEmail={
+          state.user.email &&
+          !state.user.email.endsWith("@phone.mandaozi.local")
+            ? state.user.email
+            : ""
+        }
         initialName={
           state.user.name && !state.user.name.startsWith("+")
             ? state.user.name

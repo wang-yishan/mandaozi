@@ -1,11 +1,12 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
-import { bearer, jwt, phoneNumber } from "better-auth/plugins";
+import { bearer, emailOTP, jwt, phoneNumber } from "better-auth/plugins";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
+import { sendEmailOtp } from "@/features/auth/server/otp/email-otp";
 import { sendAuthOtp } from "@/features/auth/server/otp/whatsapp-otp";
-import { ensureUserRows, syncAuthUserInfo } from "@/features/auth/server/user-rows";
+import { syncAuthUserInfo } from "@/features/auth/server/user-rows";
 
 function normalizePhoneNumber(phoneNumber: string) {
   return phoneNumber.replace(/[\s()-]/g, "");
@@ -48,6 +49,10 @@ export const auth = betterAuth({
         input: false,
       },
     },
+  },
+  emailAndPassword: {
+    enabled: true,
+    requireEmailVerification: false,
   },
   socialProviders: {
     google: {
@@ -106,6 +111,25 @@ export const auth = betterAuth({
         getTempEmail: (phoneNumber) => tempEmailFromPhone(phoneNumber),
         getTempName: (phoneNumber) => normalizePhoneNumber(phoneNumber),
       },
+    }),
+    emailOTP({
+      async sendVerificationOTP({ email, otp }) {
+        const from = process.env.EMAIL_FROM;
+        if (!from) {
+          throw new Error(
+            "EMAIL_FROM is not configured. Set a verified Resend sender (e.g. Mandaozi <no-reply@mandaozi.com>).",
+          );
+        }
+        await sendEmailOtp(
+          { email, code: otp, expiresInMinutes: 5 },
+          { from, appName: "Mandaozi" },
+        );
+      },
+      otpLength: 6,
+      expiresIn: 300,
+      storeOTP: "hashed",
+      disableSignUp: false,
+      resendStrategy: "rotate",
     }),
     // Cookie integration must run last so Set-Cookie headers are forwarded.
     nextCookies(),
