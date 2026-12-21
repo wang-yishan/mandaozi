@@ -10,6 +10,7 @@ export * from "./dictionary";
 export * from "./forums";
 export * from "./guided-learning";
 export * from "./home-dashboard";
+export * from "./hsk";
 export * from "./mastery";
 export * from "./notes";
 export * from "./onboarding";

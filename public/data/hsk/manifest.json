@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-21T13:37:19.760Z",
+  "sources": {
+    "words": "ivankra/hsk30 (hsk30.csv)",
+    "chars": "ivankra/hsk30 (hsk30-chars.csv)",
+    "meanings": "drkameleon/complete-hsk-vocabulary (complete.min.json)"
+  },
+  "counts": {
+    "indexEntries": 12451,
+    "meaningTokens": 13664
+  },
+  "levels": [
+    {
+      "level": 1,
+      "words": 500,
+      "band": null
+    },
+    {
+      "level": 2,
+      "words": 772,
+      "band": null
+    },
+    {
+      "level": 3,
+      "words": 973,
+      "band": null
+    },
+    {
+      "level": 4,
+      "words": 1000,
+      "band": null
+    },
+    {
+      "level": 5,
+      "words": 1071,
+      "band": null
+    },
+    {
+      "level": 6,
+      "words": 1140,
+      "band": null
+    },
+    {
+      "level": 7,
+      "words": 1879,
+      "band": "7-9"
+    },
+    {
+      "level": 8,
+      "words": 1879,
+      "band": "7-9"
+    },
+    {
+      "level": 9,
+      "words": 1878,
+      "band": "7-9"
+    }
+  ],
+  "notes": [
+    "HSK 3.0 official 7-9 band is split evenly across files 7/8/9 and tagged band=7-9.",
+    "index.json uses first-appearance (lowest) level per hanzi; pinyin is tone-less.",
+    "meanings.json is an inverted token index for O(1) meaning lookup."
+  ]
+}
