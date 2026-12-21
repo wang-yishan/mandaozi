@@ -13,7 +13,9 @@ import {
 } from "@/components/shared/forms/useClanCreationForm";
 import { useTranslation } from "@/i18n/hooks";
 import { useRouter } from "@/i18n/navigation";
+import { CommunityAccessModal } from "../components/community-access-modal";
 import { useCreateCommunity } from "../hooks/use-community";
+import { useCommunityAuthGate } from "../hooks/use-community-auth-gate";
 import type { CommunityFocus } from "../types/community";
 import { communityFocusValues } from "../types/community";
 
@@ -73,6 +75,7 @@ export function CreateCommunityForm() {
   const t = useTranslation("community");
   const router = useRouter();
   const create = useCreateCommunity();
+  const gate = useCommunityAuthGate();
   const [focus, setFocus] = useState<CommunityFocus[]>(["speaking"]);
   const [about, setAbout] = useState("");
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -91,6 +94,10 @@ export function CreateCommunityForm() {
 
   const form = useClanCreationForm({
     onSubmit: async (value: ClanCreationValues) => {
+      if (!gate.isAuthed) {
+        gate.requireAuth(() => {});
+        return;
+      }
       setSubmitError(null);
       try {
         const created = await create.mutateAsync({
@@ -477,6 +484,11 @@ export function CreateCommunityForm() {
           </div>
         )}
       </form.Subscribe>
+      <CommunityAccessModal
+        open={gate.modalOpen}
+        variant="auth"
+        onClose={gate.closeModal}
+      />
     </form>
   );
 }

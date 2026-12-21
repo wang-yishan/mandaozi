@@ -5,12 +5,14 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useTranslation } from "@/i18n/hooks";
 import { Link, usePathname } from "@/i18n/navigation";
+import { CommunityAccessModal } from "../components/community-access-modal";
 import {
   useCommunity,
   useCommunityMembers,
   useJoinCommunity,
   useLeaveCommunity,
 } from "../hooks/use-community";
+import { useCommunityAuthGate } from "../hooks/use-community-auth-gate";
 import type { CommunityTab } from "../types/community";
 import { DiscussionThread } from "./discussion-thread";
 import { EventsPanel } from "./events-panel";
@@ -36,6 +38,7 @@ export function CommunityDetail({ communityId }: { communityId: string }) {
   const members = useCommunityMembers(communityId);
   const join = useJoinCommunity();
   const leave = useLeaveCommunity();
+  const gate = useCommunityAuthGate();
   const busy = join.isPending || leave.isPending;
 
   const setTab = (tab: CommunityTab) => {
@@ -132,7 +135,9 @@ export function CommunityDetail({ communityId }: { communityId: string }) {
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => leave.mutate(community.id)}
+                onClick={() =>
+                  gate.requireAuth(() => leave.mutate(community.id))
+                }
                 className="min-h-[44px] px-5 rounded-full border border-[var(--line)] bg-[var(--bg)] text-sm font-bold text-[var(--ink)] hover:bg-[var(--surface)] disabled:opacity-60"
               >
                 {t("leave")}
@@ -141,7 +146,9 @@ export function CommunityDetail({ communityId }: { communityId: string }) {
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => join.mutate(community.id)}
+                onClick={() =>
+                  gate.requireAuth(() => join.mutate(community.id))
+                }
                 className="min-h-[44px] px-5 rounded-full bg-[var(--primary)] text-white text-sm font-bold disabled:opacity-60"
               >
                 {t("join")}
@@ -324,6 +331,11 @@ export function CommunityDetail({ communityId }: { communityId: string }) {
       )}
 
       {activeTab === "Events" && <EventsPanel communityId={community.id} />}
+      <CommunityAccessModal
+        open={gate.modalOpen}
+        variant="auth"
+        onClose={gate.closeModal}
+      />
     </div>
   );
 }

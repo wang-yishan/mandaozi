@@ -321,7 +321,7 @@ export function SignupForm({
             <span className="h-px flex-1 bg-[var(--line)]" />
           </div>
 
-          <GoogleSignInButton nextPath={nextPath} />
+          <GoogleSignInButton nextPath={nextPath} mode="signup" />
         </form>
       )}
 

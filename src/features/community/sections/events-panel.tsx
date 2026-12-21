@@ -3,10 +3,12 @@
 import { CalendarDays, CheckCircle2, Circle } from "lucide-react";
 import { useLocale } from "next-intl";
 import { useTranslation } from "@/i18n/hooks";
+import { CommunityAccessModal } from "../components/community-access-modal";
 import {
   useCommunityEvents,
   useToggleEventGoing,
 } from "../hooks/use-community";
+import { useCommunityAuthGate } from "../hooks/use-community-auth-gate";
 
 function formatEventDate(iso: string, locale: string): string {
   const d = new Date(iso);
@@ -26,6 +28,7 @@ export function EventsPanel({ communityId }: { communityId: string }) {
   const locale = useLocale();
   const { data, isLoading, isError } = useCommunityEvents(communityId);
   const toggle = useToggleEventGoing(communityId);
+  const gate = useCommunityAuthGate();
 
   return (
     <div className="space-y-4">
@@ -81,7 +84,7 @@ export function EventsPanel({ communityId }: { communityId: string }) {
               </div>
               <button
                 type="button"
-                onClick={() => toggle.mutate(event.id)}
+                onClick={() => gate.requireAuth(() => toggle.mutate(event.id))}
                 className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 self-start rounded-full px-4 text-sm font-bold border transition ${
                   event.going
                     ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/40 dark:bg-emerald-950/30 dark:text-emerald-300"
@@ -100,6 +103,11 @@ export function EventsPanel({ communityId }: { communityId: string }) {
           ))}
         </div>
       )}
+      <CommunityAccessModal
+        open={gate.modalOpen}
+        variant="auth"
+        onClose={gate.closeModal}
+      />
     </div>
   );
 }

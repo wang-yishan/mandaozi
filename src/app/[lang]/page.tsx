@@ -70,595 +70,603 @@ export default function LandingPage() {
     <main className="app-theme min-h-[100dvh] bg-[var(--bg)] text-[var(--ink)]">
       <LandingNavbar />
       <div className="overflow-x-clip">
-      <div className="relative w-full min-h-[100dvh]">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_82%_13%,rgba(128,117,255,0.15),transparent_32%),radial-gradient(ellipse_at_8%_80%,rgba(183,155,255,0.13),transparent_34%)]" />
-        <div className="relative mx-auto flex w-full max-w-7xl flex-col px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
-          {/* HERO / WHAT */}
-          <section className="mt-8 py-8 sm:mt-12 sm:py-12 lg:py-16">
-            <div className="grid gap-10 sm:gap-16 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
-              <div className="min-w-0">
-                <Reveal>
-                  <p className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)]/80 px-3 py-2 text-[11px] font-bold uppercase tracking-[0.15em] text-[var(--primary)]">
-                    <Sparkles className="size-3.5" /> {t("hero.badge")}
-                  </p>
-                </Reveal>
-                <Reveal delay={0.05}>
-                  <h1 className="mt-5 max-w-4xl text-4xl font-black tracking-tight text-[var(--ink)] sm:text-5xl lg:text-6xl">
-                    {t("hero.title")}{" "}
-                    <span className="text-[var(--primary)]">
-                      {t("hero.titleHighlight")}
-                    </span>{" "}
-                    {t("hero.titleEnd")}
-                  </h1>
-                </Reveal>
-                <Reveal delay={0.1}>
-                  <p className="mt-5 max-w-2xl text-sm leading-relaxed text-[var(--muted)] sm:text-base">
-                    <span className="font-semibold text-[var(--ink)]">
-                      Mandaozi
-                    </span>{" "}
-                    {t("hero.subtitle")}
-                  </p>
-                </Reveal>
+        <div className="relative w-full min-h-[100dvh]">
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_82%_13%,rgba(128,117,255,0.15),transparent_32%),radial-gradient(ellipse_at_8%_80%,rgba(183,155,255,0.13),transparent_34%)]" />
+          <div className="relative mx-auto flex w-full max-w-7xl flex-col px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
+            {/* HERO / WHAT */}
+            <section className="mt-8 py-8 sm:mt-12 sm:py-12 lg:py-16">
+              <div className="grid gap-10 sm:gap-16 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
+                <div className="min-w-0">
+                  <Reveal>
+                    <p className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)]/80 px-3 py-2 text-[11px] font-bold uppercase tracking-[0.15em] text-[var(--primary)]">
+                      <Sparkles className="size-3.5" /> {t("hero.badge")}
+                    </p>
+                  </Reveal>
+                  <Reveal delay={0.05}>
+                    <h1 className="mt-5 max-w-4xl text-4xl font-black tracking-tight text-[var(--ink)] sm:text-5xl lg:text-6xl">
+                      {t("hero.title")}{" "}
+                      <span className="text-[var(--primary)]">
+                        {t("hero.titleHighlight")}
+                      </span>{" "}
+                      {t("hero.titleEnd")}
+                    </h1>
+                  </Reveal>
+                  <Reveal delay={0.1}>
+                    <p className="mt-5 max-w-2xl text-sm leading-relaxed text-[var(--muted)] sm:text-base">
+                      <span className="font-semibold text-[var(--ink)]">
+                        Mandaozi
+                      </span>{" "}
+                      {t("hero.subtitle")}
+                    </p>
+                  </Reveal>
 
-                <Reveal delay={0.15}>
-                  <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                    <Link
-                      href="/signup"
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-[13px] bg-[var(--primary)] px-5 py-3 text-sm font-bold text-white shadow-[var(--shadow)] transition hover:-translate-y-px hover:bg-[var(--primary-strong)] sm:w-auto"
-                    >
-                      {t("hero.ctaPrimary")} <ArrowRight className="size-4" />
-                    </Link>
-                    <Link
-                      href="#fitur"
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-[13px] border border-[var(--line)] bg-[var(--surface)] px-5 py-3 text-sm font-bold text-[var(--ink)] transition hover:border-[var(--primary)]/40 hover:text-[var(--primary)] sm:w-auto"
-                    >
-                      {t("hero.ctaSecondary")}{" "}
-                      <ArrowRight className="size-4 rotate-90" />
-                    </Link>
-                  </div>
-                </Reveal>
+                  <Reveal delay={0.15}>
+                    <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                      <Link
+                        href="/signup"
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-[13px] bg-[var(--primary)] px-5 py-3 text-sm font-bold text-white shadow-[var(--shadow)] transition hover:-translate-y-px hover:bg-[var(--primary-strong)] sm:w-auto"
+                      >
+                        {t("hero.ctaPrimary")} <ArrowRight className="size-4" />
+                      </Link>
+                      <Link
+                        href="#fitur"
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-[13px] border border-[var(--line)] bg-[var(--surface)] px-5 py-3 text-sm font-bold text-[var(--ink)] transition hover:border-[var(--primary)]/40 hover:text-[var(--primary)] sm:w-auto"
+                      >
+                        {t("hero.ctaSecondary")}{" "}
+                        <ArrowRight className="size-4 rotate-90" />
+                      </Link>
+                    </div>
+                  </Reveal>
 
-                <Reveal delay={0.2}>
-                  <p className="mt-9 mb-3 text-xs font-bold uppercase tracking-[0.14em] text-[var(--muted)]">
-                    {t("hero.mobileSoon")}
-                  </p>
-                  <div className="flex flex-wrap gap-3">
-                    <StoreButton
-                      store="App Store"
-                      subtitle={t("hero.appStoreSoon")}
-                      soonLabel={t("store.soon")}
-                    />
-                    <StoreButton
-                      store="Google Play"
-                      subtitle={t("hero.playStoreSoon")}
-                      soonLabel={t("store.soon")}
-                    />
-                  </div>
-                  <p className="mt-3 text-xs text-[var(--muted)]">
-                    {t("hero.webNote")}
-                  </p>
-                </Reveal>
-              </div>
-
-              <div className="relative flex min-h-[300px] min-w-0 items-center justify-center overflow-hidden sm:min-h-[420px] sm:overflow-visible lg:min-h-[460px]">
-                <div className="absolute size-[min(78vw,320px)] rounded-full bg-[linear-gradient(145deg,var(--primary-soft),var(--accent-soft))] opacity-80 blur-[1px] sm:size-[390px]" />
-                <div className="absolute right-0 top-8 z-10 hidden items-center gap-2 rounded-[15px] border border-[var(--line)] bg-[var(--surface)] px-3 py-3 text-xs font-bold shadow-[var(--shadow)] sm:flex">
-                  <span className="grid size-8 place-items-center rounded-[9px] bg-[var(--warning-bg)] text-sm">
-                    🔥
-                  </span>
-                  {t("preview.streak")}
+                  <Reveal delay={0.2}>
+                    <p className="mt-9 mb-3 text-xs font-bold uppercase tracking-[0.14em] text-[var(--muted)]">
+                      {t("hero.mobileSoon")}
+                    </p>
+                    <div className="flex flex-wrap gap-3">
+                      <StoreButton
+                        store="App Store"
+                        subtitle={t("hero.appStoreSoon")}
+                        soonLabel={t("store.soon")}
+                      />
+                      <StoreButton
+                        store="Google Play"
+                        subtitle={t("hero.playStoreSoon")}
+                        soonLabel={t("store.soon")}
+                      />
+                    </div>
+                    <p className="mt-3 text-xs text-[var(--muted)]">
+                      {t("hero.webNote")}
+                    </p>
+                  </Reveal>
                 </div>
 
-                <Reveal className="relative z-[1] w-full max-w-[390px]" delay={0.1}>
-                  <div className="rounded-[27px] border border-[var(--line)] bg-[var(--surface)]/95 p-5 shadow-[var(--shadow-card)] sm:rotate-2 sm:p-6">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--muted)]">
-                      {t("preview.summary")}
+                <div className="relative flex min-h-[300px] min-w-0 items-center justify-center overflow-hidden sm:min-h-[420px] sm:overflow-visible lg:min-h-[460px]">
+                  <div className="absolute size-[min(78vw,320px)] rounded-full bg-[linear-gradient(145deg,var(--primary-soft),var(--accent-soft))] opacity-80 blur-[1px] sm:size-[390px]" />
+                  <div className="absolute right-0 top-8 z-10 hidden items-center gap-2 rounded-[15px] border border-[var(--line)] bg-[var(--surface)] px-3 py-3 text-xs font-bold shadow-[var(--shadow)] sm:flex">
+                    <span className="grid size-8 place-items-center rounded-[9px] bg-[var(--warning-bg)] text-sm">
+                      🔥
                     </span>
-                    <span className="rounded-[9px] bg-[var(--warning-bg)] px-2.5 py-1.5 text-[10px] font-bold text-[var(--warning)]">
-                      {t("preview.streakBadge")}
+                    {t("preview.streak")}
+                  </div>
+
+                  <Reveal
+                    className="relative z-[1] w-full max-w-[390px]"
+                    delay={0.1}
+                  >
+                    <div className="rounded-[27px] border border-[var(--line)] bg-[var(--surface)]/95 p-5 shadow-[var(--shadow-card)] sm:rotate-2 sm:p-6">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--muted)]">
+                          {t("preview.summary")}
+                        </span>
+                        <span className="rounded-[9px] bg-[var(--warning-bg)] px-2.5 py-1.5 text-[10px] font-bold text-[var(--warning)]">
+                          {t("preview.streakBadge")}
+                        </span>
+                      </div>
+                      <p className="mt-5 text-xl font-black tracking-tight text-[var(--ink)]">
+                        {t("preview.dailyProgress")}
+                      </p>
+                      <p className="mt-1 text-[11px] text-[var(--muted)]">
+                        {t("preview.dailyProgressHint")}
+                      </p>
+                      <div className="mt-4 h-[7px] overflow-hidden rounded-full bg-[var(--chart-track)]">
+                        <div className="h-full w-[68%] rounded-full bg-[linear-gradient(90deg,var(--primary),var(--accent))]" />
+                      </div>
+                      <div className="mt-2 flex items-center justify-between text-[11px] text-[var(--muted)]">
+                        <span>{t("preview.todayProgress")}</span>
+                        <span className="font-semibold text-[var(--ink)]">
+                          68%
+                        </span>
+                      </div>
+
+                      <div className="mt-6 grid gap-3">
+                        <div className="flex items-center gap-3 rounded-[14px] border border-[var(--line)] bg-transparent p-3">
+                          <span className="inline-flex size-[38px] items-center justify-center rounded-[11px] bg-[var(--primary-soft)] text-base font-bold text-[var(--primary)]">
+                            文
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-sm font-bold text-[var(--ink)]">
+                              {t("preview.hanzi")}
+                            </p>
+                            <p className="text-[11px] text-[var(--muted)]">
+                              {t("preview.hanziDesc")}
+                            </p>
+                          </div>
+                          <span className="text-lg font-bold text-[var(--success)]">
+                            ✓
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-3 rounded-[14px] border border-[var(--line)] bg-transparent p-3">
+                          <span className="inline-flex size-[38px] items-center justify-center rounded-[11px] bg-[var(--primary-soft)] text-base font-bold text-[var(--primary)]">
+                            拼
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-sm font-bold text-[var(--ink)]">
+                              {t("preview.pinyin")}
+                            </p>
+                            <p className="text-[11px] text-[var(--muted)]">
+                              {t("preview.pinyinDesc")}
+                            </p>
+                          </div>
+                          <span className="text-lg font-bold text-[var(--success)]">
+                            ✓
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-3 rounded-[14px] border border-[var(--line)] bg-transparent p-3">
+                          <span className="inline-flex size-[38px] items-center justify-center rounded-[11px] bg-[var(--primary-soft)] text-base font-bold text-[var(--primary)]">
+                            词
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-sm font-bold text-[var(--ink)]">
+                              {t("preview.vocab")}
+                            </p>
+                            <p className="text-[11px] text-[var(--muted)]">
+                              {t("preview.vocabDesc")}
+                            </p>
+                          </div>
+                          <span className="text-lg text-[var(--muted)]">○</span>
+                        </div>
+                      </div>
+                    </div>
+                  </Reveal>
+
+                  <div className="absolute bottom-8 left-0 z-10 hidden items-center gap-2 rounded-[15px] border border-[var(--line)] bg-[var(--surface)] px-3 py-3 text-xs font-bold shadow-[var(--shadow)] sm:flex">
+                    <span className="grid size-8 place-items-center rounded-[9px] bg-[var(--warning-bg)] text-sm">
+                      🏆
                     </span>
+                    {t("preview.moreProgress")}
                   </div>
-                  <p className="mt-5 text-xl font-black tracking-tight text-[var(--ink)]">
-                    {t("preview.dailyProgress")}
-                  </p>
-                  <p className="mt-1 text-[11px] text-[var(--muted)]">
-                    {t("preview.dailyProgressHint")}
-                  </p>
-                  <div className="mt-4 h-[7px] overflow-hidden rounded-full bg-[var(--chart-track)]">
-                    <div className="h-full w-[68%] rounded-full bg-[linear-gradient(90deg,var(--primary),var(--accent))]" />
-                  </div>
-                  <div className="mt-2 flex items-center justify-between text-[11px] text-[var(--muted)]">
-                    <span>{t("preview.todayProgress")}</span>
-                    <span className="font-semibold text-[var(--ink)]">68%</span>
-                  </div>
-
-                  <div className="mt-6 grid gap-3">
-                    <div className="flex items-center gap-3 rounded-[14px] border border-[var(--line)] bg-transparent p-3">
-                      <span className="inline-flex size-[38px] items-center justify-center rounded-[11px] bg-[var(--primary-soft)] text-base font-bold text-[var(--primary)]">
-                        文
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm font-bold text-[var(--ink)]">
-                          {t("preview.hanzi")}
-                        </p>
-                        <p className="text-[11px] text-[var(--muted)]">
-                          {t("preview.hanziDesc")}
-                        </p>
-                      </div>
-                      <span className="text-lg font-bold text-[var(--success)]">
-                        ✓
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-3 rounded-[14px] border border-[var(--line)] bg-transparent p-3">
-                      <span className="inline-flex size-[38px] items-center justify-center rounded-[11px] bg-[var(--primary-soft)] text-base font-bold text-[var(--primary)]">
-                        拼
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm font-bold text-[var(--ink)]">
-                          {t("preview.pinyin")}
-                        </p>
-                        <p className="text-[11px] text-[var(--muted)]">
-                          {t("preview.pinyinDesc")}
-                        </p>
-                      </div>
-                      <span className="text-lg font-bold text-[var(--success)]">
-                        ✓
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-3 rounded-[14px] border border-[var(--line)] bg-transparent p-3">
-                      <span className="inline-flex size-[38px] items-center justify-center rounded-[11px] bg-[var(--primary-soft)] text-base font-bold text-[var(--primary)]">
-                        词
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm font-bold text-[var(--ink)]">
-                          {t("preview.vocab")}
-                        </p>
-                        <p className="text-[11px] text-[var(--muted)]">
-                          {t("preview.vocabDesc")}
-                        </p>
-                      </div>
-                      <span className="text-lg text-[var(--muted)]">○</span>
-                    </div>
-                  </div>
-                  </div>
-                </Reveal>
-
-                <div className="absolute bottom-8 left-0 z-10 hidden items-center gap-2 rounded-[15px] border border-[var(--line)] bg-[var(--surface)] px-3 py-3 text-xs font-bold shadow-[var(--shadow)] sm:flex">
-                  <span className="grid size-8 place-items-center rounded-[9px] bg-[var(--warning-bg)] text-sm">
-                    🏆
-                  </span>
-                  {t("preview.moreProgress")}
                 </div>
               </div>
-            </div>
-          </section>
+            </section>
+          </div>
         </div>
-      </div>
 
-      <div className="w-full">
-        <div className="mx-auto flex w-full max-w-7xl flex-col px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
-          {/* WHY */}
-          <section
-            id="fitur"
-            className="border-t border-[var(--line)] py-10 sm:py-14"
-          >
-            <Reveal>
-              <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
-                <div className="max-w-xl">
-                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--primary)]">
-                    {t("why.eyebrow")}
-                  </p>
-                  <h2 className="mt-3 text-2xl font-black tracking-tight text-[var(--ink)] sm:text-3xl">
-                    {t("why.title")}
-                  </h2>
-                  <p className="mt-3 text-sm leading-relaxed text-[var(--muted)] sm:text-base">
-                    {t("why.subtitle")}
-                  </p>
+        <div className="w-full">
+          <div className="mx-auto flex w-full max-w-7xl flex-col px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
+            {/* WHY */}
+            <section
+              id="fitur"
+              className="border-t border-[var(--line)] py-10 sm:py-14"
+            >
+              <Reveal>
+                <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
+                  <div className="max-w-xl">
+                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--primary)]">
+                      {t("why.eyebrow")}
+                    </p>
+                    <h2 className="mt-3 text-2xl font-black tracking-tight text-[var(--ink)] sm:text-3xl">
+                      {t("why.title")}
+                    </h2>
+                    <p className="mt-3 text-sm leading-relaxed text-[var(--muted)] sm:text-base">
+                      {t("why.subtitle")}
+                    </p>
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-2 sm:gap-x-8 sm:gap-y-8">
+                    <FeatureCard
+                      icon={<Compass className="size-5" />}
+                      title={t("why.f1Title")}
+                      description={t("why.f1Desc")}
+                    />
+                    <FeatureCard
+                      icon={<BookOpen className="size-5" />}
+                      title={t("why.f2Title")}
+                      description={t("why.f2Desc")}
+                    />
+                    <FeatureCard
+                      icon={<Flame className="size-5" />}
+                      title={t("why.f3Title")}
+                      description={t("why.f3Desc")}
+                    />
+                    <FeatureCard
+                      icon={<Target className="size-5" />}
+                      title={t("why.f4Title")}
+                      description={t("why.f4Desc")}
+                    />
+                  </div>
                 </div>
-                <div className="grid gap-3 sm:grid-cols-2 sm:gap-x-8 sm:gap-y-8">
-                  <FeatureCard
-                    icon={<Compass className="size-5" />}
-                    title={t("why.f1Title")}
-                    description={t("why.f1Desc")}
-                  />
-                  <FeatureCard
-                    icon={<BookOpen className="size-5" />}
-                    title={t("why.f2Title")}
-                    description={t("why.f2Desc")}
-                  />
-                  <FeatureCard
-                    icon={<Flame className="size-5" />}
-                    title={t("why.f3Title")}
-                    description={t("why.f3Desc")}
-                  />
-                  <FeatureCard
-                    icon={<Target className="size-5" />}
-                    title={t("why.f4Title")}
-                    description={t("why.f4Desc")}
-                  />
-                </div>
-              </div>
-            </Reveal>
-          </section>
+              </Reveal>
+            </section>
+          </div>
         </div>
-      </div>
 
-      <div className="w-full">
-        <div className="mx-auto flex w-full max-w-7xl flex-col px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
-          {/* PLAYGROUND */}
-          <section
-            id="playground"
-            className="border-t border-[var(--line)] py-10 sm:py-14"
-          >
-            <Reveal>
-              <div className="rounded-[28px] border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-10">
-              <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-                <div className="max-w-2xl">
-                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--primary)]">
-                    {t("playground.eyebrow")}
-                  </p>
-                  <h2 className="mt-3 text-2xl font-black tracking-tight text-[var(--ink)] sm:text-3xl">
-                    {t("playground.title")}
-                  </h2>
-                  <p className="mt-3 text-sm leading-relaxed text-[var(--muted)] sm:text-base">
-                    {t("playground.subtitle")}
-                  </p>
-                </div>
-                <Link
-                  href="/playground"
-                  className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-[13px] bg-[var(--primary)] px-5 py-3 text-sm font-bold text-white shadow-[var(--shadow)] transition hover:-translate-y-px hover:bg-[var(--primary-strong)] sm:w-auto sm:self-start"
-                >
-                  {t("playground.cta")} <ArrowRight className="size-4" />
-                </Link>
-              </div>
-
-              <div className="mt-8 grid gap-3 sm:grid-cols-3">
-                <Link
-                  href="/playground/writing"
-                  className="rounded-[18px] border border-[var(--line)] bg-[var(--bg)] p-5 transition hover:border-[var(--primary)]/40 hover:bg-[var(--surface)]"
-                >
-                  <div className="inline-flex size-[37px] items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
-                    <PencilLine className="size-[18px]" />
-                  </div>
-                  <p className="mt-3 text-sm font-bold text-[var(--ink)]">
-                    {t("playground.writing.title")}
-                  </p>
-                  <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
-                    {t("playground.writing.desc")}
-                  </p>
-                </Link>
-                <Link
-                  href="/playground/reading"
-                  className="rounded-[18px] border border-[var(--line)] bg-[var(--bg)] p-5 transition hover:border-[var(--primary)]/40 hover:bg-[var(--surface)]"
-                >
-                  <div className="inline-flex size-[37px] items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
-                    <BookOpen className="size-[18px]" />
-                  </div>
-                  <p className="mt-3 text-sm font-bold text-[var(--ink)]">
-                    {t("playground.reading.title")}
-                  </p>
-                  <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
-                    {t("playground.reading.desc")}
-                  </p>
-                </Link>
-                <Link
-                  href="/playground/listening"
-                  className="rounded-[18px] border border-[var(--line)] bg-[var(--bg)] p-5 transition hover:border-[var(--primary)]/40 hover:bg-[var(--surface)]"
-                >
-                  <div className="inline-flex size-[37px] items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
-                    <Headphones className="size-[18px]" />
-                  </div>
-                  <p className="mt-3 text-sm font-bold text-[var(--ink)]">
-                    {t("playground.listening.title")}
-                  </p>
-                  <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
-                    {t("playground.listening.desc")}
-                  </p>
-                </Link>
-              </div>
-            </div>
-            </Reveal>
-          </section>
-        </div>
-      </div>
-
-      <div className="w-full">
-        <div className="mx-auto flex w-full max-w-7xl flex-col px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
-          {/* INTENSIVE COURSE */}
-          <section
-            id="kursus"
-            className="border-t border-[var(--line)] py-10 sm:py-14"
-          >
-            <Reveal>
-              <div className="grid gap-10 rounded-[28px] border border-[var(--line)] bg-[linear-gradient(120deg,color-mix(in_srgb,var(--primary)_10%,var(--surface)),var(--surface)_72%)] p-6 sm:p-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-16">
-                <div className="max-w-xl">
-                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--primary)]">
-                    {t("course.eyebrow")}
-                  </p>
-                  <h2 className="mt-3 text-2xl font-black tracking-tight text-[var(--ink)] sm:text-3xl">
-                    {t("course.title")}
-                  </h2>
-                  <p className="mt-3 text-sm leading-relaxed text-[var(--muted)] sm:text-base">
-                    {t("course.subtitle")}
-                  </p>
-                  <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+        <div className="w-full">
+          <div className="mx-auto flex w-full max-w-7xl flex-col px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
+            {/* PLAYGROUND */}
+            <section
+              id="playground"
+              className="border-t border-[var(--line)] py-10 sm:py-14"
+            >
+              <Reveal>
+                <div className="rounded-[28px] border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-10">
+                  <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+                    <div className="max-w-2xl">
+                      <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--primary)]">
+                        {t("playground.eyebrow")}
+                      </p>
+                      <h2 className="mt-3 text-2xl font-black tracking-tight text-[var(--ink)] sm:text-3xl">
+                        {t("playground.title")}
+                      </h2>
+                      <p className="mt-3 text-sm leading-relaxed text-[var(--muted)] sm:text-base">
+                        {t("playground.subtitle")}
+                      </p>
+                    </div>
                     <Link
-                      href="/courses"
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-[13px] bg-[var(--primary)] px-5 py-3 text-sm font-bold text-white shadow-[var(--shadow)] transition hover:-translate-y-px hover:bg-[var(--primary-strong)] sm:w-auto"
+                      href="/playground"
+                      className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-[13px] bg-[var(--primary)] px-5 py-3 text-sm font-bold text-white shadow-[var(--shadow)] transition hover:-translate-y-px hover:bg-[var(--primary-strong)] sm:w-auto sm:self-start"
                     >
-                      {t("course.ctaPrimary")} <ArrowRight className="size-4" />
+                      {t("playground.cta")} <ArrowRight className="size-4" />
+                    </Link>
+                  </div>
+
+                  <div className="mt-8 grid gap-3 sm:grid-cols-3">
+                    <Link
+                      href="/playground/writing"
+                      className="rounded-[18px] border border-[var(--line)] bg-[var(--bg)] p-5 transition hover:border-[var(--primary)]/40 hover:bg-[var(--surface)]"
+                    >
+                      <div className="inline-flex size-[37px] items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
+                        <PencilLine className="size-[18px]" />
+                      </div>
+                      <p className="mt-3 text-sm font-bold text-[var(--ink)]">
+                        {t("playground.writing.title")}
+                      </p>
+                      <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
+                        {t("playground.writing.desc")}
+                      </p>
                     </Link>
                     <Link
-                      href="/kelas-mandarin"
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-[13px] border border-[var(--line)] bg-[var(--surface)] px-5 py-3 text-sm font-bold text-[var(--ink)] transition hover:border-[var(--primary)]/40 hover:text-[var(--primary)] sm:w-auto"
+                      href="/playground/reading"
+                      className="rounded-[18px] border border-[var(--line)] bg-[var(--bg)] p-5 transition hover:border-[var(--primary)]/40 hover:bg-[var(--surface)]"
                     >
-                      {t("course.ctaSecondary")}
+                      <div className="inline-flex size-[37px] items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
+                        <BookOpen className="size-[18px]" />
+                      </div>
+                      <p className="mt-3 text-sm font-bold text-[var(--ink)]">
+                        {t("playground.reading.title")}
+                      </p>
+                      <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
+                        {t("playground.reading.desc")}
+                      </p>
+                    </Link>
+                    <Link
+                      href="/playground/listening"
+                      className="rounded-[18px] border border-[var(--line)] bg-[var(--bg)] p-5 transition hover:border-[var(--primary)]/40 hover:bg-[var(--surface)]"
+                    >
+                      <div className="inline-flex size-[37px] items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
+                        <Headphones className="size-[18px]" />
+                      </div>
+                      <p className="mt-3 text-sm font-bold text-[var(--ink)]">
+                        {t("playground.listening.title")}
+                      </p>
+                      <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
+                        {t("playground.listening.desc")}
+                      </p>
+                    </Link>
+                  </div>
+                </div>
+              </Reveal>
+            </section>
+          </div>
+        </div>
+
+        <div className="w-full">
+          <div className="mx-auto flex w-full max-w-7xl flex-col px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
+            {/* INTENSIVE COURSE */}
+            <section
+              id="kursus"
+              className="border-t border-[var(--line)] py-10 sm:py-14"
+            >
+              <Reveal>
+                <div className="grid gap-10 rounded-[28px] border border-[var(--line)] bg-[linear-gradient(120deg,color-mix(in_srgb,var(--primary)_10%,var(--surface)),var(--surface)_72%)] p-6 sm:p-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-16">
+                  <div className="max-w-xl">
+                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--primary)]">
+                      {t("course.eyebrow")}
+                    </p>
+                    <h2 className="mt-3 text-2xl font-black tracking-tight text-[var(--ink)] sm:text-3xl">
+                      {t("course.title")}
+                    </h2>
+                    <p className="mt-3 text-sm leading-relaxed text-[var(--muted)] sm:text-base">
+                      {t("course.subtitle")}
+                    </p>
+                    <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+                      <Link
+                        href="/courses"
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-[13px] bg-[var(--primary)] px-5 py-3 text-sm font-bold text-white shadow-[var(--shadow)] transition hover:-translate-y-px hover:bg-[var(--primary-strong)] sm:w-auto"
+                      >
+                        {t("course.ctaPrimary")}{" "}
+                        <ArrowRight className="size-4" />
+                      </Link>
+                      <Link
+                        href="/kelas-mandarin"
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-[13px] border border-[var(--line)] bg-[var(--surface)] px-5 py-3 text-sm font-bold text-[var(--ink)] transition hover:border-[var(--primary)]/40 hover:text-[var(--primary)] sm:w-auto"
+                      >
+                        {t("course.ctaSecondary")}
+                        <ArrowRight className="size-4" />
+                      </Link>
+                    </div>
+                  </div>
+                  <div className="grid gap-3">
+                    <CourseBenefit
+                      icon={<BookOpen className="size-5" />}
+                      title={t("course.b1Title")}
+                      description={t("course.b1Desc")}
+                    />
+                    <CourseBenefit
+                      icon={<Users className="size-5" />}
+                      title={t("course.b2Title")}
+                      description={t("course.b2Desc")}
+                    />
+                    <CourseBenefit
+                      icon={<Target className="size-5" />}
+                      title={t("course.b3Title")}
+                      description={t("course.b3Desc")}
+                    />
+                  </div>
+                </div>
+              </Reveal>
+            </section>
+          </div>
+        </div>
+
+        <div className="w-full">
+          <div className="mx-auto flex w-full max-w-7xl flex-col px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
+            {/* COMMUNITY / DISCUSSION */}
+            <section
+              id="komunitas"
+              className="border-t border-[var(--line)] py-10 sm:py-14"
+            >
+              <Reveal>
+                <div className="grid gap-10 rounded-[28px] border border-[var(--line)] bg-[linear-gradient(120deg,color-mix(in_srgb,var(--primary)_10%,var(--surface)),var(--surface)_72%)] p-6 sm:p-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-16">
+                  <div className="max-w-xl">
+                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--primary)]">
+                      {t("community.eyebrow")}
+                    </p>
+                    <h2 className="mt-3 text-2xl font-black tracking-tight text-[var(--ink)] sm:text-3xl">
+                      {t("community.title")}
+                    </h2>
+                    <p className="mt-3 text-sm leading-relaxed text-[var(--muted)] sm:text-base">
+                      {t("community.subtitle")}
+                    </p>
+                    <Link
+                      href="/community"
+                      className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-[13px] bg-[var(--primary)] px-5 py-3 text-sm font-bold text-white shadow-[var(--shadow)] transition hover:-translate-y-px hover:bg-[var(--primary-strong)] sm:w-auto"
+                    >
+                      {t("community.previewCta")}{" "}
                       <ArrowRight className="size-4" />
                     </Link>
                   </div>
-                </div>
-                <div className="grid gap-3">
-                  <CourseBenefit
-                    icon={<BookOpen className="size-5" />}
-                    title={t("course.b1Title")}
-                    description={t("course.b1Desc")}
-                  />
-                  <CourseBenefit
-                    icon={<Users className="size-5" />}
-                    title={t("course.b2Title")}
-                    description={t("course.b2Desc")}
-                  />
-                  <CourseBenefit
-                    icon={<Target className="size-5" />}
-                    title={t("course.b3Title")}
-                    description={t("course.b3Desc")}
-                  />
-                </div>
-              </div>
-            </Reveal>
-          </section>
-        </div>
-      </div>
-
-      <div className="w-full">
-        <div className="mx-auto flex w-full max-w-7xl flex-col px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
-          {/* COMMUNITY / DISCUSSION */}
-          <section
-            id="komunitas"
-            className="border-t border-[var(--line)] py-10 sm:py-14"
-          >
-            <Reveal>
-              <div className="grid gap-10 rounded-[28px] border border-[var(--line)] bg-[linear-gradient(120deg,color-mix(in_srgb,var(--primary)_10%,var(--surface)),var(--surface)_72%)] p-6 sm:p-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-16">
-              <div className="max-w-xl">
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--primary)]">
-                  {t("community.eyebrow")}
-                </p>
-                <h2 className="mt-3 text-2xl font-black tracking-tight text-[var(--ink)] sm:text-3xl">
-                  {t("community.title")}
-                </h2>
-                <p className="mt-3 text-sm leading-relaxed text-[var(--muted)] sm:text-base">
-                  {t("community.subtitle")}
-                </p>
-                <Link
-                  href="/community-preview"
-                  className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-[13px] bg-[var(--primary)] px-5 py-3 text-sm font-bold text-white shadow-[var(--shadow)] transition hover:-translate-y-px hover:bg-[var(--primary-strong)] sm:w-auto"
-                >
-                  {t("community.previewCta")} <ArrowRight className="size-4" />
-                </Link>
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="min-h-[130px] rounded-[18px] border border-[var(--line)] bg-[var(--surface)]/80 p-5">
-                  <div className="inline-flex size-[37px] items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
-                    <MessageCircle className="size-[18px]" />
-                  </div>
-                  <p className="mt-3 text-sm font-bold text-[var(--ink)]">
-                    {t("community.c1Title")}
-                  </p>
-                  <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
-                    {t("community.c1Desc")}
-                  </p>
-                </div>
-                <div className="min-h-[130px] rounded-[18px] border border-[var(--line)] bg-[var(--surface)]/80 p-5">
-                  <div className="inline-flex size-[37px] items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
-                    <Film className="size-[18px]" />
-                  </div>
-                  <p className="mt-3 text-sm font-bold text-[var(--ink)]">
-                    {t("community.c2Title")}
-                  </p>
-                  <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
-                    {t("community.c2Desc")}
-                  </p>
-                </div>
-                <div className="min-h-[130px] rounded-[18px] border border-[var(--line)] bg-[var(--surface)]/80 p-5">
-                  <div className="inline-flex size-[37px] items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
-                    <Users className="size-[18px]" />
-                  </div>
-                  <p className="mt-3 text-sm font-bold text-[var(--ink)]">
-                    {t("community.c3Title")}
-                  </p>
-                  <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
-                    {t("community.c3Desc")}
-                  </p>
-                </div>
-                <div className="min-h-[130px] rounded-[18px] border border-[var(--line)] bg-[var(--surface)]/80 p-5">
-                  <div className="inline-flex size-[37px] items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
-                    <Sparkles className="size-[18px]" />
-                  </div>
-                  <p className="mt-3 text-sm font-bold text-[var(--ink)]">
-                    {t("community.c4Title")}
-                  </p>
-                  <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
-                    {t("community.c4Desc")}
-                  </p>
-                </div>
-              </div>
-            </div>
-            </Reveal>
-          </section>
-        </div>
-      </div>
-
-      <div className="w-full">
-        <div className="mx-auto flex w-full max-w-7xl flex-col px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
-          {/* REASON / DOWNLOAD */}
-          <section
-            id="aplikasi"
-            className="border-t border-[var(--line)] py-10 sm:py-14"
-          >
-            <Reveal>
-              <div className="grid gap-10 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-14">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--primary)]">
-                  {t("app.eyebrow")}
-                </p>
-                <h2 className="mt-3 text-3xl font-black tracking-tight text-[var(--ink)] sm:text-4xl">
-                  {t("app.title")}
-                </h2>
-                <p className="mt-4 max-w-3xl text-sm leading-relaxed text-[var(--muted)] sm:text-base">
-                  {t("app.subtitle")}
-                </p>
-
-                <div className="mt-6 space-y-3">
-                  <ReasonItem text={t("app.r1")} />
-                  <ReasonItem text={t("app.r2")} />
-                  <ReasonItem text={t("app.r3")} />
-                  <ReasonItem text={t("app.r4")} />
-                </div>
-
-                <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                  <StoreButton
-                    store="App Store"
-                    subtitle={t("app.comingSoon")}
-                    soonLabel={t("store.soon")}
-                  />
-                  <StoreButton
-                    store="Google Play"
-                    subtitle={t("app.comingSoon")}
-                    soonLabel={t("store.soon")}
-                  />
-                </div>
-              </div>
-
-              <div className="rounded-[24px] border border-[var(--line)] bg-[var(--surface)]/70 p-5 sm:p-6">
-                <div className="flex items-center gap-3">
-                  <div className="inline-flex size-12 items-center justify-center rounded-2xl bg-[var(--primary-soft)] text-[var(--primary)]">
-                    <Smartphone className="size-6" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-bold text-[var(--ink)]">
-                      {t("app.experienceTitle")}
-                    </p>
-                    <p className="text-sm text-[var(--muted)]">
-                      {t("app.experienceSubtitle")}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-5 grid gap-3">
-                  <PreviewRow
-                    icon={<BookOpen className="size-4" />}
-                    title={t("app.p1Title")}
-                    text={t("app.p1Desc")}
-                  />
-                  <PreviewRow
-                    icon={<Sparkles className="size-4" />}
-                    title={t("app.p2Title")}
-                    text={t("app.p2Desc")}
-                  />
-                  <PreviewRow
-                    icon={<Target className="size-4" />}
-                    title={t("app.p3Title")}
-                    text={t("app.p3Desc")}
-                  />
-                </div>
-              </div>
-            </div>
-            </Reveal>
-          </section>
-        </div>
-      </div>
-
-      <div className="w-full">
-        <div className="mx-auto flex w-full max-w-7xl flex-col px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
-          {/* FAQ */}
-          <section
-            id="faq"
-            className="border-t border-[var(--line)] py-10 sm:py-14"
-          >
-            <Reveal>
-              <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14">
-                <div className="max-w-xl">
-                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--primary)]">
-                    {t("faq.eyebrow")}
-                  </p>
-                  <h2 className="mt-3 text-2xl font-black tracking-tight text-[var(--ink)] sm:text-3xl">
-                    {t("faq.title")}
-                  </h2>
-                  <p className="mt-3 text-sm leading-relaxed text-[var(--muted)] sm:text-base">
-                    {t("faq.subtitle")}
-                  </p>
-                </div>
-
-                <div className="space-y-3">
-                  {(["q1", "q2", "q3", "q4", "q5"] as const).map((key) => (
-                    <details
-                      key={key}
-                      className="group rounded-[18px] border border-[var(--line)] bg-[var(--surface)] px-5 py-4"
-                    >
-                      <summary className="flex cursor-pointer list-none items-start justify-between gap-4 text-sm font-bold text-[var(--ink)] [&::-webkit-details-marker]:hidden">
-                        <span>{t(`faq.${key}`)}</span>
-                        <ChevronDown className="mt-0.5 size-4 shrink-0 text-[var(--muted)] transition-transform duration-200 group-open:rotate-180" />
-                      </summary>
-                      <p className="mt-3 pr-6 text-sm leading-relaxed text-[var(--muted)]">
-                        {t(`faq.a${key.slice(1)}`)}
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="min-h-[130px] rounded-[18px] border border-[var(--line)] bg-[var(--surface)]/80 p-5">
+                      <div className="inline-flex size-[37px] items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
+                        <MessageCircle className="size-[18px]" />
+                      </div>
+                      <p className="mt-3 text-sm font-bold text-[var(--ink)]">
+                        {t("community.c1Title")}
                       </p>
-                    </details>
-                  ))}
+                      <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
+                        {t("community.c1Desc")}
+                      </p>
+                    </div>
+                    <div className="min-h-[130px] rounded-[18px] border border-[var(--line)] bg-[var(--surface)]/80 p-5">
+                      <div className="inline-flex size-[37px] items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
+                        <Film className="size-[18px]" />
+                      </div>
+                      <p className="mt-3 text-sm font-bold text-[var(--ink)]">
+                        {t("community.c2Title")}
+                      </p>
+                      <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
+                        {t("community.c2Desc")}
+                      </p>
+                    </div>
+                    <div className="min-h-[130px] rounded-[18px] border border-[var(--line)] bg-[var(--surface)]/80 p-5">
+                      <div className="inline-flex size-[37px] items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
+                        <Users className="size-[18px]" />
+                      </div>
+                      <p className="mt-3 text-sm font-bold text-[var(--ink)]">
+                        {t("community.c3Title")}
+                      </p>
+                      <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
+                        {t("community.c3Desc")}
+                      </p>
+                    </div>
+                    <div className="min-h-[130px] rounded-[18px] border border-[var(--line)] bg-[var(--surface)]/80 p-5">
+                      <div className="inline-flex size-[37px] items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
+                        <Sparkles className="size-[18px]" />
+                      </div>
+                      <p className="mt-3 text-sm font-bold text-[var(--ink)]">
+                        {t("community.c4Title")}
+                      </p>
+                      <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
+                        {t("community.c4Desc")}
+                      </p>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </Reveal>
-          </section>
-
-          {/* FINAL CTA */}
-          <section className="border-t border-[var(--line)] py-10 sm:py-14">
-            <Reveal>
-              <div className="relative overflow-hidden rounded-[28px] bg-[linear-gradient(115deg,var(--primary-strong),var(--primary)_68%,var(--accent))] p-8 text-white sm:p-12">
-              <div className="pointer-events-none absolute -top-[190px] right-[5%] size-[330px] rounded-full border border-white/20 shadow-[0_0_0_35px_rgba(255,255,255,0.04),0_0_0_75px_rgba(255,255,255,0.035)]" />
-              <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-                <div className="max-w-3xl">
-                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-white/70">
-                    {t("finalCta.eyebrow")}
-                  </p>
-                  <h2 className="mt-3 text-3xl font-black tracking-tight text-white sm:text-4xl">
-                    {t("finalCta.title")}
-                  </h2>
-                  <p className="mt-3 text-sm leading-relaxed text-white/80 sm:text-base">
-                    {t("finalCta.subtitle")}
-                  </p>
-                </div>
-                <div className="flex flex-col gap-3 sm:flex-row">
-                  <Link
-                    href="/signup"
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-[var(--primary)] transition hover:-translate-y-px sm:w-auto"
-                  >
-                    {t("finalCta.primary")} <ArrowRight className="size-4" />
-                  </Link>
-                  <Link
-                    href="/login"
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/35 bg-transparent px-5 py-3 text-sm font-bold text-white transition hover:border-white sm:w-auto"
-                  >
-                    {t("finalCta.secondary")}
-                  </Link>
-                </div>
-              </div>
-            </div>
-            </Reveal>
-          </section>
-
-          <LandingFooter />
+              </Reveal>
+            </section>
+          </div>
         </div>
-      </div>
+
+        <div className="w-full">
+          <div className="mx-auto flex w-full max-w-7xl flex-col px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
+            {/* REASON / DOWNLOAD */}
+            <section
+              id="aplikasi"
+              className="border-t border-[var(--line)] py-10 sm:py-14"
+            >
+              <Reveal>
+                <div className="grid gap-10 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-14">
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--primary)]">
+                      {t("app.eyebrow")}
+                    </p>
+                    <h2 className="mt-3 text-3xl font-black tracking-tight text-[var(--ink)] sm:text-4xl">
+                      {t("app.title")}
+                    </h2>
+                    <p className="mt-4 max-w-3xl text-sm leading-relaxed text-[var(--muted)] sm:text-base">
+                      {t("app.subtitle")}
+                    </p>
+
+                    <div className="mt-6 space-y-3">
+                      <ReasonItem text={t("app.r1")} />
+                      <ReasonItem text={t("app.r2")} />
+                      <ReasonItem text={t("app.r3")} />
+                      <ReasonItem text={t("app.r4")} />
+                    </div>
+
+                    <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                      <StoreButton
+                        store="App Store"
+                        subtitle={t("app.comingSoon")}
+                        soonLabel={t("store.soon")}
+                      />
+                      <StoreButton
+                        store="Google Play"
+                        subtitle={t("app.comingSoon")}
+                        soonLabel={t("store.soon")}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="rounded-[24px] border border-[var(--line)] bg-[var(--surface)]/70 p-5 sm:p-6">
+                    <div className="flex items-center gap-3">
+                      <div className="inline-flex size-12 items-center justify-center rounded-2xl bg-[var(--primary-soft)] text-[var(--primary)]">
+                        <Smartphone className="size-6" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-bold text-[var(--ink)]">
+                          {t("app.experienceTitle")}
+                        </p>
+                        <p className="text-sm text-[var(--muted)]">
+                          {t("app.experienceSubtitle")}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="mt-5 grid gap-3">
+                      <PreviewRow
+                        icon={<BookOpen className="size-4" />}
+                        title={t("app.p1Title")}
+                        text={t("app.p1Desc")}
+                      />
+                      <PreviewRow
+                        icon={<Sparkles className="size-4" />}
+                        title={t("app.p2Title")}
+                        text={t("app.p2Desc")}
+                      />
+                      <PreviewRow
+                        icon={<Target className="size-4" />}
+                        title={t("app.p3Title")}
+                        text={t("app.p3Desc")}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </Reveal>
+            </section>
+          </div>
+        </div>
+
+        <div className="w-full">
+          <div className="mx-auto flex w-full max-w-7xl flex-col px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
+            {/* FAQ */}
+            <section
+              id="faq"
+              className="border-t border-[var(--line)] py-10 sm:py-14"
+            >
+              <Reveal>
+                <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14">
+                  <div className="max-w-xl">
+                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--primary)]">
+                      {t("faq.eyebrow")}
+                    </p>
+                    <h2 className="mt-3 text-2xl font-black tracking-tight text-[var(--ink)] sm:text-3xl">
+                      {t("faq.title")}
+                    </h2>
+                    <p className="mt-3 text-sm leading-relaxed text-[var(--muted)] sm:text-base">
+                      {t("faq.subtitle")}
+                    </p>
+                  </div>
+
+                  <div className="space-y-3">
+                    {(["q1", "q2", "q3", "q4", "q5"] as const).map((key) => (
+                      <details
+                        key={key}
+                        className="group rounded-[18px] border border-[var(--line)] bg-[var(--surface)] px-5 py-4"
+                      >
+                        <summary className="flex cursor-pointer list-none items-start justify-between gap-4 text-sm font-bold text-[var(--ink)] [&::-webkit-details-marker]:hidden">
+                          <span>{t(`faq.${key}`)}</span>
+                          <ChevronDown className="mt-0.5 size-4 shrink-0 text-[var(--muted)] transition-transform duration-200 group-open:rotate-180" />
+                        </summary>
+                        <p className="mt-3 pr-6 text-sm leading-relaxed text-[var(--muted)]">
+                          {t(`faq.a${key.slice(1)}`)}
+                        </p>
+                      </details>
+                    ))}
+                  </div>
+                </div>
+              </Reveal>
+            </section>
+
+            {/* FINAL CTA */}
+            <section className="border-t border-[var(--line)] py-10 sm:py-14">
+              <Reveal>
+                <div className="relative overflow-hidden rounded-[28px] bg-[linear-gradient(115deg,var(--primary-strong),var(--primary)_68%,var(--accent))] p-8 text-white sm:p-12">
+                  <div className="pointer-events-none absolute -top-[190px] right-[5%] size-[330px] rounded-full border border-white/20 shadow-[0_0_0_35px_rgba(255,255,255,0.04),0_0_0_75px_rgba(255,255,255,0.035)]" />
+                  <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+                    <div className="max-w-3xl">
+                      <p className="text-xs font-bold uppercase tracking-[0.2em] text-white/70">
+                        {t("finalCta.eyebrow")}
+                      </p>
+                      <h2 className="mt-3 text-3xl font-black tracking-tight text-white sm:text-4xl">
+                        {t("finalCta.title")}
+                      </h2>
+                      <p className="mt-3 text-sm leading-relaxed text-white/80 sm:text-base">
+                        {t("finalCta.subtitle")}
+                      </p>
+                    </div>
+                    <div className="flex flex-col gap-3 sm:flex-row">
+                      <Link
+                        href="/signup"
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-[var(--primary)] transition hover:-translate-y-px sm:w-auto"
+                      >
+                        {t("finalCta.primary")}{" "}
+                        <ArrowRight className="size-4" />
+                      </Link>
+                      <Link
+                        href="/login"
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/35 bg-transparent px-5 py-3 text-sm font-bold text-white transition hover:border-white sm:w-auto"
+                      >
+                        {t("finalCta.secondary")}
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              </Reveal>
+            </section>
+
+            <LandingFooter />
+          </div>
+        </div>
       </div>
 
       <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3 sm:bottom-6 sm:right-6">

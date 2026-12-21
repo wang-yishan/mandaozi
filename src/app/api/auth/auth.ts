@@ -5,7 +5,7 @@ import { bearer, jwt, phoneNumber } from "better-auth/plugins";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
 import { sendAuthOtp } from "@/features/auth/server/otp/whatsapp-otp";
-import { ensureUserRows } from "@/features/auth/server/user-rows";
+import { ensureUserRows, syncAuthUserInfo } from "@/features/auth/server/user-rows";
 
 function normalizePhoneNumber(phoneNumber: string) {
   return phoneNumber.replace(/[\s()-]/g, "");
@@ -16,12 +16,21 @@ function tempEmailFromPhone(phoneNumber: string) {
   return `wa-${digits}@phone.mandaozi.local`;
 }
 
+function getAuthBaseURL() {
+  const url = process.env.BETTER_AUTH_URL || process.env.NEXT_PUBLIC_APP_URL;
+  return url?.replace(/\/$/, "");
+}
+
+const authBaseURL = getAuthBaseURL();
+
 export const auth = betterAuth({
   appName: "Mandaozi",
   secret: process.env.BETTER_AUTH_SECRET,
-  baseURL: process.env.BETTER_AUTH_URL,
+  baseURL: authBaseURL,
   trustedOrigins: [
-    process.env.BETTER_AUTH_URL,
+    authBaseURL,
+    "https://mandaozi.com",
+    "https://www.mandaozi.com",
     "http://localhost:3000",
     "http://127.0.0.1:3000",
   ].filter((origin): origin is string => Boolean(origin)),
@@ -56,7 +65,26 @@ export const auth = betterAuth({
     user: {
       create: {
         after: async (user) => {
-          await ensureUserRows(user.id);
+          // New account (including Google signup): create app rows and seed
+          // display name from the provider profile.
+          try {
+            await syncAuthUserInfo(user.id);
+          } catch (error) {
+            console.error("[auth] failed to sync user info on create", error);
+          }
+        },
+      },
+    },
+    session: {
+      create: {
+        after: async (session) => {
+          // Successful login (any provider, including Google): keep app profile
+          // rows in sync with the latest auth user info.
+          try {
+            await syncAuthUserInfo(session.userId);
+          } catch (error) {
+            console.error("[auth] failed to sync user info on login", error);
+          }
         },
       },
     },

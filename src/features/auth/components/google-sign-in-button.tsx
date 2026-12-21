@@ -36,7 +36,13 @@ function getSafePath(nextPath?: string) {
     : "/dashboard";
 }
 
-export function GoogleSignInButton({ nextPath }: { nextPath?: string }) {
+export function GoogleSignInButton({
+  nextPath,
+  mode = "login",
+}: {
+  nextPath?: string;
+  mode?: "login" | "signup";
+}) {
   const t = useTranslation("auth");
   const locale = useLocale();
   const searchParams = useSearchParams();
@@ -54,10 +60,15 @@ export function GoogleSignInButton({ nextPath }: { nextPath?: string }) {
       await revokeAdminSessionForCurrentBrowser().catch(() => undefined);
 
       const prefix = `/${locale}`;
+      const errorPath = mode === "signup" ? "/signup" : "/login";
       const { error } = await authClient.signIn.social({
         provider: "google",
+        // Better Auth handles both new and existing Google accounts here.
+        // Existing accounts are signed in (no duplicate registration).
         callbackURL: `${prefix}${getSafePath(nextPath)}`,
-        errorCallbackURL: `${prefix}/login?auth_error=google`,
+        errorCallbackURL: `${prefix}${errorPath}?auth_error=google`,
+        // For existing users clicking "sign up", this keeps them on a safe path.
+        newUserCallbackURL: `${prefix}${getSafePath(nextPath)}`,
       });
 
       if (error) setError(error.message ?? t("google.error"));

@@ -1,6 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { LandingNavbar } from "@/components/layout/landing-navbar";
 import { PageSkeleton } from "@/components/shared/page-skeleton";
 import { CreateCommunityForm } from "@/features/community";
 import { Link } from "@/i18n/navigation";
@@ -26,11 +27,12 @@ export async function generateMetadata({
   };
 }
 
-export default async function Page() {
+export default async function CreateCommunityPage() {
   const t = await getTranslations("community");
   return (
-    <Suspense fallback={<PageSkeleton />}>
-      <section className="max-w-[860px] mx-auto space-y-5 pb-8">
+    <main className="app-theme min-h-[100dvh] bg-[var(--bg)] text-[var(--ink)]">
+      <LandingNavbar />
+      <section className="mx-auto max-w-[860px] space-y-5 px-4 pb-16 pt-10 sm:px-6 sm:pt-14 lg:px-8">
         <Link
           href="/community"
           className="inline-flex items-center gap-2 text-sm font-bold text-[var(--primary)] hover:underline"
@@ -48,8 +50,10 @@ export default async function Page() {
             {t("createSubtitle")}
           </p>
         </div>
-        <CreateCommunityForm />
+        <Suspense fallback={<PageSkeleton />}>
+          <CreateCommunityForm />
+        </Suspense>
       </section>
-    </Suspense>
+    </main>
   );
 }

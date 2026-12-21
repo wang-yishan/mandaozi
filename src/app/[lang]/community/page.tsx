@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { LandingNavbar } from "@/components/layout/landing-navbar";
 import { PageSkeleton } from "@/components/shared/page-skeleton";
 import { CommunityDirectory } from "@/features/community";
 import { getTranslations } from "@/i18n/server";
@@ -24,12 +25,15 @@ export async function generateMetadata({
   };
 }
 
-export default function Page() {
+export default function CommunityPage() {
   return (
-    <Suspense fallback={<PageSkeleton />}>
-      <section className="max-w-[1280px] mx-auto pb-8">
-        <CommunityDirectory />
+    <main className="app-theme min-h-[100dvh] bg-[var(--bg)] text-[var(--ink)]">
+      <LandingNavbar />
+      <section className="mx-auto max-w-[1280px] px-4 pb-16 pt-10 sm:px-6 sm:pt-14 lg:px-8">
+        <Suspense fallback={<PageSkeleton />}>
+          <CommunityDirectory />
+        </Suspense>
       </section>
-    </Suspense>
+    </main>
   );
 }

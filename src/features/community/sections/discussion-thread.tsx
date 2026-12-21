@@ -3,12 +3,14 @@
 import { Heart, MessageCircle, Send } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "@/i18n/hooks";
+import { CommunityAccessModal } from "../components/community-access-modal";
 import {
   useAddReply,
   useCommunityDiscussions,
   useCreateDiscussion,
   useToggleDiscussionLike,
 } from "../hooks/use-community";
+import { useCommunityAuthGate } from "../hooks/use-community-auth-gate";
 
 export function DiscussionThread({
   communityId,
@@ -22,6 +24,7 @@ export function DiscussionThread({
   const create = useCreateDiscussion(communityId);
   const toggleLike = useToggleDiscussionLike(communityId);
   const addReply = useAddReply(communityId);
+  const gate = useCommunityAuthGate();
 
   const [openComposer, setOpenComposer] = useState(false);
   const [title, setTitle] = useState("");
@@ -34,6 +37,10 @@ export function DiscussionThread({
     const trimmedTitle = title.trim();
     const trimmedBody = body.trim();
     if (!trimmedTitle || !trimmedBody) return;
+    if (!gate.isAuthed) {
+      gate.requireAuth(() => {});
+      return;
+    }
     await create.mutateAsync({ title: trimmedTitle, body: trimmedBody });
     setTitle("");
     setBody("");
@@ -43,6 +50,10 @@ export function DiscussionThread({
   const submitReply = async (discussionId: string) => {
     const trimmed = replyText.trim();
     if (!trimmed) return;
+    if (!gate.isAuthed) {
+      gate.requireAuth(() => {});
+      return;
+    }
     await addReply.mutateAsync({ discussionId, input: { body: trimmed } });
     setReplyText("");
     setReplyFor(null);
@@ -56,7 +67,7 @@ export function DiscussionThread({
         </h2>
         <button
           type="button"
-          onClick={() => setOpenComposer((v) => !v)}
+          onClick={() => gate.requireAuth(() => setOpenComposer((v) => !v))}
           className="inline-flex min-h-[40px] items-center justify-center gap-2 self-start rounded-full bg-[var(--primary)] px-4 text-sm font-bold text-white"
         >
           <MessageCircle size={16} />
@@ -188,7 +199,9 @@ export function DiscussionThread({
                 <div className="mt-4 flex flex-wrap items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => toggleLike.mutate(d.id)}
+                    onClick={() =>
+                      gate.requireAuth(() => toggleLike.mutate(d.id))
+                    }
                     className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition ${
                       d.liked
                         ? "border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-900/40 dark:bg-rose-950/30 dark:text-rose-300"
@@ -268,6 +281,11 @@ export function DiscussionThread({
           })}
         </div>
       )}
+      <CommunityAccessModal
+        open={gate.modalOpen}
+        variant="auth"
+        onClose={gate.closeModal}
+      />
     </div>
   );
 }

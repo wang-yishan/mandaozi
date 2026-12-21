@@ -4,11 +4,13 @@ import { Plus, Search, Users } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "@/i18n/hooks";
 import { Link } from "@/i18n/navigation";
+import { CommunityAccessModal } from "../components/community-access-modal";
 import {
   useCommunities,
   useJoinCommunity,
   useLeaveCommunity,
 } from "../hooks/use-community";
+import { useCommunityAuthGate } from "../hooks/use-community-auth-gate";
 import type { CommunityFocus } from "../types/community";
 import { communityFocusValues } from "../types/community";
 import { CommunityCard } from "./community-card";
@@ -22,6 +24,7 @@ export function CommunityDirectory() {
   const { data, isLoading, isError } = useCommunities(filter);
   const join = useJoinCommunity();
   const leave = useLeaveCommunity();
+  const gate = useCommunityAuthGate();
   const busyId =
     (join.isPending ? (join.variables as string | undefined) : undefined) ??
     (leave.isPending ? (leave.variables as string | undefined) : undefined);
@@ -122,12 +125,17 @@ export function CommunityDirectory() {
               key={community.id}
               community={community}
               busy={busyId === community.id}
-              onJoin={(id) => join.mutate(id)}
-              onLeave={(id) => leave.mutate(id)}
+              onJoin={(id) => gate.requireAuth(() => join.mutate(id))}
+              onLeave={(id) => gate.requireAuth(() => leave.mutate(id))}
             />
           ))}
         </div>
       )}
+      <CommunityAccessModal
+        open={gate.modalOpen}
+        variant="auth"
+        onClose={gate.closeModal}
+      />
     </div>
   );
 }
