@@ -1,6 +1,6 @@
 "use client";
 
-import { Cookie, Settings2 } from "lucide-react";
+import { Cookie } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useConsent } from "./consent-provider";
 
@@ -36,7 +36,7 @@ export function ConsentBanner({
   open: boolean;
   onClose: () => void;
 }) {
-  const { choice, accept, reject, openSettings } = useConsent();
+  const { choice, accept, reject } = useConsent();
   const pathname = usePathname() || "/id";
   const locale = getLocale(pathname);
   const t = copy[locale];
@@ -44,18 +44,6 @@ export function ConsentBanner({
 
   return (
     <>
-      {choice !== null && !open ? (
-        <button
-          type="button"
-          onClick={openSettings}
-          className="fixed bottom-4 left-4 z-[60] inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-xs font-semibold text-[var(--muted)] shadow-[var(--shadow-card)] transition hover:text-[var(--ink)]"
-          aria-label={t.settings}
-        >
-          <Settings2 className="size-3.5" aria-hidden="true" />
-          <span className="hidden sm:inline">{t.settings}</span>
-        </button>
-      ) : null}
-
       {open ? (
         <div className="fixed inset-x-0 bottom-0 z-[70] p-4 sm:p-6">
           <div

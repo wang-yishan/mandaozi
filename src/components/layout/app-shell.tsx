@@ -6,16 +6,14 @@ import {
   ChevronDown,
   CircleUser,
   Dumbbell,
-  Flame,
   Globe,
   Home,
   LayoutGrid,
   LogOut,
-  Moon,
+  Menu,
   MoreHorizontal,
   Settings,
   SlidersHorizontal,
-  Sun,
   Trophy,
   UserRound,
   X,
@@ -39,29 +37,11 @@ import {
 } from "@/components/layout/desktop-sidebar";
 import { getSidebarParent, SIDEBAR_NAV } from "@/components/layout/sidebar-nav";
 import { UserStateSync } from "@/components/shared/user-state-sync";
-import {
-  Avatar,
-  AvatarBadge,
-  AvatarFallback,
-  AvatarImage,
-} from "@/components/ui/avatar";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLinkItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { FullScreenLoading } from "@/components/ui/full-screen-loading";
 import { SaveIndicator } from "@/components/ui/save-indicator";
 import { Toast, toast } from "@/components/ui/toast";
 import { authClient } from "@/features/auth/client/auth-client";
-import {
-  clearAppSession,
-  useAppSession,
-} from "@/features/auth/client/session-query";
-import { LanguageSwitcher } from "@/i18n/components/LanguageSwitcher";
+import { clearAppSession } from "@/features/auth/client/session-query";
 import { LocaleSync } from "@/i18n/components/LocaleSync";
 import { useTranslation } from "@/i18n/hooks";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
@@ -69,8 +49,6 @@ import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { EnrollmentModal } from "@/features/enrollment/components/intensive-gate";
 import { HomeRightSection } from "@/features/home";
 import { useLearnerStore } from "@/store/learner-store";
-import { THEMES } from "@/themes";
-import { useAppTheme } from "@/themes/use-app-theme";
 
 const MOBILE_NAV = [
   { href: "/dashboard", labelKey: "dashboard", icon: Home, parent: "home" },
@@ -164,9 +142,7 @@ function AppShellInner({
   const [moreDragY, setMoreDragY] = useState(0);
   const moreDraggingRef = useRef(false);
   const moreStartYRef = useRef(0);
-  const { theme: activeTheme, setTheme, mounted: themeMounted } = useAppTheme();
   const queryClient = useQueryClient();
-  const { data: session } = useAppSession();
   const [isSigningOut, setIsSigningOut] = useState(false);
 
   const handleSignOut = useCallback(async () => {
@@ -302,134 +278,29 @@ function AppShellInner({
                 style={{ paddingTop: "var(--safe-area-inset-top)" }}
               >
                 <div className="max-w-[1280px] mx-auto px-4 h-[64px] flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setMoreOpen(true)}
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)]"
+                    aria-label={t("menu")}
+                    aria-haspopup="dialog"
+                    aria-expanded={moreOpen}
+                  >
+                    <Menu size={20} />
+                  </button>
                   <Link
                     href="/dashboard"
-                    className="flex items-center gap-2 min-h-[44px] lg:hidden"
+                    className="flex items-center gap-2 min-h-[44px]"
                   >
                     <span className="hanzi text-[28px] font-black leading-none">
-                      ä½ 
+                      你
                     </span>
                     <span className="font-extrabold tracking-[0.22em] text-[15px] hidden sm:block">
                       Mandaozi
                     </span>
                   </Link>
-                  <div className="hidden lg:block text-sm font-bold text-[var(--muted)]">
-                    Mandaozi
-                  </div>
                   <div className="flex-1" />
                   <SaveIndicator />
-                  <LanguageSwitcher />
-                  {/* biome-ignore lint/a11y/useSemanticElements: segmented theme toggle, not a form fieldset */}
-                  <div
-                    className="flex items-center rounded-full border border-[var(--line)] bg-[var(--surface)] p-1"
-                    role="group"
-                    aria-label={t("themeMode")}
-                  >
-                    {THEMES.map((item) => {
-                      const Icon =
-                        item.id === "dark"
-                          ? Moon
-                          : item.id === "vermilion"
-                            ? Flame
-                            : Sun;
-                      const active = themeMounted && activeTheme === item.id;
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          aria-label={item.label}
-                          aria-pressed={active}
-                          title={item.label}
-                          onClick={() => setTheme(item.id)}
-                          className={`h-8 w-8 rounded-full grid place-items-center transition-colors ${
-                            active
-                              ? "bg-[var(--primary-soft)] text-[var(--primary)]"
-                              : "text-[var(--muted)] hover:text-[var(--ink)]"
-                          }`}
-                        >
-                          <Icon size={16} />
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => router.push("/features")}
-                    className="min-h-[40px] px-4 rounded-full border border-[var(--line)] bg-[var(--surface)] font-bold text-sm flex items-center gap-2"
-                  >
-                    <LayoutGrid size={16} />{" "}
-                    <span className="hidden sm:inline">{t("allFeatures")}</span>
-                  </button>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger
-                      aria-label={t("openProfileMenu")}
-                      className="rounded-full outline-none transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
-                    >
-                      <Avatar className="size-9 border border-[var(--line)]">
-                        <AvatarImage
-                          src={
-                            session?.user?.image ||
-                            "https://github.com/shadcn.png"
-                          }
-                          alt={t("profilePhoto")}
-                        />
-                        <AvatarFallback>
-                          {(session?.user?.name || "CN")
-                            .slice(0, 2)
-                            .toUpperCase()}
-                        </AvatarFallback>
-                        <AvatarBadge className="bg-green-600 dark:bg-green-800" />
-                      </Avatar>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent className="min-w-[240px]">
-                      <div className="flex items-center gap-3 px-3 py-2.5">
-                        <div className="min-w-0">
-                          <div className="truncate text-sm font-black">
-                            {session?.user?.name || "Mandaozi"}
-                          </div>
-                          <div className="truncate text-xs text-[var(--muted)]">
-                            {session?.user?.email || t("notSignedIn")}
-                          </div>
-                        </div>
-                      </div>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuLinkItem
-                        render={<Link href="/profile/overview" />}
-                      >
-                        <UserRound size={16} className="text-[var(--muted)]" />
-                        {t("profileOverview")}
-                      </DropdownMenuLinkItem>
-                      <DropdownMenuLinkItem
-                        render={<Link href="/profile/achievements" />}
-                      >
-                        <Trophy size={16} className="text-[var(--muted)]" />
-                        {t("profileAchievements")}
-                      </DropdownMenuLinkItem>
-                      <DropdownMenuLinkItem
-                        render={<Link href="/profile/preferences" />}
-                      >
-                        <SlidersHorizontal
-                          size={16}
-                          className="text-[var(--muted)]"
-                        />
-                        {t("profilePreferences")}
-                      </DropdownMenuLinkItem>
-                      <DropdownMenuLinkItem
-                        render={<Link href="/profile/account" />}
-                      >
-                        <Settings size={16} className="text-[var(--muted)]" />
-                        {t("profileAccount")}
-                      </DropdownMenuLinkItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem
-                        onClick={handleSignOut}
-                        className="text-red-600 focus:text-red-600 dark:text-red-400"
-                      >
-                        <LogOut size={16} />
-                        {t("signOut")}
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
                 </div>
               </header>
 
@@ -714,6 +585,28 @@ function AppShellInner({
                         {t("allFeatures")}
                       </span>
                     </Link>
+                  </div>
+
+                  <div className="mt-4 border-t border-[var(--line)] pt-3 space-y-1">
+                    <Link
+                      href="/profile/overview"
+                      onClick={closeMore}
+                      className="w-full flex items-center gap-3 rounded-xl min-h-[44px] px-3 text-left text-sm text-[var(--ink)] hover:bg-[var(--bg)] transition"
+                    >
+                      <UserRound size={18} className="shrink-0 text-[var(--muted)]" />
+                      <span className="font-semibold">{t("profileOverview")}</span>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        closeMore();
+                        void handleSignOut();
+                      }}
+                      className="w-full flex items-center gap-3 rounded-xl min-h-[44px] px-3 text-left text-sm text-red-600 hover:bg-[var(--bg)] transition dark:text-red-400"
+                    >
+                      <LogOut size={18} className="shrink-0" />
+                      <span className="font-semibold">{t("signOut")}</span>
+                    </button>
                   </div>
                 </nav>
               </div>

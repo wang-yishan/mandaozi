@@ -2,6 +2,7 @@
 import {
   BookOpen,
   CircleUser,
+  ClipboardCheck,
   Dumbbell,
   Globe,
   GraduationCap,
@@ -127,6 +128,24 @@ export const SIDEBAR_NAV: SidebarNavItem[] = [
     icon: GraduationCap,
     href: "/dashboard/mastery",
     children: [{ id: "mastery-overview", label: "Overview", href: "/dashboard/mastery" }],
+  },
+  {
+    id: "prep-test-mastery",
+    label: "Prep Test Mastery",
+    icon: ClipboardCheck,
+    href: "/dashboard/prep-test-mastery",
+    children: [
+      {
+        id: "prep-test-mastery-overview",
+        label: "Overview",
+        href: "/dashboard/prep-test-mastery",
+      },
+      {
+        id: "prep-test-mastery-hsk",
+        label: "HSK",
+        href: "/dashboard/prep-test-mastery/hsk",
+      },
+    ],
   },
   {
     id: "player-avatar",
