@@ -1,0 +1,103 @@
+{
+  "meta": {
+    "title": "Community Guidelines",
+    "description": "Rules and expectations for participating safely and respectfully in Mandaozi community spaces.",
+    "updatedLabel": "Last updated",
+    "updatedDate": "December 20, 2026",
+    "backToTop": "Back to top",
+    "tocLabel": "On this page",
+    "relatedLabel": "Legal & trust",
+    "sectionsLabel": "sections",
+    "closing": "© 2026 Mandaozi. All rights reserved."
+  },
+  "intro": "Mandaozi includes community features where learners can interact, share, and learn together. These Community Guidelines explain what we expect from everyone using those spaces.\n\nBy participating in Mandaozi community features, you agree to follow these guidelines in addition to our Terms & Conditions and Privacy Policy.",
+  "sections": [
+    {
+      "id": "purpose",
+      "title": "1. Purpose",
+      "paragraphs": [
+        "Our community exists to help people learn Mandarin in a supportive, respectful, and safe environment. We encourage curiosity, collaboration, and constructive feedback."
+      ]
+    },
+    {
+      "id": "be-respectful",
+      "title": "2. Be Respectful",
+      "paragraphs": [
+        "Treat others with kindness. Disagreement is fine; harassment is not."
+      ],
+      "bullets": [
+        "Be welcoming to learners at different levels.",
+        "Give feedback that is helpful and constructive.",
+        "Respect different cultures, backgrounds, and opinions.",
+        "Do not bully, intimidate, or shame others."
+      ]
+    },
+    {
+      "id": "prohibited-conduct",
+      "title": "3. Prohibited Conduct",
+      "paragraphs": ["The following behavior is not allowed on Mandaozi:"],
+      "bullets": [
+        "Hate speech, discrimination, or harassment.",
+        "Threats, violence, or encouragement of self-harm.",
+        "Sexual content involving minors or any exploitative content.",
+        "Spam, scams, phishing, or misleading promotions.",
+        "Impersonation or pretending to represent Mandaozi without permission.",
+        "Sharing malware, malicious links, or attempts to disrupt the Service.",
+        "Posting someone else's private information without consent."
+      ]
+    },
+    {
+      "id": "content-standards",
+      "title": "4. Content Standards",
+      "paragraphs": [
+        "You are responsible for what you post. Share content that is relevant, lawful, and appropriate for a learning community."
+      ],
+      "bullets": [
+        "Only share content you have the right to share.",
+        "Do not post copyrighted material without permission.",
+        "Keep public posts free of sensitive personal information.",
+        "Use clear, honest, and non-deceptive language."
+      ]
+    },
+    {
+      "id": "learning-integrity",
+      "title": "5. Learning Integrity",
+      "paragraphs": [
+        "Mandaozi uses progress, XP, achievements, and rankings to support learning. Do not manipulate these systems."
+      ],
+      "bullets": [
+        "Do not cheat, exploit bugs, or use automation to gain unfair XP or rankings.",
+        "Do not misrepresent learning activity or assessment results.",
+        "Report bugs or scoring issues instead of exploiting them."
+      ]
+    },
+    {
+      "id": "moderation-and-enforcement",
+      "title": "6. Moderation & Enforcement",
+      "paragraphs": [
+        "We may review reports and take action to protect the community. Actions may include content removal, warnings, temporary restrictions, suspension, or permanent account termination, depending on severity and context.",
+        "We may also restrict features or reset progress obtained through abuse, as described in our Terms & Conditions."
+      ]
+    },
+    {
+      "id": "reporting",
+      "title": "7. Reporting",
+      "paragraphs": [
+        "If you see content or behaviour that violates these guidelines, report it to us. We review reports and take appropriate action."
+      ],
+      "bullets": [
+        "Email: office@mandaozi.com",
+        "Subject: [Report]",
+        "Include: link or location, what happened, and screenshots if available."
+      ]
+    },
+    {
+      "id": "appeals-and-contact",
+      "title": "8. Appeals & Contact",
+      "paragraphs": [
+        "If you believe a moderation action was made in error, you may contact us with relevant context. We will review appeals in good faith.",
+        "For questions about these guidelines, contact office@mandaozi.com."
+      ]
+    }
+  ]
+}

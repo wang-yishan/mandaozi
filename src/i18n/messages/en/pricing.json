@@ -1,0 +1,40 @@
+{
+  "meta": {
+    "title": "Pricing - Mandaozi",
+    "description": "Choose how you want to learn Mandarin with Mandaozi."
+  },
+  "eyebrow": "Pricing",
+  "title": "Simple plans for your learning journey",
+  "subtitle": "Start for free with the full app, or join an online class with progress connected to your app.",
+  "free": {
+    "badge": "Free",
+    "name": "Mandaozi App",
+    "price": "Free",
+    "priceNote": "No payment needed",
+    "description": "Full access to the Mandaozi learning app.",
+    "cta": "Start for free",
+    "features": [
+      "Full access to all app features",
+      "Learning roadmaps and structured lessons",
+      "Practice, quizzes, and vocabulary",
+      "XP, streaks, and progress tracking",
+      "Community and profile features"
+    ]
+  },
+  "class": {
+    "badge": "Online Class",
+    "name": "Mandarin Online Class",
+    "price": "Contact us",
+    "priceNote": "Pricing depends on the program",
+    "description": "Learn with an instructor in an online class, with your progress connected to the app.",
+    "cta": "See classes",
+    "features": [
+      "Guided online class with an instructor",
+      "Learning progress connected to the Mandaozi app",
+      "Structured materials and class sessions",
+      "Feedback and learning support",
+      "Access to app features to support your learning"
+    ]
+  },
+  "note": "Need help choosing? Start with the free app and join a class anytime."
+}

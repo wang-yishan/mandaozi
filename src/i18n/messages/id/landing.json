@@ -9,7 +9,11 @@
     "signup": "Daftar",
     "playground": "Playground",
     "menu": "Menu",
-    "language": "Bahasa"
+    "language": "Bahasa",
+    "products": "Produk",
+    "productMandarinClass": "Kelas Mandarin",
+    "productAppDashboard": "Masuk ke Dashboard",
+    "pricing": "Harga"
   },
   "hero": {
     "badge": "Belajar Mandarin Lebih Terarah",
@@ -125,8 +129,21 @@
   "footer": {
     "rights": "© {year} Mandaozi. All rights reserved.",
     "tagline": "Belajar Mandarin, selangkah demi selangkah.",
+    "description": "Mandaozi adalah platform belajar Mandarin dengan aplikasi edukasi untuk belajar mandiri dan kursus online live lewat Zoom.",
+    "product": "Produk",
+    "productPlayground": "Playground",
+    "productCourses": "Kursus",
+    "productClass": "Kelas Mandarin",
+    "account": "Akun",
+    "login": "Masuk",
+    "signup": "Daftar gratis",
+    "legal": "Legal",
     "privacy": "Kebijakan Privasi",
-    "terms": "Syarat & Ketentuan"
+    "terms": "Syarat & Ketentuan",
+    "contact": "Kontak",
+    "cookiePolicy": "Kebijakan Cookie",
+    "rightsReserved": "Hak cipta dilindungi.",
+    "bottomNote": "Dibuat untuk membuat belajar Mandarin lebih jelas dan konsisten."
   },
   "whatsapp": {
     "bubble": "Halo! 👋 Ada yang bisa kami bantu seputar belajar Mandarin?",
@@ -136,5 +153,20 @@
   },
   "store": {
     "soon": "Soon"
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "title": "Pertanyaan yang sering diajukan",
+    "subtitle": "Jawaban singkat seputar Mandaozi, aplikasi, dan kelas online kami.",
+    "q1": "Apa itu Mandaozi?",
+    "a1": "Mandaozi adalah platform belajar Mandarin dengan dua cara belajar: aplikasi edukasi untuk belajar mandiri dan kursus online live lewat Zoom.",
+    "q2": "Apa bedanya Aplikasi Edukasi dan Kursus Online Zoom?",
+    "a2": "Aplikasi Edukasi untuk belajar mandiri — kamu bisa mempelajari materi dan latihan kapan saja. Kursus Online Zoom adalah kelas live dengan instruktur, jadwal terstruktur, dan interaksi langsung.",
+    "q3": "Apakah Mandaozi gratis?",
+    "a3": "Kamu bisa mulai belajar gratis lewat web. Beberapa kursus atau program mungkin memiliki biaya tersendiri, yang akan ditampilkan di halaman kursus.",
+    "q4": "Apakah saya harus menginstal aplikasi?",
+    "a4": "Tidak. Kamu bisa mulai belajar lewat web sekarang. Aplikasi mobile Mandaozi akan segera hadir untuk iOS dan Android.",
+    "q5": "Bagaimana cara ikut kelas online Zoom?",
+    "a5": "Buka halaman Kursus, pilih kelas yang sesuai level dan jadwalmu, lalu daftar untuk mendapatkan detail kelasnya."
   }
 }

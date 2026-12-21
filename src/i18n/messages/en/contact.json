@@ -1,0 +1,69 @@
+{
+  "meta": {
+    "title": "Contact",
+    "description": "How to reach Mandaozi for support, questions, reports, or legal requests.",
+    "updatedLabel": "Last updated",
+    "updatedDate": "December 20, 2026",
+    "backToTop": "Back to top",
+    "tocLabel": "On this page",
+    "relatedLabel": "Legal & trust",
+    "sectionsLabel": "sections",
+    "closing": "© 2026 Mandaozi. All rights reserved."
+  },
+  "intro": "Mandaozi is a Mandarin learning and community platform. We want users to know who operates the service and how to reach us.\n\nFor support, account questions, privacy requests, or reports, use the contact details below.",
+  "sections": [
+    {
+      "id": "contact-details",
+      "title": "1. Contact Details",
+      "paragraphs": [
+        "The fastest way to reach us is by email. Please include enough detail for us to understand your request (for example, the email on your account or a screenshot of the issue)."
+      ],
+      "bullets": [
+        "Email: office@mandaozi.com",
+        "Subject suggestion: [Support] / [Privacy Request] / [Report] / [Billing]"
+      ]
+    },
+    {
+      "id": "support-scope",
+      "title": "2. Support & Response",
+      "paragraphs": [
+        "We handle questions about accounts, learning progress, classes, technical issues, and policy requests.",
+        "We aim to respond as promptly as we can. Response times may vary depending on request volume and complexity."
+      ],
+      "bullets": [
+        "Account and login issues",
+        "Learning progress or class access issues",
+        "Bug reports and feature feedback",
+        "Privacy and data requests",
+        "Community reports and safety concerns"
+      ]
+    },
+    {
+      "id": "reports-and-safety",
+      "title": "3. Reports & Safety",
+      "paragraphs": [
+        "If you see harmful, abusive, or infringing content, please report it. Include the link, a description, and any relevant screenshots."
+      ],
+      "bullets": [
+        "Community abuse or harassment: email office@mandaozi.com with subject [Report]",
+        "Copyright or intellectual property concerns: email office@mandaozi.com with subject [IP Report]",
+        "Security concerns: email office@mandaozi.com with subject [Security]"
+      ]
+    },
+    {
+      "id": "business-identity",
+      "title": "4. Business Identity",
+      "paragraphs": [
+        "The information below identifies the operator of Mandaozi. Placeholder fields should be replaced with official business details before commercial launch."
+      ],
+      "bullets": [
+        "Service name: Mandaozi",
+        "Operator / legal entity: [Legal entity name — please update]",
+        "Registered address: [Business address — please update]",
+        "Phone: [Phone number — please update]",
+        "Contact email: office@mandaozi.com"
+      ],
+      "note": "Placeholder identity details are intentionally marked and must be completed with verified business information."
+    }
+  ]
+}

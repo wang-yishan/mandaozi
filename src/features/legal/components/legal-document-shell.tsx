@@ -1,18 +1,22 @@
-import { ArrowUp, FileText, Scale } from "lucide-react";
+import { ArrowUp, Scale } from "lucide-react";
 import { LanguageSwitcher } from "@/i18n/components/LanguageSwitcher";
 import { Link } from "@/i18n/navigation";
 import type { LegalDocument, LegalSection } from "../types";
 import { LegalSectionBlock } from "./legal-section";
 import { MobileToc } from "./mobile-toc";
 
-type LegalDocKey = "privacy" | "terms";
+export type LegalDocKey =
+  | "privacy"
+  | "terms"
+  | "contact"
+  | "community-guidelines"
+  | "cookie-policy"
+  | "refunds";
 
-const DOCS: Record<
-  LegalDocKey,
-  { href: "/privacy" | "/terms-and-conditions"; icon: typeof FileText }
-> = {
-  privacy: { href: "/privacy", icon: FileText },
-  terms: { href: "/terms-and-conditions", icon: Scale },
+export type LegalNavItem = {
+  key: LegalDocKey;
+  href: string;
+  label: string;
 };
 
 function TocList({
@@ -50,23 +54,53 @@ function TocList({
   );
 }
 
+function NavLinks({
+  navItems,
+  active,
+  className,
+}: {
+  navItems: LegalNavItem[];
+  active: LegalDocKey;
+  className?: string;
+}) {
+  return (
+    <nav aria-label="Legal" className={className}>
+      {navItems.map((item) => {
+        const isActive = item.key === active;
+        return (
+          <Link
+            key={item.key}
+            href={item.href}
+            aria-current={isActive ? "page" : undefined}
+            className={`rounded-lg px-3 py-2 text-sm font-semibold whitespace-nowrap transition ${
+              isActive
+                ? "bg-[var(--primary-soft)] text-[var(--primary)]"
+                : "text-[var(--muted)] hover:bg-[var(--bg)] hover:text-[var(--ink)]"
+            }`}
+          >
+            {item.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
 export function LegalDocumentShell({
   active,
   doc,
-  labels,
+  navItems,
 }: {
   active: LegalDocKey;
   doc: LegalDocument;
-  labels: { privacy: string; terms: string };
+  navItems: LegalNavItem[];
 }) {
   const intro = doc.intro
     .split("\n\n")
     .map((part) => part.trim())
     .filter(Boolean);
   const tocLabel = doc.meta.tocLabel ?? "On this page";
-  const relatedLabel = doc.meta.relatedLabel ?? "Legal";
-  const otherKey: LegalDocKey = active === "privacy" ? "terms" : "privacy";
-  const OtherIcon = DOCS[otherKey].icon;
+  const relatedLabel = doc.meta.relatedLabel ?? "Legal documents";
 
   return (
     <div
@@ -84,62 +118,31 @@ export function LegalDocumentShell({
             </span>
             <span className="text-lg">Mandaozi</span>
           </Link>
-          <div className="flex items-center gap-2 sm:gap-3">
-            <nav
-              aria-label={relatedLabel}
-              className="hidden items-center gap-1 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-1 sm:flex"
-            >
-              {(Object.keys(DOCS) as LegalDocKey[]).map((key) => {
-                const isActive = key === active;
-                return (
-                  <Link
-                    key={key}
-                    href={DOCS[key].href}
-                    aria-current={isActive ? "page" : undefined}
-                    className={`rounded-lg px-3 py-2 text-sm font-semibold transition ${
-                      isActive
-                        ? "bg-[var(--primary-soft)] text-[var(--primary)]"
-                        : "text-[var(--muted)] hover:text-[var(--ink)]"
-                    }`}
-                  >
-                    {labels[key]}
-                  </Link>
-                );
-              })}
-            </nav>
+          <div className="hidden items-center gap-2 lg:flex">
+            <NavLinks
+              navItems={navItems}
+              active={active}
+              className="flex items-center gap-1 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-1"
+            />
+            <LanguageSwitcher />
+          </div>
+          <div className="lg:hidden">
             <LanguageSwitcher />
           </div>
         </div>
-        <div className="border-t border-[var(--line)]/60 sm:hidden">
-          <nav
-            aria-label={relatedLabel}
-            className="mx-auto flex w-full max-w-6xl gap-2 px-4 py-2"
-          >
-            {(Object.keys(DOCS) as LegalDocKey[]).map((key) => {
-              const isActive = key === active;
-              return (
-                <Link
-                  key={key}
-                  href={DOCS[key].href}
-                  aria-current={isActive ? "page" : undefined}
-                  className={`flex-1 rounded-lg px-3 py-2 text-center text-sm font-semibold transition ${
-                    isActive
-                      ? "bg-[var(--primary-soft)] text-[var(--primary)]"
-                      : "text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--ink)]"
-                  }`}
-                >
-                  {labels[key]}
-                </Link>
-              );
-            })}
-          </nav>
+        <div className="border-t border-[var(--line)]/60 lg:hidden">
+          <NavLinks
+            navItems={navItems}
+            active={active}
+            className="mx-auto flex w-full max-w-6xl gap-1 overflow-x-auto px-4 py-2"
+          />
         </div>
       </header>
 
       <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
         <div className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-[var(--shadow-card)] sm:p-8">
           <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--primary)]">
-            Mandaozi Legal
+            Mandaozi
           </p>
           <h1 className="mt-3 max-w-3xl text-3xl font-black tracking-tight sm:text-4xl">
             {doc.meta.title}
@@ -182,21 +185,32 @@ export function LegalDocumentShell({
               />
             ))}
 
-            <div className="flex flex-col gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 sm:flex-row sm:items-center sm:justify-between">
-              <Link
-                href={DOCS[otherKey].href}
-                className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--primary)] transition hover:underline"
-              >
-                <OtherIcon className="size-4" aria-hidden="true" />
-                {labels[otherKey]}
-              </Link>
-              <a
-                href="#top"
-                className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-[var(--muted)] transition hover:bg-[var(--bg)] hover:text-[var(--ink)]"
-              >
-                <ArrowUp className="size-4" aria-hidden="true" />
-                {doc.meta.backToTop}
-              </a>
+            <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--muted)]">
+                {relatedLabel}
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {navItems
+                  .filter((item) => item.key !== active)
+                  .map((item) => (
+                    <Link
+                      key={item.key}
+                      href={item.href}
+                      className="inline-flex items-center rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 py-2 text-sm font-semibold text-[var(--ink)] transition hover:border-[var(--primary)]/40 hover:text-[var(--primary)]"
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+              </div>
+              <div className="mt-4 border-t border-[var(--line)] pt-4">
+                <a
+                  href="#top"
+                  className="inline-flex items-center gap-2 rounded-xl px-1 py-2 text-sm font-semibold text-[var(--muted)] transition hover:text-[var(--ink)]"
+                >
+                  <ArrowUp className="size-4" aria-hidden="true" />
+                  {doc.meta.backToTop}
+                </a>
+              </div>
             </div>
 
             {doc.meta.closing ? (

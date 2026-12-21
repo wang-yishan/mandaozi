@@ -1,0 +1,74 @@
+{
+  "meta": {
+    "title": "Cookie Policy",
+    "description": "How Mandaozi uses cookies and similar technologies, and how you can manage your choices.",
+    "updatedLabel": "Last updated",
+    "updatedDate": "December 20, 2026",
+    "backToTop": "Back to top",
+    "tocLabel": "On this page",
+    "relatedLabel": "Legal & trust",
+    "sectionsLabel": "sections",
+    "closing": "© 2026 Mandaozi. All rights reserved."
+  },
+  "intro": "Mandaozi uses cookies and similar technologies (such as local storage) to make the Service work, remember your preferences, and understand how the Service is used.\n\nThis Cookie Policy explains what these technologies are, why we use them, and the choices you have.",
+  "sections": [
+    {
+      "id": "what-are-cookies",
+      "title": "1. What Are Cookies",
+      "paragraphs": [
+        "Cookies are small text files stored on your device by a website. Similar technologies include local storage, which stores data in your browser to remember settings or progress.",
+        "Some cookies are essential for the Service to function. Others are optional and are used only with your consent where required."
+      ]
+    },
+    {
+      "id": "essential",
+      "title": "2. Essential Cookies & Storage",
+      "paragraphs": [
+        "These are required for core features such as sign-in, security, and language preference. You cannot disable them through our consent banner because the Service may not work properly without them."
+      ],
+      "bullets": [
+        "Authentication/session cookies — keep you signed in and protect your account session.",
+        "Locale preference — remembers your language choice (Indonesian/English).",
+        "Theme/preference storage — remembers interface preferences such as theme.",
+        "Local learning state — stores local app state needed for learning features (for example learner/phonics progress stored in your browser)."
+      ]
+    },
+    {
+      "id": "analytics",
+      "title": "3. Analytics",
+      "paragraphs": [
+        "With your permission, we use analytics tools to understand how Mandaozi is used and to improve performance and reliability."
+      ],
+      "bullets": [
+        "Vercel Analytics — helps us understand aggregated usage patterns.",
+        "Vercel Speed Insights — helps us measure performance and loading experience."
+      ],
+      "afterBullets": [
+        "Analytics technologies are not loaded until you give consent through the cookie banner, unless your browser or settings prevent them."
+      ]
+    },
+    {
+      "id": "your-choices",
+      "title": "4. Your Choices",
+      "paragraphs": [
+        "You can manage optional cookie choices through our consent banner. You can also control cookies through your browser settings."
+      ],
+      "bullets": [
+        "Accept analytics: allows optional analytics technologies.",
+        "Reject analytics: keeps only essential technologies.",
+        "Browser controls: you can block or delete cookies in your browser settings."
+      ],
+      "afterBullets": [
+        "If you block essential cookies or storage, some features (such as login or saved preferences) may not work."
+      ]
+    },
+    {
+      "id": "changes-and-contact",
+      "title": "5. Changes & Contact",
+      "paragraphs": [
+        "We may update this Cookie Policy when our Service or technologies change. The latest version will be posted on this page with an updated date.",
+        "For questions about cookies or your choices, contact office@mandaozi.com."
+      ]
+    }
+  ]
+}

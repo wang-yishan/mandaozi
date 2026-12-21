@@ -1,0 +1,73 @@
+{
+  "meta": {
+    "title": "Pengembalian Dana & Pembatalan",
+    "description": "Informasi tentang pembayaran, pembatalan, dan pengembalian dana untuk layanan Mandaozi.",
+    "updatedLabel": "Terakhir diperbarui",
+    "updatedDate": "20 Desember 2026",
+    "backToTop": "Kembali ke atas",
+    "tocLabel": "Di halaman ini",
+    "relatedLabel": "Legal & kepercayaan",
+    "sectionsLabel": "bagian",
+    "closing": "© 2026 Mandaozi. Hak cipta dilindungi."
+  },
+  "intro": "Mandaozi dapat menawarkan fitur gratis dan, sekarang atau di masa mendatang, kelas atau langganan berbayar. Halaman ini menjelaskan bagaimana pembatalan dan pengembalian dana ditangani.\n\nJika pembelian atau promosi tertentu memiliki ketentuan berbeda, ketentuan khusus pembelian tersebut akan berlaku.",
+  "sections": [
+    {
+      "id": "free-and-paid",
+      "title": "1. Layanan Gratis & Berbayar",
+      "paragraphs": [
+        "Beberapa fitur Mandaozi tersedia secara gratis. Penawaran berbayar dapat mencakup kelas, program, langganan, atau layanan lain.",
+        "Sebelum Anda membayar, kami akan menampilkan harga, periode penagihan, dan ketentuan utama yang berlaku untuk pembelian tersebut."
+      ]
+    },
+    {
+      "id": "cancellations",
+      "title": "2. Pembatalan",
+      "paragraphs": [
+        "Anda dapat berhenti menggunakan layanan gratis kapan saja. Untuk layanan berbayar, ketentuan pembatalan bergantung pada produk yang Anda beli."
+      ],
+      "bullets": [
+        "Langganan (jika ditawarkan): [Waktu pembatalan dan aturan perpanjangan — harap diperbarui sebelum peluncuran].",
+        "Kelas/program sekali bayar (jika ditawarkan): [Batas waktu dan syarat pembatalan — harap diperbarui sebelum peluncuran].",
+        "Jika kelas dibatalkan oleh Mandaozi, kami akan menawarkan solusi yang wajar seperti penjadwalan ulang, kredit, atau pengembalian dana sebagaimana dinyatakan saat pembelian."
+      ],
+      "note": "Batas waktu/syarat pembatalan dan refund placeholder harus diganti dengan aturan bisnis final sebelum menerima pembayaran."
+    },
+    {
+      "id": "refunds",
+      "title": "3. Pengembalian Dana",
+      "paragraphs": [
+        "Kelayakan pengembalian dana bergantung pada produk, waktu, dan hukum yang berlaku."
+      ],
+      "bullets": [
+        "Permintaan refund yang memenuhi syarat: [Kriteria kelayakan refund — harap diperbarui].",
+        "Batas waktu refund: [Jumlah hari/jam — harap diperbarui].",
+        "Kasus tidak dapat di-refund: [Contoh seperti layanan yang sudah selesai atau penyalahgunaan — harap diperbarui].",
+        "Waktu proses: [Waktu pemrosesan refund — harap diperbarui]."
+      ],
+      "afterBullets": [
+        "Kecuali dinyatakan lain, biaya yang sudah dibayarkan tidak dapat dikembalikan sepanjang diizinkan oleh hukum yang berlaku."
+      ]
+    },
+    {
+      "id": "how-to-request",
+      "title": "4. Cara Mengajukan Refund",
+      "paragraphs": [
+        "Untuk mengajukan pembatalan atau pengembalian dana, hubungi kami dengan email akun, detail pembelian, dan alasan permintaan."
+      ],
+      "bullets": [
+        "Email: office@mandaozi.com",
+        "Subjek: [Permintaan Refund] atau [Pembatalan]",
+        "Sertakan: email akun, pembelian/tanggal, dan referensi pesanan jika ada."
+      ]
+    },
+    {
+      "id": "billing-issues",
+      "title": "5. Masalah Penagihan & Kontak",
+      "paragraphs": [
+        "Jika Anda yakin Anda ditagih secara tidak benar, hubungi kami sebelum mengajukan sengketa agar kami dapat menyelidiki.",
+        "Untuk pertanyaan penagihan, hubungi office@mandaozi.com."
+      ]
+    }
+  ]
+}

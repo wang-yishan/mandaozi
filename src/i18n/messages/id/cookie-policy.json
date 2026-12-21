@@ -1,0 +1,74 @@
+{
+  "meta": {
+    "title": "Kebijakan Cookie",
+    "description": "Bagaimana Mandaozi menggunakan cookie dan teknologi serupa, serta bagaimana Anda dapat mengelola pilihan Anda.",
+    "updatedLabel": "Terakhir diperbarui",
+    "updatedDate": "20 Desember 2026",
+    "backToTop": "Kembali ke atas",
+    "tocLabel": "Di halaman ini",
+    "relatedLabel": "Legal & kepercayaan",
+    "sectionsLabel": "bagian",
+    "closing": "© 2026 Mandaozi. Hak cipta dilindungi."
+  },
+  "intro": "Mandaozi menggunakan cookie dan teknologi serupa (seperti penyimpanan lokal) agar Layanan berfungsi, mengingat preferensi Anda, dan memahami bagaimana Layanan digunakan.\n\nKebijakan Cookie ini menjelaskan apa itu teknologi tersebut, mengapa kami menggunakannya, dan pilihan yang Anda miliki.",
+  "sections": [
+    {
+      "id": "what-are-cookies",
+      "title": "1. Apa Itu Cookie",
+      "paragraphs": [
+        "Cookie adalah file teks kecil yang disimpan di perangkat Anda oleh situs web. Teknologi serupa termasuk penyimpanan lokal, yang menyimpan data di browser Anda untuk mengingat pengaturan atau progres.",
+        "Beberapa cookie bersifat penting agar Layanan berfungsi. Cookie lain bersifat opsional dan hanya digunakan dengan persetujuan Anda jika diwajibkan."
+      ]
+    },
+    {
+      "id": "essential",
+      "title": "2. Cookie & Penyimpanan Penting",
+      "paragraphs": [
+        "Ini diperlukan untuk fitur inti seperti masuk, keamanan, dan preferensi bahasa. Anda tidak dapat menonaktifkannya melalui banner persetujuan kami karena Layanan mungkin tidak berfungsi dengan baik tanpanya."
+      ],
+      "bullets": [
+        "Cookie autentikasi/sesi — menjaga Anda tetap masuk dan melindungi sesi akun Anda.",
+        "Preferensi bahasa — mengingat pilihan bahasa Anda (Indonesia/Inggris).",
+        "Penyimpanan tema/preferensi — mengingat preferensi antarmuka seperti tema.",
+        "Status belajar lokal — menyimpan state aplikasi lokal yang diperlukan untuk fitur belajar (misalnya progres learner/phonics di browser Anda)."
+      ]
+    },
+    {
+      "id": "analytics",
+      "title": "3. Analitik",
+      "paragraphs": [
+        "Dengan izin Anda, kami menggunakan alat analitik untuk memahami bagaimana Mandaozi digunakan dan untuk meningkatkan kinerja serta keandalan."
+      ],
+      "bullets": [
+        "Vercel Analytics — membantu kami memahami pola penggunaan secara agregat.",
+        "Vercel Speed Insights — membantu kami mengukur kinerja dan pengalaman pemuatan."
+      ],
+      "afterBullets": [
+        "Teknologi analitik tidak dimuat sampai Anda memberikan persetujuan melalui banner cookie, kecuali browser atau pengaturan Anda mencegahnya."
+      ]
+    },
+    {
+      "id": "your-choices",
+      "title": "4. Pilihan Anda",
+      "paragraphs": [
+        "Anda dapat mengelola pilihan cookie opsional melalui banner persetujuan kami. Anda juga dapat mengontrol cookie melalui pengaturan browser Anda."
+      ],
+      "bullets": [
+        "Terima analitik: mengizinkan teknologi analitik opsional.",
+        "Tolak analitik: hanya menyimpan teknologi penting.",
+        "Kontrol browser: Anda dapat memblokir atau menghapus cookie di pengaturan browser."
+      ],
+      "afterBullets": [
+        "Jika Anda memblokir cookie atau penyimpanan penting, beberapa fitur (seperti login atau preferensi tersimpan) mungkin tidak berfungsi."
+      ]
+    },
+    {
+      "id": "changes-and-contact",
+      "title": "5. Perubahan & Kontak",
+      "paragraphs": [
+        "Kami dapat memperbarui Kebijakan Cookie ini ketika Layanan atau teknologi kami berubah. Versi terbaru akan dipublikasikan di halaman ini dengan tanggal yang diperbarui.",
+        "Untuk pertanyaan tentang cookie atau pilihan Anda, hubungi office@mandaozi.com."
+      ]
+    }
+  ]
+}

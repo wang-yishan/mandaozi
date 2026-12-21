@@ -1,0 +1,103 @@
+{
+  "meta": {
+    "title": "Panduan Komunitas",
+    "description": "Aturan dan harapan untuk berpartisipasi secara aman dan saling menghormati di ruang komunitas Mandaozi.",
+    "updatedLabel": "Terakhir diperbarui",
+    "updatedDate": "20 Desember 2026",
+    "backToTop": "Kembali ke atas",
+    "tocLabel": "Di halaman ini",
+    "relatedLabel": "Legal & kepercayaan",
+    "sectionsLabel": "bagian",
+    "closing": "© 2026 Mandaozi. Hak cipta dilindungi."
+  },
+  "intro": "Mandaozi memiliki fitur komunitas tempat pelajar dapat berinteraksi, berbagi, dan belajar bersama. Panduan Komunitas ini menjelaskan apa yang kami harapkan dari semua orang yang menggunakan ruang tersebut.\n\nDengan berpartisipasi di fitur komunitas Mandaozi, Anda setuju untuk mengikuti panduan ini selain Syarat & Ketentuan dan Kebijakan Privasi kami.",
+  "sections": [
+    {
+      "id": "purpose",
+      "title": "1. Tujuan",
+      "paragraphs": [
+        "Komunitas kami ada untuk membantu orang belajar bahasa Mandarin dalam lingkungan yang suportif, saling menghormati, dan aman. Kami mendorong rasa ingin tahu, kolaborasi, dan masukan yang membangun."
+      ]
+    },
+    {
+      "id": "be-respectful",
+      "title": "2. Saling Menghormati",
+      "paragraphs": [
+        "Perlakukan orang lain dengan baik. Perbedaan pendapat boleh; pelecehan tidak boleh."
+      ],
+      "bullets": [
+        "Sambut pelajar dari berbagai level.",
+        "Berikan masukan yang membantu dan membangun.",
+        "Hormati perbedaan budaya, latar belakang, dan pendapat.",
+        "Jangan melakukan perundungan, intimidasi, atau mempermalukan orang lain."
+      ]
+    },
+    {
+      "id": "prohibited-conduct",
+      "title": "3. Perilaku yang Dilarang",
+      "paragraphs": ["Perilaku berikut tidak diperbolehkan di Mandaozi:"],
+      "bullets": [
+        "Ujaran kebencian, diskriminasi, atau pelecehan.",
+        "Ancaman, kekerasan, atau dorongan untuk menyakiti diri sendiri.",
+        "Konten seksual yang melibatkan anak di bawah umur atau konten eksploitatif apa pun.",
+        "Spam, penipuan, phishing, atau promosi menyesatkan.",
+        "Menyamar atau berpura-pura mewakili Mandaozi tanpa izin.",
+        "Membagikan malware, tautan berbahaya, atau upaya mengganggu Layanan.",
+        "Memposting informasi pribadi orang lain tanpa persetujuan."
+      ]
+    },
+    {
+      "id": "content-standards",
+      "title": "4. Standar Konten",
+      "paragraphs": [
+        "Anda bertanggung jawab atas apa yang Anda posting. Bagikan konten yang relevan, sah, dan sesuai untuk komunitas belajar."
+      ],
+      "bullets": [
+        "Hanya bagikan konten yang memang berhak Anda bagikan.",
+        "Jangan memposting materi berhak cipta tanpa izin.",
+        "Jaga agar postingan publik bebas dari informasi pribadi sensitif.",
+        "Gunakan bahasa yang jelas, jujur, dan tidak menyesatkan."
+      ]
+    },
+    {
+      "id": "learning-integrity",
+      "title": "5. Integritas Belajar",
+      "paragraphs": [
+        "Mandaozi menggunakan progres, XP, pencapaian, dan peringkat untuk mendukung pembelajaran. Jangan memanipulasi sistem ini."
+      ],
+      "bullets": [
+        "Jangan curang, mengeksploitasi bug, atau menggunakan otomasi untuk mendapatkan XP atau peringkat secara tidak adil.",
+        "Jangan memalsukan aktivitas belajar atau hasil penilaian.",
+        "Laporkan bug atau masalah skor alih-alih mengeksploitasinya."
+      ]
+    },
+    {
+      "id": "moderation-and-enforcement",
+      "title": "6. Moderasi & Penegakan",
+      "paragraphs": [
+        "Kami dapat meninjau laporan dan mengambil tindakan untuk melindungi komunitas. Tindakan dapat berupa penghapusan konten, peringatan, pembatasan sementara, penangguhan, atau penghentian akun permanen, tergantung tingkat keparahan dan konteks.",
+        "Kami juga dapat membatasi fitur atau mengatur ulang progres yang diperoleh melalui penyalahgunaan, sebagaimana dijelaskan dalam Syarat & Ketentuan kami."
+      ]
+    },
+    {
+      "id": "reporting",
+      "title": "7. Pelaporan",
+      "paragraphs": [
+        "Jika Anda melihat konten atau perilaku yang melanggar panduan ini, laporkan kepada kami. Kami akan meninjau laporan dan mengambil tindakan yang sesuai."
+      ],
+      "bullets": [
+        "Email: office@mandaozi.com",
+        "Subjek: [Laporan]",
+        "Sertakan: tautan atau lokasi, apa yang terjadi, dan tangkapan layar jika ada."
+      ]
+    },
+    {
+      "id": "appeals-and-contact",
+      "title": "8. Banding & Kontak",
+      "paragraphs": [
+        "Jika Anda yakin tindakan moderasi dilakukan karena kesalahan, Anda dapat menghubungi kami dengan konteks yang relevan. Kami akan meninjau banding dengan itikad baik.",
+        "Untuk pertanyaan tentang panduan ini, hubungi office@mandaozi.com."
+      ]
+    }
+  ]
+}

@@ -1,12 +1,15 @@
 "use client";
 
 import {
+  ChevronDown,
   Gamepad2,
+  GraduationCap,
   Languages,
   LayoutDashboard,
   LogIn,
   Menu,
   Sparkles,
+  Tag,
   UserPlus,
 } from "lucide-react";
 
@@ -42,11 +45,39 @@ export function LandingNavbar() {
         <div className="flex items-center gap-2">
           {/* Desktop nav */}
           <div className="hidden items-center gap-2 sm:flex">
+            <DropdownMenu>
+              <DropdownMenuTrigger className="inline-flex items-center gap-1 rounded-xl px-3 py-2 text-sm font-semibold text-[var(--muted)] transition hover:text-[var(--ink)] data-[popup-open]:text-[var(--ink)]">
+                {t("nav.products")}
+                <ChevronDown className="size-4" aria-hidden="true" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-[240px]">
+                <DropdownMenuLinkItem render={<Link href="/kelas-mandarin" />}>
+                  <GraduationCap
+                    className="size-4 text-[var(--muted)]"
+                    aria-hidden="true"
+                  />
+                  {t("nav.productMandarinClass")}
+                </DropdownMenuLinkItem>
+                <DropdownMenuLinkItem render={<Link href={session?.user ? "/dashboard" : "/login"} />}>
+                  <LayoutDashboard
+                    className="size-4 text-[var(--muted)]"
+                    aria-hidden="true"
+                  />
+                  {session?.user ? t("nav.openDashboard") : t("nav.productAppDashboard")}
+                </DropdownMenuLinkItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
             <Link
               href="/playground"
               className="rounded-xl px-3 py-2 text-sm font-semibold text-[var(--muted)] transition hover:text-[var(--ink)]"
             >
               {t("nav.playground")}
+            </Link>
+            <Link
+              href="/pricing"
+              className="rounded-xl px-3 py-2 text-sm font-semibold text-[var(--muted)] transition hover:text-[var(--ink)]"
+            >
+              {t("nav.pricing")}
             </Link>
             <LanguageSwitcher />
             {isPending ? (
@@ -135,9 +166,35 @@ export function LandingNavbar() {
                   </span>
                 </div>
                 <DropdownMenuSeparator />
+                <div className="px-2 py-1.5">
+                  <p className="mb-1 px-1 text-xs font-bold text-[var(--muted)]">
+                    {t("nav.products")}
+                  </p>
+                </div>
+                <DropdownMenuLinkItem render={<Link href="/kelas-mandarin" />}>
+                  <GraduationCap
+                    className="size-4 text-[var(--muted)]"
+                    aria-hidden="true"
+                  />
+                  {t("nav.productMandarinClass")}
+                </DropdownMenuLinkItem>
+                <DropdownMenuLinkItem
+                  render={<Link href={session?.user ? "/dashboard" : "/login"} />}
+                >
+                  <LayoutDashboard
+                    className="size-4 text-[var(--muted)]"
+                    aria-hidden="true"
+                  />
+                  {session?.user ? t("nav.openDashboard") : t("nav.productAppDashboard")}
+                </DropdownMenuLinkItem>
+                <DropdownMenuSeparator />
                 <DropdownMenuLinkItem render={<Link href="/playground" />}>
                   <Gamepad2 className="size-4 text-[var(--muted)]" aria-hidden="true" />
                   {t("nav.playground")}
+                </DropdownMenuLinkItem>
+                <DropdownMenuLinkItem render={<Link href="/pricing" />}>
+                  <Tag className="size-4 text-[var(--muted)]" aria-hidden="true" />
+                  {t("nav.pricing")}
                 </DropdownMenuLinkItem>
                 <div className="px-2 py-2">
                   <p className="mb-2 flex items-center gap-2 px-1 text-xs font-bold text-[var(--muted)]">

@@ -4,6 +4,7 @@ import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
+  ChevronDown,
   Compass,
   Download,
   Film,
@@ -18,7 +19,7 @@ import {
 } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
-import { CurrentYear } from "@/components/current-year";
+import { LandingFooter } from "@/components/layout/landing-footer";
 import { LandingNavbar } from "@/components/layout/landing-navbar";
 import { useTranslation } from "@/i18n/hooks";
 import { Link } from "@/i18n/navigation";
@@ -580,6 +581,45 @@ export default function LandingPage() {
 
       <div className="w-full">
         <div className="mx-auto flex w-full max-w-7xl flex-col px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
+          {/* FAQ */}
+          <section
+            id="faq"
+            className="border-t border-[var(--line)] py-10 sm:py-14"
+          >
+            <Reveal>
+              <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14">
+                <div className="max-w-xl">
+                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--primary)]">
+                    {t("faq.eyebrow")}
+                  </p>
+                  <h2 className="mt-3 text-2xl font-black tracking-tight text-[var(--ink)] sm:text-3xl">
+                    {t("faq.title")}
+                  </h2>
+                  <p className="mt-3 text-sm leading-relaxed text-[var(--muted)] sm:text-base">
+                    {t("faq.subtitle")}
+                  </p>
+                </div>
+
+                <div className="space-y-3">
+                  {(["q1", "q2", "q3", "q4", "q5"] as const).map((key) => (
+                    <details
+                      key={key}
+                      className="group rounded-[18px] border border-[var(--line)] bg-[var(--surface)] px-5 py-4"
+                    >
+                      <summary className="flex cursor-pointer list-none items-start justify-between gap-4 text-sm font-bold text-[var(--ink)] [&::-webkit-details-marker]:hidden">
+                        <span>{t(`faq.${key}`)}</span>
+                        <ChevronDown className="mt-0.5 size-4 shrink-0 text-[var(--muted)] transition-transform duration-200 group-open:rotate-180" />
+                      </summary>
+                      <p className="mt-3 pr-6 text-sm leading-relaxed text-[var(--muted)]">
+                        {t(`faq.a${key.slice(1)}`)}
+                      </p>
+                    </details>
+                  ))}
+                </div>
+              </div>
+            </Reveal>
+          </section>
+
           {/* FINAL CTA */}
           <section className="border-t border-[var(--line)] py-10 sm:py-14">
             <Reveal>
@@ -616,28 +656,7 @@ export default function LandingPage() {
             </Reveal>
           </section>
 
-          <footer className="mt-2 flex flex-col gap-2 border-t border-[var(--line)] py-6 text-center text-xs text-[var(--muted)] sm:flex-row sm:items-center sm:justify-between sm:text-left sm:text-sm">
-            <p>
-              © <CurrentYear /> Mandaozi. All rights reserved.
-            </p>
-            <div className="flex flex-col items-center gap-1 sm:items-end">
-              <p>{t("footer.tagline")}</p>
-              <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 sm:justify-end">
-                <Link
-                  href="/privacy"
-                  className="font-semibold text-[var(--muted)] underline underline-offset-2 transition hover:text-[var(--primary)]"
-                >
-                  {t("footer.privacy")}
-                </Link>
-                <Link
-                  href="/terms-and-conditions"
-                  className="font-semibold text-[var(--muted)] underline underline-offset-2 transition hover:text-[var(--primary)]"
-                >
-                  {t("footer.terms")}
-                </Link>
-              </div>
-            </div>
-          </footer>
+          <LandingFooter />
         </div>
       </div>
       </div>

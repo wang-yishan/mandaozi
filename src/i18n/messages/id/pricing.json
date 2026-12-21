@@ -1,0 +1,40 @@
+{
+  "meta": {
+    "title": "Harga - Mandaozi",
+    "description": "Pilih cara belajar Mandarin yang sesuai denganmu di Mandaozi."
+  },
+  "eyebrow": "Harga",
+  "title": "Paket sederhana untuk perjalanan belajarmu",
+  "subtitle": "Mulai gratis dengan fitur aplikasi lengkap, atau ikut kelas online dengan progres yang tersambung ke aplikasi.",
+  "free": {
+    "badge": "Gratis",
+    "name": "Aplikasi Mandaozi",
+    "price": "Gratis",
+    "priceNote": "Tanpa biaya",
+    "description": "Akses penuh ke aplikasi belajar Mandaozi.",
+    "cta": "Mulai gratis",
+    "features": [
+      "Akses penuh ke semua fitur aplikasi",
+      "Roadmap belajar dan materi terstruktur",
+      "Latihan, kuis, dan kosakata",
+      "XP, streak, dan pelacakan progres",
+      "Fitur komunitas dan profil"
+    ]
+  },
+  "class": {
+    "badge": "Kelas Online",
+    "name": "Kelas Mandarin Online",
+    "price": "Hubungi kami",
+    "priceNote": "Harga menyesuaikan program",
+    "description": "Belajar bersama instruktur di kelas online, dengan progres yang tersambung ke aplikasi.",
+    "cta": "Lihat kelas",
+    "features": [
+      "Kelas online terbimbing bersama instruktur",
+      "Progres belajar tersambung dengan aplikasi Mandaozi",
+      "Materi terstruktur dan sesi kelas",
+      "Feedback dan dukungan belajar",
+      "Akses fitur aplikasi untuk mendukung belajarmu"
+    ]
+  },
+  "note": "Butuh bantuan memilih? Mulai dari aplikasi gratis dan gabung kelas kapan saja."
+}

@@ -46,6 +46,20 @@ const loaders: Record<
       import("./messages/id/legal.json").then((m) => m.default as Messages),
     terms: () =>
       import("./messages/id/terms.json").then((m) => m.default as Messages),
+    contact: () =>
+      import("./messages/id/contact.json").then((m) => m.default as Messages),
+    communityGuidelines: () =>
+      import("./messages/id/community-guidelines.json").then(
+        (m) => m.default as Messages,
+      ),
+    cookiePolicy: () =>
+      import("./messages/id/cookie-policy.json").then(
+        (m) => m.default as Messages,
+      ),
+    refunds: () =>
+      import("./messages/id/refunds.json").then((m) => m.default as Messages),
+    pricing: () =>
+      import("./messages/id/pricing.json").then((m) => m.default as Messages),
   },
   en: {
     common: () =>
@@ -76,6 +90,20 @@ const loaders: Record<
       import("./messages/en/legal.json").then((m) => m.default as Messages),
     terms: () =>
       import("./messages/en/terms.json").then((m) => m.default as Messages),
+    contact: () =>
+      import("./messages/en/contact.json").then((m) => m.default as Messages),
+    communityGuidelines: () =>
+      import("./messages/en/community-guidelines.json").then(
+        (m) => m.default as Messages,
+      ),
+    cookiePolicy: () =>
+      import("./messages/en/cookie-policy.json").then(
+        (m) => m.default as Messages,
+      ),
+    refunds: () =>
+      import("./messages/en/refunds.json").then((m) => m.default as Messages),
+    pricing: () =>
+      import("./messages/en/pricing.json").then((m) => m.default as Messages),
   },
 };
 

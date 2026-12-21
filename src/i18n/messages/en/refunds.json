@@ -1,0 +1,73 @@
+{
+  "meta": {
+    "title": "Refunds & Cancellation",
+    "description": "Information about payments, cancellations, and refunds for Mandaozi services.",
+    "updatedLabel": "Last updated",
+    "updatedDate": "December 20, 2026",
+    "backToTop": "Back to top",
+    "tocLabel": "On this page",
+    "relatedLabel": "Legal & trust",
+    "sectionsLabel": "sections",
+    "closing": "© 2026 Mandaozi. All rights reserved."
+  },
+  "intro": "Mandaozi may offer free features and, now or in the future, paid classes or subscriptions. This page explains how cancellations and refunds are handled.\n\nIf a specific purchase or promotion includes different terms, those purchase-specific terms will apply.",
+  "sections": [
+    {
+      "id": "free-and-paid",
+      "title": "1. Free & Paid Services",
+      "paragraphs": [
+        "Some Mandaozi features are available for free. Paid offerings may include classes, programs, subscriptions, or other services.",
+        "Before you pay, we will show the price, billing period, and key terms that apply to that purchase."
+      ]
+    },
+    {
+      "id": "cancellations",
+      "title": "2. Cancellations",
+      "paragraphs": [
+        "You may stop using free services at any time. For paid services, cancellation terms depend on the product you purchased."
+      ],
+      "bullets": [
+        "Subscriptions (if offered): [Cancellation timing and renewal rules — please update before launch].",
+        "One-time classes/programs (if offered): [Cancellation window and conditions — please update before launch].",
+        "If a class is cancelled by Mandaozi, we will offer a reasonable remedy such as rescheduling, credit, or refund as stated at purchase."
+      ],
+      "note": "Placeholder refund/cancellation windows must be replaced with final business rules before accepting payments."
+    },
+    {
+      "id": "refunds",
+      "title": "3. Refunds",
+      "paragraphs": [
+        "Refund eligibility depends on the product, timing, and applicable law."
+      ],
+      "bullets": [
+        "Eligible refund requests: [Refund eligibility criteria — please update].",
+        "Refund window: [Number of days/hours — please update].",
+        "Non-refundable cases: [Examples such as completed services or abuse — please update].",
+        "Processing time: [Refund processing time — please update]."
+      ],
+      "afterBullets": [
+        "Unless otherwise stated, fees already paid are non-refundable to the extent permitted by applicable law."
+      ]
+    },
+    {
+      "id": "how-to-request",
+      "title": "4. How to Request a Refund",
+      "paragraphs": [
+        "To request a cancellation or refund, contact us with your account email, purchase details, and reason for the request."
+      ],
+      "bullets": [
+        "Email: office@mandaozi.com",
+        "Subject: [Refund Request] or [Cancellation]",
+        "Include: account email, purchase/date, and order reference if available."
+      ]
+    },
+    {
+      "id": "billing-issues",
+      "title": "5. Billing Issues & Contact",
+      "paragraphs": [
+        "If you believe you were charged incorrectly, contact us before initiating a dispute so we can investigate.",
+        "For billing questions, contact office@mandaozi.com."
+      ]
+    }
+  ]
+}

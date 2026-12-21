@@ -1,10 +1,13 @@
 import { getTranslations } from "@/i18n/server";
+import { getLegalNavItems } from "../nav";
 import type { LegalDocument } from "../types";
 import { LegalDocumentShell } from "./legal-document-shell";
 
 export async function PrivacyPolicyPage() {
-  const t = await getTranslations("legal");
-  const termsT = await getTranslations("terms");
+  const [t, navItems] = await Promise.all([
+    getTranslations("legal"),
+    getLegalNavItems(),
+  ]);
   const doc = {
     meta: {
       title: t("meta.title"),
@@ -17,19 +20,13 @@ export async function PrivacyPolicyPage() {
       relatedLabel: t.has("meta.relatedLabel")
         ? t("meta.relatedLabel")
         : undefined,
+      sectionsLabel: t.has("meta.sectionsLabel")
+        ? t("meta.sectionsLabel")
+        : undefined,
     },
     intro: t("intro"),
     sections: t.raw("sections"),
   } as LegalDocument;
 
-  return (
-    <LegalDocumentShell
-      active="privacy"
-      doc={doc}
-      labels={{
-        privacy: t("meta.title"),
-        terms: termsT("meta.title"),
-      }}
-    />
-  );
+  return <LegalDocumentShell active="privacy" doc={doc} navItems={navItems} />;
 }

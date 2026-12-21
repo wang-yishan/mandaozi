@@ -9,7 +9,11 @@
     "signup": "Sign up",
     "playground": "Playground",
     "menu": "Menu",
-    "language": "Language"
+    "language": "Language",
+    "products": "Products",
+    "productMandarinClass": "Mandarin Class",
+    "productAppDashboard": "Sign in to Dashboard",
+    "pricing": "Pricing"
   },
   "hero": {
     "badge": "Learn Mandarin with Direction",
@@ -125,8 +129,21 @@
   "footer": {
     "rights": "© {year} Mandaozi. All rights reserved.",
     "tagline": "Learn Mandarin, one step at a time.",
+    "description": "Mandaozi is a Mandarin learning platform offering a self-paced education app and live Zoom online courses.",
+    "product": "Product",
+    "productPlayground": "Playground",
+    "productCourses": "Courses",
+    "productClass": "Mandarin Class",
+    "account": "Account",
+    "login": "Log in",
+    "signup": "Sign up free",
+    "legal": "Legal",
     "privacy": "Privacy Policy",
-    "terms": "Terms & Conditions"
+    "terms": "Terms & Conditions",
+    "contact": "Contact",
+    "cookiePolicy": "Cookie Policy",
+    "rightsReserved": "All rights reserved.",
+    "bottomNote": "Built to make Mandarin learning clear and consistent."
   },
   "whatsapp": {
     "bubble": "Hi! 👋 How can we help you with learning Mandarin?",
@@ -136,5 +153,20 @@
   },
   "store": {
     "soon": "Soon"
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "title": "Frequently asked questions",
+    "subtitle": "Quick answers about Mandaozi, the app, and our online classes.",
+    "q1": "What is Mandaozi?",
+    "a1": "Mandaozi is a Mandarin learning platform with two ways to learn: a self-paced education app and live Zoom online courses.",
+    "q2": "What is the difference between the Education App and the Zoom Online Course?",
+    "a2": "The Education App is for self-paced learning — you can study lessons and practice anytime. The Zoom Online Course is a live class with an instructor, a structured schedule, and real-time interaction.",
+    "q3": "Is Mandaozi free to use?",
+    "a3": "You can start learning for free on the web. Some courses or programs may have their own pricing, which is shown on the course page.",
+    "q4": "Do I need to install an app?",
+    "a4": "No. You can start learning on the web right now. The Mandaozi mobile app is coming soon for iOS and Android.",
+    "q5": "How do I join a Zoom online class?",
+    "a5": "Visit the Courses page, choose a class that fits your level and schedule, then sign up to get the class details."
   }
 }

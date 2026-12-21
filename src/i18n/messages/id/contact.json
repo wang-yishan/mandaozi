@@ -1,0 +1,69 @@
+{
+  "meta": {
+    "title": "Kontak",
+    "description": "Cara menghubungi Mandaozi untuk dukungan, pertanyaan, laporan, atau permintaan terkait legal.",
+    "updatedLabel": "Terakhir diperbarui",
+    "updatedDate": "20 Desember 2026",
+    "backToTop": "Kembali ke atas",
+    "tocLabel": "Di halaman ini",
+    "relatedLabel": "Legal & kepercayaan",
+    "sectionsLabel": "bagian",
+    "closing": "© 2026 Mandaozi. Hak cipta dilindungi."
+  },
+  "intro": "Mandaozi adalah platform pembelajaran dan komunitas bahasa Mandarin. Kami ingin pengguna mengetahui siapa yang mengoperasikan layanan ini dan bagaimana cara menghubungi kami.\n\nUntuk dukungan, pertanyaan akun, permintaan privasi, atau laporan, gunakan detail kontak di bawah ini.",
+  "sections": [
+    {
+      "id": "contact-details",
+      "title": "1. Detail Kontak",
+      "paragraphs": [
+        "Cara tercepat untuk menghubungi kami adalah melalui email. Sertakan detail yang cukup agar kami dapat memahami permintaan Anda (misalnya email akun Anda atau tangkapan layar masalah)."
+      ],
+      "bullets": [
+        "Email: office@mandaozi.com",
+        "Saran subjek: [Dukungan] / [Permintaan Privasi] / [Laporan] / [Penagihan]"
+      ]
+    },
+    {
+      "id": "support-scope",
+      "title": "2. Dukungan & Respons",
+      "paragraphs": [
+        "Kami menangani pertanyaan tentang akun, progres belajar, kelas, masalah teknis, dan permintaan terkait kebijakan.",
+        "Kami berupaya merespons secepat mungkin. Waktu respons dapat bervariasi tergantung volume dan kompleksitas permintaan."
+      ],
+      "bullets": [
+        "Masalah akun dan login",
+        "Masalah progres belajar atau akses kelas",
+        "Laporan bug dan masukan fitur",
+        "Permintaan privasi dan data",
+        "Laporan komunitas dan masalah keamanan"
+      ]
+    },
+    {
+      "id": "reports-and-safety",
+      "title": "3. Laporan & Keamanan",
+      "paragraphs": [
+        "Jika Anda melihat konten yang berbahaya, kasar, atau melanggar hak, silakan laporkan. Sertakan tautan, deskripsi, dan tangkapan layar yang relevan."
+      ],
+      "bullets": [
+        "Pelecehan atau penyalahgunaan komunitas: email office@mandaozi.com dengan subjek [Laporan]",
+        "Masalah hak cipta atau kekayaan intelektual: email office@mandaozi.com dengan subjek [Laporan KI]",
+        "Masalah keamanan: email office@mandaozi.com dengan subjek [Keamanan]"
+      ]
+    },
+    {
+      "id": "business-identity",
+      "title": "4. Identitas Bisnis",
+      "paragraphs": [
+        "Informasi di bawah ini mengidentifikasi operator Mandaozi. Kolom placeholder harus diganti dengan detail bisnis resmi sebelum peluncuran komersial."
+      ],
+      "bullets": [
+        "Nama layanan: Mandaozi",
+        "Operator / badan hukum: [Nama badan hukum — harap diperbarui]",
+        "Alamat terdaftar: [Alamat bisnis — harap diperbarui]",
+        "Telepon: [Nomor telepon — harap diperbarui]",
+        "Email kontak: office@mandaozi.com"
+      ],
+      "note": "Detail identitas placeholder sengaja ditandai dan harus dilengkapi dengan informasi bisnis yang terverifikasi."
+    }
+  ]
+}
