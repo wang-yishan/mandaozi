@@ -10,6 +10,7 @@ import {
   Film,
   Flame,
   Headphones,
+  Mail,
   MessageCircle,
   PencilLine,
   Smartphone,
@@ -18,6 +19,7 @@ import {
   Users,
 } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
+import { useState } from "react";
 import type { ReactNode } from "react";
 import { LandingFooter } from "@/components/layout/landing-footer";
 import { LandingNavbar } from "@/components/layout/landing-navbar";
@@ -664,6 +666,27 @@ export default function LandingPage() {
               </Reveal>
             </section>
 
+            {/* SUBSCRIBE */}
+            <section className="border-t border-[var(--line)] py-10 sm:py-14">
+              <Reveal>
+                <div className="mx-auto max-w-2xl text-center">
+                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--primary)]">
+                    {t("subscribe.eyebrow")}
+                  </p>
+                  <h2 className="mt-3 text-2xl font-black tracking-tight text-[var(--ink)] sm:text-3xl">
+                    {t("subscribe.title")}
+                  </h2>
+                  <p className="mt-3 text-sm leading-relaxed text-[var(--muted)] sm:text-base">
+                    {t("subscribe.subtitle")}
+                  </p>
+                  <SubscribeForm />
+                  <p className="mt-3 text-xs text-[var(--muted)]">
+                    {t("subscribe.privacyNote")}
+                  </p>
+                </div>
+              </Reveal>
+            </section>
+
             <LandingFooter />
           </div>
         </div>
@@ -839,5 +862,98 @@ function CourseBenefit({
         </p>
       </div>
     </div>
+  );
+}
+
+function SubscribeForm() {
+  const t = useTranslation("landing");
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState<
+    "idle" | "submitting" | "success" | "error"
+  >("idle");
+  const [message, setMessage] = useState("");
+
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const trimmed = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setStatus("error");
+      setMessage(t("subscribe.invalidEmail"));
+      return;
+    }
+
+    setStatus("submitting");
+    setMessage("");
+    try {
+      const res = await fetch("/api/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: trimmed }),
+      });
+      if (!res.ok) {
+        throw new Error("subscribe_failed");
+      }
+      setStatus("success");
+      setMessage(t("subscribe.success"));
+      setEmail("");
+    } catch {
+      setStatus("error");
+      setMessage(t("subscribe.error"));
+    }
+  }
+
+  return (
+    <form onSubmit={onSubmit} className="mx-auto mt-6 w-full max-w-md" noValidate>
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <label className="sr-only" htmlFor="landing-subscribe-email">
+          {t("subscribe.placeholder")}
+        </label>
+        <div className="relative flex-1">
+          <Mail className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-[var(--muted)]" />
+          <input
+            id="landing-subscribe-email"
+            name="email"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            placeholder={t("subscribe.placeholder")}
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              if (status === "error") {
+                setStatus("idle");
+                setMessage("");
+              }
+            }}
+            disabled={status === "submitting" || status === "success"}
+            className="h-12 w-full rounded-[13px] border border-[var(--line)] bg-[var(--surface)] pl-11 pr-4 text-sm text-[var(--ink)] outline-none transition placeholder:text-[var(--muted)] focus:border-[var(--primary)]/50 focus:ring-2 focus:ring-[var(--primary)]/15 disabled:cursor-not-allowed disabled:opacity-70"
+            aria-describedby={message ? "landing-subscribe-message" : undefined}
+          />
+        </div>
+        <button
+          type="submit"
+          disabled={status === "submitting" || status === "success"}
+          className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-[13px] bg-[var(--primary)] px-5 text-sm font-bold text-white shadow-[var(--shadow)] transition hover:-translate-y-px hover:bg-[var(--primary-strong)] disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0"
+        >
+          {status === "submitting"
+            ? t("subscribe.submitting")
+            : t("subscribe.button")}
+        </button>
+      </div>
+      {message ? (
+        <p
+          id="landing-subscribe-message"
+          role="status"
+          aria-live="polite"
+          className={`mt-3 text-sm ${
+            status === "success"
+              ? "text-[var(--success)]"
+              : "text-[var(--destructive,#dc2626)]"
+          }`}
+        >
+          {message}
+        </p>
+      ) : null}
+    </form>
   );
 }

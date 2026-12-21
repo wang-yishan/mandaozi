@@ -9,7 +9,6 @@ import {
   validateClanName,
   validateClanRule,
   validateContactEmail,
-  validateFounderName,
 } from "@/components/shared/forms/useClanCreationForm";
 import { useTranslation } from "@/i18n/hooks";
 import { useRouter } from "@/i18n/navigation";
@@ -21,17 +20,9 @@ import { communityFocusValues } from "../types/community";
 
 type FieldKey = DeepKeys<ClanCreationValues>;
 type RuleKey = Extract<FieldKey, `rules[${number}]`>;
-type FounderNameKey = Extract<FieldKey, `founders[${number}].name`>;
-type FounderRoleKey = Extract<FieldKey, `founders[${number}].role`>;
 
 function ruleKey(index: number): RuleKey {
   return `rules[${index}]` as RuleKey;
-}
-function founderNameKey(index: number): FounderNameKey {
-  return `founders[${index}].name` as FounderNameKey;
-}
-function founderRoleKey(index: number): FounderRoleKey {
-  return `founders[${index}].role` as FounderRoleKey;
 }
 
 type FieldProps = {
@@ -80,9 +71,6 @@ export function CreateCommunityForm() {
   const [about, setAbout] = useState("");
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [ruleIds, setRuleIds] = useState<string[]>(() => [newId("rule")]);
-  const [founderIds, setFounderIds] = useState<string[]>(() => [
-    newId("founder"),
-  ]);
 
   const toggleFocus = (f: CommunityFocus) => {
     setFocus((prev) => {
@@ -106,7 +94,6 @@ export function CreateCommunityForm() {
           about,
           rules: value.rules,
           contact: value.contact,
-          founders: value.founders,
           focus: focus.length > 0 ? focus : ["speaking"],
         });
         router.push(`/community/${created.id}` as any);
@@ -356,104 +343,6 @@ export function CreateCommunityForm() {
                 className={inputClass}
               />
             </Field>
-          )}
-        </form.Field>
-      </div>
-
-      <div className="rounded-[24px] border border-[var(--line)] bg-[var(--surface)] p-5 sm:p-6 space-y-4">
-        <h2 className="text-base font-black text-[var(--ink)]">
-          {t("form.founders")}
-        </h2>
-        <form.Field name="founders" mode="array">
-          {(field) => (
-            <div className="space-y-4">
-              {field.state.value.map((_, index) => {
-                const key = founderIds[index] ?? `founder-${index}`;
-                return (
-                  <div
-                    key={key}
-                    className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-4 space-y-3"
-                  >
-                    <form.Field
-                      name={founderNameKey(index)}
-                      validators={{
-                        onChange: ({ value }) => validateFounderName(value),
-                      }}
-                    >
-                      {(nameField) => {
-                        const error = nameField.state.meta.errors[0];
-                        return (
-                          <Field
-                            label={`${t("form.founderName")} ${index + 1}`}
-                            htmlFor={nameField.name}
-                            error={error ? String(error) : undefined}
-                          >
-                            <input
-                              id={nameField.name}
-                              type="text"
-                              value={nameField.state.value}
-                              onChange={(e) =>
-                                nameField.handleChange(e.target.value)
-                              }
-                              onBlur={nameField.handleBlur}
-                              className={inputClass}
-                              aria-invalid={error ? true : undefined}
-                              aria-describedby={
-                                error ? `${nameField.name}-error` : undefined
-                              }
-                            />
-                          </Field>
-                        );
-                      }}
-                    </form.Field>
-                    <form.Field name={founderRoleKey(index)}>
-                      {(roleField) => (
-                        <Field
-                          label={t("form.founderRole")}
-                          htmlFor={roleField.name}
-                        >
-                          <input
-                            id={roleField.name}
-                            type="text"
-                            value={roleField.state.value}
-                            onChange={(e) =>
-                              roleField.handleChange(e.target.value)
-                            }
-                            onBlur={roleField.handleBlur}
-                            placeholder={t("form.founderRolePlaceholder")}
-                            className={inputClass}
-                          />
-                        </Field>
-                      )}
-                    </form.Field>
-                    {field.state.value.length > 1 ? (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          form.removeFieldValue("founders", index);
-                          setFounderIds((ids) =>
-                            ids.filter((_, i) => i !== index),
-                          );
-                        }}
-                        className="min-h-[36px] px-3 rounded-full border border-[var(--line)] bg-[var(--surface)] text-xs font-semibold text-[var(--muted)] hover:text-[var(--ink)]"
-                      >
-                        {t("form.removeFounder")}
-                      </button>
-                    ) : null}
-                  </div>
-                );
-              })}
-              <button
-                type="button"
-                onClick={() => {
-                  form.pushFieldValue("founders", { name: "", role: "" });
-                  setFounderIds((ids) => [...ids, newId("founder")]);
-                }}
-                className="min-h-[40px] px-4 rounded-full border border-[var(--line)] bg-[var(--bg)] text-sm font-semibold text-[var(--ink)]"
-              >
-                {t("form.addFounder")}
-              </button>
-            </div>
           )}
         </form.Field>
       </div>

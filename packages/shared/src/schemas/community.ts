@@ -35,7 +35,8 @@ export const createCommunitySchema = z.object({
         role: z.string().trim().max(40).optional().default(""),
       }),
     )
-    .min(1, "Add at least one founder."),
+    .optional()
+    .default([]),
   focus: z
     .array(z.enum(communityFocusValues))
     .min(1)

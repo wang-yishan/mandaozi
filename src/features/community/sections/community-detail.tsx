@@ -224,31 +224,33 @@ export function CommunityDetail({ communityId }: { communityId: string }) {
           </div>
 
           <div className="space-y-4">
-            <div className="rounded-[24px] border border-[var(--line)] bg-[var(--surface)] p-5">
-              <h3 className="text-sm font-bold text-[var(--ink)]">
-                {t("foundersTitle")}
-              </h3>
-              <ul className="mt-3 space-y-3">
-                {community.founders.map((f, i) => (
-                  <li
-                    key={`${f.name}-${i}`}
-                    className="flex items-center gap-3"
-                  >
-                    <div className="grid h-9 w-9 place-items-center rounded-full bg-[var(--bg)] border border-[var(--line)] text-xs font-bold text-[var(--ink)]">
-                      {f.name.slice(0, 1).toUpperCase()}
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[var(--ink)] truncate">
-                        {f.name}
-                      </p>
-                      <p className="text-xs text-[var(--muted)] truncate">
-                        {f.role || "Founder"}
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            {community.founders.length > 0 ? (
+              <div className="rounded-[24px] border border-[var(--line)] bg-[var(--surface)] p-5">
+                <h3 className="text-sm font-bold text-[var(--ink)]">
+                  {t("foundersTitle")}
+                </h3>
+                <ul className="mt-3 space-y-3">
+                  {community.founders.map((f, i) => (
+                    <li
+                      key={`${f.name}-${i}`}
+                      className="flex items-center gap-3"
+                    >
+                      <div className="grid h-9 w-9 place-items-center rounded-full bg-[var(--bg)] border border-[var(--line)] text-xs font-bold text-[var(--ink)]">
+                        {f.name.slice(0, 1).toUpperCase()}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-[var(--ink)] truncate">
+                          {f.name}
+                        </p>
+                        <p className="text-xs text-[var(--muted)] truncate">
+                          {f.role || "Founder"}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
             <div className="rounded-[24px] border border-[var(--line)] bg-[var(--surface)] p-5">
               <h3 className="text-sm font-bold text-[var(--ink)]">
                 {t("contactTitle")}

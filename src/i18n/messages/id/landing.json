@@ -144,7 +144,8 @@
     "contact": "Kontak",
     "cookiePolicy": "Kebijakan Cookie",
     "rightsReserved": "Hak cipta dilindungi.",
-    "bottomNote": "Dibuat untuk membuat belajar Mandarin lebih jelas dan konsisten."
+    "bottomNote": "Dibuat untuk membuat belajar Mandarin lebih jelas dan konsisten.",
+    "social": "Ikuti kami"
   },
   "whatsapp": {
     "bubble": "Halo! 👋 Ada yang bisa kami bantu seputar belajar Mandarin?",
@@ -169,5 +170,17 @@
     "a4": "Tidak. Kamu bisa mulai belajar lewat web sekarang. Aplikasi mobile Mandaozi akan segera hadir untuk iOS dan Android.",
     "q5": "Bagaimana cara ikut kelas online Zoom?",
     "a5": "Buka halaman Kursus, pilih kelas yang sesuai level dan jadwalmu, lalu daftar untuk mendapatkan detail kelasnya."
+  },
+  "subscribe": {
+    "eyebrow": "Tetap update",
+    "title": "Dapatkan tips belajar Mandarin di email kamu",
+    "subtitle": "Langganan untuk dapat update, tips belajar, dan konten baru dari Mandaozi. Tanpa spam.",
+    "placeholder": "Masukkan alamat email kamu",
+    "button": "Langganan",
+    "submitting": "Mendaftar...",
+    "success": "Terima kasih! Kamu sudah berlangganan.",
+    "error": "Terjadi kesalahan. Coba lagi.",
+    "invalidEmail": "Masukkan alamat email yang valid.",
+    "privacyNote": "Kami menghargai privasimu. Bisa berhenti langganan kapan saja."
   }
 }

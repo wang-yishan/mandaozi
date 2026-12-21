@@ -14,7 +14,6 @@ import { Card } from "@/components/ui/card";
 import type { Npc } from "@/modules/world-client/types/npc";
 import {
   acceptQuestAction,
-  completeObjectiveAction,
   getNpcInteractionAction,
   getUserQuestProgressAction,
 } from "@/modules/world-management/server/quest-actions";
@@ -253,37 +252,6 @@ export function NpcInteractionDialog({ npc, open, onClose }: Props) {
     });
   }
 
-  function handleCompleteObjective(objectiveId: string) {
-    if (!activeQuestId) return;
-    setError(null);
-    startTransition(async () => {
-      try {
-        const res = await completeObjectiveAction({
-          userQuestId: activeQuestId,
-          objectiveId,
-        });
-        if (!res.ok) {
-          setError("Could not update objective.");
-          return;
-        }
-        await refreshProgress(activeQuestId);
-        const fresh = await getNpcInteractionAction(npc.id);
-        if (fresh) setLocalInteraction(asInteractionState(fresh));
-        await queryClient.invalidateQueries({
-          queryKey: ["accepted-quest-ids"],
-        });
-        await queryClient.invalidateQueries({ queryKey: ["user-quests"] });
-      } catch (e: unknown) {
-        const message = e instanceof Error ? e.message : "";
-        setError(
-          message === "UNAUTHORIZED"
-            ? "Please log in."
-            : "Failed to update objective.",
-        );
-      }
-    });
-  }
-
   if (!open) return null;
 
   const lines =
@@ -488,22 +456,7 @@ export function NpcInteractionDialog({ npc, open, onClose }: Props) {
                                       {obj.text}
                                     </span>
                                   </div>
-                                  {!obj.completed &&
-                                    activeProgress.userQuest.status !==
-                                      "completed" && (
-                                      <button
-                                        type="button"
-                                        disabled={pending}
-                                        onClick={() =>
-                                          handleCompleteObjective(
-                                            obj.objectiveId,
-                                          )
-                                        }
-                                        className="text-xs font-bold text-[var(--primary)] hover:underline disabled:opacity-60"
-                                      >
-                                        Mark done
-                                      </button>
-                                    )}
+
                                 </li>
                               ))}
                             </ul>

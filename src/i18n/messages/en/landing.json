@@ -144,7 +144,8 @@
     "contact": "Contact",
     "cookiePolicy": "Cookie Policy",
     "rightsReserved": "All rights reserved.",
-    "bottomNote": "Built to make Mandarin learning clear and consistent."
+    "bottomNote": "Built to make Mandarin learning clear and consistent.",
+    "social": "Follow us"
   },
   "whatsapp": {
     "bubble": "Hi! 👋 How can we help you with learning Mandarin?",
@@ -169,5 +170,17 @@
     "a4": "No. You can start learning on the web right now. The Mandaozi mobile app is coming soon for iOS and Android.",
     "q5": "How do I join a Zoom online class?",
     "a5": "Visit the Courses page, choose a class that fits your level and schedule, then sign up to get the class details."
+  },
+  "subscribe": {
+    "eyebrow": "Stay updated",
+    "title": "Get Mandarin learning tips in your inbox",
+    "subtitle": "Subscribe to get updates, learning tips, and new Mandaozi content. No spam.",
+    "placeholder": "Enter your email address",
+    "button": "Subscribe",
+    "submitting": "Subscribing...",
+    "success": "Thanks! You're subscribed.",
+    "error": "Something went wrong. Please try again.",
+    "invalidEmail": "Please enter a valid email address.",
+    "privacyNote": "We respect your privacy. Unsubscribe anytime."
   }
 }

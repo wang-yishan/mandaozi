@@ -9,25 +9,14 @@ import {
   validateClanNameIsTaken,
   validateClanRule,
   validateContactEmail,
-  validateFounderName,
 } from "./useClanCreationForm";
 
 type FieldKey = DeepKeys<ClanCreationValues>;
 
 type RuleKey = Extract<FieldKey, `rules[${number}]`>;
-type FounderNameKey = Extract<FieldKey, `founders[${number}].name`>;
-type FounderRoleKey = Extract<FieldKey, `founders[${number}].role`>;
 
 function ruleKey(index: number): RuleKey {
   return `rules[${index}]` as RuleKey;
-}
-
-function founderNameKey(index: number): FounderNameKey {
-  return `founders[${index}].name` as FounderNameKey;
-}
-
-function founderRoleKey(index: number): FounderRoleKey {
-  return `founders[${index}].role` as FounderRoleKey;
 }
 
 /**
@@ -204,80 +193,6 @@ export function ClanCreationForm() {
               onClick={() => form.pushFieldValue("rules", "")}
             >
               Add rule
-            </button>
-          </fieldset>
-        )}
-      </form.Field>
-
-      {/* Founding members — array of objects. */}
-      <form.Field mode="array" name="founders">
-        {(field) => (
-          <fieldset>
-            <legend>Founding members</legend>
-            {field.state.value.map((_founder, index) => (
-              <div key={founderNameKey(index)}>
-                <form.Field
-                  name={founderNameKey(index)}
-                  validators={{
-                    onChange: ({ value }) => validateFounderName(value),
-                  }}
-                >
-                  {(nameField) => {
-                    const error = nameField.state.meta.errors[0];
-                    return (
-                      <div>
-                        <label htmlFor={nameField.name}>
-                          Founder {index + 1}
-                        </label>
-                        <input
-                          id={nameField.name}
-                          type="text"
-                          value={nameField.state.value}
-                          onChange={(event) =>
-                            nameField.handleChange(event.target.value)
-                          }
-                          onBlur={nameField.handleBlur}
-                          aria-invalid={error ? true : undefined}
-                          aria-describedby={
-                            error ? `${nameField.name}-error` : undefined
-                          }
-                        />
-                        {error ? (
-                          <p id={`${nameField.name}-error`} role="alert">
-                            {String(error)}
-                          </p>
-                        ) : null}
-                      </div>
-                    );
-                  }}
-                </form.Field>
-                <form.Field name={founderRoleKey(index)}>
-                  {(roleField) => (
-                    <div>
-                      <label htmlFor={roleField.name}>
-                        Founder {index + 1} role
-                      </label>
-                      <input
-                        id={roleField.name}
-                        type="text"
-                        value={roleField.state.value}
-                        onChange={(event) =>
-                          roleField.handleChange(event.target.value)
-                        }
-                        onBlur={roleField.handleBlur}
-                      />
-                    </div>
-                  )}
-                </form.Field>
-              </div>
-            ))}
-            <button
-              type="button"
-              onClick={() =>
-                form.pushFieldValue("founders", { name: "", role: "" })
-              }
-            >
-              Add founder
             </button>
           </fieldset>
         )}

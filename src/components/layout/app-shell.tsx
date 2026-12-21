@@ -87,12 +87,6 @@ const MOBILE_NAV = [
     icon: BookOpen,
     parent: "dictionary",
   },
-  {
-    href: "/dashboard/player-avatar",
-    labelKey: "avatar",
-    icon: CircleUser,
-    parent: "player-avatar",
-  },
 ] as const;
 
 function OnboardingGuardInner({
@@ -647,86 +641,59 @@ function AppShellInner({
                         })}
                       </div>
                     )}
-                    {overflowNavItems.map((item) => {
-                      const Icon = item.icon;
-                      const isActiveParent = activeParent?.id === item.id;
-                      const hasChildren = item.children.length > 0;
-                      const isExpanded = sidebarExpanded[item.id] ?? true;
+                    {overflowNavItems.length > 0 && (
+                      <div className="grid grid-cols-2 gap-2">
+                        {overflowNavItems.map((item) => {
+                          const Icon = item.icon;
+                          const isActiveParent = activeParent?.id === item.id;
 
-                      return (
-                        <div key={item.id}>
-                          <div
-                            className={`flex items-center rounded-xl min-h-[44px] transition ${
-                              isActiveParent
-                                ? "bg-[var(--primary-soft)] text-[var(--primary)]"
-                                : "text-[var(--ink)] hover:bg-[var(--bg)]"
-                            }`}
-                          >
+                          return (
                             <Link
+                              key={item.id}
                               href={item.href}
                               aria-current={isActiveParent ? "page" : undefined}
                               onClick={() => {
-                                if (hasChildren)
+                                if (item.children.length > 0) {
                                   setSidebarGroupExpanded(item.id, true);
+                                }
                                 closeMore();
                               }}
-                              className="flex-1 flex items-center gap-3 px-3 min-h-[44px] text-left min-w-0"
+                              className={`flex items-center gap-3 rounded-2xl border px-3 py-3 min-h-[56px] text-left transition ${
+                                isActiveParent
+                                  ? "border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary)]"
+                                  : "border-[var(--line)] bg-[var(--bg)] text-[var(--ink)] hover:bg-[var(--surface)]"
+                              }`}
                             >
-                              <Icon size={20} className="shrink-0" />
-                              <span className="font-semibold text-sm truncate">
-                                {t.has(item.id) ? t(item.id) : item.label}
-                              </span>
-                            </Link>
-                            {hasChildren && (
-                              <button
-                                type="button"
-                                aria-label={`${isExpanded ? t("collapse") : t("expand")} ${t.has(item.id) ? t(item.id) : item.label}`}
-                                aria-expanded={isExpanded}
-                                onClick={() => toggleSidebarGroup(item.id)}
-                                className="w-9 h-9 mr-1 grid place-items-center rounded-lg hover:bg-black/5 dark:hover:bg-white/10"
+                              <span
+                                className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${
+                                  isActiveParent
+                                    ? "bg-[var(--surface)] text-[var(--primary)]"
+                                    : "bg-[var(--surface)] text-[var(--muted)]"
+                                }`}
                               >
-                                <ChevronDown
-                                  size={16}
-                                  className="transition-transform"
-                                  style={{
-                                    transform: isExpanded
-                                      ? "rotate(180deg)"
-                                      : "none",
-                                  }}
-                                />
-                              </button>
-                            )}
-                          </div>
-
-                          {hasChildren && isExpanded && (
-                            <div className="mt-1 ml-4 pl-3 border-l border-[var(--line)] space-y-1">
-                              {item.children.map((child) => {
-                                const active = pathname === child.href;
-                                return (
-                                  <Link
-                                    key={child.id}
-                                    href={child.href}
-                                    aria-current={active ? "page" : undefined}
-                                    onClick={closeMore}
-                                    className={`w-full flex items-center min-h-[40px] px-3 rounded-lg text-left text-sm transition ${
-                                      active
-                                        ? "bg-[var(--primary-soft)] text-[var(--primary)] font-semibold"
-                                        : "text-[var(--muted)] hover:bg-[var(--bg)] hover:text-[var(--ink)]"
+                                <Icon size={20} />
+                              </span>
+                              <span className="min-w-0">
+                                <span className="block truncate text-sm font-semibold">
+                                  {t.has(item.id) ? t(item.id) : item.label}
+                                </span>
+                                {item.children.length > 0 && (
+                                  <span
+                                    className={`block truncate text-[11px] ${
+                                      isActiveParent
+                                        ? "text-[var(--primary)]/80"
+                                        : "text-[var(--muted)]"
                                     }`}
                                   >
-                                    <span className="truncate">
-                                      {t.has(child.id)
-                                        ? t(child.id)
-                                        : child.label}
-                                    </span>
-                                  </Link>
-                                );
-                              })}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
+                                    {item.children.length}+
+                                  </span>
+                                )}
+                              </span>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
 
                   <div className="mt-4 pt-4 border-t border-[var(--line)]">
@@ -763,7 +730,7 @@ function AppShellInner({
               className="lg:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--line)] bg-[var(--nav)] backdrop-blur"
               style={{ paddingBottom: "var(--safe-area-inset-bottom)" }}
             >
-              <div className="grid grid-cols-6 max-w-[720px] mx-auto">
+              <div className="grid grid-cols-5 max-w-[720px] mx-auto">
                 {mobileNav.map((n) => {
                   const Icon = n.icon;
                   const active = activeParent?.id === n.parent;
@@ -772,7 +739,7 @@ function AppShellInner({
                       key={n.href}
                       href={n.href}
                       onClick={() => setMoreOpen(false)}
-                      className="flex flex-col items-center justify-center min-h-[72px] gap-0.5"
+                      className="flex min-w-0 flex-col items-center justify-center min-h-[72px] gap-0.5 px-1"
                     >
                       <span
                         className="w-[48px] h-[28px] rounded-full grid place-items-center"
@@ -788,7 +755,7 @@ function AppShellInner({
                         />
                       </span>
                       <span
-                        className="text-[11px] font-bold"
+                        className="w-full truncate px-0.5 text-center text-[11px] font-bold leading-tight"
                         style={{
                           color: active ? "var(--primary)" : "var(--muted)",
                         }}
@@ -801,7 +768,7 @@ function AppShellInner({
                 <button
                   type="button"
                   onClick={() => setMoreOpen((v) => !v)}
-                  className="flex flex-col items-center justify-center min-h-[72px] gap-0.5"
+                  className="flex min-w-0 flex-col items-center justify-center min-h-[72px] gap-0.5 px-1"
                   aria-expanded={moreOpen}
                   aria-label={t("moreMenu")}
                 >
@@ -824,7 +791,7 @@ function AppShellInner({
                     />
                   </span>
                   <span
-                    className="text-[11px] font-bold"
+                    className="w-full truncate px-0.5 text-center text-[11px] font-bold leading-tight"
                     style={{
                       color:
                         moreActive || moreOpen

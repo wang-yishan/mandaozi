@@ -9,7 +9,7 @@ export const defaultClanCreationValues: ClanCreationValues = {
     email: "",
     phone: "",
   },
-  founders: [{ name: "", role: "" }],
+  founders: [],
 };
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -51,10 +51,6 @@ export function validateContactEmail(value: string): string | undefined {
   return undefined;
 }
 
-/** Sync validator: founder name must not be empty. */
-export function validateFounderName(value: string): string | undefined {
-  return value.trim() ? undefined : "Founder name is required.";
-}
 
 /** Sync validator: each rule must say something. */
 export function validateClanRule(value: string): string | undefined {
