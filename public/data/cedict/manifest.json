@@ -1,0 +1,20 @@
+{
+  "source": "CC-CEDICT",
+  "sourceUrl": "https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.txt.gz",
+  "indonesianSource": "CC-CIDICT (Harmony Mandarin / cidict.org)",
+  "indonesianSourceUrl": "https://cidict.org/download/u8",
+  "license": "CC-BY-SA-4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "attribution": "English: CC-CEDICT by MDBG (https://www.mdbg.net/chinese/dictionary?page=cedict). Indonesian: CC-CIDICT (https://cidict.org), translated by Harmony Mandarin. Licensed under CC BY-SA 4.0. Indonesian meanings for entries not covered by CC-CIDICT were auto-translated for this project and are recorded in inkubasi/cedict/auto-translated-id.json.",
+  "release": "2026-12-21 04:22:23 GMT",
+  "indonesianRelease": "v1.29 (1795664881) - 2026-11-26",
+  "entryCount": 125610,
+  "translatedCount": 125610,
+  "chunkSize": 5000,
+  "chunkCount": 26,
+  "generatedAt": "2026-12-21 04:22:23 GMT",
+  "files": {
+    "index": "index.json",
+    "chunksDir": "words"
+  }
+}

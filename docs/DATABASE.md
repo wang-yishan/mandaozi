@@ -77,6 +77,20 @@ Per-user world progress is separate and is **not** seeded: `cms_world_player_eve
 - **Never seeded:** users, `cms_world_player_events`, or any per-user progress rows.
 - **Current seeded inventory (Worlds 1–5):** 5 worlds, 10 regions, 20 locations, 20 scenarios, 20 NPCs, 20 dialogues, 41 quests, 125 objectives, 125 activities (World 1 keeps existing IDs and includes extra preserved/fill-in content).
 
+## CC-CEDICT Dictionary Artifact (Standalone)
+
+Kamus kata utama CC-CEDICT (+ terjemahan Indonesia dari CC-CIDICT) disimpan sebagai **artifact data mandiri** (bukan tabel `data/m.db`).
+
+- **Source EN:** MDBG CC-CEDICT (`cedict_1_0_ts_utf-8_mdbg.txt.gz` -> `cedict_ts.u8`)
+- **Source ID:** CC-CIDICT / cidict.org (`cc_cidict.u8`, terjemahan Indonesia, dicocokkan berdasarkan karakter+pinyin)
+- **Catatan:** 682 entri yang tidak punya padanan CC-CIDICT telah diisi terjemahan Indonesianya (auto-translate proyek) agar data utama lengkap; jejak auditnya ada di `inkubasi/cedict/auto-translated-id.json` dan `inkubasi/cedict/untranslated-id.*` (daftar "sebelumnya tidak lengkap").
+- **Staging (untracked):** `inkubasi/cedict/cedict_ts.u8`, `inkubasi/cedict/cc_cidict.u8`, `inkubasi/cedict/ATTRIBUTION.md`
+- **Generated output:** `public/data/cedict/manifest.json`, `public/data/cedict/index.json`, `public/data/cedict/words/*.json`
+- **Format:** JSON ter-chunk (`chunkSize=5000`) + index hanzi (simplified/traditional) -> `[chunkIndex, position]`
+- **Fields per entry:** `s` (simplified), `t` (traditional), `p` (pinyin bernada angka, sumber), `pm` (pinyin tone-mark siap tampil), `m` (arti Inggris), `mi` (arti Indonesia), `pn` (pinyin ternormalisasi untuk pencarian), `id`
+- **Build:** `bun run cedict:build` (butuh `inkubasi/cedict/cedict_ts.u8` dan `inkubasi/cedict/cc_cidict.u8`)
+- **License:** CC BY-SA 4.0 (atribusi wajib; lihat manifest/ATTRIBUTION)
+
 ## Legacy
 
 - `madara_records` may exist in older local DBs from the removed `/actions` generic KV route. It is not used by the app runtime. Keep/migrate only if it contains real data you need.

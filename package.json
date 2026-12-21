@@ -27,7 +27,8 @@
     "db:flush": "bun src/db/reset/flush.ts --yes",
     "db:flush:jwks": "bun src/db/reset/flush.ts --yes --only=jwks",
     "db:reset": "bun run db:migrate && bun run db:flush && bun run db:seed",
-    "lyrics:convert": "bun scripts/convert-lyrics.ts --input data/songs/qing-fei-de-yi --translations data/songs/qing-fei-de-yi.translations.json --out-json packages/shared/src/playground/songs/data/qing-fei-de-yi.json --out-txt data/songs/qing-fei-de-yi.clean.txt --id qing-fei-de-yi --title-id \"情非得已\" --title-en \"Qing Fei De Yi\" --artist \"庾澄庆 (Harlem Yu)\""
+    "lyrics:convert": "bun scripts/convert-lyrics.ts --input data/songs/qing-fei-de-yi --translations data/songs/qing-fei-de-yi.translations.json --out-json packages/shared/src/playground/songs/data/qing-fei-de-yi.json --out-txt data/songs/qing-fei-de-yi.clean.txt --id qing-fei-de-yi --title-id \"情非得已\" --title-en \"Qing Fei De Yi\" --artist \"庾澄庆 (Harlem Yu)\"",
+    "cedict:build": "bun scripts/build-cedict-data.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
