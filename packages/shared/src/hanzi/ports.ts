@@ -46,9 +46,20 @@ export interface HanziInfoProvider {
  * from a client context.
  */
 export interface HanziRenderer {
+  /** Render a single character (first char of input) into a container. */
   create(
     target: HanziDrawTarget,
     char: string,
+    options?: HanziDrawOptions,
+  ): Promise<HanziWriterHandle>;
+
+  /**
+   * Render one or more characters into a single container as one writer.
+   * The handle controls the whole sequence (all characters) together.
+   */
+  createText(
+    target: HanziDrawTarget,
+    text: string,
     options?: HanziDrawOptions,
   ): Promise<HanziWriterHandle>;
 }

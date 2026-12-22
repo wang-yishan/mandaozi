@@ -438,6 +438,8 @@
   "prepTestMasteryWritingStructure": "Structure",
   "prepTestMasteryWritingSearchPlaceholder": "Search hanzi / pinyin / meaning...",
   "prepTestMasteryWritingShowMore": "Show more ({count})",
+  "prepTestMasteryWritingTabChars": "Characters",
+  "prepTestMasteryWritingTabWords": "HSK 1 Words",
   "prepTestMasteryNoAudio": "Audio is not supported in this browser.",
   "prepTestMasteryExamTitle": "HSK 1 Mock Exam",
   "prepTestMasteryExamDesc": "Answer all questions before time runs out. Your score will be shown at the end.",

@@ -65,6 +65,24 @@ export class HanziService {
     return this.renderer.create(target, firstChar(char), options);
   }
 
+  /**
+   * Render one or more characters into a single container and return a writer
+   * handle. Unlike `write()`, this keeps the full input (no first-char
+   * truncation) so multi-character words can be practiced in one canvas.
+   * Must be called in a browser environment.
+   */
+  async writeText(
+    target: HanziDrawTarget,
+    text: string,
+    options?: HanziDrawOptions,
+  ): Promise<HanziWriterHandle> {
+    const normalized = Array.from(text).join("");
+    if (!normalized) {
+      throw new Error("A character is required to create a Hanzi writer.");
+    }
+    return this.renderer.createText(target, normalized, options);
+  }
+
   /** Clear cached character info (useful for tests or memory control). */
   clearCache(): void {
     this.infoCache.clear();

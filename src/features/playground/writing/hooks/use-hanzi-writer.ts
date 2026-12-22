@@ -16,6 +16,7 @@ import type { HanziWriterMode } from "@mandaozi/shared/playground/writing/option
 export type HanziWriterStatus = "idle" | "loading" | "ready" | "error";
 
 type UseHanziWriterArgs = {
+  /** Single character or multi-character text to render in one container. */
   char: string | null;
   mode: HanziWriterMode;
 };
@@ -24,7 +25,10 @@ type UseHanziWriterResult = {
   containerRef: React.RefObject<HTMLDivElement | null>;
   status: HanziWriterStatus;
   error: string | null;
+  /** Info for the character (single) or a combined summary (multi-character). */
   info: HanziInfo | null;
+  /** Per-character infos when rendering multi-character text. */
+  infos: HanziInfo[];
   testStatus: HanziTestStatusEvent | null;
   play: () => void;
   pause: () => void;
@@ -32,6 +36,34 @@ type UseHanziWriterResult = {
   nextStroke: (onComplete?: () => void) => void;
   restart: () => void;
 };
+
+function combineInfos(infos: HanziInfo[], text: string): HanziInfo {
+  const chars = Array.from(text);
+  if (chars.length <= 1) {
+    return (
+      infos[0] ?? {
+        char: text,
+        pinyin: "",
+        zhuyin: "",
+        strokeCount: 0,
+        strokeOrder: [],
+      }
+    );
+  }
+  return {
+    char: text,
+    pinyin: infos
+      .map((i) => i.pinyin)
+      .filter(Boolean)
+      .join(" "),
+    zhuyin: infos
+      .map((i) => i.zhuyin)
+      .filter(Boolean)
+      .join(" "),
+    strokeCount: infos.reduce((sum, i) => sum + (i.strokeCount || 0), 0),
+    strokeOrder: infos.flatMap((i) => i.strokeOrder),
+  };
+}
 
 export function useHanziWriter({
   char,
@@ -42,6 +74,7 @@ export function useHanziWriter({
   const [status, setStatus] = useState<HanziWriterStatus>("idle");
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<HanziInfo | null>(null);
+  const [infos, setInfos] = useState<HanziInfo[]>([]);
   const [testStatus, setTestStatus] = useState<HanziTestStatusEvent | null>(
     null,
   );
@@ -58,6 +91,7 @@ export function useHanziWriter({
       setStatus("idle");
       setError(null);
       setInfo(null);
+      setInfos([]);
       setTestStatus(null);
       return;
     }
@@ -75,20 +109,21 @@ export function useHanziWriter({
     setTestStatus(null);
 
     const service = getHanziService();
+    const chars = Array.from(char);
+    const isMulti = chars.length > 1;
 
     void (async () => {
       try {
-        const [nextInfo, writer] = await Promise.all([
-          service.describe(char),
-          service.write(
-            container,
-            char,
-            buildWriterOptions(mode, (event) => {
-              if (!cancelled) {
-                setTestStatus(event);
-              }
-            }),
-          ),
+        const options = buildWriterOptions(mode, (event) => {
+          if (!cancelled) {
+            setTestStatus(event);
+          }
+        });
+        const [nextInfos, writer] = await Promise.all([
+          service.describeMany(char),
+          isMulti
+            ? service.writeText(container, char, options)
+            : service.write(container, char, options),
         ]);
 
         if (cancelled) {
@@ -97,7 +132,8 @@ export function useHanziWriter({
         }
 
         handleRef.current = writer;
-        setInfo(nextInfo);
+        setInfos(nextInfos);
+        setInfo(combineInfos(nextInfos, char));
         setStatus("ready");
       } catch (cause) {
         if (cancelled) return;
@@ -142,6 +178,7 @@ export function useHanziWriter({
     status,
     error,
     info,
+    infos,
     testStatus,
     play,
     pause,

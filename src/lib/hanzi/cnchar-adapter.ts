@@ -223,6 +223,30 @@ export class CncharHanziRenderer implements HanziRenderer {
     char: string,
     options: HanziDrawOptions = {},
   ): Promise<HanziWriterHandle> {
+    const c = firstChar(char);
+    if (!c) {
+      throw new Error("A character is required to create a Hanzi writer.");
+    }
+    return this.createWriter(target, c, options);
+  }
+
+  async createText(
+    target: HanziDrawTarget,
+    text: string,
+    options: HanziDrawOptions = {},
+  ): Promise<HanziWriterHandle> {
+    const normalized = Array.from(text).join("");
+    if (!normalized) {
+      throw new Error("A character is required to create a Hanzi writer.");
+    }
+    return this.createWriter(target, normalized, options);
+  }
+
+  private async createWriter(
+    target: HanziDrawTarget,
+    text: string,
+    options: HanziDrawOptions,
+  ): Promise<HanziWriterHandle> {
     if (typeof window === "undefined" || typeof document === "undefined") {
       throw new Error(
         "Hanzi rendering is only available in a browser environment.",
@@ -236,15 +260,10 @@ export class CncharHanziRenderer implements HanziRenderer {
       );
     }
 
-    const c = firstChar(char);
-    if (!c) {
-      throw new Error("A character is required to create a Hanzi writer.");
-    }
-
     // Resolve target early so we fail fast on bad selectors.
     resolveTarget(target);
 
-    const writer = cnchar.draw(c, {
+    const writer = cnchar.draw(text, {
       el: target,
       type: options.mode ?? "normal",
       clear: options.clear ?? true,
@@ -255,7 +274,7 @@ export class CncharHanziRenderer implements HanziRenderer {
     });
 
     if (!writer) {
-      throw new Error(`Failed to create a Hanzi writer for "${c}".`);
+      throw new Error(`Failed to create a Hanzi writer for "${text}".`);
     }
 
     let destroyed = false;

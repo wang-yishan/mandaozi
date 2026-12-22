@@ -438,6 +438,8 @@
   "prepTestMasteryWritingStructure": "Struktur",
   "prepTestMasteryWritingSearchPlaceholder": "Cari hanzi / pinyin / arti...",
   "prepTestMasteryWritingShowMore": "Tampilkan lagi ({count})",
+  "prepTestMasteryWritingTabChars": "Karakter",
+  "prepTestMasteryWritingTabWords": "Kata HSK 1",
   "prepTestMasteryNoAudio": "Audio tidak didukung di browser ini.",
   "prepTestMasteryExamTitle": "Simulasi Ujian HSK 1",
   "prepTestMasteryExamDesc": "Jawab semua soal sebelum waktu habis. Skormu akan ditampilkan di akhir.",

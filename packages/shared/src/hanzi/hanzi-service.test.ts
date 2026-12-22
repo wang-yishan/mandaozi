@@ -76,6 +76,11 @@ class FakeRenderer implements HanziRenderer {
     char: string;
     options?: HanziDrawOptions;
   }> = [];
+  textCalls: Array<{
+    target: HanziDrawTarget;
+    text: string;
+    options?: HanziDrawOptions;
+  }> = [];
   handle = new FakeWriterHandle();
 
   async create(
@@ -84,6 +89,15 @@ class FakeRenderer implements HanziRenderer {
     options?: HanziDrawOptions,
   ): Promise<HanziWriterHandle> {
     this.calls.push({ target, char, options });
+    return this.handle;
+  }
+
+  async createText(
+    target: HanziDrawTarget,
+    text: string,
+    options?: HanziDrawOptions,
+  ): Promise<HanziWriterHandle> {
+    this.textCalls.push({ target, text, options });
     return this.handle;
   }
 }
@@ -196,5 +210,34 @@ describe("HanziService", () => {
 
     expect(provider.spellCalls).toEqual(["你好。"]);
     expect(result).toEqual(["pīn", "pīn", ""]);
+  });
+
+  it("writeText delegates full multi-character text to the renderer", async () => {
+    const renderer = new FakeRenderer();
+    const service = new HanziService({
+      infoProvider: new FakeInfoProvider(),
+      renderer,
+    });
+    const target = { tagName: "DIV" } as unknown as HTMLElement;
+
+    const handle = await service.writeText(target, "你好", { mode: "stroke" });
+
+    expect(renderer.textCalls).toEqual([
+      { target, text: "你好", options: { mode: "stroke" } },
+    ]);
+    expect(renderer.calls).toEqual([]);
+    handle.startAnimation();
+    expect(renderer.handle.started).toBe(1);
+  });
+
+  it("writeText rejects empty input", async () => {
+    const service = new HanziService({
+      infoProvider: new FakeInfoProvider(),
+      renderer: new FakeRenderer(),
+    });
+
+    await expect(service.writeText({} as HTMLElement, "")).rejects.toThrow(
+      "A character is required to create a Hanzi writer.",
+    );
   });
 });

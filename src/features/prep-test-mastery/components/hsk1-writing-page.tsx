@@ -27,10 +27,12 @@ import {
   loadWritingProgress,
   saveWritingProgress,
 } from "../adapters/writing-progress.web";
+import type { Hsk1Word } from "../data/hsk1-required-words";
 import {
-  HSK1_CHARACTERS,
+  HSK1_REQUIRED_WORDS,
+  HSK1_UNIQUE_CHARACTERS,
   HSK1_WORD_COUNT,
-  type Hsk1Character,
+  type Hsk1UniqueCharacter,
 } from "../data/hsk1-vocab";
 import {
   countDone,
@@ -46,6 +48,11 @@ const PAGE_SIZE = 60;
 const MODES: HanziWriterMode[] = ["stroke", "animation", "test"];
 
 type DoneFilter = "all" | "done" | "not-done";
+type ListTab = "chars" | "words";
+
+type Selection =
+  | { kind: "char"; item: Hsk1UniqueCharacter }
+  | { kind: "word"; item: Hsk1Word };
 
 function modeLabelKey(mode: HanziWriterMode): string {
   if (mode === "stroke") return "prepTestMasteryWritingModeStroke";
@@ -53,18 +60,27 @@ function modeLabelKey(mode: HanziWriterMode): string {
   return "prepTestMasteryWritingModeTest";
 }
 
-const DEFAULT_CHARACTER: Hsk1Character = HSK1_CHARACTERS[0] ?? {
+const DEFAULT_CHAR: Hsk1UniqueCharacter = HSK1_UNIQUE_CHARACTERS[0] ?? {
   char: "爱",
   pinyin: "ài",
   meaningEn: "love",
   meaningId: "cinta/suka",
-  sourceWord: "爱",
-  sourcePinyin: "ài",
 };
+
+const DEFAULT_SELECTION: Selection = { kind: "char", item: DEFAULT_CHAR };
+
+function selectionText(selection: Selection): string {
+  return selection.kind === "char" ? selection.item.char : selection.item.hanzi;
+}
+
+function selectionPinyin(selection: Selection): string {
+  return selection.item.pinyin;
+}
 
 export function Hsk1WritingPage() {
   const t = useTranslation("dashboard");
-  const [selected, setSelected] = useState<Hsk1Character>(DEFAULT_CHARACTER);
+  const [selection, setSelection] = useState<Selection>(DEFAULT_SELECTION);
+  const [tab, setTab] = useState<ListTab>("chars");
   const [mode, setMode] = useState<HanziWriterMode>("stroke");
   const [isPaused, setIsPaused] = useState(false);
   const [strokeStep, setStrokeStep] = useState(0);
@@ -85,6 +101,15 @@ export function Hsk1WritingPage() {
   const progressRef = useRef(progress);
   progressRef.current = progress;
 
+  const selectedText = selectionText(selection);
+  const selectedPinyin = selectionPinyin(selection);
+  const selectedMeaningId =
+    selection.kind === "char"
+      ? selection.item.meaningId
+      : selection.item.idMeaning;
+  const selectedMeaningEn =
+    selection.kind === "char" ? selection.item.meaningEn : selection.item.en;
+
   const {
     containerRef,
     status,
@@ -96,7 +121,7 @@ export function Hsk1WritingPage() {
     resume,
     nextStroke,
     restart,
-  } = useHanziWriter({ char: selected.char, mode });
+  } = useHanziWriter({ char: selectedText, mode });
 
   useEffect(() => {
     setSpeechOk(isSpeechSupported());
@@ -107,30 +132,29 @@ export function Hsk1WritingPage() {
     const loaded = loadWritingProgress();
     progressRef.current = loaded;
     setProgress(loaded);
-    setNoteDraft(getNote(loaded, DEFAULT_CHARACTER.char));
+    setNoteDraft(getNote(loaded, selectionText(DEFAULT_SELECTION)));
   }, []);
 
   useEffect(() => {
-    setNoteDraft(getNote(progressRef.current, selected.char));
+    setNoteDraft(getNote(progressRef.current, selectedText));
     setSaveStatus("idle");
-  }, [selected.char]);
+  }, [selectedText]);
 
   useEffect(() => {
-    // Reset transient mode state when the drawn character or mode changes.
-    void selected.char;
+    // Reset transient mode state when the drawn character/word or mode changes.
+    void selectedText;
     void mode;
     setStrokeStep(0);
     setIsStrokeAnimating(false);
     setIsPaused(false);
-  }, [selected.char, mode]);
+  }, [selectedText, mode]);
 
-  const filtered = useMemo(() => {
+  const filteredChars = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return HSK1_CHARACTERS.filter((c) => {
+    return HSK1_UNIQUE_CHARACTERS.filter((c) => {
       const matchesQuery =
         !q ||
         c.char.includes(q) ||
-        c.sourceWord.includes(q) ||
         c.pinyin.toLowerCase().includes(q) ||
         c.meaningEn.toLowerCase().includes(q) ||
         c.meaningId.toLowerCase().includes(q);
@@ -141,13 +165,34 @@ export function Hsk1WritingPage() {
     });
   }, [query, doneFilter, progress]);
 
-  const visible = filtered.slice(0, visibleCount);
-  const doneCount = countDone(
+  const filteredWords = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return HSK1_REQUIRED_WORDS.filter((w) => {
+      const matchesQuery =
+        !q ||
+        w.hanzi.includes(q) ||
+        w.pinyin.toLowerCase().includes(q) ||
+        w.en.toLowerCase().includes(q) ||
+        w.idMeaning.toLowerCase().includes(q);
+      if (!matchesQuery) return false;
+      if (doneFilter === "done") return isDone(progress, w.hanzi);
+      if (doneFilter === "not-done") return !isDone(progress, w.hanzi);
+      return true;
+    });
+  }, [query, doneFilter, progress]);
+
+  const activeList = tab === "chars" ? filteredChars : filteredWords;
+  const visible = activeList.slice(0, visibleCount);
+  const charDoneCount = countDone(
     progress,
-    HSK1_CHARACTERS.map((c) => c.char),
+    HSK1_UNIQUE_CHARACTERS.map((c) => c.char),
   );
-  const selectedDone = isDone(progress, selected.char);
-  const savedNote = getNote(progress, selected.char);
+  const wordDoneCount = countDone(
+    progress,
+    HSK1_REQUIRED_WORDS.map((w) => w.hanzi),
+  );
+  const selectedDone = isDone(progress, selectedText);
+  const savedNote = getNote(progress, selectedText);
   const isDirty = noteDraft !== savedNote;
   const totalStrokes = info?.strokeCount || info?.strokeOrder?.length || 0;
 
@@ -162,8 +207,12 @@ export function Hsk1WritingPage() {
     return false;
   }, []);
 
-  const handleSelect = useCallback((item: Hsk1Character) => {
-    setSelected(item);
+  const handleSelectChar = useCallback((item: Hsk1UniqueCharacter) => {
+    setSelection({ kind: "char", item });
+  }, []);
+
+  const handleSelectWord = useCallback((item: Hsk1Word) => {
+    setSelection({ kind: "word", item });
   }, []);
 
   const handleModeChange = (nextMode: HanziWriterMode) => {
@@ -204,18 +253,18 @@ export function Hsk1WritingPage() {
   }, [isStrokeAnimating, totalStrokes, strokeStep, nextStroke]);
 
   const handleSpeak = useCallback(() => {
-    speakChinese(selected.char);
-  }, [selected.char]);
+    speakChinese(selectedText);
+  }, [selectedText]);
 
   const handleToggleDone = useCallback(() => {
-    const next = toggleDone(progress, selected.char);
+    const next = toggleDone(progress, selectedText);
     persistProgress(next);
-  }, [progress, selected.char, persistProgress]);
+  }, [progress, selectedText, persistProgress]);
 
   const handleSaveNote = useCallback(() => {
-    const next = setNote(progress, selected.char, noteDraft);
+    const next = setNote(progress, selectedText, noteDraft);
     persistProgress(next);
-  }, [progress, selected.char, noteDraft, persistProgress]);
+  }, [progress, selectedText, noteDraft, persistProgress]);
 
   return (
     <section className="max-w-[980px] mx-auto space-y-6">
@@ -238,9 +287,10 @@ export function Hsk1WritingPage() {
         </p>
         <p className="mt-2 text-xs font-medium text-[var(--muted)]">
           HSK 3.0 Level 1 · {HSK1_WORD_COUNT} words ·{" "}
+          {HSK1_UNIQUE_CHARACTERS.length} chars ·{" "}
           {t("prepTestMasteryWritingDoneCount", {
-            done: doneCount.done,
-            total: doneCount.total,
+            done: charDoneCount.done,
+            total: charDoneCount.total,
           })}
         </p>
       </div>
@@ -253,25 +303,23 @@ export function Hsk1WritingPage() {
                 {t("prepTestMasteryMeaning")}
               </p>
               <p className="text-base font-semibold text-[var(--ink)]">
-                {selected.meaningId}{" "}
+                {selectedMeaningId}{" "}
                 <span className="text-[var(--muted)] font-normal">
-                  ({selected.meaningEn})
+                  ({selectedMeaningEn})
                 </span>
               </p>
               <p className="mt-1 text-sm text-[var(--muted)]">
-                {t("prepTestMasteryExample")}:{" "}
-                <span className="text-[var(--ink)]">{selected.sourceWord}</span>
-                {selected.sourceWord !== selected.char ? (
-                  <span className="text-[var(--muted)]">
-                    {" "}
-                    ({selected.sourcePinyin})
-                  </span>
-                ) : null}
+                Pinyin:{" "}
+                <span className="text-[var(--ink)]">{selectedPinyin}</span>
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-5xl font-semibold text-[var(--ink)]">
-                {selected.char}
+              <span
+                className={`font-semibold text-[var(--ink)] ${
+                  selectedText.length > 2 ? "text-3xl" : "text-5xl"
+                }`}
+              >
+                {selectedText}
               </span>
               <button
                 type="button"
@@ -317,7 +365,7 @@ export function Hsk1WritingPage() {
               <div
                 ref={containerRef}
                 className="flex items-center justify-center"
-                aria-label={selected.char}
+                aria-label={selectedText}
                 role="img"
               />
             )}
@@ -552,7 +600,7 @@ export function Hsk1WritingPage() {
           <div className="text-sm text-[var(--muted)] space-y-1">
             <p>
               <span className="font-medium text-[var(--ink)]">Pinyin:</span>{" "}
-              {info?.pinyin || selected.pinyin}
+              {info?.pinyin || selectedPinyin}
             </p>
             <p>
               <span className="font-medium text-[var(--ink)]">
@@ -581,13 +629,45 @@ export function Hsk1WritingPage() {
 
         <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 space-y-3">
           <div className="flex items-center justify-between gap-3 flex-wrap">
-            <p className="text-sm font-medium text-[var(--muted)]">
-              {t("prepTestMasteryHsk1")} — {filtered.length} chars
-            </p>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                aria-pressed={tab === "chars"}
+                onClick={() => {
+                  setTab("chars");
+                  setVisibleCount(PAGE_SIZE);
+                }}
+                className={`inline-flex min-h-9 items-center rounded-full border px-3 text-sm font-semibold transition ${
+                  tab === "chars"
+                    ? "border-[var(--primary)] bg-[var(--primary)]/10 text-[var(--primary)]"
+                    : "border-[var(--line)] bg-[var(--bg)] text-[var(--muted)] hover:border-[var(--primary)]"
+                }`}
+              >
+                {t("prepTestMasteryWritingTabChars")} (
+                {HSK1_UNIQUE_CHARACTERS.length})
+              </button>
+              <button
+                type="button"
+                aria-pressed={tab === "words"}
+                onClick={() => {
+                  setTab("words");
+                  setVisibleCount(PAGE_SIZE);
+                }}
+                className={`inline-flex min-h-9 items-center rounded-full border px-3 text-sm font-semibold transition ${
+                  tab === "words"
+                    ? "border-[var(--primary)] bg-[var(--primary)]/10 text-[var(--primary)]"
+                    : "border-[var(--line)] bg-[var(--bg)] text-[var(--muted)] hover:border-[var(--primary)]"
+                }`}
+              >
+                {t("prepTestMasteryWritingTabWords")} (
+                {HSK1_REQUIRED_WORDS.length})
+              </button>
+            </div>
             <p className="text-xs font-medium text-[var(--muted)]">
               {t("prepTestMasteryWritingDoneCount", {
-                done: doneCount.done,
-                total: doneCount.total,
+                done: tab === "chars" ? charDoneCount.done : wordDoneCount.done,
+                total:
+                  tab === "chars" ? charDoneCount.total : wordDoneCount.total,
               })}
             </p>
           </div>
@@ -632,44 +712,89 @@ export function Hsk1WritingPage() {
             })}
           </div>
 
-          <div className="grid grid-cols-5 sm:grid-cols-8 gap-2 max-h-[520px] overflow-auto pr-1">
-            {visible.map((item) => {
-              const active =
-                item.char === selected.char &&
-                item.sourceWord === selected.sourceWord;
-              const charDone = isDone(progress, item.char);
-              return (
-                <button
-                  key={`${item.sourceWord}-${item.char}-${item.pinyin}`}
-                  type="button"
-                  onClick={() => handleSelect(item)}
-                  className={`relative min-h-11 rounded-xl border px-2 py-2 text-lg font-semibold transition ${
-                    active
-                      ? "border-[var(--primary)] bg-[var(--primary)]/10 text-[var(--primary)]"
-                      : "border-[var(--line)] bg-[var(--bg)] text-[var(--ink)] hover:border-[var(--primary)]"
-                  }`}
-                  aria-pressed={active}
-                  aria-label={`${item.char} ${item.pinyin}${charDone ? " ✓" : ""}`}
-                  title={`${item.pinyin} — ${item.meaningId}`}
-                >
-                  {item.char}
-                  {charDone ? (
-                    <span className="absolute -top-1 -right-1 inline-flex h-4 w-4 items-center justify-center rounded-full bg-green-500 text-white">
-                      <CheckCircle2 size={10} aria-hidden="true" />
+          {tab === "chars" ? (
+            <div className="grid grid-cols-5 sm:grid-cols-8 gap-2 max-h-[520px] overflow-auto pr-1">
+              {(visible as Hsk1UniqueCharacter[]).map((item) => {
+                const active =
+                  selection.kind === "char" &&
+                  selection.item.char === item.char;
+                const charDone = isDone(progress, item.char);
+                return (
+                  <button
+                    key={item.char}
+                    type="button"
+                    onClick={() => handleSelectChar(item)}
+                    className={`relative min-h-11 rounded-xl border px-2 py-2 text-lg font-semibold transition ${
+                      active
+                        ? "border-[var(--primary)] bg-[var(--primary)]/10 text-[var(--primary)]"
+                        : "border-[var(--line)] bg-[var(--bg)] text-[var(--ink)] hover:border-[var(--primary)]"
+                    }`}
+                    aria-pressed={active}
+                    aria-label={`${item.char}${charDone ? " ✓" : ""}`}
+                    title={item.pinyin}
+                  >
+                    {item.char}
+                    {charDone ? (
+                      <span className="absolute -top-1 -right-1 inline-flex h-4 w-4 items-center justify-center rounded-full bg-green-500 text-white">
+                        <CheckCircle2 size={10} aria-hidden="true" />
+                      </span>
+                    ) : null}
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 max-h-[520px] overflow-auto pr-1">
+              {(visible as Hsk1Word[]).map((item) => {
+                const active =
+                  selection.kind === "word" &&
+                  selection.item.hanzi === item.hanzi;
+                const wordDone = isDone(progress, item.hanzi);
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleSelectWord(item)}
+                    className={`relative min-h-11 rounded-xl border px-2 py-2 text-base font-semibold transition text-left ${
+                      active
+                        ? "border-[var(--primary)] bg-[var(--primary)]/10 text-[var(--primary)]"
+                        : "border-[var(--line)] bg-[var(--bg)] text-[var(--ink)] hover:border-[var(--primary)]"
+                    }`}
+                    aria-pressed={active}
+                    aria-label={`${item.hanzi} ${item.pinyin}${wordDone ? " ✓" : ""}`}
+                    title={`${item.pinyin} — ${item.idMeaning}`}
+                  >
+                    <span className="block text-lg leading-tight">
+                      {item.hanzi}
                     </span>
-                  ) : null}
-                </button>
-              );
-            })}
-          </div>
-          {visible.length < filtered.length ? (
+                    <span
+                      className={`block text-[11px] font-normal leading-tight mt-0.5 ${
+                        active
+                          ? "text-[var(--primary)]/80"
+                          : "text-[var(--muted)]"
+                      }`}
+                    >
+                      {item.pinyin}
+                    </span>
+                    {wordDone ? (
+                      <span className="absolute -top-1 -right-1 inline-flex h-4 w-4 items-center justify-center rounded-full bg-green-500 text-white">
+                        <CheckCircle2 size={10} aria-hidden="true" />
+                      </span>
+                    ) : null}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {visible.length < activeList.length ? (
             <button
               type="button"
               onClick={() => setVisibleCount((n) => n + PAGE_SIZE)}
               className="inline-flex min-h-10 items-center rounded-full border border-[var(--line)] px-4 text-sm font-medium hover:border-[var(--primary)]"
             >
               {t("prepTestMasteryWritingShowMore", {
-                count: filtered.length - visible.length,
+                count: activeList.length - visible.length,
               })}
             </button>
           ) : null}
