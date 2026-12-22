@@ -1,6 +1,13 @@
 "use client";
 
-import { ArrowLeft, Pause, Play, RotateCcw, StepForward, Volume2 } from "lucide-react";
+import {
+  ArrowLeft,
+  Pause,
+  Play,
+  RotateCcw,
+  StepForward,
+  Volume2,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -8,10 +15,14 @@ import { Card } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTranslation } from "@/i18n/hooks";
-import { convertHanziScript } from "@/lib/hanzi";
 import type { HanziScript } from "@/lib/hanzi";
+import { convertHanziScript } from "@/lib/hanzi";
+import {
+  isSpeechSupported,
+  speakHanzi,
+  stopSpeech,
+} from "../../shared/lib/speech";
 import type { HanziCategory, HanziVocabItem } from "../../shared/types";
-import { isSpeechSupported, speakHanzi, stopSpeech } from "../../shared/lib/speech";
 import type {
   HanziWriterMode,
   HanziWriterStatus,
@@ -277,7 +288,7 @@ export function HanziWritingPanel({
                   <Button
                     type="button"
                     size="sm"
-                    onClick={nextStroke}
+                    onClick={() => nextStroke()}
                     disabled={status !== "ready"}
                   >
                     <StepForward className="size-4" aria-hidden="true" />

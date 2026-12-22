@@ -1,5 +1,6 @@
 "use client";
 
+import { buildWriterOptions } from "@mandaozi/shared/playground/writing/options";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   HanziInfo,
@@ -7,7 +8,6 @@ import type {
   HanziWriterHandle,
 } from "@/lib/hanzi";
 import { getHanziService } from "@/lib/hanzi";
-import { buildWriterOptions } from "@mandaozi/shared/playground/writing/options";
 
 export type { HanziWriterMode } from "@mandaozi/shared/playground/writing/options";
 
@@ -29,7 +29,7 @@ type UseHanziWriterResult = {
   play: () => void;
   pause: () => void;
   resume: () => void;
-  nextStroke: () => void;
+  nextStroke: (onComplete?: () => void) => void;
   restart: () => void;
 };
 
@@ -132,8 +132,9 @@ export function useHanziWriter({
     handleRef.current?.resumeAnimation();
   }, []);
 
-  const nextStroke = useCallback(() => {
-    handleRef.current?.nextStroke();
+  const nextStroke = useCallback((onComplete?: () => void) => {
+    const cb = typeof onComplete === "function" ? onComplete : undefined;
+    handleRef.current?.nextStroke(cb);
   }, []);
 
   return {

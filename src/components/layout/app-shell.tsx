@@ -6,14 +6,17 @@ import {
   ChevronDown,
   CircleUser,
   Dumbbell,
+  Flame,
   Globe,
   Home,
   LayoutGrid,
   LogOut,
   Menu,
+  Moon,
   MoreHorizontal,
   Settings,
   SlidersHorizontal,
+  Sun,
   Trophy,
   UserRound,
   X,
@@ -37,11 +40,29 @@ import {
 } from "@/components/layout/desktop-sidebar";
 import { getSidebarParent, SIDEBAR_NAV } from "@/components/layout/sidebar-nav";
 import { UserStateSync } from "@/components/shared/user-state-sync";
+import {
+  Avatar,
+  AvatarBadge,
+  AvatarFallback,
+  AvatarImage,
+} from "@/components/ui/avatar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLinkItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { FullScreenLoading } from "@/components/ui/full-screen-loading";
 import { SaveIndicator } from "@/components/ui/save-indicator";
 import { Toast, toast } from "@/components/ui/toast";
 import { authClient } from "@/features/auth/client/auth-client";
-import { clearAppSession } from "@/features/auth/client/session-query";
+import {
+  clearAppSession,
+  useAppSession,
+} from "@/features/auth/client/session-query";
+import { LanguageSwitcher } from "@/i18n/components/LanguageSwitcher";
 import { LocaleSync } from "@/i18n/components/LocaleSync";
 import { useTranslation } from "@/i18n/hooks";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
@@ -49,6 +70,8 @@ import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { EnrollmentModal } from "@/features/enrollment/components/intensive-gate";
 import { HomeRightSection } from "@/features/home";
 import { useLearnerStore } from "@/store/learner-store";
+import { THEMES } from "@/themes";
+import { useAppTheme } from "@/themes/use-app-theme";
 
 const MOBILE_NAV = [
   { href: "/dashboard", labelKey: "dashboard", icon: Home, parent: "home" },
@@ -142,7 +165,9 @@ function AppShellInner({
   const [moreDragY, setMoreDragY] = useState(0);
   const moreDraggingRef = useRef(false);
   const moreStartYRef = useRef(0);
+  const { theme: activeTheme, setTheme, mounted: themeMounted } = useAppTheme();
   const queryClient = useQueryClient();
+  const { data: session } = useAppSession();
   const [isSigningOut, setIsSigningOut] = useState(false);
 
   const handleSignOut = useCallback(async () => {
@@ -301,6 +326,76 @@ function AppShellInner({
                   </Link>
                   <div className="flex-1" />
                   <SaveIndicator />
+                  <DropdownMenu>
+                    <DropdownMenuTrigger
+                      aria-label={t("openProfileMenu")}
+                      className="rounded-full outline-none transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
+                    >
+                      <Avatar className="size-9 border border-[var(--line)]">
+                        <AvatarImage
+                          src={
+                            session?.user?.image ||
+                            "https://github.com/shadcn.png"
+                          }
+                          alt={t("profilePhoto")}
+                        />
+                        <AvatarFallback>
+                          {(session?.user?.name || "CN")
+                            .slice(0, 2)
+                            .toUpperCase()}
+                        </AvatarFallback>
+                        <AvatarBadge className="bg-green-600 dark:bg-green-800" />
+                      </Avatar>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent className="min-w-[240px]">
+                      <div className="flex items-center gap-3 px-3 py-2.5">
+                        <div className="min-w-0">
+                          <div className="truncate text-sm font-black">
+                            {session?.user?.name || "Mandaozi"}
+                          </div>
+                          <div className="truncate text-xs text-[var(--muted)]">
+                            {session?.user?.email || t("notSignedIn")}
+                          </div>
+                        </div>
+                      </div>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuLinkItem
+                        render={<Link href="/profile/overview" />}
+                      >
+                        <UserRound size={16} className="text-[var(--muted)]" />
+                        {t("profileOverview")}
+                      </DropdownMenuLinkItem>
+                      <DropdownMenuLinkItem
+                        render={<Link href="/profile/achievements" />}
+                      >
+                        <Trophy size={16} className="text-[var(--muted)]" />
+                        {t("profileAchievements")}
+                      </DropdownMenuLinkItem>
+                      <DropdownMenuLinkItem
+                        render={<Link href="/profile/preferences" />}
+                      >
+                        <SlidersHorizontal
+                          size={16}
+                          className="text-[var(--muted)]"
+                        />
+                        {t("profilePreferences")}
+                      </DropdownMenuLinkItem>
+                      <DropdownMenuLinkItem
+                        render={<Link href="/profile/account" />}
+                      >
+                        <Settings size={16} className="text-[var(--muted)]" />
+                        {t("profileAccount")}
+                      </DropdownMenuLinkItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem
+                        onClick={handleSignOut}
+                        className="text-red-600 focus:text-red-600 dark:text-red-400"
+                      >
+                        <LogOut size={16} />
+                        {t("signOut")}
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </div>
               </header>
 
@@ -335,7 +430,7 @@ function AppShellInner({
             >
               {/* biome-ignore lint/a11y/useKeyWithClickEvents lint/a11y/noStaticElementInteractions: stops backdrop click propagation */}
               <div
-                className="w-full max-h-[88dvh] bg-[var(--surface)] rounded-t-3xl border-t border-x border-[var(--line)] flex flex-col overflow-hidden lg:max-w-[560px] lg:rounded-3xl lg:border lg:max-h-[80dvh]"
+                className="w-full max-h-[94dvh] bg-[var(--surface)] rounded-t-3xl border-t border-x border-[var(--line)] flex flex-col overflow-hidden lg:max-w-[560px] lg:rounded-3xl lg:border lg:max-h-[90dvh]"
                 style={{
                   paddingBottom: "var(--safe-area-inset-bottom)",
                   transform:
@@ -513,7 +608,7 @@ function AppShellInner({
                       </div>
                     )}
                     {overflowNavItems.length > 0 && (
-                      <div className="grid grid-cols-2 gap-2">
+                      <div className="grid grid-cols-1 gap-2">
                         {overflowNavItems.map((item) => {
                           const Icon = item.icon;
                           const isActiveParent = activeParent?.id === item.id;
@@ -585,6 +680,48 @@ function AppShellInner({
                         {t("allFeatures")}
                       </span>
                     </Link>
+                  </div>
+
+                  <div className="mt-4 border-t border-[var(--line)] pt-3 space-y-3">
+                    <div className="px-3">
+                      <div className="text-xs font-bold uppercase tracking-wide text-[var(--muted)]">
+                        {t("themeMode")}
+                      </div>
+                      <div className="mt-2 flex items-center gap-2">
+                        {THEMES.map((item) => {
+                          const Icon =
+                            item.id === "dark"
+                              ? Moon
+                              : item.id === "vermilion"
+                                ? Flame
+                                : Sun;
+                          const active = themeMounted && activeTheme === item.id;
+                          return (
+                            <button
+                              key={item.id}
+                              type="button"
+                              aria-label={item.label}
+                              aria-pressed={active}
+                              title={item.label}
+                              onClick={() => setTheme(item.id)}
+                              className={`h-10 w-10 rounded-full grid place-items-center border transition-colors ${
+                                active
+                                  ? "bg-[var(--primary-soft)] text-[var(--primary)] border-[var(--primary)]/30"
+                                  : "text-[var(--muted)] border-[var(--line)] hover:text-[var(--ink)]"
+                              }`}
+                            >
+                              <Icon size={16} />
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                    <div className="px-3 flex items-center justify-between gap-3">
+                      <div className="text-xs font-bold uppercase tracking-wide text-[var(--muted)]">
+                        Language
+                      </div>
+                      <LanguageSwitcher />
+                    </div>
                   </div>
 
                   <div className="mt-4 border-t border-[var(--line)] pt-3 space-y-1">
