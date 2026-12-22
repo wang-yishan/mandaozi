@@ -1,8 +1,15 @@
 "use client";
 
 import {
+  nextCharacterIndex,
+  prevCharacterIndex,
+  toWritingCharacters,
+} from "@mandaozi/shared/playground/writing";
+import {
   ArrowLeft,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Circle,
   Pause,
   Play,
@@ -103,12 +110,69 @@ export function Hsk1WritingPage() {
 
   const selectedText = selectionText(selection);
   const selectedPinyin = selectionPinyin(selection);
+  const chars = useMemo(
+    () => toWritingCharacters(selectedText),
+    [selectedText],
+  );
+  const [activeIndex, setActiveIndex] = useState(0);
+  const activeChar = chars[activeIndex] ?? selectedText;
+  const activePinyin =
+    chars.length > 1
+      ? (selectedPinyin.split(/\s+/)[activeIndex] ?? "")
+      : selectedPinyin;
+  const isSequential = chars.length > 1;
+  const prevIndex = prevCharacterIndex(activeIndex, chars.length);
+  const nextIndex = nextCharacterIndex(activeIndex, chars.length);
+  const autoAdvanceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
   const selectedMeaningId =
     selection.kind === "char"
       ? selection.item.meaningId
       : selection.item.idMeaning;
   const selectedMeaningEn =
     selection.kind === "char" ? selection.item.meaningEn : selection.item.en;
+
+  const activeIndexRef = useRef(activeIndex);
+  activeIndexRef.current = activeIndex;
+  const charsRef = useRef(chars);
+  charsRef.current = chars;
+  const activeCharRef = useRef(activeChar);
+  activeCharRef.current = activeChar;
+
+  const clearAutoAdvanceTimer = useCallback(() => {
+    if (autoAdvanceTimerRef.current !== null) {
+      clearTimeout(autoAdvanceTimerRef.current);
+      autoAdvanceTimerRef.current = null;
+    }
+  }, []);
+
+  const goToCharacter = useCallback(
+    (index: number) => {
+      clearAutoAdvanceTimer();
+      setActiveIndex((prev) => {
+        const max = Math.max(0, charsRef.current.length - 1);
+        const next = Math.min(Math.max(index, 0), max);
+        return next === prev ? prev : next;
+      });
+    },
+    [clearAutoAdvanceTimer],
+  );
+
+  const advanceCharacter = useCallback(() => {
+    const next = nextCharacterIndex(
+      activeIndexRef.current,
+      charsRef.current.length,
+    );
+    if (next !== null) {
+      clearAutoAdvanceTimer();
+      setActiveIndex(next);
+    }
+  }, [clearAutoAdvanceTimer]);
+
+  const handleAnimationComplete = useCallback(() => {
+    advanceCharacter();
+  }, [advanceCharacter]);
 
   const {
     containerRef,
@@ -121,7 +185,11 @@ export function Hsk1WritingPage() {
     resume,
     nextStroke,
     restart,
-  } = useHanziWriter({ char: selectedText, mode });
+  } = useHanziWriter({
+    char: activeChar,
+    mode,
+    onAnimationComplete: handleAnimationComplete,
+  });
 
   useEffect(() => {
     setSpeechOk(isSpeechSupported());
@@ -141,13 +209,52 @@ export function Hsk1WritingPage() {
   }, [selectedText]);
 
   useEffect(() => {
-    // Reset transient mode state when the drawn character/word or mode changes.
+    // Reset to first character when selection or mode changes.
     void selectedText;
+    void mode;
+    clearAutoAdvanceTimer();
+    setActiveIndex(0);
+  }, [selectedText, mode, clearAutoAdvanceTimer]);
+
+  useEffect(() => {
+    // Reset transient writer state when the active character or mode changes.
+    void activeChar;
     void mode;
     setStrokeStep(0);
     setIsStrokeAnimating(false);
     setIsPaused(false);
-  }, [selectedText, mode]);
+  }, [activeChar, mode]);
+
+  useEffect(() => {
+    return () => {
+      clearAutoAdvanceTimer();
+    };
+  }, [clearAutoAdvanceTimer]);
+
+  useEffect(() => {
+    if (mode !== "test") return;
+    if (testStatus?.status !== "complete") return;
+    if (testStatus.data.character !== activeChar) return;
+    if (nextCharacterIndex(activeIndex, chars.length) === null) return;
+
+    clearAutoAdvanceTimer();
+    autoAdvanceTimerRef.current = setTimeout(() => {
+      autoAdvanceTimerRef.current = null;
+      advanceCharacter();
+    }, 600);
+
+    return () => {
+      clearAutoAdvanceTimer();
+    };
+  }, [
+    mode,
+    testStatus,
+    activeChar,
+    activeIndex,
+    chars.length,
+    advanceCharacter,
+    clearAutoAdvanceTimer,
+  ]);
 
   const filteredChars = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -221,11 +328,16 @@ export function Hsk1WritingPage() {
   };
 
   const handleRestart = useCallback(() => {
+    clearAutoAdvanceTimer();
     setStrokeStep(0);
     setIsStrokeAnimating(false);
     setIsPaused(false);
+    if (activeIndexRef.current !== 0) {
+      setActiveIndex(0);
+      return;
+    }
     restart();
-  }, [restart]);
+  }, [clearAutoAdvanceTimer, restart]);
 
   const handlePlay = useCallback(() => {
     play();
@@ -245,12 +357,31 @@ export function Hsk1WritingPage() {
   const handleNextStroke = useCallback(() => {
     if (isStrokeAnimating) return;
     if (totalStrokes > 0 && strokeStep >= totalStrokes) return;
+    const stepAfter = strokeStep + 1;
+    const isLastStroke = totalStrokes > 0 && stepAfter >= totalStrokes;
     setIsStrokeAnimating(true);
     nextStroke(() => {
-      setStrokeStep((s) => s + 1);
+      if (activeCharRef.current !== activeChar) return;
+      const canAdvance =
+        isLastStroke &&
+        nextCharacterIndex(activeIndexRef.current, charsRef.current.length) !==
+          null;
+      if (canAdvance) {
+        setIsStrokeAnimating(false);
+        advanceCharacter();
+        return;
+      }
+      setStrokeStep(stepAfter);
       setIsStrokeAnimating(false);
     });
-  }, [isStrokeAnimating, totalStrokes, strokeStep, nextStroke]);
+  }, [
+    isStrokeAnimating,
+    totalStrokes,
+    strokeStep,
+    nextStroke,
+    activeChar,
+    advanceCharacter,
+  ]);
 
   const handleSpeak = useCallback(() => {
     speakChinese(selectedText);
@@ -316,10 +447,10 @@ export function Hsk1WritingPage() {
             <div className="flex items-center gap-2">
               <span
                 className={`font-semibold text-[var(--ink)] ${
-                  selectedText.length > 2 ? "text-3xl" : "text-5xl"
+                  activeChar.length > 1 ? "text-3xl" : "text-5xl"
                 }`}
               >
-                {selectedText}
+                {activeChar}
               </span>
               <button
                 type="button"
@@ -358,17 +489,62 @@ export function Hsk1WritingPage() {
             })}
           </fieldset>
 
-          <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3 flex items-center justify-center min-h-[300px]">
-            {status === "error" ? (
-              <p className="text-sm text-red-600">{error ?? "Error"}</p>
-            ) : (
-              <div
-                ref={containerRef}
-                className="flex items-center justify-center"
-                aria-label={selectedText}
-                role="img"
-              />
-            )}
+          <div className="space-y-2">
+            {isSequential ? (
+              <div className="flex items-center justify-between gap-2 text-sm">
+                <p className="text-[var(--muted)]">
+                  {t("prepTestMasteryWritingCharProgress", {
+                    current: activeIndex + 1,
+                    total: chars.length,
+                  })}
+                </p>
+                <p className="font-medium text-[var(--ink)]">
+                  <span className="text-base">{activeChar}</span>
+                  {activePinyin ? (
+                    <span className="ml-2 font-normal text-[var(--muted)]">
+                      {activePinyin}
+                    </span>
+                  ) : null}
+                </p>
+              </div>
+            ) : null}
+
+            <div className="relative flex min-h-[300px] items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3">
+              {isSequential ? (
+                <button
+                  type="button"
+                  onClick={() => goToCharacter(activeIndex - 1)}
+                  disabled={prevIndex === null}
+                  className="absolute left-2 top-1/2 z-10 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] shadow-sm transition hover:border-[var(--primary)] hover:text-[var(--primary)] disabled:opacity-40 disabled:hover:border-[var(--line)] disabled:hover:text-[var(--ink)]"
+                  aria-label={t("prepTestMasteryWritingPrevChar")}
+                >
+                  <ChevronLeft size={20} aria-hidden="true" />
+                </button>
+              ) : null}
+
+              {status === "error" ? (
+                <p className="text-sm text-red-600">{error ?? "Error"}</p>
+              ) : (
+                <div
+                  ref={containerRef}
+                  className="flex items-center justify-center"
+                  aria-label={activeChar}
+                  role="img"
+                />
+              )}
+
+              {isSequential ? (
+                <button
+                  type="button"
+                  onClick={() => goToCharacter(activeIndex + 1)}
+                  disabled={nextIndex === null}
+                  className="absolute right-2 top-1/2 z-10 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] shadow-sm transition hover:border-[var(--primary)] hover:text-[var(--primary)] disabled:opacity-40 disabled:hover:border-[var(--line)] disabled:hover:text-[var(--ink)]"
+                  aria-label={t("prepTestMasteryWritingNextChar")}
+                >
+                  <ChevronRight size={20} aria-hidden="true" />
+                </button>
+              ) : null}
+            </div>
           </div>
 
           {status === "loading" ? (
@@ -600,7 +776,7 @@ export function Hsk1WritingPage() {
           <div className="text-sm text-[var(--muted)] space-y-1">
             <p>
               <span className="font-medium text-[var(--ink)]">Pinyin:</span>{" "}
-              {info?.pinyin || selectedPinyin}
+              {info?.pinyin || activePinyin || selectedPinyin}
             </p>
             <p>
               <span className="font-medium text-[var(--ink)]">

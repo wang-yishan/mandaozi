@@ -457,5 +457,8 @@
   "prepTestMasteryExamReview": "Answer review",
   "prepTestMasteryYourAnswer": "Your answer",
   "prepTestMasteryCorrectAnswer": "Correct answer",
-  "prepTestMasteryNotAnswered": "Not answered"
+  "prepTestMasteryNotAnswered": "Not answered",
+  "prepTestMasteryWritingCharProgress": "Character {current} of {total}",
+  "prepTestMasteryWritingPrevChar": "Previous character",
+  "prepTestMasteryWritingNextChar": "Next character"
 }

@@ -22,4 +22,10 @@ describe("writing options builder", () => {
     expect(opts.mode).toBe("test");
     expect(opts.test?.onTestStatus).toBe(cb);
   });
+
+  it("passes animation completion callback in animation mode", () => {
+    const onComplete = () => {};
+    const opts = buildWriterOptions("animation", () => {}, onComplete);
+    expect(opts.animation?.animateComplete).toBe(onComplete);
+  });
 });

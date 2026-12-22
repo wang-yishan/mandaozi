@@ -19,6 +19,8 @@ type UseHanziWriterArgs = {
   /** Single character or multi-character text to render in one container. */
   char: string | null;
   mode: HanziWriterMode;
+  /** Called when an auto animation completes for the current writer. */
+  onAnimationComplete?: () => void;
 };
 
 type UseHanziWriterResult = {
@@ -68,9 +70,12 @@ function combineInfos(infos: HanziInfo[], text: string): HanziInfo {
 export function useHanziWriter({
   char,
   mode,
+  onAnimationComplete,
 }: UseHanziWriterArgs): UseHanziWriterResult {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const handleRef = useRef<HanziWriterHandle | null>(null);
+  const onAnimationCompleteRef = useRef(onAnimationComplete);
+  onAnimationCompleteRef.current = onAnimationComplete;
   const [status, setStatus] = useState<HanziWriterStatus>("idle");
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<HanziInfo | null>(null);
@@ -114,11 +119,19 @@ export function useHanziWriter({
 
     void (async () => {
       try {
-        const options = buildWriterOptions(mode, (event) => {
-          if (!cancelled) {
-            setTestStatus(event);
-          }
-        });
+        const options = buildWriterOptions(
+          mode,
+          (event) => {
+            if (!cancelled) {
+              setTestStatus(event);
+            }
+          },
+          () => {
+            if (!cancelled) {
+              onAnimationCompleteRef.current?.();
+            }
+          },
+        );
         const [nextInfos, writer] = await Promise.all([
           service.describeMany(char),
           isMulti

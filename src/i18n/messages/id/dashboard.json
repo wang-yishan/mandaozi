@@ -457,5 +457,8 @@
   "prepTestMasteryExamReview": "Tinjauan jawaban",
   "prepTestMasteryYourAnswer": "Jawabanmu",
   "prepTestMasteryCorrectAnswer": "Jawaban benar",
-  "prepTestMasteryNotAnswered": "Belum dijawab"
+  "prepTestMasteryNotAnswered": "Belum dijawab",
+  "prepTestMasteryWritingCharProgress": "Karakter {current} dari {total}",
+  "prepTestMasteryWritingPrevChar": "Karakter sebelumnya",
+  "prepTestMasteryWritingNextChar": "Karakter berikutnya"
 }
