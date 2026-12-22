@@ -21,6 +21,8 @@ import type {
   ReplyInput,
 } from "@mandaozi/shared";
 import {
+  communityLanguageValues,
+  communityLinkSchema,
   createCommunitySchema,
   createDiscussionSchema,
   replySchema,
@@ -116,6 +118,45 @@ export function createLocalCommunityRepository(
   const nowIso = () =>
     clock ? clock.now().toISOString() : new Date().toISOString();
 
+  function normalizeLinks(value: unknown): CommunityDTO["links"] {
+    if (!Array.isArray(value)) return [];
+    const links: CommunityDTO["links"] = [];
+    for (const item of value) {
+      const parsed = communityLinkSchema.safeParse(item);
+      if (parsed.success) links.push(parsed.data);
+      if (links.length >= 6) break;
+    }
+    return links;
+  }
+
+  function normalizeLanguages(value: unknown): CommunityDTO["languages"] {
+    if (!Array.isArray(value)) return ["id"];
+    const allowed = new Set(communityLanguageValues);
+    const languages = value.filter(
+      (item): item is CommunityDTO["languages"][number] =>
+        typeof item === "string" &&
+        allowed.has(item as CommunityDTO["languages"][number]),
+    );
+    return languages.length > 0 ? languages.slice(0, 3) : ["id"];
+  }
+
+  function normalizeState(state: CommunityState): CommunityState {
+    return {
+      ...state,
+      communities: state.communities.map((community) => ({
+        ...community,
+        links: normalizeLinks((community as { links?: unknown }).links),
+        languages: normalizeLanguages(
+          (community as { languages?: unknown }).languages,
+        ),
+      })),
+      discussions: state.discussions.map((discussion) => ({
+        ...discussion,
+        saved: Boolean((discussion as { saved?: unknown }).saved),
+      })),
+    };
+  }
+
   async function getState(): Promise<CommunityState> {
     const state = await loadJson<CommunityState>(
       storage,
@@ -128,7 +169,7 @@ export function createLocalCommunityRepository(
     ) {
       return initialState();
     }
-    return state;
+    return normalizeState(state);
   }
 
   async function setState(state: CommunityState): Promise<void> {
@@ -193,6 +234,7 @@ export function createLocalCommunityRepository(
         description: parsed.description,
         about: parsed.about || parsed.description,
         focus: parsed.focus,
+        languages: parsed.languages,
         color: pickColor(parsed.name),
         memberCount: Math.max(1, parsed.founders.length),
         joined: true,
@@ -205,6 +247,7 @@ export function createLocalCommunityRepository(
           email: parsed.contact.email,
           phone: parsed.contact.phone || "",
         },
+        links: parsed.links,
         createdAt,
       };
       const foundersAsMembers: CommunityMemberDTO[] = parsed.founders.map(
@@ -308,6 +351,7 @@ export function createLocalCommunityRepository(
         createdAt,
         likes: 0,
         liked: false,
+        saved: false,
         replies: [],
       };
       state.discussions.unshift(discussion);
@@ -324,6 +368,15 @@ export function createLocalCommunityRepository(
         0,
         discussion.likes + (discussion.liked ? 1 : -1),
       );
+      await setState(state);
+      return clone(discussion);
+    },
+
+    async toggleDiscussionSave(discussionId: string) {
+      await delay(Math.min(latencyMs, 120));
+      const state = await getState();
+      const discussion = ensureDiscussion(state, discussionId);
+      discussion.saved = !discussion.saved;
       await setState(state);
       return clone(discussion);
     },

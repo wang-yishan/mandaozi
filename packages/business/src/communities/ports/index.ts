@@ -39,6 +39,7 @@ export interface DiscussionWriter {
     input: CreateDiscussionInput,
   ): Promise<CommunityDiscussionDTO>;
   toggleDiscussionLike(discussionId: string): Promise<CommunityDiscussionDTO>;
+  toggleDiscussionSave(discussionId: string): Promise<CommunityDiscussionDTO>;
   addReply(
     discussionId: string,
     input: ReplyInput,

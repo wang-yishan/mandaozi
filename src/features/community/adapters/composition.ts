@@ -12,6 +12,7 @@ import {
   listDiscussions,
   listEvents,
   toggleDiscussionLike,
+  toggleDiscussionSave,
   toggleEventGoing,
 } from "@mandaozi/business/communities";
 import type {
@@ -43,6 +44,8 @@ export const communityUseCases = {
     ),
   toggleDiscussionLike: (discussionId: string) =>
     toggleDiscussionLike({ writer: repository }, discussionId),
+  toggleDiscussionSave: (discussionId: string) =>
+    toggleDiscussionSave({ writer: repository }, discussionId),
   addReply: (discussionId: string, input: ReplyInput) =>
     addReply({ writer: repository }, { discussionId, input }),
   listEvents: (communityId: string) =>

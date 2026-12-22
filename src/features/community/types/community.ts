@@ -11,6 +11,11 @@ export type {
   CommunityFocus,
   CommunityFounderDTO,
   CommunityFounderDTO as CommunityFounder,
+  CommunityLanguage,
+  CommunityLinkDTO,
+  CommunityLinkDTO as CommunityLink,
+  CommunityLinkIcon,
+  CommunityLinkInput,
   CommunityListFilter,
   CommunityMemberDTO,
   CommunityMemberDTO as CommunityMember,
@@ -23,6 +28,9 @@ export type {
 } from "@mandaozi/shared";
 export {
   communityFocusValues,
+  communityLanguageValues,
+  communityLinkIconValues,
+  communityLinkSchema,
   createCommunitySchema,
   createDiscussionSchema,
   replySchema,

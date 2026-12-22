@@ -218,10 +218,12 @@ export function DiscussionThread({
                   </button>
                   <button
                     type="button"
-                    onClick={() => {
-                      setReplyFor((v) => (v === d.id ? null : d.id));
-                      setReplyText("");
-                    }}
+                    onClick={() =>
+                      gate.requireAuth(() => {
+                        setReplyFor((v) => (v === d.id ? null : d.id));
+                        setReplyText("");
+                      })
+                    }
                     className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--bg)] px-3 text-xs font-semibold text-[var(--muted)] hover:text-[var(--ink)]"
                   >
                     <MessageCircle size={14} />

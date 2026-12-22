@@ -1,5 +1,6 @@
 "use client";
 
+import { communityLinkSchema } from "@mandaozi/shared";
 import type { DeepKeys } from "@tanstack/react-form";
 import { useState } from "react";
 import type { ClanCreationValues } from "@/components/shared/forms/types";
@@ -13,10 +14,17 @@ import {
 import { useTranslation } from "@/i18n/hooks";
 import { useRouter } from "@/i18n/navigation";
 import { CommunityAccessModal } from "../components/community-access-modal";
+import {
+  type CommunityLinkDraft,
+  CommunityLinksField,
+} from "../components/community-links-field";
 import { useCreateCommunity } from "../hooks/use-community";
 import { useCommunityAuthGate } from "../hooks/use-community-auth-gate";
-import type { CommunityFocus } from "../types/community";
-import { communityFocusValues } from "../types/community";
+import type { CommunityFocus, CommunityLanguage } from "../types/community";
+import {
+  communityFocusValues,
+  communityLanguageValues,
+} from "../types/community";
 
 type FieldKey = DeepKeys<ClanCreationValues>;
 type RuleKey = Extract<FieldKey, `rules[${number}]`>;
@@ -68,7 +76,10 @@ export function CreateCommunityForm() {
   const create = useCreateCommunity();
   const gate = useCommunityAuthGate();
   const [focus, setFocus] = useState<CommunityFocus[]>(["speaking"]);
+  const [languages, setLanguages] = useState<CommunityLanguage[]>(["id"]);
   const [about, setAbout] = useState("");
+  const [links, setLinks] = useState<CommunityLinkDraft[]>([]);
+  const [showLinkErrors, setShowLinkErrors] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [ruleIds, setRuleIds] = useState<string[]>(() => [newId("rule")]);
 
@@ -80,10 +91,29 @@ export function CreateCommunityForm() {
     });
   };
 
+  const toggleLanguage = (lang: CommunityLanguage) => {
+    setLanguages((prev) => {
+      if (prev.includes(lang)) return prev.filter((x) => x !== lang);
+      if (prev.length >= 3) return prev;
+      return [...prev, lang];
+    });
+  };
+
   const form = useClanCreationForm({
     onSubmit: async (value: ClanCreationValues) => {
       if (!gate.isAuthed) {
         gate.requireAuth(() => {});
+        return;
+      }
+      setShowLinkErrors(true);
+      const parsedLinks = links.map((link) =>
+        communityLinkSchema.safeParse({
+          label: link.label,
+          url: link.url,
+          icon: link.icon,
+        }),
+      );
+      if (parsedLinks.some((result) => !result.success)) {
         return;
       }
       setSubmitError(null);
@@ -95,6 +125,10 @@ export function CreateCommunityForm() {
           rules: value.rules,
           contact: value.contact,
           focus: focus.length > 0 ? focus : ["speaking"],
+          languages: languages.length > 0 ? languages : ["id"],
+          links: parsedLinks.flatMap((result) =>
+            result.success ? [result.data] : [],
+          ),
         });
         router.push(`/community/${created.id}` as any);
       } catch (err) {
@@ -217,6 +251,43 @@ export function CreateCommunityForm() {
             })}
           </div>
         </div>
+
+        <div>
+          <p className="block text-sm font-semibold text-[var(--ink)]">
+            {t("form.languages")}
+          </p>
+          <p className="mt-0.5 text-xs text-[var(--muted)]">
+            {t("form.languagesHint")}
+          </p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {communityLanguageValues.map((lang) => {
+              const active = languages.includes(lang);
+              return (
+                <button
+                  key={lang}
+                  type="button"
+                  onClick={() => toggleLanguage(lang)}
+                  aria-pressed={active}
+                  className={`min-h-[34px] px-3 rounded-full text-xs font-bold border transition ${
+                    active
+                      ? "border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary)]"
+                      : "border-[var(--line)] bg-[var(--bg)] text-[var(--muted)]"
+                  }`}
+                >
+                  {t(`language.${lang}`)}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      <div className="rounded-[24px] border border-[var(--line)] bg-[var(--surface)] p-5 sm:p-6">
+        <CommunityLinksField
+          links={links}
+          onChange={setLinks}
+          showErrors={showLinkErrors}
+        />
       </div>
 
       <div className="rounded-[24px] border border-[var(--line)] bg-[var(--surface)] p-5 sm:p-6 space-y-4">

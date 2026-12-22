@@ -14,12 +14,14 @@ const communities: CommunityDTO[] = [
     description: "d",
     about: "a",
     focus: ["writing"],
+    languages: ["id"],
     color: "#000",
     memberCount: 1,
     joined: false,
     rules: [],
     founders: [{ name: "A", role: "Host" }],
     contact: { email: "a@b.com", phone: "" },
+    links: [],
     createdAt: "2026-01-01T00:00:00.000Z",
   },
 ];
@@ -35,6 +37,7 @@ const discussions: CommunityDiscussionDTO[] = [
     createdAt: "2026-01-01T00:00:00.000Z",
     likes: 0,
     liked: false,
+    saved: false,
     replies: [],
   },
 ];

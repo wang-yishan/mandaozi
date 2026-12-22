@@ -21,6 +21,8 @@ export type PreviewFeedItem =
       handle: string;
       time: string;
       likes: number;
+      liked: boolean;
+      saved: boolean;
       replies: number;
       focus: string[];
     }
@@ -33,6 +35,7 @@ export type PreviewFeedItem =
       description: string;
       color: string;
       memberCount: number;
+      joined: boolean;
       focus: string[];
     }
   | {
@@ -44,6 +47,7 @@ export type PreviewFeedItem =
       title: string;
       date: string;
       description: string;
+      going: boolean;
       goingCount: number;
       focus: string[];
     };

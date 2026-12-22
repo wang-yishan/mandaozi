@@ -108,6 +108,7 @@ export function useJoinCommunity() {
       qc.invalidateQueries({ queryKey: communityKeys.detail(communityId) });
       qc.invalidateQueries({ queryKey: communityKeys.lists() });
       qc.invalidateQueries({ queryKey: communityKeys.members(communityId) });
+      qc.invalidateQueries({ queryKey: communityKeys.previewFeeds() });
     },
   });
 }
@@ -160,6 +161,7 @@ export function useLeaveCommunity() {
       qc.invalidateQueries({ queryKey: communityKeys.detail(communityId) });
       qc.invalidateQueries({ queryKey: communityKeys.lists() });
       qc.invalidateQueries({ queryKey: communityKeys.members(communityId) });
+      qc.invalidateQueries({ queryKey: communityKeys.previewFeeds() });
     },
   });
 }
@@ -173,6 +175,7 @@ export function useCreateDiscussion(communityId: string) {
       qc.invalidateQueries({
         queryKey: communityKeys.discussions(communityId),
       });
+      qc.invalidateQueries({ queryKey: communityKeys.previewFeeds() });
     },
   });
 }
@@ -210,6 +213,39 @@ export function useToggleDiscussionLike(communityId: string) {
       qc.invalidateQueries({
         queryKey: communityKeys.discussions(communityId),
       });
+      qc.invalidateQueries({ queryKey: communityKeys.previewFeeds() });
+    },
+  });
+}
+
+export function useToggleDiscussionSave(communityId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (discussionId: string) =>
+      communityUseCases.toggleDiscussionSave(discussionId),
+    onMutate: async (discussionId) => {
+      const key = communityKeys.discussions(communityId);
+      await qc.cancelQueries({ queryKey: key });
+      const prev = qc.getQueryData<CommunityDiscussionDTO[]>(key);
+      if (prev) {
+        qc.setQueryData<CommunityDiscussionDTO[]>(
+          key,
+          prev.map((d) =>
+            d.id === discussionId ? { ...d, saved: !d.saved } : d,
+          ),
+        );
+      }
+      return { prev };
+    },
+    onError: (_err, _v, ctx) => {
+      if (ctx?.prev)
+        qc.setQueryData(communityKeys.discussions(communityId), ctx.prev);
+    },
+    onSettled: () => {
+      qc.invalidateQueries({
+        queryKey: communityKeys.discussions(communityId),
+      });
+      qc.invalidateQueries({ queryKey: communityKeys.previewFeeds() });
     },
   });
 }
@@ -228,6 +264,7 @@ export function useAddReply(communityId: string) {
       qc.invalidateQueries({
         queryKey: communityKeys.discussions(communityId),
       });
+      qc.invalidateQueries({ queryKey: communityKeys.previewFeeds() });
     },
   });
 }
@@ -263,6 +300,7 @@ export function useToggleEventGoing(communityId: string) {
     },
     onSettled: () => {
       qc.invalidateQueries({ queryKey: communityKeys.events(communityId) });
+      qc.invalidateQueries({ queryKey: communityKeys.previewFeeds() });
     },
   });
 }

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { CommunityFocus } from "../types/community";
+import type { CommunityFocus, CommunityLanguage } from "../types/community";
 
 export const communityFocusValues = [
   "speaking",
@@ -9,6 +9,44 @@ export const communityFocusValues = [
   "beginner",
   "vocabulary",
 ] as const satisfies readonly CommunityFocus[];
+
+export const communityLanguageValues = [
+  "id",
+  "en",
+  "zh",
+] as const satisfies readonly CommunityLanguage[];
+
+export const communityLinkIconValues = [
+  "discord",
+  "globe",
+  "message",
+  "book",
+  "video",
+  "link",
+] as const;
+
+const httpUrlSchema = z
+  .string()
+  .trim()
+  .min(1, "Link URL is required.")
+  .max(300, "Link URL is too long.")
+  .url("Enter a valid URL.")
+  .refine((value) => {
+    try {
+      const protocol = new URL(value).protocol;
+      return protocol === "http:" || protocol === "https:";
+    } catch {
+      return false;
+    }
+  }, "Only http(s) links are allowed.");
+
+export const communityLinkSchema = z.object({
+  label: z.string().trim().min(1, "Link label is required.").max(40),
+  url: httpUrlSchema,
+  icon: z.enum(communityLinkIconValues).default("link"),
+});
+
+export type CommunityLinkInput = z.input<typeof communityLinkSchema>;
 
 export const createCommunitySchema = z.object({
   name: z
@@ -42,7 +80,13 @@ export const createCommunitySchema = z.object({
     .min(1)
     .max(3)
     .default(["speaking"]),
+  languages: z
+    .array(z.enum(communityLanguageValues))
+    .min(1, "Select at least one language.")
+    .max(3)
+    .default(["id"]),
   about: z.string().trim().max(500).optional().default(""),
+  links: z.array(communityLinkSchema).max(6).optional().default([]),
 });
 
 export type CreateCommunityInput = z.input<typeof createCommunitySchema>;

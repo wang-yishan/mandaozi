@@ -20,6 +20,7 @@ export const SEED_COMMUNITIES: CommunityDTO[] = [
     about:
       "Komunitas untuk pelajar yang suka membedah karakter Hanzi. Kami bahas radikal, mnemonik, urutan goresan, dan cara mengingat karakter tanpa menghafal buta.",
     focus: ["writing", "vocabulary"],
+    languages: ["id", "en"],
     color: "#E85D4A",
     memberCount: 128,
     joined: true,
@@ -30,6 +31,14 @@ export const SEED_COMMUNITIES: CommunityDTO[] = [
     ],
     founders: [{ name: "Lina", role: "Host" }],
     contact: { email: "hanzi@mandaozi.local", phone: "" },
+    links: [
+      {
+        label: "Discord",
+        url: "https://discord.gg/mandaozi-hanzi",
+        icon: "discord",
+      },
+      { label: "Resources", url: "https://mandaozi.com", icon: "globe" },
+    ],
     createdAt: new Date(now - 30 * day).toISOString(),
   },
   {
@@ -41,6 +50,7 @@ export const SEED_COMMUNITIES: CommunityDTO[] = [
     about:
       "Grup fokus persiapan HSK 1-3. Setiap minggu ada target kosakata, mini quiz, dan sesi review bareng.",
     focus: ["hsk", "vocabulary"],
+    languages: ["id", "en"],
     color: "#3B82F6",
     memberCount: 256,
     joined: false,
@@ -54,6 +64,13 @@ export const SEED_COMMUNITIES: CommunityDTO[] = [
       { name: "Mina", role: "Moderator" },
     ],
     contact: { email: "hsk@mandaozi.local", phone: "" },
+    links: [
+      {
+        label: "Discord",
+        url: "https://discord.gg/mandaozi-hsk",
+        icon: "discord",
+      },
+    ],
     createdAt: new Date(now - 45 * day).toISOString(),
   },
   {
@@ -65,6 +82,7 @@ export const SEED_COMMUNITIES: CommunityDTO[] = [
     about:
       "Tempat aman untuk latihan speaking tanpa takut salah. Kami pakai prompt harian dan roleplay sederhana.",
     focus: ["speaking", "beginner"],
+    languages: ["id", "zh"],
     color: "#10B981",
     memberCount: 342,
     joined: true,
@@ -75,6 +93,13 @@ export const SEED_COMMUNITIES: CommunityDTO[] = [
     ],
     founders: [{ name: "Dewi", role: "Host" }],
     contact: { email: "speak@mandaozi.local", phone: "" },
+    links: [
+      {
+        label: "Discord",
+        url: "https://discord.gg/mandaozi-speaking",
+        icon: "discord",
+      },
+    ],
     createdAt: new Date(now - 60 * day).toISOString(),
   },
   {
@@ -86,6 +111,7 @@ export const SEED_COMMUNITIES: CommunityDTO[] = [
     about:
       "Belajar konteks budaya di balik bahasa Mandarin: idiom (成语), festival, etiket, dan kebiasaan sehari-hari.",
     focus: ["culture"],
+    languages: ["id", "zh"],
     color: "#F59E0B",
     memberCount: 89,
     joined: false,
@@ -96,6 +122,7 @@ export const SEED_COMMUNITIES: CommunityDTO[] = [
     ],
     founders: [{ name: "Chen", role: "Host" }],
     contact: { email: "culture@mandaozi.local", phone: "" },
+    links: [],
     createdAt: new Date(now - 20 * day).toISOString(),
   },
   {
@@ -107,6 +134,7 @@ export const SEED_COMMUNITIES: CommunityDTO[] = [
     about:
       "Komunitas ramah pemula. Nggak ada pertanyaan yang terlalu dasar. Kita belajar pelan-pelan bareng.",
     focus: ["beginner", "speaking"],
+    languages: ["id"],
     color: "#8B5CF6",
     memberCount: 410,
     joined: false,
@@ -117,6 +145,7 @@ export const SEED_COMMUNITIES: CommunityDTO[] = [
     ],
     founders: [{ name: "Sari", role: "Host" }],
     contact: { email: "beginner@mandaozi.local", phone: "" },
+    links: [],
     createdAt: new Date(now - 90 * day).toISOString(),
   },
   {
@@ -128,6 +157,7 @@ export const SEED_COMMUNITIES: CommunityDTO[] = [
     about:
       "Nada itu kunci. Kami pakai lagu Mandarin, shadowing, dan latihan dengar untuk bikin telinga terbiasa.",
     focus: ["speaking", "vocabulary"],
+    languages: ["id", "zh"],
     color: "#EC4899",
     memberCount: 73,
     joined: false,
@@ -138,6 +168,7 @@ export const SEED_COMMUNITIES: CommunityDTO[] = [
     ],
     founders: [{ name: "Raka", role: "Host" }],
     contact: { email: "tones@mandaozi.local", phone: "" },
+    links: [],
     createdAt: new Date(now - 12 * day).toISOString(),
   },
 ];
@@ -274,6 +305,7 @@ export const SEED_DISCUSSIONS: CommunityDiscussionDTO[] = [
     createdAt: new Date(now - 2 * hr).toISOString(),
     likes: 12,
     liked: false,
+    saved: false,
     replies: [
       {
         id: "r1",
@@ -300,6 +332,7 @@ export const SEED_DISCUSSIONS: CommunityDiscussionDTO[] = [
     createdAt: new Date(now - 5 * hr).toISOString(),
     likes: 8,
     liked: true,
+    saved: false,
     replies: [
       {
         id: "r3",
@@ -320,6 +353,7 @@ export const SEED_DISCUSSIONS: CommunityDiscussionDTO[] = [
     createdAt: new Date(now - 1 * hr).toISOString(),
     likes: 21,
     liked: true,
+    saved: false,
     replies: [
       {
         id: "r4",
@@ -340,6 +374,7 @@ export const SEED_DISCUSSIONS: CommunityDiscussionDTO[] = [
     createdAt: new Date(now - 3 * hr).toISOString(),
     likes: 15,
     liked: false,
+    saved: false,
     replies: [],
   },
   {
@@ -353,6 +388,7 @@ export const SEED_DISCUSSIONS: CommunityDiscussionDTO[] = [
     createdAt: new Date(now - 30 * min).toISOString(),
     likes: 4,
     liked: false,
+    saved: false,
     replies: [
       {
         id: "r5",

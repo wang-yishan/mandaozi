@@ -29,6 +29,13 @@ export async function toggleDiscussionLike(
   return deps.writer.toggleDiscussionLike(discussionId);
 }
 
+export async function toggleDiscussionSave(
+  deps: Pick<DiscussionDeps, "writer">,
+  discussionId: string,
+) {
+  return deps.writer.toggleDiscussionSave(discussionId);
+}
+
 export async function addReply(
   deps: Pick<DiscussionDeps, "writer">,
   command: { discussionId: string; input: ReplyInput },

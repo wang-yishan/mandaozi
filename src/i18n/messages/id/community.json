@@ -77,7 +77,19 @@
     "removeFounder": "Hapus",
     "submit": "Buat komunitas",
     "submitting": "Membuat...",
-    "success": "Komunitas dibuat."
+    "success": "Komunitas dibuat.",
+    "links": "Tautan komunitas",
+    "linksHint": "Tambahkan Discord atau tautan lain agar anggota mudah bergabung.",
+    "addLink": "Tambah tautan",
+    "removeLink": "Hapus",
+    "linkNumber": "Tautan {number}",
+    "linkIcon": "Ikon",
+    "linkLabel": "Label",
+    "linkLabelPlaceholder": "mis. Discord",
+    "linkUrl": "URL",
+    "linkUrlPlaceholder": "https://...",
+    "languages": "Bahasa yang digunakan",
+    "languagesHint": "Pilih sampai 3 bahasa."
   },
   "focus": {
     "speaking": "Speaking",
@@ -115,6 +127,23 @@
     "actionShare": "Bagikan",
     "guestCtaTitle": "Siap ikut bergabung?",
     "guestCtaDesc": "Buat akun gratis untuk posting, membalas, menyukai, dan bergabung ke komunitas.",
-    "stayHere": "Lanjut lihat-lihat"
+    "stayHere": "Lanjut lihat-lihat",
+    "actionSaved": "Disimpan",
+    "shareCopied": "Tautan disalin",
+    "commentPlaceholder": "Tulis komentar..."
+  },
+  "openLink": "Buka {label}",
+  "linkIcons": {
+    "discord": "Discord",
+    "website": "Website",
+    "chat": "Chat",
+    "resource": "Sumber",
+    "video": "Video",
+    "other": "Tautan"
+  },
+  "language": {
+    "id": "Bahasa Indonesia",
+    "en": "English",
+    "zh": "中文 (Mandarin)"
   }
 }

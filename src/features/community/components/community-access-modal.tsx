@@ -6,15 +6,13 @@ import { Link } from "@/i18n/navigation";
 
 type Props = {
   open: boolean;
-  variant: "auth" | "preview";
+  variant?: "auth";
   onClose: () => void;
 };
 
-export function CommunityAccessModal({ open, variant, onClose }: Props) {
+export function CommunityAccessModal({ open, onClose }: Props) {
   const t = useTranslation("community");
   if (!open) return null;
-
-  const isAuth = variant === "auth";
 
   return (
     <>
@@ -42,7 +40,7 @@ export function CommunityAccessModal({ open, variant, onClose }: Props) {
                 {t("preview.badge")}
               </p>
               <h2 className="mt-2 text-[22px] font-black text-[var(--ink)]">
-                {isAuth ? t("preview.authTitle") : t("preview.noticeTitle")}
+                {t("preview.authTitle")}
               </h2>
             </div>
             <button
@@ -56,42 +54,22 @@ export function CommunityAccessModal({ open, variant, onClose }: Props) {
           </div>
 
           <p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">
-            {isAuth ? t("preview.authDesc") : t("preview.noticeDesc")}
+            {t("preview.authDesc")}
           </p>
 
           <div className="mt-6 grid gap-2 sm:grid-cols-2">
-            {isAuth ? (
-              <>
-                <Link
-                  href={"/signup?next=/community" as any}
-                  className="min-h-[48px] rounded-full bg-[var(--primary)] text-white font-bold text-sm inline-flex items-center justify-center px-5"
-                >
-                  {t("preview.register")}
-                </Link>
-                <Link
-                  href={"/login?next=/community" as any}
-                  className="min-h-[48px] rounded-full border border-[var(--line)] bg-[var(--bg)] text-[var(--ink)] font-bold text-sm inline-flex items-center justify-center px-5"
-                >
-                  {t("preview.signIn")}
-                </Link>
-              </>
-            ) : (
-              <>
-                <Link
-                  href="/community"
-                  className="min-h-[48px] rounded-full bg-[var(--primary)] text-white font-bold text-sm inline-flex items-center justify-center px-5"
-                >
-                  {t("preview.openFull")}
-                </Link>
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="min-h-[48px] rounded-full border border-[var(--line)] bg-[var(--bg)] text-[var(--ink)] font-bold text-sm px-5"
-                >
-                  {t("preview.stayHere")}
-                </button>
-              </>
-            )}
+            <Link
+              href={"/signup?next=/community" as any}
+              className="min-h-[48px] rounded-full bg-[var(--primary)] text-white font-bold text-sm inline-flex items-center justify-center px-5"
+            >
+              {t("preview.register")}
+            </Link>
+            <Link
+              href={"/login?next=/community" as any}
+              className="min-h-[48px] rounded-full border border-[var(--line)] bg-[var(--bg)] text-[var(--ink)] font-bold text-sm inline-flex items-center justify-center px-5"
+            >
+              {t("preview.signIn")}
+            </Link>
           </div>
         </div>
       </div>

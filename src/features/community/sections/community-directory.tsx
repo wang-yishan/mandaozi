@@ -3,7 +3,7 @@
 import { Plus, Search, Users } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "@/i18n/hooks";
-import { Link } from "@/i18n/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { CommunityAccessModal } from "../components/community-access-modal";
 import {
   useCommunities,
@@ -17,6 +17,7 @@ import { CommunityCard } from "./community-card";
 
 export function CommunityDirectory() {
   const t = useTranslation("community");
+  const router = useRouter();
   const [search, setSearch] = useState("");
   const [focus, setFocus] = useState<CommunityFocus | "all">("all");
 
@@ -43,13 +44,16 @@ export function CommunityDirectory() {
             {t("subtitle")}
           </p>
         </div>
-        <Link
-          href="/community/new"
+        <button
+          type="button"
+          onClick={() =>
+            gate.requireAuth(() => router.push("/community/new" as any))
+          }
           className="inline-flex min-h-[44px] items-center justify-center gap-2 self-start rounded-full bg-[var(--primary)] px-5 text-sm font-bold text-white shadow-sm"
         >
           <Plus size={16} />
           {t("create")}
-        </Link>
+        </button>
       </div>
 
       <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 space-y-3">

@@ -14,12 +14,14 @@ const communities: CommunityDTO[] = [
     description: "desc",
     about: "about",
     focus: ["writing"],
+    languages: ["id"],
     color: "#111",
     memberCount: 10,
     joined: false,
     rules: [],
     founders: [{ name: "A", role: "Host" }],
     contact: { email: "a@b.com", phone: "" },
+    links: [],
     createdAt: "2026-01-01T00:00:00.000Z",
   },
   {
@@ -29,12 +31,14 @@ const communities: CommunityDTO[] = [
     description: "desc2",
     about: "about2",
     focus: ["hsk"],
+    languages: ["id"],
     color: "#222",
     memberCount: 20,
     joined: false,
     rules: [],
     founders: [{ name: "B", role: "Host" }],
     contact: { email: "b@b.com", phone: "" },
+    links: [],
     createdAt: "2026-01-01T00:00:00.000Z",
   },
 ];
@@ -51,6 +55,7 @@ const discussions: CommunityDiscussionDTO[] = [
     createdAt: "2026-01-01T00:00:00.000Z",
     likes: 1,
     liked: false,
+    saved: true,
     replies: [],
   },
 ];
@@ -74,6 +79,17 @@ describe("preview feed (domain)", () => {
     expect(feed.some((i) => i.kind === "discussion")).toBe(true);
     expect(feed.some((i) => i.kind === "spotlight")).toBe(true);
     expect(feed.some((i) => i.kind === "event")).toBe(true);
+
+    const discussion = feed.find((i) => i.kind === "discussion");
+    expect(discussion && discussion.kind === "discussion" ? discussion.liked : null).toBe(false);
+    expect(discussion && discussion.kind === "discussion" ? discussion.saved : null).toBe(true);
+
+    const spotlight = feed.find((i) => i.kind === "spotlight");
+    expect(spotlight && spotlight.kind === "spotlight" ? spotlight.joined : null).toBe(false);
+
+    const event = feed.find((i) => i.kind === "event");
+    expect(event && event.kind === "event" ? event.going : null).toBe(false);
+
     // deterministic
     expect(buildPreviewFeed({ communities, discussions, events })).toEqual(
       feed,

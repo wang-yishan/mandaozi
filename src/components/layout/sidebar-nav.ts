@@ -40,7 +40,11 @@ export const SIDEBAR_NAV: SidebarNavItem[] = [
     href: "/dashboard",
     children: [
       { id: "home-overview", label: "Overview", href: "/dashboard" },
-      { id: "home-missions", label: "Daily Missions", href: "/dashboard/missions" },
+      {
+        id: "home-missions",
+        label: "Daily Missions",
+        href: "/dashboard/missions",
+      },
       { id: "home-stats", label: "Learning Stats", href: "/dashboard/stats" },
       { id: "home-streak", label: "Streak History", href: "/dashboard/streak" },
     ],
@@ -51,7 +55,11 @@ export const SIDEBAR_NAV: SidebarNavItem[] = [
     icon: Globe,
     href: "/dashboard/world",
     children: [
-      { id: "world-explorer", label: "World Explorer", href: "/dashboard/world" },
+      {
+        id: "world-explorer",
+        label: "World Explorer",
+        href: "/dashboard/world",
+      },
       {
         id: "world-progress",
         label: "World Progress",
@@ -64,10 +72,18 @@ export const SIDEBAR_NAV: SidebarNavItem[] = [
     id: "community",
     label: "Community",
     icon: Users,
-    href: "/community",
+    href: "/dashboard/community",
     children: [
-      { id: "communityExplore", label: "Explore", href: "/community" },
-      { id: "communityCreate", label: "Create Community", href: "/community/new" },
+      {
+        id: "communityExplore",
+        label: "Explore",
+        href: "/dashboard/community",
+      },
+      {
+        id: "communityCreate",
+        label: "Create Community",
+        href: "/community/new",
+      },
     ],
   },
   {
@@ -76,7 +92,11 @@ export const SIDEBAR_NAV: SidebarNavItem[] = [
     icon: MapIcon,
     href: "/dashboard/roadmaps",
     children: [
-      { id: "roadmaps-overview", label: "Overview", href: "/dashboard/roadmaps" },
+      {
+        id: "roadmaps-overview",
+        label: "Overview",
+        href: "/dashboard/roadmaps",
+      },
     ],
   },
   {
@@ -127,7 +147,9 @@ export const SIDEBAR_NAV: SidebarNavItem[] = [
     label: "Mastery",
     icon: GraduationCap,
     href: "/dashboard/mastery",
-    children: [{ id: "mastery-overview", label: "Overview", href: "/dashboard/mastery" }],
+    children: [
+      { id: "mastery-overview", label: "Overview", href: "/dashboard/mastery" },
+    ],
   },
   {
     id: "prep-test-mastery",
@@ -160,9 +182,21 @@ export const SIDEBAR_NAV: SidebarNavItem[] = [
     icon: BookOpen,
     href: "/dashboard/dictionary",
     children: [
-      { id: "dictionary-all", label: "All Words", href: "/dashboard/dictionary/all" },
-      { id: "dictionary-hsk1", label: "HSK 1", href: "/dashboard/dictionary/hsk1" },
-      { id: "dictionary-hsk2", label: "HSK 2", href: "/dashboard/dictionary/hsk2" },
+      {
+        id: "dictionary-all",
+        label: "All Words",
+        href: "/dashboard/dictionary/all",
+      },
+      {
+        id: "dictionary-hsk1",
+        label: "HSK 1",
+        href: "/dashboard/dictionary/hsk1",
+      },
+      {
+        id: "dictionary-hsk2",
+        label: "HSK 2",
+        href: "/dashboard/dictionary/hsk2",
+      },
       {
         id: "dictionary-favorites",
         label: "Favorites",
@@ -227,7 +261,11 @@ function flattenChildren(items: SidebarChildNavItem[]): SidebarChildNavItem[] {
 
 export function getSidebarParent(pathname: string): SidebarNavItem | undefined {
   const p = normalize(pathname);
-  if (p.startsWith("/dashboard/world") || p === "/world" || p.startsWith("/world/"))
+  if (
+    p.startsWith("/dashboard/world") ||
+    p === "/world" ||
+    p.startsWith("/world/")
+  )
     return SIDEBAR_NAV.find((item) => item.id === "world");
   return SIDEBAR_NAV.find(
     (item) =>

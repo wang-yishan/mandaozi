@@ -14,12 +14,14 @@ const base: CommunityDTO = {
   description: "Learn hanzi",
   about: "About",
   focus: ["writing", "vocabulary"],
+  languages: ["id"],
   color: "#000",
   memberCount: 10,
   joined: false,
   rules: ["Be kind"],
   founders: [{ name: "Lina", role: "Host" }],
   contact: { email: "a@b.com", phone: "" },
+  links: [],
   createdAt: new Date().toISOString(),
 };
 

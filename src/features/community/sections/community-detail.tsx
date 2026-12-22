@@ -7,12 +7,17 @@ import { useTranslation } from "@/i18n/hooks";
 import { Link, usePathname } from "@/i18n/navigation";
 import { CommunityAccessModal } from "../components/community-access-modal";
 import {
+  CommunityLinkIcon,
+  communityLinkIconAccent,
+} from "../components/community-link-icon";
+import {
   useCommunity,
   useCommunityMembers,
   useJoinCommunity,
   useLeaveCommunity,
 } from "../hooks/use-community";
 import { useCommunityAuthGate } from "../hooks/use-community-auth-gate";
+import { communityLinkAnchorProps } from "../lib/community-links";
 import type { CommunityTab } from "../types/community";
 import { DiscussionThread } from "./discussion-thread";
 import { EventsPanel } from "./events-panel";
@@ -119,6 +124,14 @@ export function CommunityDetail({ communityId }: { communityId: string }) {
                   <Users size={14} />{" "}
                   {t("members", { count: community.memberCount })}
                 </span>
+                {community.languages.map((lang) => (
+                  <span
+                    key={lang}
+                    className="rounded-full bg-[var(--surface)] border border-[var(--line)] px-3 py-1 text-xs font-semibold text-[var(--ink)]"
+                  >
+                    {t(`language.${lang}`)}
+                  </span>
+                ))}
                 {community.focus.map((f) => (
                   <span
                     key={f}
@@ -128,6 +141,25 @@ export function CommunityDetail({ communityId }: { communityId: string }) {
                   </span>
                 ))}
               </div>
+              {community.links.length > 0 ? (
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  {community.links.map((link, index) => (
+                    <a
+                      key={`${link.url}-${index}`}
+                      {...communityLinkAnchorProps(link)}
+                      className="inline-flex min-h-[36px] items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--bg)] px-3 py-1 text-xs font-semibold text-[var(--ink)] transition hover:border-[var(--primary)]/40 hover:text-[var(--primary)]"
+                    >
+                      <CommunityLinkIcon
+                        icon={link.icon}
+                        className={`size-3.5 shrink-0 ${communityLinkIconAccent(link.icon)}`}
+                      />
+                      <span className="max-w-[160px] truncate">
+                        {link.label}
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              ) : null}
             </div>
           </div>
           <div className="shrink-0">

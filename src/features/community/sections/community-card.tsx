@@ -3,6 +3,11 @@
 import { Users } from "lucide-react";
 import { useTranslation } from "@/i18n/hooks";
 import { Link } from "@/i18n/navigation";
+import {
+  CommunityLinkIcon,
+  communityLinkIconAccent,
+} from "../components/community-link-icon";
+import { communityLinkAnchorProps } from "../lib/community-links";
 import type { Community } from "../types/community";
 
 type Props = {
@@ -48,6 +53,14 @@ export function CommunityCard({ community, onJoin, onLeave, busy }: Props) {
       </p>
 
       <div className="flex flex-wrap gap-1.5">
+        {c.languages.map((lang) => (
+          <span
+            key={lang}
+            className="rounded-full border border-[var(--line)] bg-[var(--surface)] px-2 py-0.5 text-[10px] font-semibold text-[var(--ink)]"
+          >
+            {t(`language.${lang}`)}
+          </span>
+        ))}
         {c.focus.map((f) => (
           <span
             key={f}
@@ -64,6 +77,22 @@ export function CommunityCard({ community, onJoin, onLeave, busy }: Props) {
           <span>{t("members", { count: c.memberCount })}</span>
         </div>
         <div className="flex items-center gap-2">
+          {c.links.length > 0 ? (
+            <div className="flex items-center gap-1">
+              {c.links.slice(0, 3).map((link, index) => (
+                <a
+                  key={`${link.url}-${index}`}
+                  {...communityLinkAnchorProps(link)}
+                  className="inline-flex size-9 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--bg)] transition hover:border-[var(--primary)]/40"
+                >
+                  <CommunityLinkIcon
+                    icon={link.icon}
+                    className={`size-4 ${communityLinkIconAccent(link.icon)}`}
+                  />
+                </a>
+              ))}
+            </div>
+          ) : null}
           <Link
             href={`/community/${c.id}` as any}
             className="min-h-[36px] px-3 rounded-full border border-[var(--line)] bg-[var(--bg)] text-xs font-bold text-[var(--ink)] inline-flex items-center"

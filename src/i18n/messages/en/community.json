@@ -77,7 +77,19 @@
     "removeFounder": "Remove",
     "submit": "Create community",
     "submitting": "Creating...",
-    "success": "Community created."
+    "success": "Community created.",
+    "links": "Community links",
+    "linksHint": "Add Discord or other links so members can join you elsewhere.",
+    "addLink": "Add link",
+    "removeLink": "Remove",
+    "linkNumber": "Link {number}",
+    "linkIcon": "Icon",
+    "linkLabel": "Label",
+    "linkLabelPlaceholder": "e.g. Discord",
+    "linkUrl": "URL",
+    "linkUrlPlaceholder": "https://...",
+    "languages": "Languages used",
+    "languagesHint": "Pick up to 3 languages."
   },
   "focus": {
     "speaking": "Speaking",
@@ -115,6 +127,23 @@
     "actionShare": "Share",
     "guestCtaTitle": "Ready to join in?",
     "guestCtaDesc": "Create a free account to post, reply, like, and join communities.",
-    "stayHere": "Keep browsing"
+    "stayHere": "Keep browsing",
+    "actionSaved": "Saved",
+    "shareCopied": "Link copied",
+    "commentPlaceholder": "Write a comment..."
+  },
+  "openLink": "Open {label}",
+  "linkIcons": {
+    "discord": "Discord",
+    "website": "Website",
+    "chat": "Chat",
+    "resource": "Resource",
+    "video": "Video",
+    "other": "Link"
+  },
+  "language": {
+    "id": "Indonesian",
+    "en": "English",
+    "zh": "中文 (Mandarin)"
   }
 }

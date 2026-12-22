@@ -35,6 +35,8 @@ export function buildPreviewFeed(source: PreviewFeedSource): PreviewFeedItem[] {
       handle: d.handle,
       time: d.time,
       likes: d.likes,
+      liked: d.liked,
+      saved: d.saved,
       replies: d.replies.length,
       focus: c.focus,
     });
@@ -54,6 +56,7 @@ export function buildPreviewFeed(source: PreviewFeedSource): PreviewFeedItem[] {
       description: c.description,
       color: c.color,
       memberCount: c.memberCount,
+      joined: c.joined,
       focus: c.focus,
     });
   }
@@ -70,6 +73,7 @@ export function buildPreviewFeed(source: PreviewFeedSource): PreviewFeedItem[] {
       title: e.title,
       date: e.date,
       description: e.description,
+      going: e.going,
       goingCount: e.goingCount,
       focus: c.focus,
     });

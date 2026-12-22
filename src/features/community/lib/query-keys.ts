@@ -11,4 +11,7 @@ export const communityKeys = {
   discussions: (id: string) =>
     [...communityKeys.detail(id), "discussions"] as const,
   events: (id: string) => [...communityKeys.detail(id), "events"] as const,
+  previewFeeds: () => [...communityKeys.all, "preview-feed"] as const,
+  previewFeed: (topic: string) =>
+    [...communityKeys.previewFeeds(), topic] as const,
 };
