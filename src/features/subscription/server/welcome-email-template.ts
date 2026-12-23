@@ -64,7 +64,7 @@ export function WelcomeEmailTemplate({
           <tr>
             <td style="padding:0; line-height:0;">
               <img
-                src="${EMAIL_ASSET_BASE_URL}/email-header.png"
+                src="${EMAIL_ASSET_BASE_URL}/email-header-short.png"
                 alt="${appName} - Learn, Play, Connect"
                 width="600"
                 style="

@@ -114,10 +114,11 @@ export const auth = betterAuth({
     }),
     emailOTP({
       async sendVerificationOTP({ email, otp }) {
-        const from = process.env.EMAIL_FROM;
-        if (!from) {
-          throw new Error(
-            "EMAIL_FROM is not configured. Set a verified Resend sender (e.g. Mandaozi <no-reply@mandaozi.com>).",
+        const from =
+          process.env.EMAIL_FROM ?? "Mandaozi <onboarding@resend.dev>";
+        if (!process.env.EMAIL_FROM) {
+          console.warn(
+            "[auth] EMAIL_FROM is not set; falling back to onboarding@resend.dev (Resend test sender, delivers only to the account owner).",
           );
         }
         await sendEmailOtp(

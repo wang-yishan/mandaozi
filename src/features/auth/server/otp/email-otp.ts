@@ -1,7 +1,7 @@
 import type { ResendSender } from "@/lib/resend";
-import { getResendSender, type EmailSendResult } from "@/lib/resend";
+import { type EmailSendResult, getResendSender } from "@/lib/resend";
 
-import { OtpEmailTemplate } from "./email-otp-template";
+import { buildOtpEmail } from "./email-otp-template";
 
 export type SendEmailOtpInput = {
   email: string;
@@ -29,8 +29,8 @@ function normalizeEmail(email: string): string {
 /**
  * Sends an OTP email through the application's ResendSender abstraction.
  *
- * This keeps OTP delivery logic independent from the Resend SDK (DIP) while
- * reusing the shared email module.
+ * Throws when the provider fails so callers (e.g. better-auth OTP plugin)
+ * don't treat an undelivered code as successfully sent.
  */
 export async function sendEmailOtp(
   input: SendEmailOtpInput,
@@ -40,22 +40,32 @@ export async function sendEmailOtp(
   const emailSender = deps.emailSender ?? getResendSender();
   const appName = config.appName ?? "Mandaozi";
   const email = normalizeEmail(input.email);
+  const { html, text } = buildOtpEmail({
+    otpCode: input.code,
+    recipientName: input.recipientName,
+    appName,
+    expiresInMinutes: input.expiresInMinutes,
+  });
 
-  return emailSender.send(
+  const result = await emailSender.send(
     {
       from: config.from,
       to: [email],
       subject:
         config.subject ?? `${input.code} adalah kode verifikasi ${appName}`,
-      react: OtpEmailTemplate({
-        otpCode: input.code,
-        recipientName: input.recipientName,
-        appName,
-        expiresInMinutes: input.expiresInMinutes,
-      }),
+      html,
+      text,
     },
     {
       idempotencyKey: `otp-email/${email}/${input.code}`,
     },
   );
+
+  if (result.error) {
+    throw new Error(
+      `Failed to send OTP email (${result.error.name}): ${result.error.message}`,
+    );
+  }
+
+  return result;
 }

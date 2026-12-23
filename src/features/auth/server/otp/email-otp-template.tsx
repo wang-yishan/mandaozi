@@ -1,5 +1,3 @@
-import { getBrandLogoUrl } from "@/lib/brand";
-
 export type OtpEmailTemplateProps = {
   otpCode: string;
   recipientName?: string;
@@ -7,69 +5,101 @@ export type OtpEmailTemplateProps = {
   expiresInMinutes?: number;
 };
 
-export function OtpEmailTemplate({
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+const EMAIL_ASSET_BASE_URL = "https://mandaozi.com";
+
+/**
+ * Simple OTP email with footer banner.
+ * Returns both HTML and plain-text versions.
+ */
+export function buildOtpEmail({
   otpCode,
   recipientName,
   appName = "Mandaozi",
   expiresInMinutes = 5,
-}: OtpEmailTemplateProps) {
-  const greeting = recipientName?.trim()
-    ? `Halo, ${recipientName.trim()}!`
-    : "Halo!";
-  const logoUrl = getBrandLogoUrl();
+}: OtpEmailTemplateProps): { html: string; text: string } {
+  const safeName = recipientName?.trim()
+    ? escapeHtml(recipientName.trim())
+    : "";
+  const greeting = safeName ? `Halo, ${safeName}!` : "Halo!";
+  const safeAppName = escapeHtml(appName);
+  const safeCode = escapeHtml(otpCode);
+  const minutes = Number.isFinite(expiresInMinutes)
+    ? Math.max(1, Math.round(expiresInMinutes))
+    : 5;
+  const headerImageUrl = `${EMAIL_ASSET_BASE_URL}/email-header-short.png`;
+  const footerImageUrl = `${EMAIL_ASSET_BASE_URL}/email-footer.png`;
 
-  return (
-    <div
-      style={{
-        fontFamily: "Arial, sans-serif",
-        lineHeight: "1.6",
-        color: "#111827",
-        padding: "24px",
-      }}
-    >
-      <div style={{ marginBottom: "20px" }}>
-        {/* biome-ignore lint/performance/noImgElement: email template requires a plain <img> with an absolute URL */}
-        <img
-          src={logoUrl}
-          alt="Mandaozi"
-          width={40}
-          height={40}
-          style={{ display: "block", width: "40px", height: "40px" }}
-        />
-        <div
-          style={{
-            marginTop: "8px",
-            fontSize: "14px",
-            fontWeight: 700,
-            letterSpacing: "0.08em",
-            color: "#111827",
-          }}
-        >
-          Mandaozi
-        </div>
-      </div>
-      <h1 style={{ fontSize: "20px", margin: "0 0 16px" }}>{greeting}</h1>
-      <p style={{ margin: "0 0 12px" }}>
-        Gunakan kode OTP berikut untuk melanjutkan verifikasi akun {appName}:
-      </p>
-      <p
-        style={{
-          fontSize: "32px",
-          fontWeight: 700,
-          letterSpacing: "6px",
-          margin: "20px 0",
-          color: "#111827",
-        }}
-      >
-        {otpCode}
-      </p>
-      <p style={{ margin: "0 0 12px" }}>
-        Kode ini berlaku selama {expiresInMinutes} menit. Jangan bagikan kode
-        ini kepada siapa pun.
-      </p>
-      <p style={{ margin: "0", color: "#6b7280", fontSize: "14px" }}>
-        Jika Anda tidak meminta kode ini, abaikan email ini.
-      </p>
-    </div>
-  );
+  const html = `<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kode Verifikasi ${safeAppName}</title>
+  </head>
+  <body style="margin:0;padding:0;background-color:#f6f7fb;font-family:Arial,Helvetica,sans-serif;color:#111827;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f6f7fb;padding:24px 12px;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background-color:#ffffff;border-radius:12px;overflow:hidden;">
+            <tr>
+              <td style="padding:0;line-height:0;font-size:0;">
+                <img
+                  src="${headerImageUrl}"
+                  alt="${safeAppName}"
+                  width="480"
+                  style="display:block;width:100%;max-width:480px;height:auto;border:0;outline:none;text-decoration:none;"
+                />
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:32px 24px;text-align:center;">
+                <p style="margin:0 0 12px;font-size:16px;line-height:24px;">${greeting}</p>
+                <p style="margin:0 0 16px;font-size:14px;line-height:22px;color:#374151;">
+                  Kode verifikasi ${safeAppName} kamu:
+                </p>
+                <p style="margin:0 0 16px;font-size:32px;line-height:40px;font-weight:700;letter-spacing:8px;color:#111827;">
+                  ${safeCode}
+                </p>
+                <p style="margin:0;font-size:13px;line-height:20px;color:#6b7280;">
+                  Berlaku ${minutes} menit. Jangan bagikan kode ini.
+                </p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:0;line-height:0;font-size:0;">
+                <img
+                  src="${footerImageUrl}"
+                  alt="${safeAppName}"
+                  width="480"
+                  style="display:block;width:100%;max-width:480px;height:auto;border:0;outline:none;text-decoration:none;"
+                />
+              </td>
+            </tr>
+          </table>
+          <p style="margin:16px 0 0;font-size:12px;line-height:18px;color:#9ca3af;">
+            &copy; ${safeAppName}
+          </p>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`;
+
+  const text = [
+    greeting,
+    "",
+    `Kode verifikasi ${appName} kamu: ${otpCode}`,
+    `Berlaku ${minutes} menit. Jangan bagikan kode ini.`,
+  ].join("\n");
+
+  return { html, text };
 }
