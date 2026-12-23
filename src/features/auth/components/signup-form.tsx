@@ -524,7 +524,12 @@ export function SignupForm({
             )}
           </label>
 
-          {info && <p className="text-xs text-[var(--muted)]">{info}</p>}
+          {info && (
+            <div className="flex items-start gap-2 rounded-xl border border-green-500/40 bg-green-500/10 px-4 py-3 text-sm text-green-700 dark:text-green-400">
+              <CheckCircle2 size={16} className="mt-0.5 shrink-0" />
+              <p>{info}</p>
+            </div>
+          )}
           {serverError && (
             <div className="rounded-xl border border-[var(--danger)]/20 bg-[var(--danger-bg)] px-4 py-3 text-sm text-[var(--danger)]">
               {serverError}{" "}
@@ -653,7 +658,12 @@ export function SignupForm({
             )}
           </label>
 
-          {info && <p className="text-xs text-[var(--muted)]">{info}</p>}
+          {info && (
+            <div className="flex items-start gap-2 rounded-xl border border-green-500/40 bg-green-500/10 px-4 py-3 text-sm text-green-700 dark:text-green-400">
+              <CheckCircle2 size={16} className="mt-0.5 shrink-0" />
+              <p>{info}</p>
+            </div>
+          )}
           {serverError && (
             <div className="rounded-xl border border-[var(--danger)]/20 bg-[var(--danger-bg)] px-4 py-3 text-sm text-[var(--danger)]">
               {serverError}

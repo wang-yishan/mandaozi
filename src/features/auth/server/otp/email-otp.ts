@@ -52,7 +52,7 @@ export async function sendEmailOtp(
       from: config.from,
       to: [email],
       subject:
-        config.subject ?? `${input.code} adalah kode verifikasi ${appName}`,
+        config.subject ?? `Your ${appName} verification code: ${input.code}`,
       html,
       text,
     },

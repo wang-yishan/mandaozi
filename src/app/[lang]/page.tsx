@@ -454,7 +454,7 @@ export default function LandingPage() {
                       {t("community.subtitle")}
                     </p>
                     <Link
-                      href="/community"
+                      href="/community-preview"
                       className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-[13px] bg-[var(--primary)] px-5 py-3 text-sm font-bold text-white shadow-[var(--shadow)] transition hover:-translate-y-px hover:bg-[var(--primary-strong)] sm:w-auto"
                     >
                       {t("community.previewCta")}{" "}

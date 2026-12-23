@@ -29,7 +29,9 @@ export function buildOtpEmail({
   const safeName = recipientName?.trim()
     ? escapeHtml(recipientName.trim())
     : "";
-  const greeting = safeName ? `Halo, ${safeName}!` : "Halo!";
+  const greeting = safeName
+    ? `<p style="margin:0 0 16px;font-size:15px;line-height:24px;color:#111827;">Hi, ${safeName}!</p>`
+    : "";
   const safeAppName = escapeHtml(appName);
   const safeCode = escapeHtml(otpCode);
   const minutes = Number.isFinite(expiresInMinutes)
@@ -39,11 +41,11 @@ export function buildOtpEmail({
   const footerImageUrl = `${EMAIL_ASSET_BASE_URL}/email-footer.png`;
 
   const html = `<!doctype html>
-<html lang="id">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Kode Verifikasi ${safeAppName}</title>
+    <title>Your ${safeAppName} verification code</title>
   </head>
   <body style="margin:0;padding:0;background-color:#f6f7fb;font-family:Arial,Helvetica,sans-serif;color:#111827;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f6f7fb;padding:24px 12px;">
@@ -61,16 +63,21 @@ export function buildOtpEmail({
               </td>
             </tr>
             <tr>
-              <td style="padding:32px 24px;text-align:center;">
-                <p style="margin:0 0 12px;font-size:16px;line-height:24px;">${greeting}</p>
-                <p style="margin:0 0 16px;font-size:14px;line-height:22px;color:#374151;">
-                  Kode verifikasi ${safeAppName} kamu:
+              <td style="padding:32px 24px;">
+                ${greeting}<p style="margin:0 0 16px;font-size:15px;line-height:24px;color:#111827;">
+                  Your ${safeAppName} verification code is:
                 </p>
-                <p style="margin:0 0 16px;font-size:32px;line-height:40px;font-weight:700;letter-spacing:8px;color:#111827;">
+                <p style="margin:0 0 20px;font-size:32px;line-height:40px;font-weight:700;letter-spacing:6px;color:#111827;">
                   ${safeCode}
                 </p>
-                <p style="margin:0;font-size:13px;line-height:20px;color:#6b7280;">
-                  Berlaku ${minutes} menit. Jangan bagikan kode ini.
+                <p style="margin:0 0 12px;font-size:14px;line-height:22px;color:#374151;">
+                  This code expires in ${minutes} minutes.
+                </p>
+                <p style="margin:0 0 20px;font-size:14px;line-height:22px;color:#374151;">
+                  If you did not request this code, please ignore this email.
+                </p>
+                <p style="margin:0;font-size:14px;line-height:22px;color:#111827;">
+                  The ${safeAppName} Team
                 </p>
               </td>
             </tr>
@@ -85,21 +92,24 @@ export function buildOtpEmail({
               </td>
             </tr>
           </table>
-          <p style="margin:16px 0 0;font-size:12px;line-height:18px;color:#9ca3af;">
-            &copy; ${safeAppName}
-          </p>
         </td>
       </tr>
     </table>
   </body>
 </html>`;
 
-  const text = [
-    greeting,
+  const textLines = [
+    ...(safeName ? [`Hi, ${recipientName?.trim()}!`, ""] : []),
+    `Your ${appName} verification code is:`,
     "",
-    `Kode verifikasi ${appName} kamu: ${otpCode}`,
-    `Berlaku ${minutes} menit. Jangan bagikan kode ini.`,
-  ].join("\n");
+    otpCode,
+    "",
+    `This code expires in ${minutes} minutes.`,
+    "",
+    "If you did not request this code, please ignore this email.",
+    "",
+    `The ${appName} Team`,
+  ];
 
-  return { html, text };
+  return { html, text: textLines.join("\n") };
 }

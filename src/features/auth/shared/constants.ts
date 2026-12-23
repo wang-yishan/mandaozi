@@ -35,6 +35,7 @@ export const PUBLIC_PATH_PREFIXES = [
   "/terms-and-conditions",
   "/contact",
   "/community-guidelines",
+  "/community-preview",
   "/cookie-policy",
   "/refunds",
 ] as const;
