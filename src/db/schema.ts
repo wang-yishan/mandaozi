@@ -9,5 +9,6 @@ export * from "./schema/phonics";
 export * from "./schema/programs";
 export * from "./schema/progress-certificates";
 export * from "./schema/roadmap-competency";
+export * from "./schema/subscriptions";
 export * from "./schema/users";
 export * from "./schema/world-cms";
