@@ -105,7 +105,7 @@
     "metaTitle": "Preview Komunitas",
     "metaDescription": "Lihat apa yang dibahas pelajar Mandaozi. Preview feed komunitas sebelum bergabung.",
     "title": "Lihat apa yang dibahas para pelajar",
-    "subtitle": "Preview feed komunitas (hanya baca). Gabung untuk posting, membalas, menyukai, menyimpan, dan ikut berdiskusi.",
+    "subtitle": "Jelajahi grup belajar dan postingan terbaru dari berbagai komunitas. Buka grup untuk melihat semua diskusi di dalamnya.",
     "forYou": "Untuk kamu",
     "filterAll": "Semua",
     "empty": "Belum ada postingan untuk topik ini.",
@@ -130,7 +130,16 @@
     "stayHere": "Lanjut lihat-lihat",
     "actionSaved": "Disimpan",
     "shareCopied": "Tautan disalin",
-    "commentPlaceholder": "Tulis komentar..."
+    "commentPlaceholder": "Tulis komentar...",
+    "groupSearchPlaceholder": "Cari grup...",
+    "postSearchPlaceholder": "Cari isi postingan...",
+    "emptyGroups": "Tidak ada grup untuk filter ini.",
+    "emptyPosts": "Tidak ada postingan yang cocok.",
+    "postSearchHint": "Cari berdasarkan judul atau isi postingan.",
+    "tabs": {
+      "groups": "Grup",
+      "posts": "Postingan"
+    }
   },
   "openLink": "Buka {label}",
   "linkIcons": {

@@ -105,7 +105,7 @@
     "metaTitle": "Community Preview",
     "metaDescription": "See what Mandaozi learners are discussing. Preview the community feed before joining.",
     "title": "See what learners are talking about",
-    "subtitle": "A read-only preview of the community feed. Join to post, reply, like, save, and take part.",
+    "subtitle": "Browse learning groups and the latest posts across communities. Open a group to see its full discussion feed.",
     "forYou": "For you",
     "filterAll": "All",
     "empty": "No posts for this topic yet.",
@@ -130,7 +130,16 @@
     "stayHere": "Keep browsing",
     "actionSaved": "Saved",
     "shareCopied": "Link copied",
-    "commentPlaceholder": "Write a comment..."
+    "commentPlaceholder": "Write a comment...",
+    "groupSearchPlaceholder": "Search groups...",
+    "postSearchPlaceholder": "Search post content...",
+    "emptyGroups": "No groups found for this filter.",
+    "emptyPosts": "No posts match your search.",
+    "postSearchHint": "Search by post title or content.",
+    "tabs": {
+      "groups": "Groups",
+      "posts": "Posts"
+    }
   },
   "openLink": "Open {label}",
   "linkIcons": {

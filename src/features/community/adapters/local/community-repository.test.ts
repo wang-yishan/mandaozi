@@ -229,4 +229,26 @@ describe("community repository (local)", () => {
     const discussions = await repo.listDiscussions("c-old");
     expect(discussions[0]?.saved).toBe(false);
   });
+
+  it("getPreviewSnapshot reads storage once", async () => {
+    const base = createMemoryStorage();
+    let reads = 0;
+    const storage = {
+      ...base,
+      async getItem(key: string) {
+        reads += 1;
+        return base.getItem(key);
+      },
+    };
+    const repo = createLocalCommunityRepository({
+      storage,
+      latencyMs: 0,
+      storageKey: "test-community",
+    });
+
+    const snapshot = await repo.getPreviewSnapshot();
+    expect(reads).toBe(1);
+    expect(snapshot.communities.length).toBeGreaterThan(0);
+    expect(snapshot.discussions.length).toBeGreaterThan(0);
+  });
 });

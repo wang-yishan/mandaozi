@@ -1,16 +1,16 @@
-import type { PreviewTopicFilter } from "@mandaozi/business/communities";
-import {
+﻿import {
   addReply,
   createCommunity,
   createDiscussion,
   getCommunity,
-  getPreviewFeed,
   joinCommunity,
   leaveCommunity,
   listCommunities,
   listCommunityMembers,
   listDiscussions,
   listEvents,
+  listPreviewGroups,
+  listPreviewPosts,
   toggleDiscussionLike,
   toggleDiscussionSave,
   toggleEventGoing,
@@ -52,6 +52,8 @@ export const communityUseCases = {
     listEvents({ reader: repository }, communityId),
   toggleEventGoing: (eventId: string) =>
     toggleEventGoing({ writer: repository }, eventId),
-  getPreviewFeed: (topic: PreviewTopicFilter = "all") =>
-    getPreviewFeed({ source: repository }, { topic }),
+  listPreviewGroups: (filter: CommunityListFilter = {}) =>
+    listPreviewGroups({ source: repository }, filter),
+  listPreviewPosts: (query = "") =>
+    listPreviewPosts({ source: repository }, { query }),
 };

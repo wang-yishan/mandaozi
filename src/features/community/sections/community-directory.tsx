@@ -1,10 +1,14 @@
-"use client";
+﻿"use client";
 
-import { Plus, Search, Users } from "lucide-react";
+import {
+  filterCommunities,
+  sortCommunities,
+} from "@mandaozi/business/communities";
+import { Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "@/i18n/hooks";
 import { useRouter } from "@/i18n/navigation";
-import { CommunityAccessModal } from "../components/community-access-modal";
+import { CommunityFilterBar } from "../components/community-filter-bar";
 import {
   useCommunities,
   useJoinCommunity,
@@ -12,7 +16,6 @@ import {
 } from "../hooks/use-community";
 import { useCommunityAuthGate } from "../hooks/use-community-auth-gate";
 import type { CommunityFocus } from "../types/community";
-import { communityFocusValues } from "../types/community";
 import { CommunityCard } from "./community-card";
 
 export function CommunityDirectory() {
@@ -21,8 +24,11 @@ export function CommunityDirectory() {
   const [search, setSearch] = useState("");
   const [focus, setFocus] = useState<CommunityFocus | "all">("all");
 
-  const filter = useMemo(() => ({ search, focus }), [search, focus]);
-  const { data, isLoading, isError } = useCommunities(filter);
+  const { data, isLoading, isError } = useCommunities();
+  const communities = useMemo(
+    () => sortCommunities(filterCommunities(data ?? [], { search, focus })),
+    [data, search, focus],
+  );
   const join = useJoinCommunity();
   const leave = useLeaveCommunity();
   const gate = useCommunityAuthGate();
@@ -56,55 +62,21 @@ export function CommunityDirectory() {
         </button>
       </div>
 
-      <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 space-y-3">
-        <label className="flex items-center gap-2 h-11 px-3 rounded-xl bg-[var(--bg)] border border-[var(--line)]">
-          <Search size={16} className="text-[var(--muted)]" />
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={t("searchPlaceholder")}
-            className="flex-1 bg-transparent outline-none text-sm text-[var(--ink)] placeholder:text-[var(--muted)]"
-            aria-label={t("searchPlaceholder")}
-          />
-        </label>
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => setFocus("all")}
-            className={`min-h-[34px] px-3 rounded-full text-xs font-bold border transition ${
-              focus === "all"
-                ? "border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary)]"
-                : "border-[var(--line)] bg-[var(--bg)] text-[var(--muted)]"
-            }`}
-          >
-            {t("allTopics")}
-          </button>
-          {communityFocusValues.map((f) => {
-            const active = focus === f;
-            return (
-              <button
-                key={f}
-                type="button"
-                onClick={() => setFocus(f)}
-                className={`min-h-[34px] px-3 rounded-full text-xs font-bold border transition ${
-                  active
-                    ? "border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary)]"
-                    : "border-[var(--line)] bg-[var(--bg)] text-[var(--muted)]"
-                }`}
-              >
-                {t(`focus.${f}`)}
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      <CommunityFilterBar
+        search={search}
+        onSearchChange={setSearch}
+        focus={focus}
+        onFocusChange={setFocus}
+        searchPlaceholder={t("searchPlaceholder")}
+        searchLabel={t("searchPlaceholder")}
+      />
 
       {isLoading ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {["sk-0", "sk-1", "sk-2", "sk-3", "sk-4", "sk-5"].map((k) => (
+          {["sk-1", "sk-2", "sk-3", "sk-4", "sk-5", "sk-6"].map((k) => (
             <div
               key={k}
-              className="h-[220px] rounded-2xl border border-[var(--line)] bg-[var(--surface)] animate-pulse"
+              className="h-44 rounded-2xl border border-[var(--line)] bg-[var(--surface)] animate-pulse"
             />
           ))}
         </div>
@@ -112,34 +84,36 @@ export function CommunityDirectory() {
         <div className="rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300">
           {t("loadError")}
         </div>
-      ) : !data || data.length === 0 ? (
-        <div className="rounded-[24px] border border-dashed border-[var(--line)] bg-[var(--surface)] p-10 text-center">
-          <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-[var(--bg)] text-[var(--muted)]">
-            <Users className="size-6" />
-          </div>
-          <h2 className="mt-4 text-lg font-bold text-[var(--ink)]">
+      ) : communities.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-[var(--line)] bg-[var(--surface)] p-10 text-center">
+          <p className="text-base font-bold text-[var(--ink)]">
             {t("emptyTitle")}
-          </h2>
+          </p>
           <p className="mt-1 text-sm text-[var(--muted)]">{t("emptyDesc")}</p>
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {data.map((community) => (
+          {communities.map((c) => (
             <CommunityCard
-              key={community.id}
-              community={community}
-              busy={busyId === community.id}
-              onJoin={(id) => gate.requireAuth(() => join.mutate(id))}
-              onLeave={(id) => gate.requireAuth(() => leave.mutate(id))}
+              key={c.id}
+              community={c}
+              busy={busyId === c.id}
+              onJoin={(id) =>
+                gate.requireAuth(() => {
+                  void join.mutateAsync(id);
+                })
+              }
+              onLeave={(id) => {
+                void leave.mutateAsync(id);
+              }}
             />
           ))}
         </div>
       )}
-      <CommunityAccessModal
-        open={gate.modalOpen}
-        variant="auth"
-        onClose={gate.closeModal}
-      />
+
+      <p className="sr-only" aria-live="polite">
+        {communities.length} communities
+      </p>
     </div>
   );
 }

@@ -62,9 +62,12 @@ export interface CommunityRepository
     EventReader,
     EventWriter {}
 
-/** Read-only source for the public preview feed (no writes). */
+export type PreviewSnapshot = {
+  communities: CommunityDTO[];
+  discussions: CommunityDiscussionDTO[];
+};
+
+/** Read-only source for the public preview (no writes). */
 export interface CommunityPreviewSource {
-  listPreviewCommunities(): Promise<CommunityDTO[]>;
-  listPreviewDiscussions(): Promise<CommunityDiscussionDTO[]>;
-  listPreviewEvents(): Promise<CommunityEventDTO[]>;
+  getPreviewSnapshot(): Promise<PreviewSnapshot>;
 }

@@ -1,10 +1,9 @@
-"use client";
+﻿"use client";
 
 import type {
   CommunityDiscussionDTO,
   CommunityDTO,
   CommunityEventDTO,
-  CommunityListFilter,
   CreateCommunityInput,
   CreateDiscussionInput,
   ReplyInput,
@@ -13,10 +12,27 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { communityUseCases } from "../adapters/composition";
 import { communityKeys } from "../lib/query-keys";
 
-export function useCommunities(filter: CommunityListFilter) {
+export function useCommunities() {
   return useQuery({
-    queryKey: communityKeys.list(filter),
-    queryFn: () => communityUseCases.listCommunities(filter),
+    queryKey: communityKeys.list(),
+    queryFn: () => communityUseCases.listCommunities(),
+    staleTime: 60_000,
+  });
+}
+
+export function usePreviewGroups() {
+  return useQuery({
+    queryKey: communityKeys.previewGroups(),
+    queryFn: () => communityUseCases.listPreviewGroups(),
+    staleTime: 60_000,
+  });
+}
+
+export function usePreviewPosts() {
+  return useQuery({
+    queryKey: communityKeys.previewPosts(),
+    queryFn: () => communityUseCases.listPreviewPosts(),
+    staleTime: 60_000,
   });
 }
 
@@ -108,7 +124,7 @@ export function useJoinCommunity() {
       qc.invalidateQueries({ queryKey: communityKeys.detail(communityId) });
       qc.invalidateQueries({ queryKey: communityKeys.lists() });
       qc.invalidateQueries({ queryKey: communityKeys.members(communityId) });
-      qc.invalidateQueries({ queryKey: communityKeys.previewFeeds() });
+      qc.invalidateQueries({ queryKey: communityKeys.preview() });
     },
   });
 }
@@ -161,7 +177,7 @@ export function useLeaveCommunity() {
       qc.invalidateQueries({ queryKey: communityKeys.detail(communityId) });
       qc.invalidateQueries({ queryKey: communityKeys.lists() });
       qc.invalidateQueries({ queryKey: communityKeys.members(communityId) });
-      qc.invalidateQueries({ queryKey: communityKeys.previewFeeds() });
+      qc.invalidateQueries({ queryKey: communityKeys.preview() });
     },
   });
 }
@@ -175,7 +191,7 @@ export function useCreateDiscussion(communityId: string) {
       qc.invalidateQueries({
         queryKey: communityKeys.discussions(communityId),
       });
-      qc.invalidateQueries({ queryKey: communityKeys.previewFeeds() });
+      qc.invalidateQueries({ queryKey: communityKeys.preview() });
     },
   });
 }
@@ -213,7 +229,7 @@ export function useToggleDiscussionLike(communityId: string) {
       qc.invalidateQueries({
         queryKey: communityKeys.discussions(communityId),
       });
-      qc.invalidateQueries({ queryKey: communityKeys.previewFeeds() });
+      qc.invalidateQueries({ queryKey: communityKeys.preview() });
     },
   });
 }
@@ -245,7 +261,7 @@ export function useToggleDiscussionSave(communityId: string) {
       qc.invalidateQueries({
         queryKey: communityKeys.discussions(communityId),
       });
-      qc.invalidateQueries({ queryKey: communityKeys.previewFeeds() });
+      qc.invalidateQueries({ queryKey: communityKeys.preview() });
     },
   });
 }
@@ -264,7 +280,7 @@ export function useAddReply(communityId: string) {
       qc.invalidateQueries({
         queryKey: communityKeys.discussions(communityId),
       });
-      qc.invalidateQueries({ queryKey: communityKeys.previewFeeds() });
+      qc.invalidateQueries({ queryKey: communityKeys.preview() });
     },
   });
 }
@@ -300,7 +316,7 @@ export function useToggleEventGoing(communityId: string) {
     },
     onSettled: () => {
       qc.invalidateQueries({ queryKey: communityKeys.events(communityId) });
-      qc.invalidateQueries({ queryKey: communityKeys.previewFeeds() });
+      qc.invalidateQueries({ queryKey: communityKeys.preview() });
     },
   });
 }

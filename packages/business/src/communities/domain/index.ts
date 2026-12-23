@@ -8,4 +8,4 @@ export function canManageCommunity(
 
 export * from "./community-rules";
 export * from "./discussion-rules";
-export * from "./preview-feed";
+export * from "./preview-posts";

@@ -199,7 +199,6 @@ export function createLocalCommunityRepository(
 
   return {
     async listCommunities(filter?: CommunityListFilter) {
-      await delay(latencyMs);
       const state = await getState();
       return clone(
         sortCommunities(filterCommunities(state.communities, filter ?? {})),
@@ -416,18 +415,13 @@ export function createLocalCommunityRepository(
       return clone(event);
     },
 
-    // Preview source (read-only)
-    async listPreviewCommunities() {
+    // Preview source (read-only): single storage read for both tabs.
+    async getPreviewSnapshot() {
       const state = await getState();
-      return clone(state.communities);
-    },
-    async listPreviewDiscussions() {
-      const state = await getState();
-      return clone(state.discussions);
-    },
-    async listPreviewEvents() {
-      const state = await getState();
-      return clone(state.events);
+      return clone({
+        communities: state.communities,
+        discussions: state.discussions,
+      });
     },
   };
 }
