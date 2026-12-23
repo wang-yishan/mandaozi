@@ -23,7 +23,7 @@ export async function sendSubscribeNotification(
   const sender = getResendSender();
 
   const message: EmailMessage = {
-    from: process.env.EMAIL_FROM ?? "Mandaozi <noreply@mandaozi.com>",
+    from: process.env.EMAIL_FROM ?? "Mandaozi <no-reply@mandaozi.com>",
     to: [input.email],
     subject: "Terima kasih sudah subscribe",
     html: subscribeNotificationHtml(input),

@@ -40,7 +40,7 @@ export async function POST(request: Request) {
   const html = customHtml ?? testEmailTemplate(to);
 
   const message = {
-    from: process.env.EMAIL_FROM || "Mandaozi Test <noreply@mandaozi.com>",
+    from: process.env.EMAIL_FROM || "Mandaozi <no-reply@mandaozi.com>",
     to: [to],
     subject: subject ?? "🧪 Test Email dari Mandaozi",
     html,

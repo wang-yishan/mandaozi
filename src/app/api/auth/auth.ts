@@ -115,10 +115,10 @@ export const auth = betterAuth({
     emailOTP({
       async sendVerificationOTP({ email, otp }) {
         const from =
-          process.env.EMAIL_FROM ?? "Mandaozi <onboarding@resend.dev>";
+          process.env.EMAIL_FROM ?? "Mandaozi <no-reply@mandaozi.com>";
         if (!process.env.EMAIL_FROM) {
           console.warn(
-            "[auth] EMAIL_FROM is not set; falling back to onboarding@resend.dev (Resend test sender, delivers only to the account owner).",
+            "[auth] EMAIL_FROM is not set; falling back to Mandaozi <no-reply@mandaozi.com>.",
           );
         }
         await sendEmailOtp(
