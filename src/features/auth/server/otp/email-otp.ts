@@ -1,8 +1,5 @@
-import {
-  type EmailSender,
-  type EmailSendResult,
-  getEmailSender,
-} from "@/lib/email";
+import type { ResendSender } from "@/lib/resend";
+import { getResendSender, type EmailSendResult } from "@/lib/resend";
 
 import { OtpEmailTemplate } from "./email-otp-template";
 
@@ -22,7 +19,7 @@ export type SendEmailOtpConfig = {
 
 export type SendEmailOtpDeps = {
   /** Inject for tests or custom wiring; defaults to the configured app sender. */
-  emailSender?: EmailSender;
+  emailSender?: ResendSender;
 };
 
 function normalizeEmail(email: string): string {
@@ -30,7 +27,7 @@ function normalizeEmail(email: string): string {
 }
 
 /**
- * Sends an OTP email through the application's EmailSender abstraction.
+ * Sends an OTP email through the application's ResendSender abstraction.
  *
  * This keeps OTP delivery logic independent from the Resend SDK (DIP) while
  * reusing the shared email module.
@@ -40,7 +37,7 @@ export async function sendEmailOtp(
   config: SendEmailOtpConfig,
   deps: SendEmailOtpDeps = {},
 ): Promise<EmailSendResult> {
-  const emailSender = deps.emailSender ?? getEmailSender();
+  const emailSender = deps.emailSender ?? getResendSender();
   const appName = config.appName ?? "Mandaozi";
   const email = normalizeEmail(input.email);
 

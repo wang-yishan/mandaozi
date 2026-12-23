@@ -1,10 +1,8 @@
 "use client";
 
+import { DAILY_GOAL_OPTIONS, PROFILE_LEVELS } from "@mandaozi/business/profile";
 import { Check } from "lucide-react";
-import {
-  DAILY_GOAL_OPTIONS,
-  PROFILE_LEVELS,
-} from "@mandaozi/business/profile";
+import { BrandLogo } from "@/components/shared/brand-logo";
 import { useTranslation } from "@/i18n/hooks";
 import { useOnboardingFlow } from "../hooks/use-onboarding-flow";
 
@@ -34,14 +32,7 @@ export function OnboardingFlow() {
     >
       <div className="w-full max-w-[520px] rounded-[28px] bg-[var(--surface)] border border-[var(--line)] p-6 sm:p-8 shadow-[var(--shadow)]">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="hanzi text-[22px] font-black leading-none">
-              你好<span style={{ color: "#C83C3C" }}>。</span>
-            </span>
-            <span className="font-black tracking-[0.28em] text-[13px]">
-              MANDAOZI
-            </span>
-          </div>
+          <BrandLogo size="sm" />
           <button
             type="button"
             onClick={skip}
@@ -169,8 +160,11 @@ export function OnboardingFlow() {
               ))}
             </div>
             <div className="mt-5 rounded-2xl bg-[var(--bg)] p-4 text-sm">
-              <b>{t("goalLabel")}</b> {goal} · <b>{t("levelLabel")}</b> {level} ·{" "}
-              <b>{dailyGoal} {t("minPerDay")}</b>
+              <b>{t("goalLabel")}</b> {goal} · <b>{t("levelLabel")}</b> {level}{" "}
+              ·{" "}
+              <b>
+                {dailyGoal} {t("minPerDay")}
+              </b>
             </div>
           </div>
         )}

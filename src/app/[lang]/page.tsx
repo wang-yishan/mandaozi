@@ -37,17 +37,22 @@ function Reveal({
 }) {
   const reduceMotion = useReducedMotion();
 
-  if (reduceMotion) {
-    return <div className={className}>{children}</div>;
-  }
-
+  // Always render motion.div so the server-rendered HTML matches what the
+  // client hydrates to. Branching on reduceMotion to return a plain <div>
+  // causes a hydration mismatch because the client's OS preference may differ
+  // from the server's default (no window during SSR). reduceMotion is still
+  // respected via transition duration, which does not affect the DOM output.
   return (
     <motion.div
       className={className}
       initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.05 }}
-      transition={{ duration: 0.35, ease: "easeOut", delay }}
+      transition={{
+        duration: reduceMotion ? 0 : 0.35,
+        ease: "easeOut",
+        delay,
+      }}
     >
       {children}
     </motion.div>

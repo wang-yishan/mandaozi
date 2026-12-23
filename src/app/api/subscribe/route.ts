@@ -36,9 +36,25 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: result.error }, { status });
   }
 
-  return NextResponse.json({
-    ok: true,
+  const response: {
+    ok: boolean;
+    alreadySubscribed: boolean;
+    emailSent: boolean;
+    data?: { id: string };
+    emailError?: { message: string; code?: string; retryable: boolean };
+  } = {
+    ok: result.ok,
     alreadySubscribed: result.alreadySubscribed,
     emailSent: result.emailSent,
-  });
+  };
+
+  if ("data" in result && result.data) {
+    response.data = result.data;
+  }
+
+  if ("emailError" in result && result.emailSent === false) {
+    response.emailError = result.emailError;
+  }
+
+  return NextResponse.json(response);
 }

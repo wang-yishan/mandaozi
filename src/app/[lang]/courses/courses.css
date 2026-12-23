@@ -95,27 +95,8 @@
 .courses-brand {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
   color: var(--course-ink);
-  font-weight: 800;
-  letter-spacing: -0.5px;
   text-decoration: none;
-}
-
-.courses-brand-mark {
-  width: 34px;
-  height: 34px;
-  border-radius: 11px;
-  background: linear-gradient(
-    135deg,
-    var(--course-primary),
-    var(--course-accent)
-  );
-  color: #fff;
-  display: grid;
-  place-items: center;
-  font-size: 17px;
-  box-shadow: 0 7px 16px rgba(79, 70, 229, 0.28);
 }
 
 .courses-nav-desktop {

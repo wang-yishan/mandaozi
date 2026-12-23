@@ -8,11 +8,10 @@ import {
   LayoutDashboard,
   LogIn,
   Menu,
-  Sparkles,
   Tag,
   UserPlus,
 } from "lucide-react";
-
+import { BrandLogo } from "@/components/shared/brand-logo";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -33,14 +32,8 @@ export function LandingNavbar() {
   return (
     <div className="sticky top-0 z-50 w-full border-b border-[var(--line)]/60 bg-[var(--bg)]/80 backdrop-blur">
       <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-        <Link
-          href="/"
-          className="flex items-center gap-2 font-black tracking-tight"
-        >
-          <span className="inline-flex size-9 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
-            <Sparkles className="size-5" />
-          </span>
-          <span className="text-lg">Mandaozi</span>
+        <Link href="/" className="flex items-center font-black tracking-tight">
+          <BrandLogo priority />
         </Link>
         <div className="flex items-center gap-2">
           {/* Desktop nav */}
@@ -58,12 +51,18 @@ export function LandingNavbar() {
                   />
                   {t("nav.productMandarinClass")}
                 </DropdownMenuLinkItem>
-                <DropdownMenuLinkItem render={<Link href={session?.user ? "/dashboard" : "/login"} />}>
+                <DropdownMenuLinkItem
+                  render={
+                    <Link href={session?.user ? "/dashboard" : "/login"} />
+                  }
+                >
                   <LayoutDashboard
                     className="size-4 text-[var(--muted)]"
                     aria-hidden="true"
                   />
-                  {session?.user ? t("nav.openDashboard") : t("nav.productAppDashboard")}
+                  {session?.user
+                    ? t("nav.openDashboard")
+                    : t("nav.productAppDashboard")}
                 </DropdownMenuLinkItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -157,13 +156,8 @@ export function LandingNavbar() {
                 <Menu className="size-5" />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-[260px]">
-                <div className="flex items-center gap-2 px-3 py-2">
-                  <span className="inline-flex size-7 items-center justify-center rounded-lg bg-[var(--primary-soft)] text-[var(--primary)]">
-                    <Sparkles className="size-4" aria-hidden="true" />
-                  </span>
-                  <span className="text-sm font-black tracking-tight text-[var(--ink)]">
-                    Mandaozi
-                  </span>
+                <div className="px-3 py-2">
+                  <BrandLogo size="sm" />
                 </div>
                 <DropdownMenuSeparator />
                 <div className="px-2 py-1.5">
@@ -179,21 +173,31 @@ export function LandingNavbar() {
                   {t("nav.productMandarinClass")}
                 </DropdownMenuLinkItem>
                 <DropdownMenuLinkItem
-                  render={<Link href={session?.user ? "/dashboard" : "/login"} />}
+                  render={
+                    <Link href={session?.user ? "/dashboard" : "/login"} />
+                  }
                 >
                   <LayoutDashboard
                     className="size-4 text-[var(--muted)]"
                     aria-hidden="true"
                   />
-                  {session?.user ? t("nav.openDashboard") : t("nav.productAppDashboard")}
+                  {session?.user
+                    ? t("nav.openDashboard")
+                    : t("nav.productAppDashboard")}
                 </DropdownMenuLinkItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuLinkItem render={<Link href="/playground" />}>
-                  <Gamepad2 className="size-4 text-[var(--muted)]" aria-hidden="true" />
+                  <Gamepad2
+                    className="size-4 text-[var(--muted)]"
+                    aria-hidden="true"
+                  />
                   {t("nav.playground")}
                 </DropdownMenuLinkItem>
                 <DropdownMenuLinkItem render={<Link href="/pricing" />}>
-                  <Tag className="size-4 text-[var(--muted)]" aria-hidden="true" />
+                  <Tag
+                    className="size-4 text-[var(--muted)]"
+                    aria-hidden="true"
+                  />
                   {t("nav.pricing")}
                 </DropdownMenuLinkItem>
                 <div className="px-2 py-2">

@@ -2,8 +2,10 @@
 
 import { Download } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { useLocale } from "@/i18n/hooks";
+import { BrandLogo } from "@/components/shared/brand-logo";
+import { getMandaoziMarkDataUrl } from "@/components/shared/mandaozi-mark";
 import { formatDateTime } from "@/i18n/formatters";
+import { useLocale } from "@/i18n/hooks";
 import type { AppLocale } from "@/i18n/routing";
 import { renderQrToCanvas } from "../lib/qrcode";
 import { makeRegistrationCode } from "../lib/registration-code";
@@ -16,7 +18,6 @@ type Props = {
 function formatDate(iso: string, locale: AppLocale) {
   return formatDateTime(iso, locale, { dateStyle: "long", timeStyle: "short" });
 }
-
 
 function drawRoundRect(
   ctx: CanvasRenderingContext2D,
@@ -35,12 +36,21 @@ function drawRoundRect(
   ctx.closePath();
 }
 
-function drawRegistrationCard(
+function loadImage(src: string): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+async function drawRegistrationCard(
   data: IntensiveRegistrationSuccess,
   code: string,
   detailUrl: string,
   locale: AppLocale,
-): HTMLCanvasElement {
+): Promise<HTMLCanvasElement> {
   const W = 1080;
   const H = 1040;
   const canvas = document.createElement("canvas");
@@ -104,13 +114,21 @@ function drawRegistrationCard(
   ctx.fill();
   ctx.restore();
 
-  // brand
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 28px Arial, Helvetica, sans-serif";
-  ctx.fillText("mandaozi", cardX + 36, cardY + 52);
+  // brand (light mark on purple header; fallback to text if image fails)
+  const logo = await loadImage(getMandaoziMarkDataUrl("light", 256));
+  if (logo) {
+    ctx.drawImage(logo, cardX + 36, cardY + 28, 44, 44);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 28px Arial, Helvetica, sans-serif";
+    ctx.fillText("Mandaozi", cardX + 90, cardY + 58);
+  } else {
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 28px Arial, Helvetica, sans-serif";
+    ctx.fillText("Mandaozi", cardX + 36, cardY + 52);
+  }
   ctx.font = "16px Arial, Helvetica, sans-serif";
   ctx.fillStyle = "rgba(255,255,255,0.85)";
-  ctx.fillText("Kelas Mandarin", cardX + 36, cardY + 82);
+  ctx.fillText("Kelas Mandarin", cardX + 36, cardY + 92);
 
   // badge
   const badge = "KARTU PENDAFTARAN";
@@ -129,7 +147,7 @@ function drawRegistrationCard(
 
   // content rows (no ID, no crucial data)
   const left = cardX + 44;
-  let y = cardY + 170;
+  const y = cardY + 170;
   const labelX = left;
   const valueX = left + 280;
   const rowH = 62;
@@ -192,7 +210,11 @@ function drawRegistrationCard(
   ctx.font = "14px Arial, Helvetica, sans-serif";
   ctx.fillStyle = "#6b7280";
   ctx.textAlign = "center";
-  ctx.fillText("Scan QR untuk lihat detail pendaftaran", cardX + cardW / 2, qrTop + qrSize + 36);
+  ctx.fillText(
+    "Scan QR untuk lihat detail pendaftaran",
+    cardX + cardW / 2,
+    qrTop + qrSize + 36,
+  );
   ctx.font = "bold 15px Arial, Helvetica, sans-serif";
   ctx.fillStyle = "#374151";
   ctx.fillText(code, cardX + cardW / 2, qrTop + qrSize + 58);
@@ -232,10 +254,10 @@ export function IntensiveRegistrationCard({ data }: Props) {
     });
   }, [detailUrl]);
 
-  function handleDownload() {
+  async function handleDownload() {
     try {
       setDownloading(true);
-      const canvas = drawRegistrationCard(data, code, detailUrl, locale);
+      const canvas = await drawRegistrationCard(data, code, detailUrl, locale);
       const link = document.createElement("a");
       link.download = `kartu-pendaftaran-${code}.png`;
       link.href = canvas.toDataURL("image/png");
@@ -254,8 +276,8 @@ export function IntensiveRegistrationCard({ data }: Props) {
         <div>
           <h2>Pendaftaran berhasil</h2>
           <p className="sub">
-            Simpan kartu pendaftaranmu sebagai bukti. Detail jadwal akan
-            dikirim melalui WhatsApp.
+            Simpan kartu pendaftaranmu sebagai bukti. Detail jadwal akan dikirim
+            melalui WhatsApp.
           </p>
         </div>
       </div>
@@ -263,7 +285,11 @@ export function IntensiveRegistrationCard({ data }: Props) {
       <div className="registration-card">
         <div className="registration-card__header">
           <div>
-            <div className="registration-card__brand">mandaozi</div>
+            <BrandLogo
+              size="sm"
+              variant="light"
+              wordmarkClassName="text-white tracking-[-0.02em] text-[20px]"
+            />
             <div className="registration-card__program">Kelas Mandarin</div>
           </div>
           <span className="registration-card__badge">Kartu Pendaftaran</span>
@@ -274,15 +300,24 @@ export function IntensiveRegistrationCard({ data }: Props) {
             <Row label="Nama" value={data.fullName} />
             <Row label="Kelas Diminati" value={data.interestedClass} />
             <Row label="Batch" value={`Batch ${data.batchNumber}`} />
-            <Row label="Tanggal Daftar" value={formatDate(data.registeredAt, locale)} />
+            <Row
+              label="Tanggal Daftar"
+              value={formatDate(data.registeredAt, locale)}
+            />
             <Row label="Kode Pendaftaran" value={code} mono />
           </div>
 
           <div className="registration-card__qr">
             <div className="registration-card__qr-frame">
-              <canvas ref={qrRef} className="registration-card__qr-canvas" aria-label="QR kode pendaftaran" />
+              <canvas
+                ref={qrRef}
+                className="registration-card__qr-canvas"
+                aria-label="QR kode pendaftaran"
+              />
             </div>
-            <span className="registration-card__qr-label">Scan QR untuk lihat detail pendaftaran</span>
+            <span className="registration-card__qr-label">
+              Scan QR untuk lihat detail pendaftaran
+            </span>
             <span className="registration-card__qr-code">{code}</span>
           </div>
         </div>

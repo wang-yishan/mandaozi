@@ -1,7 +1,7 @@
 "use client";
 
-import { Sparkles } from "lucide-react";
 import { CurrentYear } from "@/components/current-year";
+import { BrandLogo } from "@/components/shared/brand-logo";
 import { useTranslation } from "@/i18n/hooks";
 import { Link } from "@/i18n/navigation";
 
@@ -114,12 +114,9 @@ export function LandingFooter() {
         <div className="max-w-sm">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 font-black tracking-tight text-[var(--ink)]"
+            className="inline-flex items-center font-black tracking-tight"
           >
-            <span className="inline-flex size-9 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
-              <Sparkles className="size-5" aria-hidden="true" />
-            </span>
-            <span className="text-lg">Mandaozi</span>
+            <BrandLogo />
           </Link>
           <p className="mt-4 text-sm leading-relaxed text-[var(--muted)]">
             {t("footer.description")}

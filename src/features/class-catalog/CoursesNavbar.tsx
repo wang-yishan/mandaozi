@@ -1,6 +1,7 @@
 import { Menu, User } from "lucide-react";
-import { getTranslations } from "@/i18n/server";
+import { BrandLogo } from "@/components/shared/brand-logo";
 import { Link } from "@/i18n/navigation";
+import { getTranslations } from "@/i18n/server";
 
 export async function CoursesNavbar() {
   const t = await getTranslations("courses");
@@ -13,11 +14,15 @@ export async function CoursesNavbar() {
   return (
     <header className="courses-navbar">
       <div className="courses-navbar-inner">
-        <Link href="/courses" className="courses-brand" aria-label={t("brandAria")}>
-          <span className="courses-brand-mark" lang="zh" aria-hidden="true">
-            �-�
-          </span>
-          <span>mandaozi</span>
+        <Link
+          href="/courses"
+          className="courses-brand"
+          aria-label={t("brandAria")}
+        >
+          <BrandLogo
+            size="sm"
+            wordmarkClassName="text-[var(--course-ink)] tracking-[-0.5px] font-extrabold"
+          />
         </Link>
 
         <nav className="courses-nav-desktop" aria-label={t("navMainAria")}>
@@ -29,7 +34,12 @@ export async function CoursesNavbar() {
         </nav>
 
         <div className="courses-nav-actions">
-          <Link href="/profile" prefetch={false} className="courses-profile" aria-label={t("profile")}>
+          <Link
+            href="/profile"
+            prefetch={false}
+            className="courses-profile"
+            aria-label={t("profile")}
+          >
             <User size={18} aria-hidden="true" />
             <span className="courses-profile-label">{t("profile")}</span>
           </Link>

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { DM_Sans, Plus_Jakarta_Sans } from "next/font/google";
-import { getTranslations } from "@/i18n/server";
 import { Suspense } from "react";
 import { LandingNavbar } from "@/components/layout/landing-navbar";
+import { BrandLogo } from "@/components/shared/brand-logo";
 import { PageSkeleton } from "@/components/shared/page-skeleton";
 import { Toast } from "@/components/ui/toast";
 import { listUpcomingClassesForRegistration } from "@/db/repositories/classes.repo";
@@ -23,17 +23,31 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   display: "swap",
 });
 
-export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
   const { lang } = await params;
   const base = "/kelas-mandarin";
-  const title = lang === "en" ? "Intensive Mandarin Class Registration - Mandaozi" : "Daftar Kelas Intensive - Mandaozi";
-  const description = lang === "en"
-    ? "Register for Mandaozi Mandarin classes. Fill in your details, save your registration card, and our team will contact you via WhatsApp."
-    : "Daftar kelas Mandarin Mandaozi. Isi data pendaftaran, simpan kartu pendaftaran, dan tim kami akan menghubungi lewat WhatsApp.";
+  const title =
+    lang === "en"
+      ? "Intensive Mandarin Class Registration - Mandaozi"
+      : "Daftar Kelas Intensive - Mandaozi";
+  const description =
+    lang === "en"
+      ? "Register for Mandaozi Mandarin classes. Fill in your details, save your registration card, and our team will contact you via WhatsApp."
+      : "Daftar kelas Mandarin Mandaozi. Isi data pendaftaran, simpan kartu pendaftaran, dan tim kami akan menghubungi lewat WhatsApp.";
   return {
     title,
     description,
-    alternates: { languages: { id: `/id${base}`, en: `/en${base}`, "x-default": `/id${base}` } },
+    alternates: {
+      languages: {
+        id: `/id${base}`,
+        en: `/en${base}`,
+        "x-default": `/id${base}`,
+      },
+    },
   };
 }
 
@@ -68,8 +82,7 @@ async function PageContent({
   ]);
   const initialReferralCode = typeof ref === "string" ? ref : undefined;
   const initialInterestedClassId =
-    typeof classId === "string" &&
-    upcomingClasses.some((c) => c.id === classId)
+    typeof classId === "string" && upcomingClasses.some((c) => c.id === classId)
       ? classId
       : undefined;
   const currentYear = new Date().getFullYear();
@@ -118,7 +131,13 @@ async function PageContent({
             </div>
             <div className="art-card">
               <div className="art-top">
-                <span>MANDAOZI · DAILY PROGRESS</span>
+                <span className="inline-flex items-center gap-2">
+                  <BrandLogo
+                    size="xs"
+                    wordmarkClassName="tracking-[0.12em] text-[11px]"
+                  />
+                  <span aria-hidden="true">· DAILY PROGRESS</span>
+                </span>
                 <span className="art-avatar" aria-hidden="true">
                   文
                 </span>

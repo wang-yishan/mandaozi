@@ -59,29 +59,7 @@
   justify-content: space-between;
 }
 
-.kelas-intensive-page .brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-decoration: none;
-  color: var(--ink);
-  font-family: var(--font-jakarta, "Plus Jakarta Sans"), sans-serif;
-  font-weight: 800;
-  font-size: 20px;
-  letter-spacing: -0.7px;
-}
 
-.kelas-intensive-page .brand-mark {
-  height: 36px;
-  width: 36px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #7475f5, #4d4ed1);
-  display: grid;
-  place-items: center;
-  color: #fff;
-  font-size: 18px;
-  box-shadow: 0 7px 16px #5b5ce244;
-}
 
 .kelas-intensive-page .nav-note {
   font-size: 13px;
@@ -850,11 +828,6 @@
   padding: 18px 20px;
   background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
   color: #fff;
-}
-.kelas-intensive-page .registration-card__brand {
-  font-size: 20px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
 }
 .kelas-intensive-page .registration-card__program {
   margin-top: 4px;

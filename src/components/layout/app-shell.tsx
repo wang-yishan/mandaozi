@@ -4,7 +4,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   BookOpen,
   ChevronDown,
-  CircleUser,
   Dumbbell,
   Flame,
   Globe,
@@ -39,6 +38,7 @@ import {
   DesktopSidebar,
 } from "@/components/layout/desktop-sidebar";
 import { getSidebarParent, SIDEBAR_NAV } from "@/components/layout/sidebar-nav";
+import { BrandLogo } from "@/components/shared/brand-logo";
 import { UserStateSync } from "@/components/shared/user-state-sync";
 import {
   Avatar,
@@ -62,13 +62,12 @@ import {
   clearAppSession,
   useAppSession,
 } from "@/features/auth/client/session-query";
+import { EnrollmentModal } from "@/features/enrollment/components/intensive-gate";
+import { HomeRightSection } from "@/features/home";
 import { LanguageSwitcher } from "@/i18n/components/LanguageSwitcher";
 import { LocaleSync } from "@/i18n/components/LocaleSync";
 import { useTranslation } from "@/i18n/hooks";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
-
-import { EnrollmentModal } from "@/features/enrollment/components/intensive-gate";
-import { HomeRightSection } from "@/features/home";
 import { useLearnerStore } from "@/store/learner-store";
 import { THEMES } from "@/themes";
 import { useAppTheme } from "@/themes/use-app-theme";
@@ -315,14 +314,13 @@ function AppShellInner({
                   </button>
                   <Link
                     href="/dashboard"
-                    className="flex items-center gap-2 min-h-[44px]"
+                    className="flex min-h-[44px] items-center"
                   >
-                    <span className="hanzi text-[28px] font-black leading-none">
-                      你
-                    </span>
-                    <span className="font-extrabold tracking-[0.22em] text-[15px] hidden sm:block">
-                      Mandaozi
-                    </span>
+                    <BrandLogo
+                      size="sm"
+                      priority
+                      wordmarkClassName="tracking-[0.22em] text-[15px] hidden sm:block"
+                    />
                   </Link>
                   <div className="flex-1" />
                   <SaveIndicator />
@@ -695,7 +693,8 @@ function AppShellInner({
                               : item.id === "vermilion"
                                 ? Flame
                                 : Sun;
-                          const active = themeMounted && activeTheme === item.id;
+                          const active =
+                            themeMounted && activeTheme === item.id;
                           return (
                             <button
                               key={item.id}
@@ -730,8 +729,13 @@ function AppShellInner({
                       onClick={closeMore}
                       className="w-full flex items-center gap-3 rounded-xl min-h-[44px] px-3 text-left text-sm text-[var(--ink)] hover:bg-[var(--bg)] transition"
                     >
-                      <UserRound size={18} className="shrink-0 text-[var(--muted)]" />
-                      <span className="font-semibold">{t("profileOverview")}</span>
+                      <UserRound
+                        size={18}
+                        className="shrink-0 text-[var(--muted)]"
+                      />
+                      <span className="font-semibold">
+                        {t("profileOverview")}
+                      </span>
                     </Link>
                     <button
                       type="button"

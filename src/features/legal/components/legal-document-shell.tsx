@@ -1,4 +1,5 @@
-import { ArrowUp, Scale } from "lucide-react";
+import { ArrowUp } from "lucide-react";
+import { BrandLogo } from "@/components/shared/brand-logo";
 import { LanguageSwitcher } from "@/i18n/components/LanguageSwitcher";
 import { Link } from "@/i18n/navigation";
 import type { LegalDocument, LegalSection } from "../types";
@@ -111,12 +112,9 @@ export function LegalDocumentShell({
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
           <Link
             href="/"
-            className="flex items-center gap-2 font-black tracking-tight"
+            className="flex items-center font-black tracking-tight"
           >
-            <span className="inline-flex size-9 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
-              <Scale className="size-5" aria-hidden="true" />
-            </span>
-            <span className="text-lg">Mandaozi</span>
+            <BrandLogo />
           </Link>
           <div className="hidden items-center gap-2 lg:flex">
             <NavLinks

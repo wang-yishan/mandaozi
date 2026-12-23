@@ -1,8 +1,13 @@
+import {
+  DEMO_COURSES,
+  formatPrice,
+  getEnrollmentHref,
+  SUPPORT_URL,
+} from "@mandaozi/business/class-catalog";
 import { ArrowRight } from "lucide-react";
-import { getTranslations } from "@/i18n/server";
+import { BrandLogo } from "@/components/shared/brand-logo";
 import { Link } from "@/i18n/navigation";
-import { DEMO_COURSES, SUPPORT_URL } from "@mandaozi/business/class-catalog";
-import { formatPrice, getEnrollmentHref } from "@mandaozi/business/class-catalog";
+import { getTranslations } from "@/i18n/server";
 
 const recommended = DEMO_COURSES.filter(
   (course) => course.recommendationRank !== undefined,
@@ -50,11 +55,11 @@ export async function CoursesFooter() {
       <section className="courses-footer-support">
         <div className="courses-footer-inner courses-footer-bottom">
           <div>
-            <span className="courses-brand-mark" lang="zh" aria-hidden="true">
-              �-�
-            </span>
-            <strong>mandaozi</strong>
-            <p>{t("footerBrandDesc")}</p>
+            <BrandLogo
+              size="sm"
+              wordmarkClassName="text-[var(--course-ink)] tracking-[-0.5px] font-extrabold"
+            />
+            <p className="mt-2">{t("footerBrandDesc")}</p>
           </div>
           <div className="courses-footer-support-copy">
             <h3>{t("footerHelpTitle")}</h3>

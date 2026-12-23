@@ -17,14 +17,15 @@ import {
   Shield,
   ShieldCheck,
 } from "lucide-react";
-import { Link, usePathname } from "@/i18n/navigation";
 import { Suspense } from "react";
-import { useTranslation } from "@/i18n/hooks";
 import {
   getSidebarParent,
   SIDEBAR_NAV,
   type SidebarNavItem,
 } from "@/components/layout/sidebar-nav";
+import { BrandLogo } from "@/components/shared/brand-logo";
+import { useTranslation } from "@/i18n/hooks";
+import { Link, usePathname } from "@/i18n/navigation";
 import { useLearnerStore } from "@/store/learner-store";
 
 export const ADMIN_NAV_ITEM: SidebarNavItem = {
@@ -134,17 +135,15 @@ function DesktopSidebarInner({
         <Link
           href="/dashboard"
           onClick={() => setGroupExpanded("home", true)}
-          className="flex items-center gap-2 min-h-[44px] w-full overflow-hidden"
+          className="flex min-h-[44px] w-full items-center overflow-hidden"
           title="Mandaozi"
         >
-          <span className="hanzi text-[28px] font-black leading-none shrink-0 w-[40px] text-center">
-            你
-          </span>
-          {!collapsed && (
-            <span className="font-extrabold tracking-[0.22em] text-[14px] whitespace-nowrap">
-              Mandaozi
-            </span>
-          )}
+          <BrandLogo
+            size="sm"
+            showWordmark={!collapsed}
+            imageClassName="w-[40px]"
+            wordmarkClassName="tracking-[0.22em] text-[14px] whitespace-nowrap"
+          />
         </Link>
       </div>
 
@@ -260,7 +259,9 @@ function DesktopSidebarInner({
                               {SubIcon ? (
                                 <SubIcon size={16} className="shrink-0" />
                               ) : null}
-                              <span className="truncate">{t.has(sub.id) ? t(sub.id) : sub.label}</span>
+                              <span className="truncate">
+                                {t.has(sub.id) ? t(sub.id) : sub.label}
+                              </span>
                             </Link>
                           );
                         })}
@@ -290,7 +291,8 @@ function DesktopSidebarInner({
                         title={t.has(item.id) ? t(item.id) : item.label}
                         aria-current={isActiveParent ? "page" : undefined}
                         onClick={() => {
-                          if (!collapsed && hasChildren) setGroupExpanded(item.id, true);
+                          if (!collapsed && hasChildren)
+                            setGroupExpanded(item.id, true);
                         }}
                         className="flex-1 flex items-center gap-3 px-3 min-h-[44px] text-left min-w-0"
                       >
@@ -335,7 +337,9 @@ function DesktopSidebarInner({
                                   : "text-[var(--muted)] hover:bg-[var(--bg)] hover:text-[var(--ink)]"
                               }`}
                             >
-                              <span className="truncate">{t.has(child.id) ? t(child.id) : child.label}</span>
+                              <span className="truncate">
+                                {t.has(child.id) ? t(child.id) : child.label}
+                              </span>
                             </Link>
                           );
                         })}
@@ -398,6 +402,13 @@ function DesktopSidebarInner({
   );
 }
 
-export function DesktopSidebar(props: { isAdmin?: boolean; onOpenMore?: () => void }) {
-  return (<Suspense fallback={null}><DesktopSidebarInner {...props} /></Suspense>);
+export function DesktopSidebar(props: {
+  isAdmin?: boolean;
+  onOpenMore?: () => void;
+}) {
+  return (
+    <Suspense fallback={null}>
+      <DesktopSidebarInner {...props} />
+    </Suspense>
+  );
 }

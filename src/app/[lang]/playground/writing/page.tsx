@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
+import { Suspense } from "react";
 import { getTranslations } from "@/i18n/server";
 import { HanziWritingDemoPage } from "@/features/playground/writing";
 
@@ -22,6 +24,15 @@ export async function generateMetadata({
   };
 }
 
-export default function Page() {
+async function PageContent() {
+  await connection();
   return <HanziWritingDemoPage />;
+}
+
+export default function Page() {
+  return (
+    <Suspense fallback={null}>
+      <PageContent />
+    </Suspense>
+  );
 }

@@ -1,3 +1,4 @@
+import { BrandLogo } from "@/components/shared/brand-logo";
 import { LanguageSwitcher } from "@/i18n/components/LanguageSwitcher";
 
 export default function AuthLayout({
@@ -11,13 +12,13 @@ export default function AuthLayout({
         <div className="mb-4 flex justify-end">
           <LanguageSwitcher />
         </div>
-        <div className="mb-8 text-center">
-          <div className="hanzi text-[40px] font-black leading-none text-[var(--primary)]">
-            你
-          </div>
-          <div className="mt-2 text-sm font-bold tracking-[0.22em] text-[var(--muted)]">
-            MANDAOZI
-          </div>
+        <div className="mb-8 flex justify-center">
+          <BrandLogo
+            size="lg"
+            priority
+            className="flex-col gap-3"
+            wordmarkClassName="tracking-[0.22em] text-sm text-[var(--muted)]"
+          />
         </div>
         {children}
       </div>
