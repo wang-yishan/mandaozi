@@ -1,3 +1,4 @@
+import type { HanziStrokeData } from "./stroke-steps";
 import type { HanziDrawOptions, HanziDrawTarget, HanziInfo } from "./types";
 
 /**
@@ -37,6 +38,8 @@ export interface HanziInfoProvider {
    * Punctuation/whitespace entries are empty strings.
    */
   spell(text: string): Promise<string[]>;
+  /** Return stroke path data for a single character. */
+  getStrokeData(char: string): Promise<HanziStrokeData>;
 }
 
 /**

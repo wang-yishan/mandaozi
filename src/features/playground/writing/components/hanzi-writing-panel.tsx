@@ -7,7 +7,7 @@ import {
   RotateCcw,
   Volume2,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -22,11 +22,13 @@ import {
   stopSpeech,
 } from "../../shared/lib/speech";
 import type { HanziCategory, HanziVocabItem } from "../../shared/types";
+import { useHanziInfo } from "../../reading/hooks/use-hanzi-info";
 import type {
   HanziWriterMode,
   HanziWriterStatus,
 } from "../hooks/use-hanzi-writer";
 import { useHanziWriter } from "../hooks/use-hanzi-writer";
+import { HanziStrokeSteps } from "./hanzi-stroke-steps";
 
 type HanziWritingPanelProps = {
   category: HanziCategory;
@@ -62,45 +64,6 @@ function StatusMessage({
     );
   }
   return null;
-}
-
-const STEP_WRITER_STYLE = { length: 96, padding: 6 } as const;
-
-function StrokeStepTile({ char, step }: { char: string; step: number }) {
-  const { containerRef, status, nextStroke } = useHanziWriter({
-    char,
-    mode: "stroke",
-    style: STEP_WRITER_STYLE,
-  });
-  const tokenRef = useRef(0);
-
-  useEffect(() => {
-    if (status !== "ready") return;
-    const token = ++tokenRef.current;
-    let cancelled = false;
-    const run = (remaining: number) => {
-      if (cancelled || tokenRef.current !== token || remaining <= 0) return;
-      nextStroke(() => run(remaining - 1));
-    };
-    run(step);
-    return () => {
-      cancelled = true;
-    };
-  }, [status, step, nextStroke, char]);
-
-  return (
-    <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-2 space-y-1">
-      <div className="flex min-h-[110px] items-center justify-center rounded-lg border border-[var(--line)] bg-white/60 p-1">
-        <div
-          ref={containerRef}
-          className="flex items-center justify-center"
-          aria-label={`${char} step ${step}`}
-          role="img"
-        />
-      </div>
-      <p className="text-center text-[11px] font-semibold text-muted-foreground">{step}</p>
-    </div>
-  );
 }
 
 export function HanziWritingPanel({
@@ -139,17 +102,22 @@ export function HanziWritingPanel({
     };
   }, []);
 
+  // Stroke steps use their own SVG renderer; only animation/test need a writer.
   const {
     containerRef,
     status,
     error,
-    info,
     testStatus,
     play,
     pause,
     resume,
     restart,
-  } = useHanziWriter({ char: activeChar, mode, style: SMALL_WRITER_STYLE });
+  } = useHanziWriter({
+    char: mode === "stroke" ? null : activeChar,
+    mode,
+    style: SMALL_WRITER_STYLE,
+  });
+  const { status: infoStatus, info } = useHanziInfo(activeChar);
 
   useEffect(() => {
     void activeChar;
@@ -182,8 +150,6 @@ export function HanziWritingPanel({
     resume();
     setIsPaused(false);
   };
-
-  const totalStrokes = info?.strokeCount || info?.strokeOrder?.length || 0;
 
   const handleRestart = () => {
     restart();
@@ -218,7 +184,7 @@ export function HanziWritingPanel({
         </p>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
+      <div className="space-y-4">
         <Card className="p-5">
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-3">
@@ -277,27 +243,7 @@ export function HanziWritingPanel({
               ))}
             </div>
 
-            {mode === "stroke" ? (
-              <div className="space-y-2">
-                <div className="hidden" aria-hidden="true">
-                  <div ref={containerRef} />
-                </div>
-                {totalStrokes > 0 ? (
-                  <div className="grid grid-cols-3 gap-2">
-                    {Array.from({ length: totalStrokes }, (_, index) => {
-                      const step = index + 1;
-                      return <StrokeStepTile key={`${activeChar}-${step}`} char={activeChar} step={step} />;
-                    })}
-                  </div>
-                ) : (
-                  <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-3">
-                    <div className="mx-auto flex min-h-[160px] w-full max-w-[160px] items-center justify-center">
-                      {status === "loading" ? <Skeleton className="h-[136px] w-[136px] rounded-xl" /> : null}
-                    </div>
-                  </div>
-                )}
-              </div>
-            ) : (
+            {mode === "stroke" ? null : (
               <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-3">
                 <div className="mx-auto flex min-h-[160px] w-full max-w-[160px] items-center justify-center">
                   {status === "loading" ? (
@@ -395,7 +341,7 @@ export function HanziWritingPanel({
               {activeChar} · {t(item.meaningKey)}
             </h3>
 
-            {status === "loading" && !info ? (
+            {infoStatus === "loading" && !info ? (
               <div className="space-y-3">
                 <Skeleton className="h-4 w-40" />
               </div>
@@ -411,6 +357,14 @@ export function HanziWritingPanel({
                 </div>
               </dl>
             )}
+
+            {mode === "stroke" ? (
+              <HanziStrokeSteps
+                key={activeChar}
+                char={activeChar}
+                errorMessage={t("writing.status.error")}
+              />
+            ) : null}
           </div>
         </Card>
       </div>

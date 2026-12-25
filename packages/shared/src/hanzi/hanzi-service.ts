@@ -3,6 +3,12 @@ import type {
   HanziRenderer,
   HanziWriterHandle,
 } from "./ports";
+import {
+  buildStrokeStepModels,
+  type HanziStrokeData,
+  type HanziStrokeStepModel,
+  type HanziStrokeStepOptions,
+} from "./stroke-steps";
 import type { HanziDrawOptions, HanziDrawTarget, HanziInfo } from "./types";
 
 export type HanziServiceDeps = {
@@ -20,6 +26,7 @@ export class HanziService {
   private readonly infoProvider: HanziInfoProvider;
   private readonly renderer: HanziRenderer;
   private readonly infoCache = new Map<string, HanziInfo>();
+  private readonly strokeDataCache = new Map<string, HanziStrokeData>();
 
   constructor(deps: HanziServiceDeps) {
     this.infoProvider = deps.infoProvider;
@@ -51,6 +58,28 @@ export class HanziService {
    */
   async spell(text: string): Promise<string[]> {
     return this.infoProvider.spell(text);
+  }
+
+  /** Return stroke path data for a single character (cached). */
+  async getStrokeData(char: string): Promise<HanziStrokeData> {
+    const key = firstChar(char);
+    const cached = this.strokeDataCache.get(key);
+    if (cached) return cached;
+
+    const data = await this.infoProvider.getStrokeData(key);
+    this.strokeDataCache.set(key, data);
+    return data;
+  }
+
+  /** Return one cumulative stroke-step model per stroke of a character. */
+  async strokeSteps(
+    char: string,
+    options?: HanziStrokeStepOptions,
+  ): Promise<HanziStrokeStepModel[]> {
+    const key = firstChar(char);
+    if (!key) return [];
+    const data = await this.getStrokeData(key);
+    return buildStrokeStepModels(data, options);
   }
 
   /**
@@ -86,6 +115,7 @@ export class HanziService {
   /** Clear cached character info (useful for tests or memory control). */
   clearCache(): void {
     this.infoCache.clear();
+    this.strokeDataCache.clear();
   }
 }
 

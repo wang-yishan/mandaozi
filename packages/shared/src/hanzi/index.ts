@@ -12,6 +12,14 @@ export type {
   HanziWriterHandle,
 } from "./ports";
 export { animation, normal, presets, stroke, test } from "./presets";
+export { buildStrokeStepModels, buildStrokeStepSvgs } from "./stroke-steps";
+export type {
+  HanziStrokeData,
+  HanziStrokeStepLine,
+  HanziStrokeStepModel,
+  HanziStrokeStepOptions,
+  HanziStrokeStepPath,
+} from "./stroke-steps";
 export type { PinyinTone } from "./tone";
 export { getPinyinTone } from "./tone";
 export type {

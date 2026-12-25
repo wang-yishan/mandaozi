@@ -1,3 +1,4 @@
+import type { HanziStrokeData } from "@mandaozi/shared/hanzi/stroke-steps";
 import { alignPinyinToChars } from "./pinyin";
 import { toZhuyin } from "./pinyin-to-zhuyin";
 import type {
@@ -26,6 +27,8 @@ type CncharLike = {
 };
 
 type CncharWriterLike = {
+  /** Only created by cnchar-draw in "animation" mode. */
+  animation?: unknown;
   startAnimation(): boolean;
   pauseAnimation(): void;
   resumeAnimation(): void;
@@ -33,6 +36,13 @@ type CncharWriterLike = {
 };
 
 let cncharPromise: Promise<CncharLike> | null = null;
+const DEFAULT_DRAW_RESOURCE_BASE = "https://unpkg.com/cnchar-data@latest/draw/";
+let drawResourceBase = DEFAULT_DRAW_RESOURCE_BASE;
+
+/** Override the base URL for character stroke data (e.g. self-hosted assets). */
+export function setCncharDrawResourceBase(base: string): void {
+  drawResourceBase = base.endsWith("/") ? base : `${base}/`;
+}
 
 /** Lazily load cnchar-all (browser-safe: no top-level import). */
 async function loadCnchar(): Promise<CncharLike> {
@@ -214,6 +224,41 @@ export class CncharHanziInfoProvider implements HanziInfoProvider {
     const rawList = normalizeSpellArray(raw, chars.length);
     return alignPinyinToChars(text, rawList);
   }
+
+  async getStrokeData(char: string): Promise<HanziStrokeData> {
+    const c = firstChar(char);
+    if (!c) return { strokes: [] };
+
+    const response = await fetch(
+      `${drawResourceBase}${encodeURIComponent(c)}.json`,
+    );
+    if (!response.ok) {
+      throw new Error(
+        `Failed to load stroke data for "${c}" (${response.status}).`,
+      );
+    }
+
+    const payload: unknown = await response.json();
+    const strokes =
+      typeof payload === "object" && payload !== null
+        ? (payload as { strokes?: unknown }).strokes
+        : undefined;
+    if (!Array.isArray(strokes) || !strokes.every((s) => typeof s === "string")) {
+      throw new Error(`Invalid stroke data for "${c}".`);
+    }
+
+    const radicalStrokes =
+      typeof payload === "object" && payload !== null
+        ? (payload as { radicalStrokes?: unknown }).radicalStrokes
+        : undefined;
+
+    return {
+      strokes: strokes as string[],
+      radicalStrokes: Array.isArray(radicalStrokes)
+        ? radicalStrokes.filter((n): n is number => typeof n === "number")
+        : undefined,
+    };
+  }
 }
 
 /** cnchar-draw-backed implementation of {@link HanziRenderer} (browser-only). */
@@ -281,16 +326,18 @@ export class CncharHanziRenderer implements HanziRenderer {
 
     return {
       startAnimation() {
-        if (!destroyed) writer.startAnimation();
+        if (!destroyed && writer.animation) writer.startAnimation();
       },
       pauseAnimation() {
-        if (!destroyed) writer.pauseAnimation();
+        if (!destroyed && writer.animation) writer.pauseAnimation();
       },
       resumeAnimation() {
-        if (!destroyed) writer.resumeAnimation();
+        if (!destroyed && writer.animation) writer.resumeAnimation();
       },
       nextStroke(onComplete?: () => void) {
-        if (!destroyed) writer.drawNextStroke(onComplete);
+        // cnchar-draw only creates its animation controller in "animation" mode;
+        // stroke and test modes render static/quiz SVGs without it.
+        if (!destroyed && writer.animation) writer.drawNextStroke(onComplete);
       },
       destroy() {
         if (destroyed) return;

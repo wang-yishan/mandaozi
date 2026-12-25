@@ -4,6 +4,7 @@ export {
   CncharHanziRenderer,
   convertHanziScript,
   resetCncharAdapterForTests,
+  setCncharDrawResourceBase,
 } from "./cnchar-adapter";
 export type { CreateHanziServiceConfig } from "./factory";
 export {
@@ -23,6 +24,17 @@ export type {
   HanziWriterHandle,
 } from "./ports";
 export { animation, normal, presets, stroke, test } from "./presets";
+export {
+  buildStrokeStepModels,
+  buildStrokeStepSvgs,
+} from "@mandaozi/shared/hanzi/stroke-steps";
+export type {
+  HanziStrokeData,
+  HanziStrokeStepLine,
+  HanziStrokeStepModel,
+  HanziStrokeStepOptions,
+  HanziStrokeStepPath,
+} from "@mandaozi/shared/hanzi/stroke-steps";
 export type { PinyinTone } from "./tone";
 export { getPinyinTone } from "./tone";
 export type {

@@ -43,6 +43,10 @@ class FakeInfoProvider implements HanziInfoProvider {
       return "pīn";
     });
   }
+
+  async getStrokeData(char: string) {
+    return { strokes: char === "你" ? ["M0 0", "M1 1"] : ["M2 2"] };
+  }
 }
 
 class FakeWriterHandle implements HanziWriterHandle {
@@ -239,5 +243,22 @@ describe("HanziService", () => {
     await expect(service.writeText({} as HTMLElement, "")).rejects.toThrow(
       "A character is required to create a Hanzi writer.",
     );
+  });
+
+  it("strokeSteps builds cumulative SVGs from cached stroke data", async () => {
+    const provider = new FakeInfoProvider();
+    const service = new HanziService({
+      infoProvider: provider,
+      renderer: new FakeRenderer(),
+    });
+
+    const first = await service.strokeSteps("你", { length: 80, padding: 4 });
+    const second = await service.strokeSteps("你好", { length: 80, padding: 4 });
+
+    expect(first).toHaveLength(2);
+    expect(first[0]?.paths.map((p) => p.d)).toEqual(["M0 0", "M1 1"]);
+    expect(first[1]?.paths.map((p) => p.d)).toEqual(["M0 0", "M1 1"]);
+    expect(second).toEqual(first);
+    expect(await service.strokeSteps("")).toEqual([]);
   });
 });
