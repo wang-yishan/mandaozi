@@ -3,6 +3,7 @@
 import { buildWriterOptions } from "@mandaozi/shared/playground/writing/options";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type {
+  HanziDrawOptions,
   HanziInfo,
   HanziTestStatusEvent,
   HanziWriterHandle,
@@ -21,6 +22,8 @@ type UseHanziWriterArgs = {
   mode: HanziWriterMode;
   /** Called when an auto animation completes for the current writer. */
   onAnimationComplete?: () => void;
+  /** Optional style overrides (e.g. smaller canvas). */
+  style?: HanziDrawOptions["style"];
 };
 
 type UseHanziWriterResult = {
@@ -71,6 +74,7 @@ export function useHanziWriter({
   char,
   mode,
   onAnimationComplete,
+  style,
 }: UseHanziWriterArgs): UseHanziWriterResult {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const handleRef = useRef<HanziWriterHandle | null>(null);
@@ -131,6 +135,7 @@ export function useHanziWriter({
               onAnimationCompleteRef.current?.();
             }
           },
+          style,
         );
         const [nextInfos, writer] = await Promise.all([
           service.describeMany(char),
@@ -167,7 +172,7 @@ export function useHanziWriter({
         handle.destroy();
       }
     };
-  }, [char, mode, runId]);
+  }, [char, mode, runId, style]);
 
   const play = useCallback(() => {
     handleRef.current?.startAnimation();

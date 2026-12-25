@@ -7,6 +7,7 @@ export function buildWriterOptions(
   mode: HanziWriterMode,
   onTestStatus: (event: HanziTestStatusEvent) => void,
   onAnimationComplete?: () => void,
+  style?: HanziDrawOptions["style"],
 ): HanziDrawOptions {
   if (mode === "stroke") {
     return presets.stroke({
@@ -15,6 +16,7 @@ export function buildWriterOptions(
         stepByStep: true,
         showCharacter: true,
       },
+      ...(style ? { style } : {}),
     });
   }
 
@@ -23,6 +25,7 @@ export function buildWriterOptions(
       test: {
         onTestStatus,
       },
+      ...(style ? { style } : {}),
     });
   }
 
@@ -33,5 +36,6 @@ export function buildWriterOptions(
       showCharacter: false,
       animateComplete: onAnimationComplete,
     },
+    ...(style ? { style } : {}),
   });
 }
