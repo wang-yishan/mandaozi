@@ -37,6 +37,7 @@ type HanziWritingPanelProps = {
 
 const MODES: HanziWriterMode[] = ["animation", "stroke", "test"];
 const SCRIPTS: HanziScript[] = ["simplified", "traditional"];
+const SMALL_WRITER_STYLE = { length: 120, padding: 8 } as const;
 
 function StatusMessage({
   status,
@@ -75,6 +76,8 @@ export function HanziWritingPanel({
   const [script, setScript] = useState<HanziScript>("simplified");
   const [activeChar, setActiveChar] = useState(item.char);
   const [speechSupported, setSpeechSupported] = useState(false);
+  const [strokeStep, setStrokeStep] = useState(0);
+  const [isStrokeAnimating, setIsStrokeAnimating] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -111,7 +114,15 @@ export function HanziWritingPanel({
     resume,
     nextStroke,
     restart,
-  } = useHanziWriter({ char: activeChar, mode });
+  } = useHanziWriter({ char: activeChar, mode, style: SMALL_WRITER_STYLE });
+
+  useEffect(() => {
+    void activeChar;
+    void mode;
+    setStrokeStep(0);
+    setIsStrokeAnimating(false);
+    setIsPaused(false);
+  }, [activeChar, mode]);
 
   const handleModeChange = (nextMode: HanziWriterMode) => {
     setMode(nextMode);
@@ -139,9 +150,23 @@ export function HanziWritingPanel({
     setIsPaused(false);
   };
 
+  const totalStrokes = info?.strokeCount || info?.strokeOrder?.length || 0;
+
   const handleRestart = () => {
     restart();
+    setStrokeStep(0);
+    setIsStrokeAnimating(false);
     setIsPaused(false);
+  };
+
+  const handleNextStroke = () => {
+    if (isStrokeAnimating) return;
+    if (totalStrokes > 0 && strokeStep >= totalStrokes) return;
+    setIsStrokeAnimating(true);
+    nextStroke(() => {
+      setStrokeStep((s) => s + 1);
+      setIsStrokeAnimating(false);
+    });
   };
 
   const handlePronounce = () => {
@@ -232,9 +257,9 @@ export function HanziWritingPanel({
             </div>
 
             <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-3">
-              <div className="mx-auto flex min-h-[260px] w-full max-w-[260px] items-center justify-center">
+              <div className="mx-auto flex min-h-[160px] w-full max-w-[160px] items-center justify-center">
                 {status === "loading" ? (
-                  <Skeleton className="h-[220px] w-[220px] rounded-xl" />
+                  <Skeleton className="h-[136px] w-[136px] rounded-xl" />
                 ) : null}
                 <div
                   ref={containerRef}
@@ -288,8 +313,12 @@ export function HanziWritingPanel({
                   <Button
                     type="button"
                     size="sm"
-                    onClick={() => nextStroke()}
-                    disabled={status !== "ready"}
+                    onClick={handleNextStroke}
+                    disabled={
+                      status !== "ready" ||
+                      isStrokeAnimating ||
+                      (totalStrokes > 0 && strokeStep >= totalStrokes)
+                    }
                   >
                     <StepForward className="size-4" aria-hidden="true" />
                     {t("writing.controls.nextStroke")}
@@ -320,6 +349,35 @@ export function HanziWritingPanel({
                 </Button>
               ) : null}
             </div>
+
+            {mode === "stroke" && totalStrokes > 0 ? (
+              <div className="space-y-2">
+                <p className="text-sm text-muted-foreground">
+                  {strokeStep}/{totalStrokes}
+                </p>
+                <div className="grid grid-cols-3 gap-2">
+                  {Array.from({ length: totalStrokes }, (_, index) => {
+                    const stepNum = index + 1;
+                    const isActive = stepNum === strokeStep;
+                    const isComplete = stepNum < strokeStep;
+                    return (
+                      <div
+                        key={stepNum}
+                        className={`flex min-h-9 items-center justify-center rounded-lg border text-sm font-semibold ${
+                          isActive
+                            ? "border-[var(--primary)] bg-[var(--primary)]/10 text-[var(--primary)]"
+                            : isComplete
+                              ? "border-green-200 bg-green-50 text-green-700"
+                              : "border-[var(--line)] bg-[var(--bg)] text-muted-foreground"
+                        }`}
+                      >
+                        {stepNum}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : null}
 
             {mode === "test" ? (
               <div className="rounded-xl bg-[var(--bg)] px-3 py-2 text-sm">
@@ -354,52 +412,15 @@ export function HanziWritingPanel({
             {status === "loading" && !info ? (
               <div className="space-y-3">
                 <Skeleton className="h-4 w-40" />
-                <Skeleton className="h-4 w-28" />
-                <Skeleton className="h-4 w-full" />
-                <Skeleton className="h-4 w-32" />
               </div>
             ) : (
-              <dl className="grid gap-3 text-sm sm:grid-cols-2">
+              <dl className="grid gap-3 text-sm">
                 <div>
                   <dt className="text-muted-foreground">
                     {t("writing.pinyin")}
                   </dt>
                   <dd className="font-medium text-foreground">
                     {info?.pinyin || "—"}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground">
-                    {t("writing.strokeCount")}
-                  </dt>
-                  <dd className="font-medium text-foreground">
-                    {info?.strokeCount ?? "—"}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground">
-                    {t("writing.radical")}
-                  </dt>
-                  <dd className="font-medium text-foreground">
-                    {info?.radical || "—"}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground">
-                    {t("writing.structure")}
-                  </dt>
-                  <dd className="font-medium text-foreground">
-                    {info?.structure || "—"}
-                  </dd>
-                </div>
-                <div className="sm:col-span-2">
-                  <dt className="text-muted-foreground">
-                    {t("writing.strokeOrder")}
-                  </dt>
-                  <dd className="font-medium text-foreground">
-                    {info?.strokeOrder?.length
-                      ? info.strokeOrder.join(" · ")
-                      : "—"}
                   </dd>
                 </div>
               </dl>

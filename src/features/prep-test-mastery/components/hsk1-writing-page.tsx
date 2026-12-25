@@ -4,6 +4,8 @@ import { toWritingCharacters } from "@mandaozi/shared/playground/writing";
 import {
   ArrowLeft,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Circle,
   Pause,
   Play,
@@ -106,222 +108,38 @@ function getMeaningForChar(char: string): string {
   return found?.meaningId ?? "";
 }
 
-type CharWriterTileHandle = {
-  play: () => void;
-  pause: () => void;
-  resume: () => void;
-  restart: () => void;
-};
-
-type CharWriterTileProps = {
-  char: string;
-  pinyin: string;
-  mode: HanziWriterMode;
-  t: (key: string, params?: Record<string, string | number>) => string;
-};
-
-const CharWriterTile = forwardRef<CharWriterTileHandle, CharWriterTileProps>(
-  function CharWriterTile({ char, pinyin, mode, t }, ref) {
-    const [isStrokeAnimating, setIsStrokeAnimating] = useState(false);
-    const [strokeStep, setStrokeStep] = useState(0);
-
-    const {
-      containerRef,
-      status,
-      error,
-      info,
-      testStatus,
-      play,
-      pause,
-      resume,
-      nextStroke,
-      restart,
-    } = useHanziWriter({ char, mode, style: SMALL_WRITER_STYLE });
-
-    useEffect(() => {
-      setStrokeStep(0);
-      setIsStrokeAnimating(false);
-    }, [char, mode]);
-
-    useImperativeHandle(
-      ref,
-      () => ({ play, pause, resume, restart }),
-      [play, pause, resume, restart],
-    );
-
-    const totalStrokes = info?.strokeCount || info?.strokeOrder?.length || 0;
-    const example = useMemo(() => getExampleForChar(char), [char]);
-    const meaning = useMemo(() => getMeaningForChar(char), [char]);
-
-    const handleNextStroke = () => {
-      if (isStrokeAnimating) return;
-      if (totalStrokes > 0 && strokeStep >= totalStrokes) return;
-      setIsStrokeAnimating(true);
-      nextStroke(() => {
-        setStrokeStep((s) => s + 1);
-        setIsStrokeAnimating(false);
-      });
-    };
-
-    const handleRestart = () => {
-      restart();
-      setStrokeStep(0);
-      setIsStrokeAnimating(false);
-    };
-
-    return (
-      <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-2 space-y-2">
-        <div className="space-y-0.5">
-          <div className="flex items-baseline justify-between gap-1">
-            <p className="text-sm font-semibold text-[var(--ink)]">{char}</p>
-            {pinyin ? (
-              <p className="text-[11px] text-[var(--muted)] truncate">{pinyin}</p>
-            ) : null}
-          </div>
-          {meaning ? (
-            <p className="text-[11px] text-[var(--muted)] truncate">{meaning}</p>
-          ) : null}
-        </div>
-
-        <div className="flex min-h-[140px] items-center justify-center rounded-lg border border-[var(--line)] bg-white/60 p-1">
-          {status === "error" ? (
-            <p className="text-xs text-red-600 text-center">{error ?? "Error"}</p>
-          ) : (
-            <div
-              ref={containerRef}
-              className="flex items-center justify-center"
-              aria-label={char}
-              role="img"
-            />
-          )}
-        </div>
-
-        {example ? (
-          <div className="rounded-md bg-[var(--surface)] px-2 py-1.5 text-[11px] leading-snug">
-            <p className="text-[var(--ink)]">{example.hanzi}</p>
-            <p className="text-[var(--muted)]">{example.meaningId}</p>
-          </div>
-        ) : null}
-
-        {status === "loading" ? (
-          <p className="text-[11px] text-[var(--muted)]">Loading...</p>
-        ) : null}
-
-        {mode === "stroke" ? (
-          <div className="space-y-1.5">
-            <p className="text-[11px] text-[var(--muted)]">
-              {t("prepTestMasteryWritingStepCounter", {
-                step: Math.min(strokeStep, totalStrokes || strokeStep),
-                total: totalStrokes || "—",
-              })}
-            </p>
-            <div className="flex flex-wrap gap-1.5">
-              <button
-                type="button"
-                onClick={handleNextStroke}
-                disabled={
-                  status !== "ready" ||
-                  isStrokeAnimating ||
-                  (totalStrokes > 0 && strokeStep >= totalStrokes)
-                }
-                className="inline-flex min-h-8 items-center gap-1 rounded-full border border-[var(--line)] px-2.5 text-[11px] font-semibold text-[var(--ink)] hover:border-[var(--primary)] disabled:opacity-50"
-              >
-                <StepForward size={13} aria-hidden="true" />
-                {t("prepTestMasteryWritingNextStroke")}
-              </button>
-              <button
-                type="button"
-                onClick={handleRestart}
-                disabled={status === "loading"}
-                className="inline-flex min-h-8 items-center gap-1 rounded-full border border-[var(--line)] px-2.5 text-[11px] font-semibold text-[var(--ink)] hover:border-[var(--primary)] disabled:opacity-50"
-                aria-label={t("prepTestMasteryRestart")}
-              >
-                <RotateCcw size={13} aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-        ) : null}
-
-        {mode === "test" ? (
-          <div className="space-y-1.5">
-            <div className="rounded-lg bg-[var(--surface)] px-2 py-1.5 text-[11px]" aria-live="polite">
-              {testStatus?.status === "complete" ? (
-                <p className="font-medium text-green-700">
-                  {t("prepTestMasteryWritingTestComplete", {
-                    count: testStatus.data.totalMistakes,
-                  })}
-                </p>
-              ) : testStatus?.status === "correct" ? (
-                <p className="font-medium text-green-700">
-                  {t("prepTestMasteryWritingTestCorrect", {
-                    count: testStatus.data.strokesRemaining ?? 0,
-                  })}
-                </p>
-              ) : testStatus?.status === "mistake" ? (
-                <p className="font-medium text-amber-700">
-                  {t("prepTestMasteryWritingTestMistake", {
-                    count: testStatus.data.totalMistakes,
-                  })}
-                </p>
-              ) : (
-                <p className="text-[var(--muted)]">
-                  {t("prepTestMasteryWritingTestHint")}
-                </p>
-              )}
-            </div>
-            <button
-              type="button"
-              onClick={handleRestart}
-              disabled={status === "loading"}
-              className="inline-flex min-h-8 items-center gap-1 rounded-full border border-[var(--line)] px-2.5 text-[11px] font-semibold text-[var(--ink)] hover:border-[var(--primary)] disabled:opacity-50"
-            >
-              <RotateCcw size={13} aria-hidden="true" />
-              {t("prepTestMasteryRestart")}
-            </button>
-          </div>
-        ) : null}
-      </div>
-    );
-  },
-);
-
 export function Hsk1WritingPage() {
   const t = useTranslation("dashboard");
   const [selection, setSelection] = useState<Selection>(DEFAULT_SELECTION);
   const [tab, setTab] = useState<ListTab>("chars");
   const [mode, setMode] = useState<HanziWriterMode>("stroke");
   const [isPaused, setIsPaused] = useState(false);
+  const [strokeStep, setStrokeStep] = useState(0);
+  const [isStrokeAnimating, setIsStrokeAnimating] = useState(false);
 
   const [query, setQuery] = useState("");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [doneFilter, setDoneFilter] = useState<DoneFilter>("all");
 
-  const [progress, setProgress] = useState<WritingProgress>(
-    createWritingProgress(),
-  );
+  const [progress, setProgress] = useState<WritingProgress>(createWritingProgress());
   const [noteDraft, setNoteDraft] = useState("");
-  const [saveStatus, setSaveStatus] = useState<"idle" | "saved" | "error">(
-    "idle",
-  );
+  const [saveStatus, setSaveStatus] = useState<"idle" | "saved" | "error">("idle");
   const [speechOk, setSpeechOk] = useState(false);
   const progressRef = useRef(progress);
   progressRef.current = progress;
-  const tileRefs = useRef<Map<string, CharWriterTileHandle | null>>(new Map());
 
   const selectedText = selectionText(selection);
   const selectedPinyin = selectionPinyin(selection);
-  const chars = useMemo(
-    () => toWritingCharacters(selectedText),
-    [selectedText],
-  );
-  const charPinyins = useMemo(() => {
-    const parts = selectedPinyin.trim().split(/\s+/).filter(Boolean);
-    return chars.map((_, i) => parts[i] ?? (parts.length === 1 ? selectedPinyin : ""));
-  }, [chars, selectedPinyin]);
+  const chars = useMemo(() => toWritingCharacters(selectedText), [selectedText]);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const activeChar = chars[activeIndex] ?? selectedText;
+  const activePinyin =
+    chars.length > 1 ? (selectedPinyin.split(/\s+/)[activeIndex] ?? "") : selectedPinyin;
+  const isSequential = chars.length > 1;
+  const prevIndex = activeIndex - 1 >= 0 ? activeIndex - 1 : null;
+  const nextIndex = activeIndex + 1 < chars.length ? activeIndex + 1 : null;
   const selectedMeaningId =
-    selection.kind === "char"
-      ? selection.item.meaningId
-      : selection.item.idMeaning;
+    selection.kind === "char" ? selection.item.meaningId : selection.item.idMeaning;
   const selectedMeaningEn =
     selection.kind === "char" ? selection.item.meaningEn : selection.item.en;
 
@@ -343,44 +161,59 @@ export function Hsk1WritingPage() {
   }, [selectedText]);
 
   useEffect(() => {
-    // Reset animation pause state when selection or mode changes.
     void selectedText;
     void mode;
+    setActiveIndex(0);
     setIsPaused(false);
   }, [selectedText, mode]);
 
-  const forEachTile = (fn: (handle: CharWriterTileHandle) => void) => {
-    tileRefs.current.forEach((handle) => {
-      if (handle) fn(handle);
-    });
-  };
+  useEffect(() => {
+    void activeChar;
+    void mode;
+    setStrokeStep(0);
+    setIsStrokeAnimating(false);
+    setIsPaused(false);
+  }, [activeChar, mode]);
 
-  const handlePlayAll = () => {
-    forEachTile((h) => h.play());
+  const { containerRef, status, error, info, testStatus, play, pause, resume, nextStroke, restart } =
+    useHanziWriter({ char: activeChar, mode, style: SMALL_WRITER_STYLE });
+
+  const totalStrokes = info?.strokeCount || info?.strokeOrder?.length || 0;
+  const activeMeaning = getMeaningForChar(activeChar) || selectedMeaningId;
+  const activeExample = getExampleForChar(activeChar);
+
+  const handlePlay = () => {
+    play();
     setIsPaused(false);
   };
-
-  const handlePauseAll = () => {
-    forEachTile((h) => h.pause());
+  const handlePause = () => {
+    pause();
     setIsPaused(true);
   };
-
-  const handleResumeAll = () => {
-    forEachTile((h) => h.resume());
+  const handleResume = () => {
+    resume();
     setIsPaused(false);
   };
-
-  const handleRestartAll = () => {
-    forEachTile((h) => h.restart());
+  const handleRestart = () => {
+    restart();
+    setStrokeStep(0);
+    setIsStrokeAnimating(false);
     setIsPaused(false);
   };
-
+  const handleNextStroke = () => {
+    if (isStrokeAnimating) return;
+    if (totalStrokes > 0 && strokeStep >= totalStrokes) return;
+    setIsStrokeAnimating(true);
+    nextStroke(() => {
+      setStrokeStep((s) => s + 1);
+      setIsStrokeAnimating(false);
+    });
+  };
   const handleModeChange = (nextMode: HanziWriterMode) => {
     if (nextMode === mode) return;
     setMode(nextMode);
     setIsPaused(false);
   };
-
   const handleSpeak = useCallback(() => {
     speakChinese(selectedText);
   }, [selectedText]);
@@ -448,14 +281,8 @@ export function Hsk1WritingPage() {
 
   const activeList = tab === "chars" ? filteredChars : filteredWords;
   const visible = activeList.slice(0, visibleCount);
-  const charDoneCount = countDone(
-    progress,
-    HSK1_UNIQUE_CHARACTERS.map((c) => c.char),
-  );
-  const wordDoneCount = countDone(
-    progress,
-    HSK1_REQUIRED_WORDS.map((w) => w.hanzi),
-  );
+  const charDoneCount = countDone(progress, HSK1_UNIQUE_CHARACTERS.map((c) => c.char));
+  const wordDoneCount = countDone(progress, HSK1_REQUIRED_WORDS.map((w) => w.hanzi));
   const selectedDone = isDone(progress, selectedText);
   const savedNote = getNote(progress, selectedText);
   const isDirty = noteDraft !== savedNote;
@@ -464,28 +291,20 @@ export function Hsk1WritingPage() {
     <section className="max-w-[980px] mx-auto space-y-6">
       <div>
         <Link
-          href="/dashboard/prep-test-mastery/hsk/hsk1"
-          className="inline-flex items-center gap-2 text-sm font-medium text-[var(--muted)] hover:text-[var(--ink)]"
+          href="/dashboard/prep-test-mastery"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--muted)] hover:text-[var(--ink)]"
         >
           <ArrowLeft size={16} aria-hidden="true" />
-          {t("prepTestMasteryHsk1")}
+          {t("backToDashboard")}
         </Link>
-        <p className="mt-3 text-sm text-[var(--muted)]">
-          {t("prepTestMasteryHsk1")} · {t("prepTestMasteryWriting")}
-        </p>
+        <p className="mt-3 text-sm text-[var(--muted)]">{t("prepTestMastery")}</p>
         <h1 className="text-[28px] font-black leading-tight mt-1">
-          {t("prepTestMasteryWriting")}
+          {t("prepTestMasteryWritingTitle")}
         </h1>
-        <p className="text-[var(--muted)] mt-1">
-          {t("prepTestMasteryWritingDesc")}
-        </p>
-        <p className="mt-2 text-xs font-medium text-[var(--muted)]">
-          HSK 3.0 Level 1 · {HSK1_WORD_COUNT} words ·{" "}
-          {HSK1_UNIQUE_CHARACTERS.length} chars ·{" "}
-          {t("prepTestMasteryWritingDoneCount", {
-            done: charDoneCount.done,
-            total: charDoneCount.total,
-          })}
+        <p className="text-[var(--muted)] mt-1">{t("prepTestMasteryWritingDesc")}</p>
+        <p className="mt-2 text-sm text-[var(--muted)]">
+          HSK 3.0 Level 1 · {HSK1_WORD_COUNT} words · {HSK1_UNIQUE_CHARACTERS.length} chars ·{" "}
+          {t("prepTestMasteryWritingDoneCount", { done: charDoneCount.done, total: charDoneCount.total })}
         </p>
       </div>
 
@@ -493,27 +312,18 @@ export function Hsk1WritingPage() {
         <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 space-y-4">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-sm text-[var(--muted)]">
-                {t("prepTestMasteryMeaning")}
-              </p>
+              <p className="text-sm text-[var(--muted)]">{t("prepTestMasteryMeaning")}</p>
               <p className="text-base font-semibold text-[var(--ink)]">
                 {selectedMeaningId}{" "}
-                <span className="text-[var(--muted)] font-normal">
-                  ({selectedMeaningEn})
-                </span>
+                <span className="text-[var(--muted)] font-normal">({selectedMeaningEn})</span>
               </p>
               <p className="mt-1 text-sm text-[var(--muted)]">
-                Pinyin:{" "}
-                <span className="text-[var(--ink)]">{selectedPinyin}</span>
+                Pinyin: <span className="text-[var(--ink)]">{selectedPinyin}</span>
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <span
-                className={`font-semibold text-[var(--ink)] ${
-                  selectedText.length > 1 ? "text-3xl" : "text-5xl"
-                }`}
-              >
-                {selectedText}
+              <span className={`font-semibold text-[var(--ink)] ${activeChar.length > 1 ? "text-3xl" : "text-5xl"}`}>
+                {activeChar}
               </span>
               <button
                 type="button"
@@ -529,9 +339,7 @@ export function Hsk1WritingPage() {
           </div>
 
           <fieldset className="m-0 flex flex-wrap gap-2 border-0 p-0">
-            <legend className="sr-only">
-              {t("prepTestMasteryWritingModeStroke")}
-            </legend>
+            <legend className="sr-only">{t("prepTestMasteryWritingModeStroke")}</legend>
             {MODES.map((m) => {
               const active = m === mode;
               return (
@@ -552,62 +360,168 @@ export function Hsk1WritingPage() {
             })}
           </fieldset>
 
-          {mode === "animation" ? (
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={handlePlayAll}
-                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--line)] px-4 text-sm font-semibold text-[var(--ink)] hover:border-[var(--primary)]"
-              >
-                <Play size={16} aria-hidden="true" />
-                {t("prepTestMasteryWritingPlay")}
-              </button>
-              <button
-                type="button"
-                onClick={isPaused ? handleResumeAll : handlePauseAll}
-                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--line)] px-4 text-sm font-semibold text-[var(--ink)] hover:border-[var(--primary)]"
-              >
-                {isPaused ? (
-                  <Play size={16} aria-hidden="true" />
-                ) : (
-                  <Pause size={16} aria-hidden="true" />
-                )}
-                {isPaused
-                  ? t("prepTestMasteryWritingResume")
-                  : t("prepTestMasteryWritingPause")}
-              </button>
-              <button
-                type="button"
-                onClick={handleRestartAll}
-                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--line)] px-4 text-sm font-semibold text-[var(--ink)] hover:border-[var(--primary)]"
-              >
-                <RotateCcw size={16} aria-hidden="true" />
-                {t("prepTestMasteryRestart")}
-              </button>
+          {isSequential ? (
+            <div className="flex items-center justify-between gap-2 text-sm">
+              <p className="text-[var(--muted)]">
+                {t("prepTestMasteryWritingCharProgress", { current: activeIndex + 1, total: chars.length })}
+              </p>
+              <p className="font-medium text-[var(--ink)]">
+                <span className="text-base">{activeChar}</span>
+                {activePinyin ? <span className="ml-2 font-normal text-[var(--muted)]">{activePinyin}</span> : null}
+              </p>
             </div>
           ) : null}
 
-          <div className="grid grid-cols-3 gap-3">
-            {chars.map((char, index) => {
-              const key = `${selectedText}-${index}-${char}`;
-              return (
-                <CharWriterTile
-                  key={key}
-                  ref={(handle) => {
-                    if (handle) {
-                      tileRefs.current.set(key, handle);
-                    } else {
-                      tileRefs.current.delete(key);
-                    }
-                  }}
-                  char={char}
-                  pinyin={charPinyins[index] ?? ""}
-                  mode={mode}
-                  t={t}
-                />
-              );
-            })}
+          <div className="flex items-center justify-center gap-2">
+            {isSequential ? (
+              <button
+                type="button"
+                onClick={() => prevIndex !== null && setActiveIndex(prevIndex)}
+                disabled={prevIndex === null}
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] disabled:opacity-40"
+                aria-label={t("prepTestMasteryWritingPrevChar")}
+              >
+                <ChevronLeft size={20} aria-hidden="true" />
+              </button>
+            ) : null}
+
+            <div className="flex min-h-[180px] items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3">
+              {status === "error" ? (
+                <p className="text-sm text-red-600">{error ?? "Error"}</p>
+              ) : (
+                <div ref={containerRef} className="flex items-center justify-center" aria-label={activeChar} role="img" />
+              )}
+            </div>
+
+            {isSequential ? (
+              <button
+                type="button"
+                onClick={() => nextIndex !== null && setActiveIndex(nextIndex)}
+                disabled={nextIndex === null}
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] disabled:opacity-40"
+                aria-label={t("prepTestMasteryWritingNextChar")}
+              >
+                <ChevronRight size={20} aria-hidden="true" />
+              </button>
+            ) : null}
           </div>
+
+          <div className="space-y-1 text-sm">
+            <p className="text-[var(--muted)]">
+              <span className="font-medium text-[var(--ink)]">Arti karakter:</span> {activeMeaning || "—"}
+            </p>
+            {activeExample ? (
+              <div className="rounded-lg bg-[var(--bg)] px-3 py-2 text-sm">
+                <p className="font-medium text-[var(--ink)]">{activeExample.hanzi}</p>
+                <p className="text-[var(--muted)]">{activeExample.meaningId}</p>
+              </div>
+            ) : null}
+          </div>
+
+          {status === "loading" ? <p className="text-sm text-[var(--muted)]">Loading...</p> : null}
+
+          <div className="flex flex-wrap gap-2">
+            {mode === "stroke" ? (
+              <>
+                <button
+                  type="button"
+                  onClick={handleNextStroke}
+                  disabled={status !== "ready" || isStrokeAnimating || (totalStrokes > 0 && strokeStep >= totalStrokes)}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--line)] px-4 text-sm font-semibold text-[var(--ink)] hover:border-[var(--primary)] disabled:opacity-50"
+                >
+                  <StepForward size={16} aria-hidden="true" />
+                  {t("prepTestMasteryWritingNextStroke")}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleRestart}
+                  disabled={status === "loading"}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--line)] px-4 text-sm font-semibold text-[var(--ink)] hover:border-[var(--primary)] disabled:opacity-50"
+                >
+                  <RotateCcw size={16} aria-hidden="true" />
+                  {t("prepTestMasteryRestart")}
+                </button>
+              </>
+            ) : null}
+
+            {mode === "animation" ? (
+              <>
+                <button type="button" onClick={handlePlay} disabled={status !== "ready"} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--line)] px-4 text-sm font-semibold text-[var(--ink)] hover:border-[var(--primary)] disabled:opacity-50">
+                  <Play size={16} aria-hidden="true" />
+                  {t("prepTestMasteryWritingPlay")}
+                </button>
+                <button type="button" onClick={isPaused ? handleResume : handlePause} disabled={status !== "ready"} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--line)] px-4 text-sm font-semibold text-[var(--ink)] hover:border-[var(--primary)] disabled:opacity-50">
+                  {isPaused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
+                  {isPaused ? t("prepTestMasteryWritingResume") : t("prepTestMasteryWritingPause")}
+                </button>
+                <button type="button" onClick={handleRestart} disabled={status === "loading"} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--line)] px-4 text-sm font-semibold text-[var(--ink)] hover:border-[var(--primary)] disabled:opacity-50">
+                  <RotateCcw size={16} aria-hidden="true" />
+                  {t("prepTestMasteryRestart")}
+                </button>
+              </>
+            ) : null}
+
+            {mode === "test" ? (
+              <button type="button" onClick={handleRestart} disabled={status === "loading"} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--line)] px-4 text-sm font-semibold text-[var(--ink)] hover:border-[var(--primary)] disabled:opacity-50">
+                <RotateCcw size={16} aria-hidden="true" />
+                {t("prepTestMasteryRestart")}
+              </button>
+            ) : null}
+          </div>
+
+          {mode === "stroke" ? (
+            <div className="space-y-2">
+              <p className="text-sm text-[var(--muted)]">
+                {t("prepTestMasteryWritingStepCounter", {
+                  step: Math.min(strokeStep, totalStrokes || strokeStep),
+                  total: totalStrokes || "—",
+                })}
+              </p>
+              {totalStrokes > 0 ? (
+                <div className="grid grid-cols-3 gap-2">
+                  {Array.from({ length: totalStrokes }, (_, index) => {
+                    const stepNum = index + 1;
+                    const isActive = stepNum === strokeStep;
+                    const isComplete = stepNum < strokeStep;
+                    return (
+                      <div
+                        key={stepNum}
+                        className={`flex min-h-10 items-center justify-center rounded-lg border text-sm font-semibold ${
+                          isActive
+                            ? "border-[var(--primary)] bg-[var(--primary)]/10 text-[var(--primary)]"
+                            : isComplete
+                              ? "border-green-200 bg-green-50 text-green-700"
+                              : "border-[var(--line)] bg-[var(--bg)] text-[var(--muted)]"
+                        }`}
+                      >
+                        {stepNum}
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+
+          {mode === "test" ? (
+            <div className="rounded-xl bg-[var(--bg)] px-3 py-2 text-sm" aria-live="polite">
+              {testStatus?.status === "complete" ? (
+                <p className="font-medium text-green-700">
+                  {t("prepTestMasteryWritingTestComplete", { count: testStatus.data.totalMistakes })}
+                </p>
+              ) : testStatus?.status === "correct" ? (
+                <p className="font-medium text-green-700">
+                  {t("prepTestMasteryWritingTestCorrect", { count: testStatus.data.strokesRemaining ?? 0 })}
+                </p>
+              ) : testStatus?.status === "mistake" ? (
+                <p className="font-medium text-amber-700">
+                  {t("prepTestMasteryWritingTestMistake", { count: testStatus.data.totalMistakes })}
+                </p>
+              ) : (
+                <p className="text-[var(--muted)]">{t("prepTestMasteryWritingTestHint")}</p>
+              )}
+            </div>
+          ) : null}
 
           <div className="border-t border-[var(--line)] pt-4 space-y-3">
             <div className="flex flex-wrap items-center gap-2">
@@ -621,40 +535,23 @@ export function Hsk1WritingPage() {
                     : "border-[var(--line)] bg-[var(--bg)] text-[var(--ink)] hover:border-[var(--primary)]"
                 }`}
               >
-                {selectedDone ? (
-                  <CheckCircle2 size={16} aria-hidden="true" />
-                ) : (
-                  <Circle size={16} aria-hidden="true" />
-                )}
-                {selectedDone
-                  ? t("prepTestMasteryWritingDone")
-                  : t("prepTestMasteryWritingMarkDone")}
+                {selectedDone ? <CheckCircle2 size={16} aria-hidden="true" /> : <Circle size={16} aria-hidden="true" />}
+                {selectedDone ? t("prepTestMasteryWritingDone") : t("prepTestMasteryWritingMarkDone")}
               </button>
               {saveStatus === "saved" && !isDirty ? (
-                <span className="text-xs font-medium text-green-700">
-                  {t("prepTestMasteryWritingSaved")}
-                </span>
+                <span className="text-xs font-medium text-green-700">{t("prepTestMasteryWritingSaved")}</span>
               ) : null}
               {saveStatus === "error" ? (
-                <span className="text-xs font-medium text-red-600">
-                  {t("prepTestMasteryWritingSaveFailed")}
-                </span>
+                <span className="text-xs font-medium text-red-600">{t("prepTestMasteryWritingSaveFailed")}</span>
               ) : null}
             </div>
 
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <label
-                  htmlFor="hsk1-writing-note"
-                  className="text-sm font-medium text-[var(--ink)]"
-                >
+                <label htmlFor="hsk1-writing-note" className="text-sm font-medium text-[var(--ink)]">
                   {t("prepTestMasteryWritingNotes")}
                 </label>
-                {isDirty ? (
-                  <span className="text-xs text-amber-700">
-                    {t("prepTestMasteryWritingUnsavedChanges")}
-                  </span>
-                ) : null}
+                {isDirty ? <span className="text-xs text-amber-700">{t("prepTestMasteryWritingUnsavedChanges")}</span> : null}
               </div>
               <textarea
                 id="hsk1-writing-note"
@@ -682,10 +579,7 @@ export function Hsk1WritingPage() {
           </div>
 
           <div className="text-sm text-[var(--muted)] space-y-1">
-            <p>
-              <span className="font-medium text-[var(--ink)]">Pinyin:</span>{" "}
-              {selectedPinyin}
-            </p>
+            <p><span className="font-medium text-[var(--ink)]">Pinyin:</span> {info?.pinyin || activePinyin || selectedPinyin}</p>
           </div>
         </div>
 
@@ -695,154 +589,99 @@ export function Hsk1WritingPage() {
               <button
                 type="button"
                 aria-pressed={tab === "chars"}
-                onClick={() => {
-                  setTab("chars");
-                  setVisibleCount(PAGE_SIZE);
-                }}
+                onClick={() => { setTab("chars"); setVisibleCount(PAGE_SIZE); }}
                 className={`inline-flex min-h-9 items-center rounded-full border px-3 text-sm font-semibold transition ${
                   tab === "chars"
                     ? "border-[var(--primary)] bg-[var(--primary)]/10 text-[var(--primary)]"
                     : "border-[var(--line)] bg-[var(--bg)] text-[var(--muted)] hover:border-[var(--primary)]"
                 }`}
               >
-                {t("prepTestMasteryWritingTabChars")} (
-                {HSK1_UNIQUE_CHARACTERS.length})
+                {t("prepTestMasteryWritingTabChars")} ({HSK1_UNIQUE_CHARACTERS.length})
               </button>
               <button
                 type="button"
                 aria-pressed={tab === "words"}
-                onClick={() => {
-                  setTab("words");
-                  setVisibleCount(PAGE_SIZE);
-                }}
+                onClick={() => { setTab("words"); setVisibleCount(PAGE_SIZE); }}
                 className={`inline-flex min-h-9 items-center rounded-full border px-3 text-sm font-semibold transition ${
                   tab === "words"
                     ? "border-[var(--primary)] bg-[var(--primary)]/10 text-[var(--primary)]"
                     : "border-[var(--line)] bg-[var(--bg)] text-[var(--muted)] hover:border-[var(--primary)]"
                 }`}
               >
-                {t("prepTestMasteryWritingTabWords")} (
-                {HSK1_REQUIRED_WORDS.length})
+                {t("prepTestMasteryWritingTabWords")} ({HSK1_REQUIRED_WORDS.length})
               </button>
             </div>
-            <p className="text-xs font-medium text-[var(--muted)]">
+            <p className="text-xs text-[var(--muted)]">
               {t("prepTestMasteryWritingDoneCount", {
                 done: tab === "chars" ? charDoneCount.done : wordDoneCount.done,
-                total:
-                  tab === "chars" ? charDoneCount.total : wordDoneCount.total,
+                total: tab === "chars" ? charDoneCount.total : wordDoneCount.total,
               })}
             </p>
           </div>
 
-          <input
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setVisibleCount(PAGE_SIZE);
-            }}
-            placeholder={t("prepTestMasteryWritingSearchPlaceholder")}
-            className="w-full min-h-11 rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 text-sm text-[var(--ink)] outline-none focus:border-[var(--primary)]"
-          />
-
           <div className="flex flex-wrap gap-2">
-            {(["all", "not-done", "done"] as const).map((f) => {
-              const active = doneFilter === f;
-              const label =
-                f === "all"
-                  ? t("prepTestMasteryWritingFilterAll")
-                  : f === "done"
-                    ? t("prepTestMasteryWritingFilterDone")
-                    : t("prepTestMasteryWritingFilterNotDone");
-              return (
-                <button
-                  key={f}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => {
-                    setDoneFilter(f);
-                    setVisibleCount(PAGE_SIZE);
-                  }}
-                  className={`inline-flex min-h-9 items-center rounded-full border px-3 text-xs font-semibold transition ${
-                    active
-                      ? "border-[var(--primary)] bg-[var(--primary)]/10 text-[var(--primary)]"
-                      : "border-[var(--line)] bg-[var(--bg)] text-[var(--muted)] hover:border-[var(--primary)]"
-                  }`}
-                >
-                  {label}
-                </button>
-              );
-            })}
+            <input
+              value={query}
+              onChange={(e) => { setQuery(e.target.value); setVisibleCount(PAGE_SIZE); }}
+              placeholder={t("prepTestMasteryWritingSearchPlaceholder")}
+              className="min-h-10 flex-1 rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 text-sm text-[var(--ink)] outline-none focus:border-[var(--primary)]"
+            />
+            <select
+              value={doneFilter}
+              onChange={(e) => { setDoneFilter(e.target.value as DoneFilter); setVisibleCount(PAGE_SIZE); }}
+              className="min-h-10 rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 text-sm text-[var(--ink)] outline-none focus:border-[var(--primary)]"
+              aria-label={t("prepTestMasteryWritingFilterLabel")}
+            >
+              <option value="all">{t("prepTestMasteryWritingFilterAll")}</option>
+              <option value="done">{t("prepTestMasteryWritingFilterDone")}</option>
+              <option value="not-done">{t("prepTestMasteryWritingFilterNotDone")}</option>
+            </select>
           </div>
 
           {tab === "chars" ? (
             <div className="grid grid-cols-5 sm:grid-cols-8 gap-2 max-h-[520px] overflow-auto pr-1">
-              {(visible as Hsk1UniqueCharacter[]).map((item) => {
-                const active =
-                  selection.kind === "char" &&
-                  selection.item.char === item.char;
-                const charDone = isDone(progress, item.char);
+              {filteredChars.slice(0, visibleCount).map((item) => {
+                const active = selection.kind === "char" && selection.item.char === item.char;
+                const done = isDone(progress, item.char);
                 return (
                   <button
                     key={item.char}
                     type="button"
                     onClick={() => handleSelectChar(item)}
-                    className={`relative min-h-11 rounded-xl border px-2 py-2 text-lg font-semibold transition ${
+                    aria-pressed={active}
+                    title={`${item.pinyin} · ${item.meaningId}`}
+                    className={`relative min-h-11 rounded-lg border px-1 py-2 text-center transition ${
                       active
                         ? "border-[var(--primary)] bg-[var(--primary)]/10 text-[var(--primary)]"
                         : "border-[var(--line)] bg-[var(--bg)] text-[var(--ink)] hover:border-[var(--primary)]"
                     }`}
-                    aria-pressed={active}
-                    aria-label={`${item.char}${charDone ? " ✓" : ""}`}
-                    title={item.pinyin}
                   >
-                    {item.char}
-                    {charDone ? (
-                      <span className="absolute -top-1 -right-1 inline-flex h-4 w-4 items-center justify-center rounded-full bg-green-500 text-white">
-                        <CheckCircle2 size={10} aria-hidden="true" />
-                      </span>
-                    ) : null}
+                    <span className="block text-lg font-semibold leading-none">{item.char}</span>
+                    {done ? <CheckCircle2 size={10} aria-hidden="true" className="absolute right-1 top-1 text-green-600" /> : null}
                   </button>
                 );
               })}
             </div>
           ) : (
             <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 max-h-[520px] overflow-auto pr-1">
-              {(visible as Hsk1Word[]).map((item) => {
-                const active =
-                  selection.kind === "word" &&
-                  selection.item.hanzi === item.hanzi;
-                const wordDone = isDone(progress, item.hanzi);
+              {filteredWords.slice(0, visibleCount).map((item) => {
+                const active = selection.kind === "word" && selection.item.id === item.id;
+                const done = isDone(progress, item.hanzi);
                 return (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => handleSelectWord(item)}
-                    className={`relative min-h-11 rounded-xl border px-2 py-2 text-base font-semibold transition text-left ${
+                    aria-pressed={active}
+                    title={`${item.pinyin} · ${item.idMeaning}`}
+                    className={`relative min-h-11 rounded-lg border px-1 py-2 text-center transition ${
                       active
                         ? "border-[var(--primary)] bg-[var(--primary)]/10 text-[var(--primary)]"
                         : "border-[var(--line)] bg-[var(--bg)] text-[var(--ink)] hover:border-[var(--primary)]"
                     }`}
-                    aria-pressed={active}
-                    aria-label={`${item.hanzi} ${item.pinyin}${wordDone ? " ✓" : ""}`}
-                    title={`${item.pinyin} — ${item.idMeaning}`}
                   >
-                    <span className="block text-lg leading-tight">
-                      {item.hanzi}
-                    </span>
-                    <span
-                      className={`block text-[11px] font-normal leading-tight mt-0.5 ${
-                        active
-                          ? "text-[var(--primary)]/80"
-                          : "text-[var(--muted)]"
-                      }`}
-                    >
-                      {item.pinyin}
-                    </span>
-                    {wordDone ? (
-                      <span className="absolute -top-1 -right-1 inline-flex h-4 w-4 items-center justify-center rounded-full bg-green-500 text-white">
-                        <CheckCircle2 size={10} aria-hidden="true" />
-                      </span>
-                    ) : null}
+                    <span className="block text-sm font-semibold leading-tight">{item.hanzi}</span>
+                    {done ? <CheckCircle2 size={10} aria-hidden="true" className="absolute right-1 top-1 text-green-600" /> : null}
                   </button>
                 );
               })}
@@ -850,15 +689,15 @@ export function Hsk1WritingPage() {
           )}
 
           {visible.length < activeList.length ? (
-            <button
-              type="button"
-              onClick={() => setVisibleCount((n) => n + PAGE_SIZE)}
-              className="inline-flex min-h-10 items-center rounded-full border border-[var(--line)] px-4 text-sm font-medium hover:border-[var(--primary)]"
-            >
-              {t("prepTestMasteryWritingShowMore", {
-                count: activeList.length - visible.length,
-              })}
-            </button>
+            <div className="flex justify-center pt-1">
+              <button
+                type="button"
+                onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
+                className="inline-flex min-h-10 items-center rounded-full border border-[var(--line)] px-4 text-sm font-semibold text-[var(--ink)] hover:border-[var(--primary)]"
+              >
+                {t("prepTestMasteryLoadMore", { count: activeList.length - visible.length })}
+              </button>
+            </div>
           ) : null}
         </div>
       </div>
