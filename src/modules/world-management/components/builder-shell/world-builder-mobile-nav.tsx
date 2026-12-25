@@ -3,6 +3,7 @@
 import { List, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { useBottomNavVisibility } from "@/components/layout/use-bottom-nav-visibility";
 import { WorldBuilderNav } from "./world-builder-nav";
 
 function WorldBuilderMobileNavInner({ worldId }: { worldId: string }) {
@@ -11,6 +12,10 @@ function WorldBuilderMobileNavInner({ worldId }: { worldId: string }) {
   const [dragY, setDragY] = useState(0);
   const draggingRef = useRef(false);
   const startYRef = useRef(0);
+  const isBottomNavVisible = useBottomNavVisibility();
+  const buttonBottom = isBottomNavVisible
+    ? "calc(72px + var(--safe-area-inset-bottom, 0px) + 1rem)"
+    : "calc(var(--safe-area-inset-bottom, 0px) + 1rem)";
 
   const close = useCallback(() => {
     setOpen(false);
@@ -68,10 +73,8 @@ function WorldBuilderMobileNavInner({ worldId }: { worldId: string }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="lg:hidden fixed right-4 z-40 grid h-14 w-14 place-items-center rounded-full bg-[var(--primary)] text-white shadow-lg transition hover:opacity-95 active:scale-95"
-        style={{
-          bottom: "calc(72px + var(--safe-area-inset-bottom, 0px) + 1rem)",
-        }}
+        className="lg:hidden fixed right-4 z-40 grid h-14 w-14 place-items-center rounded-full bg-[var(--primary)] text-white shadow-lg transition-all duration-200 ease-out motion-reduce:transition-none hover:opacity-95 active:scale-95"
+        style={{ bottom: buttonBottom }}
         aria-label="Open world builder sections"
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -143,5 +146,9 @@ function WorldBuilderMobileNavInner({ worldId }: { worldId: string }) {
 }
 
 export function WorldBuilderMobileNav(props: { worldId: string }) {
-  return (<Suspense fallback={null}><WorldBuilderMobileNavInner {...props} /></Suspense>);
+  return (
+    <Suspense fallback={null}>
+      <WorldBuilderMobileNavInner {...props} />
+    </Suspense>
+  );
 }

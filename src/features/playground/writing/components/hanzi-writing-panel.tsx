@@ -5,10 +5,9 @@ import {
   Pause,
   Play,
   RotateCcw,
-  StepForward,
   Volume2,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -65,6 +64,45 @@ function StatusMessage({
   return null;
 }
 
+const STEP_WRITER_STYLE = { length: 96, padding: 6 } as const;
+
+function StrokeStepTile({ char, step }: { char: string; step: number }) {
+  const { containerRef, status, nextStroke } = useHanziWriter({
+    char,
+    mode: "stroke",
+    style: STEP_WRITER_STYLE,
+  });
+  const tokenRef = useRef(0);
+
+  useEffect(() => {
+    if (status !== "ready") return;
+    const token = ++tokenRef.current;
+    let cancelled = false;
+    const run = (remaining: number) => {
+      if (cancelled || tokenRef.current !== token || remaining <= 0) return;
+      nextStroke(() => run(remaining - 1));
+    };
+    run(step);
+    return () => {
+      cancelled = true;
+    };
+  }, [status, step, nextStroke, char]);
+
+  return (
+    <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-2 space-y-1">
+      <div className="flex min-h-[110px] items-center justify-center rounded-lg border border-[var(--line)] bg-white/60 p-1">
+        <div
+          ref={containerRef}
+          className="flex items-center justify-center"
+          aria-label={`${char} step ${step}`}
+          role="img"
+        />
+      </div>
+      <p className="text-center text-[11px] font-semibold text-muted-foreground">{step}</p>
+    </div>
+  );
+}
+
 export function HanziWritingPanel({
   category,
   item,
@@ -76,8 +114,6 @@ export function HanziWritingPanel({
   const [script, setScript] = useState<HanziScript>("simplified");
   const [activeChar, setActiveChar] = useState(item.char);
   const [speechSupported, setSpeechSupported] = useState(false);
-  const [strokeStep, setStrokeStep] = useState(0);
-  const [isStrokeAnimating, setIsStrokeAnimating] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -112,15 +148,12 @@ export function HanziWritingPanel({
     play,
     pause,
     resume,
-    nextStroke,
     restart,
   } = useHanziWriter({ char: activeChar, mode, style: SMALL_WRITER_STYLE });
 
   useEffect(() => {
     void activeChar;
     void mode;
-    setStrokeStep(0);
-    setIsStrokeAnimating(false);
     setIsPaused(false);
   }, [activeChar, mode]);
 
@@ -154,19 +187,7 @@ export function HanziWritingPanel({
 
   const handleRestart = () => {
     restart();
-    setStrokeStep(0);
-    setIsStrokeAnimating(false);
     setIsPaused(false);
-  };
-
-  const handleNextStroke = () => {
-    if (isStrokeAnimating) return;
-    if (totalStrokes > 0 && strokeStep >= totalStrokes) return;
-    setIsStrokeAnimating(true);
-    nextStroke(() => {
-      setStrokeStep((s) => s + 1);
-      setIsStrokeAnimating(false);
-    });
   };
 
   const handlePronounce = () => {
@@ -256,19 +277,41 @@ export function HanziWritingPanel({
               ))}
             </div>
 
-            <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-3">
-              <div className="mx-auto flex min-h-[160px] w-full max-w-[160px] items-center justify-center">
-                {status === "loading" ? (
-                  <Skeleton className="h-[136px] w-[136px] rounded-xl" />
-                ) : null}
-                <div
-                  ref={containerRef}
-                  role="img"
-                  aria-label={activeChar}
-                  className={status === "loading" ? "hidden" : "block"}
-                />
+            {mode === "stroke" ? (
+              <div className="space-y-2">
+                <div className="hidden" aria-hidden="true">
+                  <div ref={containerRef} />
+                </div>
+                {totalStrokes > 0 ? (
+                  <div className="grid grid-cols-3 gap-2">
+                    {Array.from({ length: totalStrokes }, (_, index) => {
+                      const step = index + 1;
+                      return <StrokeStepTile key={`${activeChar}-${step}`} char={activeChar} step={step} />;
+                    })}
+                  </div>
+                ) : (
+                  <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-3">
+                    <div className="mx-auto flex min-h-[160px] w-full max-w-[160px] items-center justify-center">
+                      {status === "loading" ? <Skeleton className="h-[136px] w-[136px] rounded-xl" /> : null}
+                    </div>
+                  </div>
+                )}
               </div>
-            </div>
+            ) : (
+              <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-3">
+                <div className="mx-auto flex min-h-[160px] w-full max-w-[160px] items-center justify-center">
+                  {status === "loading" ? (
+                    <Skeleton className="h-[136px] w-[136px] rounded-xl" />
+                  ) : null}
+                  <div
+                    ref={containerRef}
+                    role="img"
+                    aria-label={activeChar}
+                    className={status === "loading" ? "hidden" : "block"}
+                  />
+                </div>
+              </div>
+            )}
 
             <StatusMessage status={status} error={error} t={t} />
 
@@ -308,34 +351,6 @@ export function HanziWritingPanel({
                 </>
               ) : null}
 
-              {mode === "stroke" ? (
-                <>
-                  <Button
-                    type="button"
-                    size="sm"
-                    onClick={handleNextStroke}
-                    disabled={
-                      status !== "ready" ||
-                      isStrokeAnimating ||
-                      (totalStrokes > 0 && strokeStep >= totalStrokes)
-                    }
-                  >
-                    <StepForward className="size-4" aria-hidden="true" />
-                    {t("writing.controls.nextStroke")}
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={handleRestart}
-                    disabled={status !== "ready"}
-                  >
-                    <RotateCcw className="size-4" aria-hidden="true" />
-                    {t("writing.controls.restart")}
-                  </Button>
-                </>
-              ) : null}
-
               {mode === "test" ? (
                 <Button
                   type="button"
@@ -349,35 +364,6 @@ export function HanziWritingPanel({
                 </Button>
               ) : null}
             </div>
-
-            {mode === "stroke" && totalStrokes > 0 ? (
-              <div className="space-y-2">
-                <p className="text-sm text-muted-foreground">
-                  {strokeStep}/{totalStrokes}
-                </p>
-                <div className="grid grid-cols-3 gap-2">
-                  {Array.from({ length: totalStrokes }, (_, index) => {
-                    const stepNum = index + 1;
-                    const isActive = stepNum === strokeStep;
-                    const isComplete = stepNum < strokeStep;
-                    return (
-                      <div
-                        key={stepNum}
-                        className={`flex min-h-9 items-center justify-center rounded-lg border text-sm font-semibold ${
-                          isActive
-                            ? "border-[var(--primary)] bg-[var(--primary)]/10 text-[var(--primary)]"
-                            : isComplete
-                              ? "border-green-200 bg-green-50 text-green-700"
-                              : "border-[var(--line)] bg-[var(--bg)] text-muted-foreground"
-                        }`}
-                      >
-                        {stepNum}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            ) : null}
 
             {mode === "test" ? (
               <div className="rounded-xl bg-[var(--bg)] px-3 py-2 text-sm">

@@ -11,7 +11,6 @@ import {
   Play,
   RotateCcw,
   Save,
-  StepForward,
   Volume2,
 } from "lucide-react";
 import {
@@ -89,6 +88,7 @@ function selectionPinyin(selection: Selection): string {
 }
 
 const SMALL_WRITER_STYLE = { length: 120, padding: 8 } as const;
+const STEP_WRITER_STYLE = { length: 96, padding: 6 } as const;
 
 function getExampleForChar(
   char: string,
@@ -108,14 +108,49 @@ function getMeaningForChar(char: string): string {
   return found?.meaningId ?? "";
 }
 
+function StrokeStepTile({ char, step }: { char: string; step: number }) {
+  const { containerRef, status, nextStroke } = useHanziWriter({
+    char,
+    mode: "stroke",
+    style: STEP_WRITER_STYLE,
+  });
+  const tokenRef = useRef(0);
+
+  useEffect(() => {
+    if (status !== "ready") return;
+    const token = ++tokenRef.current;
+    let cancelled = false;
+    const run = (remaining: number) => {
+      if (cancelled || tokenRef.current !== token || remaining <= 0) return;
+      nextStroke(() => run(remaining - 1));
+    };
+    run(step);
+    return () => {
+      cancelled = true;
+    };
+  }, [status, step, nextStroke, char]);
+
+  return (
+    <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-2 space-y-1">
+      <div className="flex min-h-[110px] items-center justify-center rounded-lg border border-[var(--line)] bg-white/60 p-1">
+        <div
+          ref={containerRef}
+          className="flex items-center justify-center"
+          aria-label={`${char} step ${step}`}
+          role="img"
+        />
+      </div>
+      <p className="text-center text-[11px] font-semibold text-[var(--muted)]">{step}</p>
+    </div>
+  );
+}
+
 export function Hsk1WritingPage() {
   const t = useTranslation("dashboard");
   const [selection, setSelection] = useState<Selection>(DEFAULT_SELECTION);
   const [tab, setTab] = useState<ListTab>("chars");
   const [mode, setMode] = useState<HanziWriterMode>("stroke");
   const [isPaused, setIsPaused] = useState(false);
-  const [strokeStep, setStrokeStep] = useState(0);
-  const [isStrokeAnimating, setIsStrokeAnimating] = useState(false);
 
   const [query, setQuery] = useState("");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -170,12 +205,10 @@ export function Hsk1WritingPage() {
   useEffect(() => {
     void activeChar;
     void mode;
-    setStrokeStep(0);
-    setIsStrokeAnimating(false);
     setIsPaused(false);
   }, [activeChar, mode]);
 
-  const { containerRef, status, error, info, testStatus, play, pause, resume, nextStroke, restart } =
+  const { containerRef, status, error, info, testStatus, play, pause, resume, restart } =
     useHanziWriter({ char: activeChar, mode, style: SMALL_WRITER_STYLE });
 
   const totalStrokes = info?.strokeCount || info?.strokeOrder?.length || 0;
@@ -196,18 +229,7 @@ export function Hsk1WritingPage() {
   };
   const handleRestart = () => {
     restart();
-    setStrokeStep(0);
-    setIsStrokeAnimating(false);
     setIsPaused(false);
-  };
-  const handleNextStroke = () => {
-    if (isStrokeAnimating) return;
-    if (totalStrokes > 0 && strokeStep >= totalStrokes) return;
-    setIsStrokeAnimating(true);
-    nextStroke(() => {
-      setStrokeStep((s) => s + 1);
-      setIsStrokeAnimating(false);
-    });
   };
   const handleModeChange = (nextMode: HanziWriterMode) => {
     if (nextMode === mode) return;
@@ -372,33 +394,55 @@ export function Hsk1WritingPage() {
             </div>
           ) : null}
 
-          <div className="flex items-center justify-center gap-2">
+          <div className="flex items-start justify-center gap-2">
             {isSequential ? (
               <button
                 type="button"
                 onClick={() => prevIndex !== null && setActiveIndex(prevIndex)}
                 disabled={prevIndex === null}
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] disabled:opacity-40"
+                className="mt-8 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] disabled:opacity-40"
                 aria-label={t("prepTestMasteryWritingPrevChar")}
               >
                 <ChevronLeft size={20} aria-hidden="true" />
               </button>
             ) : null}
 
-            <div className="flex min-h-[180px] items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3">
-              {status === "error" ? (
-                <p className="text-sm text-red-600">{error ?? "Error"}</p>
-              ) : (
-                <div ref={containerRef} className="flex items-center justify-center" aria-label={activeChar} role="img" />
-              )}
-            </div>
+            {mode === "stroke" ? (
+              <div className="w-full space-y-2">
+                <div className="hidden" aria-hidden="true">
+                  <div ref={containerRef} />
+                </div>
+                {status === "loading" ? (
+                  <p className="text-sm text-[var(--muted)] text-center">Loading...</p>
+                ) : null}
+                {status === "error" ? (
+                  <p className="text-sm text-red-600 text-center">{error ?? "Error"}</p>
+                ) : null}
+                {totalStrokes > 0 ? (
+                  <div className="grid grid-cols-3 gap-2">
+                    {Array.from({ length: totalStrokes }, (_, index) => {
+                      const step = index + 1;
+                      return <StrokeStepTile key={`${activeChar}-${step}`} char={activeChar} step={step} />;
+                    })}
+                  </div>
+                ) : null}
+              </div>
+            ) : (
+              <div className="flex min-h-[160px] items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3">
+                {status === "error" ? (
+                  <p className="text-sm text-red-600">{error ?? "Error"}</p>
+                ) : (
+                  <div ref={containerRef} className="flex items-center justify-center" aria-label={activeChar} role="img" />
+                )}
+              </div>
+            )}
 
             {isSequential ? (
               <button
                 type="button"
                 onClick={() => nextIndex !== null && setActiveIndex(nextIndex)}
                 disabled={nextIndex === null}
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] disabled:opacity-40"
+                className="mt-8 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] disabled:opacity-40"
                 aria-label={t("prepTestMasteryWritingNextChar")}
               >
                 <ChevronRight size={20} aria-hidden="true" />
@@ -421,29 +465,6 @@ export function Hsk1WritingPage() {
           {status === "loading" ? <p className="text-sm text-[var(--muted)]">Loading...</p> : null}
 
           <div className="flex flex-wrap gap-2">
-            {mode === "stroke" ? (
-              <>
-                <button
-                  type="button"
-                  onClick={handleNextStroke}
-                  disabled={status !== "ready" || isStrokeAnimating || (totalStrokes > 0 && strokeStep >= totalStrokes)}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--line)] px-4 text-sm font-semibold text-[var(--ink)] hover:border-[var(--primary)] disabled:opacity-50"
-                >
-                  <StepForward size={16} aria-hidden="true" />
-                  {t("prepTestMasteryWritingNextStroke")}
-                </button>
-                <button
-                  type="button"
-                  onClick={handleRestart}
-                  disabled={status === "loading"}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--line)] px-4 text-sm font-semibold text-[var(--ink)] hover:border-[var(--primary)] disabled:opacity-50"
-                >
-                  <RotateCcw size={16} aria-hidden="true" />
-                  {t("prepTestMasteryRestart")}
-                </button>
-              </>
-            ) : null}
-
             {mode === "animation" ? (
               <>
                 <button type="button" onClick={handlePlay} disabled={status !== "ready"} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--line)] px-4 text-sm font-semibold text-[var(--ink)] hover:border-[var(--primary)] disabled:opacity-50">
@@ -468,40 +489,6 @@ export function Hsk1WritingPage() {
               </button>
             ) : null}
           </div>
-
-          {mode === "stroke" ? (
-            <div className="space-y-2">
-              <p className="text-sm text-[var(--muted)]">
-                {t("prepTestMasteryWritingStepCounter", {
-                  step: Math.min(strokeStep, totalStrokes || strokeStep),
-                  total: totalStrokes || "—",
-                })}
-              </p>
-              {totalStrokes > 0 ? (
-                <div className="grid grid-cols-3 gap-2">
-                  {Array.from({ length: totalStrokes }, (_, index) => {
-                    const stepNum = index + 1;
-                    const isActive = stepNum === strokeStep;
-                    const isComplete = stepNum < strokeStep;
-                    return (
-                      <div
-                        key={stepNum}
-                        className={`flex min-h-10 items-center justify-center rounded-lg border text-sm font-semibold ${
-                          isActive
-                            ? "border-[var(--primary)] bg-[var(--primary)]/10 text-[var(--primary)]"
-                            : isComplete
-                              ? "border-green-200 bg-green-50 text-green-700"
-                              : "border-[var(--line)] bg-[var(--bg)] text-[var(--muted)]"
-                        }`}
-                      >
-                        {stepNum}
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : null}
-            </div>
-          ) : null}
 
           {mode === "test" ? (
             <div className="rounded-xl bg-[var(--bg)] px-3 py-2 text-sm" aria-live="polite">

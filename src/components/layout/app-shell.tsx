@@ -38,6 +38,7 @@ import {
   DesktopSidebar,
 } from "@/components/layout/desktop-sidebar";
 import { getSidebarParent, SIDEBAR_NAV } from "@/components/layout/sidebar-nav";
+import { useBottomNavVisibility } from "@/components/layout/use-bottom-nav-visibility";
 import { BrandLogo } from "@/components/shared/brand-logo";
 import { UserStateSync } from "@/components/shared/user-state-sync";
 import {
@@ -74,13 +75,13 @@ import { useAppTheme } from "@/themes/use-app-theme";
 
 const MOBILE_NAV = [
   { href: "/dashboard", labelKey: "dashboard", icon: Home, parent: "home" },
-  { href: "/dashboard/world", labelKey: "world", icon: Globe, parent: "world" },
   {
     href: "/dashboard/practice",
     labelKey: "practice",
     icon: Dumbbell,
     parent: "practice",
   },
+  { href: "/dashboard/world", labelKey: "world", icon: Globe, parent: "world" },
   {
     href: "/dashboard/dictionary/all",
     labelKey: "dictionary",
@@ -168,6 +169,8 @@ function AppShellInner({
   const queryClient = useQueryClient();
   const { data: session } = useAppSession();
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const isBottomNavVisible = useBottomNavVisibility();
+  const showBottomNav = isBottomNavVisible || moreOpen;
 
   const handleSignOut = useCallback(async () => {
     if (isSigningOut) return;
@@ -761,8 +764,13 @@ function AppShellInner({
             />
           ) : (
             <nav
-              className="lg:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--line)] bg-[var(--nav)] backdrop-blur"
+              className={`lg:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--line)] bg-[var(--nav)] backdrop-blur transition-transform duration-200 ease-out motion-reduce:transition-none ${
+                showBottomNav
+                  ? "translate-y-0"
+                  : "pointer-events-none translate-y-[calc(100%+1px)]"
+              }`}
               style={{ paddingBottom: "var(--safe-area-inset-bottom)" }}
+              aria-hidden={!showBottomNav}
             >
               <div className="grid grid-cols-5 max-w-[720px] mx-auto">
                 {mobileNav.map((n) => {
