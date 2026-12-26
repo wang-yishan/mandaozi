@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useHomeDashboard } from "../../hooks/use-home-dashboard";
 import { useMissionProgress } from "../../hooks/use-mission-progress";
 import { ContinueLearningCard } from "./continue-learning-card";
-import { CultivationProfileCard } from "./cultivation-profile-card";
 import { DailyMissionsPanel } from "./daily-missions-panel";
 import { DiscoverExploreSection } from "./discover-explore-section";
 import { HomeDashboardHeader } from "./home-dashboard-header";
@@ -13,7 +12,7 @@ import {
   HomeDashboardSidebarToggle,
 } from "./home-dashboard-sidebar";
 import { LearningMasteryOverview } from "./learning-mastery-overview";
-import { LearningRemindersCard } from "./learning-reminders-card";
+import { ProgressSummaryStrip } from "./progress-summary-strip";
 import { RoadmapPreview } from "./roadmap-preview";
 
 export function HomeDashboard() {
@@ -35,11 +34,7 @@ export function HomeDashboard() {
             : ""
         }`}
       >
-        <div className="min-w-0 space-y-6">
-          <div className="lg:hidden">
-            <CultivationProfileCard profile={data.profile} compact />
-          </div>
-
+        <div className="min-w-0 space-y-4 lg:space-y-6">
           <ContinueLearningCard recommendation={data.recommendation} />
 
           <div className="lg:hidden">
@@ -48,20 +43,32 @@ export function HomeDashboard() {
               total={total}
               missions={missions}
               onToggleMission={toggleMission}
+              variant="compact"
             />
           </div>
 
-          <RoadmapPreview
-            title={data.roadmap.title}
-            summary={data.roadmap.summary}
-            nodes={data.roadmap.nodes}
-            fullRoadmapHref={data.roadmap.fullRoadmapHref}
-          />
-
-          <LearningMasteryOverview skills={data.mastery} />
-
           <div className="lg:hidden">
-            <LearningRemindersCard reminders={data.reminders} />
+            <ProgressSummaryStrip
+              roadmapTitle={data.roadmap.title}
+              roadmapSummary={data.roadmap.summary}
+              roadmapHref={data.roadmap.fullRoadmapHref}
+              nodes={data.roadmap.nodes}
+              skills={data.mastery}
+              reminders={data.reminders}
+            />
+          </div>
+
+          <div className="hidden lg:block">
+            <RoadmapPreview
+              title={data.roadmap.title}
+              summary={data.roadmap.summary}
+              nodes={data.roadmap.nodes}
+              fullRoadmapHref={data.roadmap.fullRoadmapHref}
+            />
+          </div>
+
+          <div className="hidden lg:block">
+            <LearningMasteryOverview skills={data.mastery} />
           </div>
         </div>
 

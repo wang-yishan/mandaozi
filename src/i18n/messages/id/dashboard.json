@@ -460,5 +460,16 @@
   "prepTestMasteryNotAnswered": "Belum dijawab",
   "prepTestMasteryWritingCharProgress": "Karakter {current} dari {total}",
   "prepTestMasteryWritingPrevChar": "Karakter sebelumnya",
-  "prepTestMasteryWritingNextChar": "Karakter berikutnya"
+  "prepTestMasteryWritingNextChar": "Karakter berikutnya",
+  "readyToContinue": "Siap lanjut hari ini?",
+  "nextUp": "Berikutnya",
+  "viewAllMissions": "Lihat semua misi",
+  "allMissionsDone": "Semua misi hari ini selesai",
+  "yourProgress": "Progresmu",
+  "showDetails": "Lihat detail",
+  "hideDetails": "Sembunyikan detail",
+  "seeAll": "Lihat semua",
+  "showLess": "Tutup",
+  "recommendedForYou": "Direkomendasikan untukmu",
+  "dashboardSubtitle": "Lanjutkan dari yang terakhir."
 }

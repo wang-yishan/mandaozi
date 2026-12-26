@@ -460,5 +460,16 @@
   "prepTestMasteryNotAnswered": "Not answered",
   "prepTestMasteryWritingCharProgress": "Character {current} of {total}",
   "prepTestMasteryWritingPrevChar": "Previous character",
-  "prepTestMasteryWritingNextChar": "Next character"
+  "prepTestMasteryWritingNextChar": "Next character",
+  "readyToContinue": "Ready to continue?",
+  "nextUp": "Next up",
+  "viewAllMissions": "View all missions",
+  "allMissionsDone": "All missions done for today",
+  "yourProgress": "Your progress",
+  "showDetails": "Show details",
+  "hideDetails": "Hide details",
+  "seeAll": "See all",
+  "showLess": "Show less",
+  "recommendedForYou": "Recommended for you",
+  "dashboardSubtitle": "Pick up where you left off."
 }
