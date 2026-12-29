@@ -1,7 +1,9 @@
 "use client";
 
+import { toDateKey } from "@mandaozi/business/home-dashboard";
 import { useState } from "react";
 import { useHomeDashboard } from "../../hooks/use-home-dashboard";
+import { useLearningHistory } from "../../hooks/use-learning-history";
 import { useMissionProgress } from "../../hooks/use-mission-progress";
 import { ContinueLearningCard } from "./continue-learning-card";
 import { DailyMissionsPanel } from "./daily-missions-panel";
@@ -11,6 +13,7 @@ import {
   HomeDashboardSidebar,
   HomeDashboardSidebarToggle,
 } from "./home-dashboard-sidebar";
+import { LearningCalendar } from "./learning-calendar";
 import { LearningMasteryOverview } from "./learning-mastery-overview";
 import { ProgressSummaryStrip } from "./progress-summary-strip";
 import { RoadmapPreview } from "./roadmap-preview";
@@ -22,6 +25,25 @@ export function HomeDashboard() {
   const { missions, completed, total, toggleMission } = useMissionProgress(
     data.missions.items,
   );
+  const today = new Date();
+  const todayKey = toDateKey(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate(),
+  );
+  const targetXp = missions.reduce((sum, mission) => sum + mission.xpReward, 0);
+  const completedMissions = missions.filter((mission) => mission.completed);
+  const todayXp = completedMissions.reduce(
+    (sum, mission) => sum + mission.xpReward,
+    0,
+  );
+  const calendar = useLearningHistory({
+    targetXp,
+    streakDays: data.profile.streakDays,
+    todayKey,
+    todayXp,
+    completedMissionIds: completedMissions.map((mission) => mission.id),
+  });
 
   return (
     <div className="mx-auto w-full max-w-[1440px] space-y-6 pb-2">
@@ -70,6 +92,8 @@ export function HomeDashboard() {
           <div className="hidden lg:block">
             <LearningMasteryOverview skills={data.mastery} />
           </div>
+
+          <LearningCalendar {...calendar} />
         </div>
 
         <HomeDashboardSidebar

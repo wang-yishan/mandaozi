@@ -1,6 +1,5 @@
-import { Cloud, FooterScene, FretBorder, Lantern } from "@/components/theme";
+import { Cloud, FooterScene, Lantern } from "@/components/theme";
 import { Link } from "@/i18n/navigation";
-import { PETALS } from "./data";
 
 function LogoMark({ className = "text-[30px]" }: { className?: string }) {
   return (
@@ -94,6 +93,8 @@ const SOCIALS = [
   },
 ] as const;
 
+const DIAMONDS = Array.from({ length: 64 }, (_, i) => i);
+
 export function LandingFooter() {
   const cols: { title: string; links: { label: string; href: string }[] }[] = [
     {
@@ -123,25 +124,16 @@ export function LandingFooter() {
   ];
 
   return (
-    <footer className="relative overflow-hidden border-t-2 border-[var(--line)] bg-[var(--surface)]">
-      <FretBorder />
-      <Cloud className="animate-ref-floaty pointer-events-none absolute right-[6%] top-10 w-32 opacity-50" />
-      <Cloud
-        className="animate-ref-floaty pointer-events-none absolute left-[3%] top-56 w-24 opacity-35"
-        style={{ animationDelay: "1.2s" }}
+    <footer className="relative isolate overflow-hidden bg-[var(--bg)] md:min-h-[max(34vw,520px)]">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-24 bg-gradient-to-b from-[var(--bg)] via-[color-mix(in_srgb,var(--bg)_70%,transparent)] to-transparent"
       />
-      <span
-        className="hanzi-display pointer-events-none absolute -right-3 top-28 select-none text-[10rem] font-bold leading-none text-[var(--red)] opacity-[0.05]"
-        aria-hidden="true"
-      >
-        云
-      </span>
-      <span
-        className="hanzi-display pointer-events-none absolute left-[42%] top-64 hidden select-none text-[7rem] font-bold leading-none text-[var(--gold)] opacity-[0.06] lg:block"
-        aria-hidden="true"
-      >
-        福
-      </span>
+      <FooterScene background />
+      <Cloud
+        className="animate-ref-floaty pointer-events-none absolute right-[12%] top-16 hidden w-24 opacity-50 lg:block"
+        style={{ animationDelay: "0.6s" }}
+      />
       <div className="pointer-events-none absolute left-8 top-4 hidden min-[1400px]:block">
         <Lantern small />
       </div>
@@ -149,136 +141,112 @@ export function LandingFooter() {
         <Lantern small delay="1.2s" />
       </div>
 
-      <div className="relative z-10 mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
-        <div className="sm:col-span-2 lg:col-span-1">
-          <a href="#atas" className="flex min-h-11 items-center gap-2.5">
-            <LogoMark className="text-[32px]" />
-            <span className="font-display text-2xl font-extrabold tracking-tight">
-              Mandaozi
-            </span>
-          </a>
-          <p className="mt-4 max-w-xs text-sm leading-relaxed text-[var(--muted)]">
-            Mandaozi adalah platform belajar Mandarin dengan aplikasi edukasi
-            mandiri dan kelas online live via Zoom.
-          </p>
-          <p className="mt-3 font-bold">
-            Belajar Mandarin, satu langkah setiap saat.
-          </p>
-          <p className="mt-6 text-xs font-extrabold uppercase tracking-widest text-[var(--muted)]">
-            Ikuti kami
-          </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {SOCIALS.map((s) => (
-              <a
-                key={s.label}
-                href={s.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={s.label}
-                className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[var(--line)] bg-[var(--surface2)] text-[var(--muted)] transition hover:-translate-y-0.5 hover:border-[var(--red)] hover:text-[var(--red)]"
-              >
-                <s.icon className="h-4 w-4" />
-              </a>
-            ))}
-          </div>
-        </div>
-
-        {cols.map((col) => (
-          <div key={col.title}>
-            <p className="text-xs font-extrabold uppercase tracking-widest text-[var(--muted)]">
-              {col.title}
-            </p>
-            <ul className="mt-3 grid gap-2">
-              {col.links.map((l) => (
-                <li key={l.label}>
-                  {l.href.startsWith("/") ? (
-                    <Link
-                      href={l.href}
-                      className="text-sm font-semibold text-[var(--muted)] transition hover:text-[var(--red)]"
-                    >
-                      {l.label}
-                    </Link>
-                  ) : (
-                    <a
-                      href={l.href}
-                      className="text-sm font-semibold text-[var(--muted)] transition hover:text-[var(--red)]"
-                    >
-                      {l.label}
-                    </a>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
-
-      <div className="relative overflow-hidden border-t border-[var(--line)]">
-        <FooterScene />
-        <div
-          className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[var(--surface)] to-transparent"
-          aria-hidden="true"
-        />
-        {PETALS.map((p, i) => (
-          <span
-            key={`${p.left}-${p.top}-${i}`}
+      <div className="relative z-10 mx-auto flex min-h-[inherit] max-w-6xl flex-col justify-center px-3 py-10 sm:px-6 sm:py-12">
+        <div className="relative overflow-hidden rounded-[28px] border border-[var(--line)]/70 bg-[color-mix(in_srgb,var(--surface)_52%,transparent)] px-5 py-8 shadow-[0_20px_60px_var(--shadow-tint)] backdrop-blur-xl sm:px-8 sm:py-10">
+          <div
             aria-hidden="true"
-            className="animate-ref-petal pointer-events-none absolute rounded-[70%_0_70%_0] bg-[var(--scene-blossom-deep)]"
-            style={{
-              left: p.left,
-              top: p.top,
-              width: p.size,
-              height: p.size * 0.72,
-              animationDelay: p.delay,
-            }}
+            className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[var(--gold)] via-[var(--red)] to-[var(--gold)]"
           />
-        ))}
-        <div className="relative flex min-h-[240px] flex-col items-center justify-start px-4 pb-20 pt-10 text-center sm:min-h-[280px] sm:pt-12">
-          <div className="relative px-2 py-2">
-            <span
-              className="pointer-events-none absolute -inset-x-12 -inset-y-7 rounded-full blur-2xl"
-              aria-hidden="true"
-              style={{
-                background:
-                  "color-mix(in srgb, var(--surface) 72%, transparent)",
-              }}
-            />
-            <div className="relative flex flex-col items-center">
-              <span className="flex items-center gap-3 sm:gap-4">
-                <LogoMark className="text-[46px] sm:text-[60px]" />
-                <span
-                  className="h-12 w-px sm:h-14"
-                  aria-hidden="true"
-                  style={{
-                    background:
-                      "color-mix(in srgb, var(--ink) 30%, transparent)",
-                  }}
-                />
-                <span className="font-display text-4xl font-extrabold tracking-tight text-[var(--ink)] sm:text-5xl">
+
+          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
+            <div className="sm:col-span-2 lg:col-span-1">
+              <a href="#atas" className="flex min-h-11 items-center gap-2.5">
+                <LogoMark className="text-[32px]" />
+                <span className="font-display text-2xl font-extrabold tracking-tight">
                   Mandaozi
                 </span>
-              </span>
-              <span className="mt-2.5 text-sm font-bold tracking-[0.18em] text-[var(--muted)] sm:text-base">
-                Learn <span className="text-[var(--red)]">·</span> Play{" "}
-                <span className="text-[var(--red)]">·</span> Connect
-              </span>
-              <span className="mt-6 flex items-center gap-3" aria-hidden="true">
-                <span className="h-px w-16 bg-gradient-to-r from-transparent to-[var(--gold-ink)] sm:w-24" />
-                <span className="block h-2.5 w-2.5 rotate-45 bg-[var(--red)] shadow-[0_0_0_3px_color-mix(in_srgb,var(--gold)_35%,transparent)]" />
-                <span className="h-px w-16 bg-gradient-to-l from-transparent to-[var(--gold-ink)] sm:w-24" />
-              </span>
-              <span className="mt-5 text-sm font-semibold text-[var(--muted)]">
-                © 2026 Mandaozi. Semua hak dilindungi.
-              </span>
-              <span className="mt-1 text-sm font-semibold text-[var(--muted)]">
-                Dibuat supaya Mandarin jadi bagian harimu ·{" "}
-                <span className="hanzi-display font-bold text-[var(--ink)]">
-                  慢慢来
-                </span>
-              </span>
+              </a>
+              <p className="mt-4 max-w-xs text-sm leading-relaxed text-[var(--muted)]">
+                Mandaozi adalah platform belajar Mandarin dengan aplikasi
+                edukasi mandiri dan kelas online live via Zoom.
+              </p>
+              <p className="mt-3 font-bold">
+                Belajar Mandarin, satu langkah setiap saat.
+              </p>
+              <p className="mt-6 text-xs font-extrabold uppercase tracking-widest text-[var(--muted)]">
+                Ikuti kami
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {SOCIALS.map((s) => (
+                  <a
+                    key={s.label}
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={s.label}
+                    className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[var(--line)] bg-[var(--surface2)] text-[var(--muted)] transition hover:-translate-y-0.5 hover:border-[var(--red)] hover:text-[var(--red)]"
+                  >
+                    <s.icon className="h-4 w-4" />
+                  </a>
+                ))}
+              </div>
             </div>
+
+            {cols.map((col) => (
+              <div key={col.title}>
+                <p className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-[var(--muted)]">
+                  <span
+                    aria-hidden="true"
+                    className="h-2 w-2 rotate-45 bg-[var(--red)]"
+                  />
+                  {col.title}
+                </p>
+                <ul className="mt-3 grid gap-2">
+                  {col.links.map((l) => (
+                    <li key={l.label}>
+                      {l.href.startsWith("/") ? (
+                        <Link
+                          href={l.href}
+                          className="text-sm font-semibold text-[var(--muted)] transition hover:text-[var(--red)]"
+                        >
+                          {l.label}
+                        </Link>
+                      ) : (
+                        <a
+                          href={l.href}
+                          className="text-sm font-semibold text-[var(--muted)] transition hover:text-[var(--red)]"
+                        >
+                          {l.label}
+                        </a>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+
+          <div
+            aria-hidden="true"
+            className="my-8 flex items-center gap-2 overflow-hidden"
+          >
+            {DIAMONDS.map((i) => (
+              <span
+                key={i}
+                className="relative h-2 w-2 shrink-0 rotate-45 border border-[var(--gold)]"
+              >
+                <span className="absolute inset-[2px] bg-[var(--gold)]" />
+              </span>
+            ))}
+          </div>
+
+          <div className="flex flex-col gap-2 text-xs font-semibold text-[var(--muted)] sm:flex-row sm:items-center sm:justify-between">
+            <span className="text-sm font-bold tracking-[0.18em]">
+              Learn <span className="text-[var(--red)]">·</span> Play{" "}
+              <span className="text-[var(--red)]">·</span> Connect
+            </span>
+            <span>
+              Dibuat supaya Mandarin jadi bagian harimu ·{" "}
+              <span className="hanzi-display font-bold text-[var(--ink)]">
+                慢慢来
+              </span>
+            </span>
           </div>
         </div>
+
+        <p className="mx-auto mt-5 rounded-full bg-[color-mix(in_srgb,var(--surface)_70%,transparent)] px-4 py-1.5 text-center text-xs font-semibold text-[var(--ink)] backdrop-blur-sm">
+          &copy; 2026 Mandaozi. Powered by Mulasenta.
+        </p>
       </div>
     </footer>
   );
