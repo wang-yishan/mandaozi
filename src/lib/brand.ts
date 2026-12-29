@@ -1,4 +1,4 @@
-﻿const DEFAULT_SITE_URL = "https://mandaozi.com";
+const DEFAULT_SITE_URL = "https://mandaozi.com";
 
 /** Absolute site URL for assets embedded in emails (email clients can't resolve relative paths). */
 export function getSiteUrl(): string {

@@ -1,5 +1,6 @@
-export const template = {
-  id: "template",
-  label: "Template",
-  description: "Copy this folder to create a new theme. Do NOT register this.",
+export const __THEME_CONST__ = {
+  id: "__THEME_ID__",
+  label: "__THEME_LABEL__",
+  description: "__THEME_DESCRIPTION__",
+  swatch: { light: "__SWATCH_LIGHT__", dark: "__SWATCH_DARK__" },
 } as const;

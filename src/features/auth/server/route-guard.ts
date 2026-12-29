@@ -1,4 +1,4 @@
-﻿import { type NextRequest, NextResponse } from "next/server";
+import { type NextRequest, NextResponse } from "next/server";
 import {
   BETTER_AUTH_SESSION_COOKIE,
   BETTER_AUTH_SESSION_COOKIE_SECURE,

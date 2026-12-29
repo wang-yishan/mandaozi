@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import type { PreviewPostItem } from "@mandaozi/business/communities";
 import { searchPreviewPosts } from "@mandaozi/business/communities";

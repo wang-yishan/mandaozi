@@ -1,4 +1,13 @@
-/* Theme token imports. Add one line per theme. */
-@import "./light/tokens.css";
-@import "./dark/tokens.css";
-@import "./vermilion/tokens.css";
+/* Theme token imports. Theme × Mode (auto-registered via markers). */
+@import "./tokens/shared.css";
+/* @theme-imports:start */
+@import "./vermilion/light.css";
+@import "./vermilion/dark.css";
+@import "./jade/light.css";
+@import "./jade/dark.css";
+@import "./imperial/light.css";
+@import "./imperial/dark.css";
+@import "./ink/light.css";
+@import "./ink/dark.css";
+/* @theme-imports:end */
+@import "./visual-system.css";

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { Download } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -45,6 +45,14 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
   });
 }
 
+function cssVar(name: string, fallback: string): string {
+  if (typeof document === "undefined") return fallback;
+  const v = getComputedStyle(document.documentElement)
+    .getPropertyValue(name)
+    .trim();
+  return v || fallback;
+}
+
 async function drawRegistrationCard(
   data: IntensiveRegistrationSuccess,
   code: string,
@@ -59,22 +67,36 @@ async function drawRegistrationCard(
   const ctx = canvas.getContext("2d");
   if (!ctx) return canvas;
 
+  const primary = cssVar("--primary", "#5b5ce2");
+  const primaryStrong = cssVar("--primary-strong", "#4546c7");
+  const accent = cssVar("--accent", "#7c3aed");
+  const bgBase = cssVar("--bg", "#f7f8fc");
+  const surface = cssVar("--surface", "#ffffff");
+  const surface2 = cssVar("--surface2", "#fafbff");
+  const ink = cssVar("--ink", "#111827");
+  const muted = cssVar("--muted", "#6b7280");
+  const line = cssVar("--line", "#e5e7eb");
+  const primarySoft = cssVar("--primary-soft", "#eef2ff");
+  const onPrimary = cssVar("--primary-foreground", "#ffffff");
+
   // background
   const bg = ctx.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, "#f7f8fc");
-  bg.addColorStop(1, "#eef2ff");
+  bg.addColorStop(0, bgBase);
+  bg.addColorStop(1, primarySoft);
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
   // decorative circles
-  ctx.fillStyle = "rgba(99,102,241,0.08)";
+  ctx.globalAlpha = 0.08;
+  ctx.fillStyle = primary;
   ctx.beginPath();
   ctx.arc(W - 80, 80, 220, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = "rgba(16,185,129,0.07)";
+  ctx.fillStyle = accent;
   ctx.beginPath();
   ctx.arc(120, H - 60, 180, 0, Math.PI * 2);
   ctx.fill();
+  ctx.globalAlpha = 1;
 
   // outer card
   const pad = 56;
@@ -85,7 +107,7 @@ async function drawRegistrationCard(
   const r = 28;
   ctx.save();
   drawRoundRect(ctx, cardX, cardY, cardW, cardH, r);
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = surface;
   ctx.shadowColor = "rgba(15, 23, 42, 0.10)";
   ctx.shadowBlur = 24;
   ctx.shadowOffsetY = 8;
@@ -95,7 +117,7 @@ async function drawRegistrationCard(
   // border
   ctx.save();
   drawRoundRect(ctx, cardX, cardY, cardW, cardH, r);
-  ctx.strokeStyle = "#e5e7eb";
+  ctx.strokeStyle = line;
   ctx.lineWidth = 2;
   ctx.stroke();
   ctx.restore();
@@ -110,7 +132,15 @@ async function drawRegistrationCard(
   ctx.lineTo(cardX, cardY + r);
   ctx.arcTo(cardX, cardY, cardX + cardW, cardY, r);
   ctx.closePath();
-  ctx.fillStyle = "#4f46e5";
+  const headerGrad = ctx.createLinearGradient(
+    cardX,
+    cardY,
+    cardX + cardW,
+    cardY + 120,
+  );
+  headerGrad.addColorStop(0, primary);
+  headerGrad.addColorStop(1, primaryStrong);
+  ctx.fillStyle = headerGrad;
   ctx.fill();
   ctx.restore();
 
@@ -118,17 +148,19 @@ async function drawRegistrationCard(
   const logo = await loadImage(getMandaoziMarkDataUrl("light", 256));
   if (logo) {
     ctx.drawImage(logo, cardX + 36, cardY + 28, 44, 44);
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = onPrimary;
     ctx.font = "bold 28px Arial, Helvetica, sans-serif";
     ctx.fillText("Mandaozi", cardX + 90, cardY + 58);
   } else {
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = onPrimary;
     ctx.font = "bold 28px Arial, Helvetica, sans-serif";
     ctx.fillText("Mandaozi", cardX + 36, cardY + 52);
   }
   ctx.font = "16px Arial, Helvetica, sans-serif";
-  ctx.fillStyle = "rgba(255,255,255,0.85)";
+  ctx.globalAlpha = 0.85;
+  ctx.fillStyle = onPrimary;
   ctx.fillText("Kelas Mandarin", cardX + 36, cardY + 92);
+  ctx.globalAlpha = 1;
 
   // badge
   const badge = "KARTU PENDAFTARAN";
@@ -136,13 +168,16 @@ async function drawRegistrationCard(
   const badgeW = ctx.measureText(badge).width + 32;
   const badgeX = cardX + cardW - badgeW - 36;
   const badgeY = cardY + 40;
-  ctx.fillStyle = "rgba(255,255,255,0.18)";
+  ctx.globalAlpha = 0.18;
+  ctx.fillStyle = onPrimary;
   drawRoundRect(ctx, badgeX, badgeY, badgeW, 40, 20);
   ctx.fill();
-  ctx.strokeStyle = "rgba(255,255,255,0.35)";
+  ctx.globalAlpha = 0.35;
+  ctx.strokeStyle = onPrimary;
   ctx.lineWidth = 1;
   ctx.stroke();
-  ctx.fillStyle = "#ffffff";
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = onPrimary;
   ctx.fillText(badge, badgeX + 16, badgeY + 26);
 
   // content rows (no ID, no crucial data)
@@ -163,7 +198,7 @@ async function drawRegistrationCard(
   rows.forEach(([label, value], i) => {
     const rowY = y + i * rowH;
     if (i > 0) {
-      ctx.strokeStyle = "#eef0f4";
+      ctx.strokeStyle = line;
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(left, rowY - 18);
@@ -171,10 +206,10 @@ async function drawRegistrationCard(
       ctx.stroke();
     }
     ctx.font = "16px Arial, Helvetica, sans-serif";
-    ctx.fillStyle = "#6b7280";
+    ctx.fillStyle = muted;
     ctx.fillText(label, labelX, rowY + 8);
     ctx.font = "bold 22px Arial, Helvetica, sans-serif";
-    ctx.fillStyle = "#111827";
+    ctx.fillStyle = ink;
     ctx.fillText(String(value), valueX, rowY + 8);
   });
 
@@ -186,12 +221,12 @@ async function drawRegistrationCard(
   renderQrToCanvas(qrCanvas, detailUrl, {
     size: qrSize,
     margin: 2,
-    dark: "#1f2937",
-    light: "#ffffff",
+    dark: ink,
+    light: surface,
   });
 
   // divider above QR
-  ctx.strokeStyle = "#eef0f4";
+  ctx.strokeStyle = line;
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(left, qrTop - 18);
@@ -199,16 +234,16 @@ async function drawRegistrationCard(
   ctx.stroke();
 
   // QR frame
-  ctx.fillStyle = "#fafbff";
+  ctx.fillStyle = surface2;
   drawRoundRect(ctx, qrX - 18, qrTop - 10, qrSize + 36, qrSize + 78, 18);
   ctx.fill();
-  ctx.strokeStyle = "#e5e7eb";
+  ctx.strokeStyle = line;
   ctx.lineWidth = 1;
   ctx.stroke();
   ctx.drawImage(qrCanvas, qrX, qrTop + 8, qrSize, qrSize);
 
   ctx.font = "14px Arial, Helvetica, sans-serif";
-  ctx.fillStyle = "#6b7280";
+  ctx.fillStyle = muted;
   ctx.textAlign = "center";
   ctx.fillText(
     "Scan QR untuk lihat detail pendaftaran",
@@ -216,13 +251,13 @@ async function drawRegistrationCard(
     qrTop + qrSize + 36,
   );
   ctx.font = "bold 15px Arial, Helvetica, sans-serif";
-  ctx.fillStyle = "#374151";
+  ctx.fillStyle = ink;
   ctx.fillText(code, cardX + cardW / 2, qrTop + qrSize + 58);
   ctx.textAlign = "start";
 
   // footer note
   ctx.font = "14px Arial, Helvetica, sans-serif";
-  ctx.fillStyle = "#9ca3af";
+  ctx.fillStyle = muted;
   ctx.fillText(
     "Simpan kartu ini sebagai bukti pendaftaran. Info jadwal akan dikirim via WhatsApp.",
     left,
@@ -249,8 +284,8 @@ export function IntensiveRegistrationCard({ data }: Props) {
     renderQrToCanvas(qrRef.current, detailUrl, {
       size: 180,
       margin: 2,
-      dark: "#1f2937",
-      light: "#ffffff",
+      dark: cssVar("--ink", "#1f2937"),
+      light: cssVar("--surface", "#ffffff"),
     });
   }, [detailUrl]);
 

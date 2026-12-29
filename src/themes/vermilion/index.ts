@@ -1,5 +1,6 @@
 export const vermilion = {
   id: "vermilion",
-  label: "Merah China",
-  description: "Vermilion red theme inspired by Chinese visual identity.",
+  label: "Vermilion",
+  description: "Ref vermilion warm-day / night palette (cinnabar, gold, teal).",
+  swatch: { light: "#E63A2E", dark: "#FF6B5B" },
 } as const;

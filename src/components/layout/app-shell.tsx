@@ -1,21 +1,18 @@
-﻿"use client";
+"use client";
 
 import { useQueryClient } from "@tanstack/react-query";
 import {
   BookOpen,
   ChevronDown,
   Dumbbell,
-  Flame,
   Globe,
   Home,
   LayoutGrid,
   LogOut,
   Menu,
-  Moon,
   MoreHorizontal,
   Settings,
   SlidersHorizontal,
-  Sun,
   Trophy,
   UserRound,
   X,
@@ -39,8 +36,15 @@ import {
 } from "@/components/layout/desktop-sidebar";
 import { getSidebarParent, SIDEBAR_NAV } from "@/components/layout/sidebar-nav";
 import { useBottomNavVisibility } from "@/components/layout/use-bottom-nav-visibility";
+import { AppearanceControls } from "@/components/shared/appearance-controls";
 import { BrandLogo } from "@/components/shared/brand-logo";
 import { UserStateSync } from "@/components/shared/user-state-sync";
+import {
+  Cloud,
+  FooterScene,
+  FretBorder,
+  VermilionOnly,
+} from "@/components/theme";
 import {
   Avatar,
   AvatarBadge,
@@ -70,8 +74,6 @@ import { LocaleSync } from "@/i18n/components/LocaleSync";
 import { useTranslation } from "@/i18n/hooks";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { useLearnerStore } from "@/store/learner-store";
-import { THEMES } from "@/themes";
-import { useAppTheme } from "@/themes/use-app-theme";
 
 const MOBILE_NAV = [
   { href: "/dashboard", labelKey: "dashboard", icon: Home, parent: "home" },
@@ -165,7 +167,6 @@ function AppShellInner({
   const [moreDragY, setMoreDragY] = useState(0);
   const moreDraggingRef = useRef(false);
   const moreStartYRef = useRef(0);
-  const { theme: activeTheme, setTheme, mounted: themeMounted } = useAppTheme();
   const queryClient = useQueryClient();
   const { data: session } = useAppSession();
   const [isSigningOut, setIsSigningOut] = useState(false);
@@ -287,7 +288,21 @@ function AppShellInner({
       {onOnboarding ? (
         children
       ) : (
-        <div className="app-theme min-h-[100dvh] overflow-x-clip bg-[var(--bg)]">
+        <div className="app-theme relative min-h-[100dvh] overflow-x-clip bg-[var(--bg)]">
+          <VermilionOnly>
+            <div
+              className="pointer-events-none absolute inset-0 overflow-hidden"
+              aria-hidden="true"
+            >
+              <span className="hanzi-display absolute -right-6 top-24 hidden select-none text-[10rem] font-bold leading-none text-[var(--red)] opacity-[0.035] lg:block">
+                云
+              </span>
+              <span className="hanzi-display absolute bottom-40 left-6 hidden select-none text-[8rem] font-bold leading-none text-[var(--gold)] opacity-[0.04] xl:block">
+                福
+              </span>
+              <Cloud className="animate-ref-floaty absolute right-[8%] top-24 hidden w-24 opacity-30 xl:block" />
+            </div>
+          </VermilionOnly>
           {isSigningOut ? <FullScreenLoading label={tc("signingOut")} /> : null}
           <SaveFeedbackBinder />
           <Toast />
@@ -399,6 +414,9 @@ function AppShellInner({
                   </DropdownMenu>
                 </div>
               </header>
+              <VermilionOnly>
+                <FretBorder className="shrink-0 opacity-70" />
+              </VermilionOnly>
 
               <main
                 className={`flex-1 w-full min-w-0 max-w-full overflow-x-clip mx-auto px-4 py-5 pb-[96px] lg:pb-8 ${
@@ -417,6 +435,9 @@ function AppShellInner({
                     )}
                 </div>
               </main>
+              <VermilionOnly>
+                <FooterScene />
+              </VermilionOnly>
             </div>
           </div>
 
@@ -685,38 +706,7 @@ function AppShellInner({
 
                   <div className="mt-4 border-t border-[var(--line)] pt-3 space-y-3">
                     <div className="px-3">
-                      <div className="text-xs font-bold uppercase tracking-wide text-[var(--muted)]">
-                        {t("themeMode")}
-                      </div>
-                      <div className="mt-2 flex items-center gap-2">
-                        {THEMES.map((item) => {
-                          const Icon =
-                            item.id === "dark"
-                              ? Moon
-                              : item.id === "vermilion"
-                                ? Flame
-                                : Sun;
-                          const active =
-                            themeMounted && activeTheme === item.id;
-                          return (
-                            <button
-                              key={item.id}
-                              type="button"
-                              aria-label={item.label}
-                              aria-pressed={active}
-                              title={item.label}
-                              onClick={() => setTheme(item.id)}
-                              className={`h-10 w-10 rounded-full grid place-items-center border transition-colors ${
-                                active
-                                  ? "bg-[var(--primary-soft)] text-[var(--primary)] border-[var(--primary)]/30"
-                                  : "text-[var(--muted)] border-[var(--line)] hover:text-[var(--ink)]"
-                              }`}
-                            >
-                              <Icon size={16} />
-                            </button>
-                          );
-                        })}
-                      </div>
+                      <AppearanceControls compact />
                     </div>
                     <div className="px-3 flex items-center justify-between gap-3">
                       <div className="text-xs font-bold uppercase tracking-wide text-[var(--muted)]">

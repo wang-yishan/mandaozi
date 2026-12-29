@@ -1,22 +1,50 @@
-import { dark } from "./dark";
-import { light } from "./light";
+/* @theme-imports:start */
+import { imperial } from "./imperial";
+import { ink } from "./ink";
+import { jade } from "./jade";
 import { vermilion } from "./vermilion";
+/* @theme-imports:end */
 
-/**
- * Single source of truth for registered themes.
- *
- * To add a theme:
- * 1. Create src/themes/<id>/ (copy _template)
- * 2. Import it here and append to THEMES
- * 3. Add @import "./<id>/tokens.css" in src/themes/styles.css
- */
-export const THEMES = [light, dark, vermilion] as const;
-
+export const THEMES = [
+  /* @theme-registry:start */
+  vermilion,
+  jade,
+  imperial,
+  ink,
+  /* @theme-registry:end */
+] as const;
 export type ThemeDefinition = (typeof THEMES)[number];
-export type ThemeName = ThemeDefinition["id"];
+export type ThemeId = ThemeDefinition["id"];
+/** @deprecated Use ThemeId */
+export type ThemeName = ThemeId;
 
-export const DEFAULT_THEME: ThemeName = "light";
+export const MODES = ["light", "dark", "system"] as const;
+export type ThemeMode = (typeof MODES)[number];
+export type ResolvedMode = "light" | "dark";
 
-export function isThemeName(value: unknown): value is ThemeName {
+export const DEFAULT_THEME: ThemeId = "vermilion";
+export const DEFAULT_MODE: ThemeMode = "system";
+export const DEFAULT_RESOLVED_MODE: ResolvedMode = "light";
+
+export function isThemeId(value: unknown): value is ThemeId {
   return typeof value === "string" && THEMES.some((t) => t.id === value);
+}
+export const isThemeName = isThemeId;
+
+export function isThemeMode(value: unknown): value is ThemeMode {
+  return (
+    typeof value === "string" && (MODES as readonly string[]).includes(value)
+  );
+}
+
+export function resolveMode(
+  mode: ThemeMode,
+  prefersDark: boolean,
+): ResolvedMode {
+  if (mode === "system") return prefersDark ? "dark" : "light";
+  return mode;
+}
+
+export function isVermilionTheme(theme: unknown): theme is "vermilion" {
+  return theme === "vermilion";
 }

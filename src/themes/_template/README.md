@@ -1,18 +1,19 @@
-# Theme Template
+# Theme template
 
-Copy this folder to create a new theme.
+This folder is the source for `bun run theme:create <id>`.
 
-## Steps
+Placeholders replaced by the generator:
+- `__THEME_ID__`
+- `__THEME_CONST__`
+- `__THEME_LABEL__`
+- `__THEME_DESCRIPTION__`
+- `__SWATCH_LIGHT__`
+- `__SWATCH_DARK__`
 
-1. Copy the folder:
-   ```bash
-   cp -r src/themes/_template src/themes/<your-id>
-   ```
-2. Edit `index.ts` — set `id`, `label`, `description`.
-3. Edit `tokens.css` — replace values with your palette (keep the selector as `html[data-theme="<your-id>"]`).
-4. Document your colors in this `README.md` (replace this content).
-5. Register the theme:
-   - add import + entry in `src/themes/index.ts`
-   - add `@import "./<your-id>/tokens.css";` in `src/themes/styles.css`
+Prefer the generator instead of manual copy:
 
-After that, the provider and every theme switcher picks it up automatically.
+```bash
+bun run theme:create my-theme --label "My Theme"
+```
+
+After generation, edit only color values in `light.css` and `dark.css`, then run `bun run test:themes`.

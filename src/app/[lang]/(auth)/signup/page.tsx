@@ -1,4 +1,4 @@
-﻿import { Suspense } from "react";
+import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SignupForm } from "@/features/auth/components/signup-form";
 import { getAdminAuthState } from "@/features/auth/server/admin/session";

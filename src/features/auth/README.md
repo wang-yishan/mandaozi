@@ -1,4 +1,4 @@
-﻿# Auth Module (Audit Map)
+# Auth Module (Audit Map)
 
 Dokumen alur end-to-end: `docs/AUTH-FLOW.md`.
 

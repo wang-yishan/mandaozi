@@ -67,6 +67,12 @@
   "light": "Light",
   "dark": "Dark",
   "system": "System",
-  "themeToast": "Theme: {mode}",
-  "vermilion": "Vermilion"
+  "themeToast": "Theme: {value}",
+  "vermilion": "Vermilion",
+  "theme": "Theme",
+  "mode": "Mode",
+  "jade": "Jade",
+  "imperial": "Imperial",
+  "ink": "Ink",
+  "modeToast": "Mode: {value}"
 }

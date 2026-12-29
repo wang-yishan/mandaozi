@@ -67,6 +67,12 @@
   "light": "Terang",
   "dark": "Gelap",
   "system": "Sistem",
-  "themeToast": "Tema: {mode}",
-  "vermilion": "Merah China"
+  "themeToast": "Tema: {value}",
+  "vermilion": "Vermilion",
+  "theme": "Tema",
+  "mode": "Mode",
+  "jade": "Giok",
+  "imperial": "Kekaisaran",
+  "ink": "Tinta",
+  "modeToast": "Mode: {value}"
 }

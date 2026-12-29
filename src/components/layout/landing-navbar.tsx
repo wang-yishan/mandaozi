@@ -12,6 +12,7 @@ import {
   UserPlus,
 } from "lucide-react";
 import { BrandLogo } from "@/components/shared/brand-logo";
+import { FretBorder, VermilionOnly } from "@/components/theme";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -240,6 +241,9 @@ export function LandingNavbar() {
           </div>
         </div>
       </div>
+      <VermilionOnly>
+        <FretBorder className="opacity-60" />
+      </VermilionOnly>
     </div>
   );
 }

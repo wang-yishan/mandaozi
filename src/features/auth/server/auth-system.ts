@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Global auth kill-switch.
  * Unset / any value except "NONACTIVE" means the auth system is active.
  */

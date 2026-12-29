@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { Search } from "lucide-react";
 import { useTranslation } from "@/i18n/hooks";

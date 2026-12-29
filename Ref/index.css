@@ -1,0 +1,106 @@
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root{
+  --bg:#FFF6E5;
+  --bg2:#FFEFD2;
+  --surface:#FFFBF2;
+  --surface2:#FFF1D6;
+  --ink:#2B1A12;
+  --muted:#7A5C4A;
+  --red:#E63A2E;
+  --red-dark:#C1271B;
+  --gold:#E9A820;
+  --gold-ink:#9A6700;
+  --teal:#0E7C6B;
+  --line:#F0D9B5;
+  --shadow:rgba(193,39,27,.16);
+  --header:rgba(255,246,229,.92);
+  /* token grafis panorama: siang hangat */
+  --scene-sky-1:#FFDFB0;
+  --scene-sky-2:#FFF0D2;
+  --scene-sky-3:#FFE3C2;
+  --scene-orb:#FFB52E;
+  --scene-mtn-far:#F2B183;
+  --scene-mtn-mid:#E79A7A;
+  --scene-mtn-near:#C65A44;
+  --scene-mtn-front:#9E3427;
+  --scene-cloud:#FFFBF2;
+  --scene-cloud-shadow:#F0C9A0;
+  --scene-building:#8A3B2A;
+  --scene-roof:#6E2418;
+  --scene-window:#FFE9A8;
+  --scene-branch:#6E3B2A;
+  --scene-blossom:#F7A8B8;
+  --scene-blossom-deep:#EE7D95;
+}
+[data-theme='dark']{
+  --bg:#26221F;
+  --bg2:#2E2925;
+  --surface:#332E29;
+  --surface2:#3B352F;
+  --ink:#FFF3DE;
+  --muted:#D8C3A8;
+  --red:#FF6B5B;
+  --red-dark:#FF8A7A;
+  --gold:#FFC94D;
+  --gold-ink:#FFD97A;
+  --teal:#4FD1B5;
+  --line:#4A423A;
+  --shadow:rgba(0,0,0,.35);
+  --header:rgba(38,34,31,.92);
+  /* token grafis panorama: malam */
+  --scene-sky-1:#241E2A;
+  --scene-sky-2:#322636;
+  --scene-sky-3:#43303A;
+  --scene-orb:#FFEFC4;
+  --scene-mtn-far:#4A3A4A;
+  --scene-mtn-mid:#3D2E3E;
+  --scene-mtn-near:#2E2233;
+  --scene-mtn-front:#211826;
+  --scene-cloud:#4E4258;
+  --scene-cloud-shadow:#6B5A72;
+  --scene-building:#1C1420;
+  --scene-roof:#140E18;
+  --scene-window:#FFC94D;
+  --scene-branch:#171017;
+  --scene-blossom:#C96A82;
+  --scene-blossom-deep:#A94E68;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+.font-display{font-family:'Baloo 2','Plus Jakarta Sans',system-ui,sans-serif}
+.hanzi{font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(var(--r,0deg))}50%{transform:translateY(-10px) rotate(var(--r,0deg))}}
+@keyframes sway{0%,100%{transform:rotate(3deg)}50%{transform:rotate(-3deg)}}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes pop{0%{transform:scale(.92)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+.animate-floaty{animation:floaty 5s ease-in-out infinite}
+.animate-sway{transform-origin:top center;animation:sway 4s ease-in-out infinite}
+.animate-marquee{animation:marquee 28s linear infinite}
+.animate-pop{animation:pop .35s ease}
+.flip-inner{transition:transform .55s cubic-bezier(.4,.1,.2,1);transform-style:preserve-3d;position:relative}
+.flip-face{backface-visibility:hidden;-webkit-backface-visibility:hidden;position:absolute;inset:0}
+.flip-back{transform:rotateY(180deg)}
+canvas.trace{touch-action:none;cursor:crosshair}
+@keyframes menu-in{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes petal-fall{0%{transform:translate(0,0) rotate(0deg);opacity:0}12%{opacity:.9}55%{transform:translate(-26px,64px) rotate(150deg);opacity:.85}100%{transform:translate(10px,132px) rotate(310deg);opacity:0}}
+.animate-petal{animation:petal-fall 7s ease-in-out infinite}
+/* elemen grafis yang hanya tampil di satu tema + transisi warna panorama */
+.only-light{opacity:1;transition:opacity .6s ease}
+.only-dark{opacity:0;transition:opacity .6s ease}
+.glow-dark{opacity:0;transition:opacity .6s ease}
+[data-theme='dark'] .only-light{opacity:0}
+[data-theme='dark'] .only-dark{opacity:1}
+[data-theme='dark'] .glow-dark{opacity:.35}
+.theme-scene *{transition:fill .6s ease,stroke .6s ease,stop-color .6s ease,opacity .6s ease}
+@keyframes wave-slide{from{transform:translateX(0) translateY(-68%)}to{transform:translateX(-50%) translateY(-68%)}}
+.animate-wave{animation:wave-slide 2.6s linear infinite}
+.animate-menu{animation:menu-in .18s ease-out;transform-origin:top right}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}

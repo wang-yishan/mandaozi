@@ -4,6 +4,12 @@ import { nextCookies } from "better-auth/next-js";
 import { bearer, emailOTP, jwt, phoneNumber } from "better-auth/plugins";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
+import {
+  AUTH_OTP_ALLOWED_ATTEMPTS,
+  AUTH_OTP_LENGTH,
+  AUTH_OTP_TTL_MINUTES,
+  AUTH_OTP_TTL_SECONDS,
+} from "@/features/auth/server/otp/config";
 import { sendEmailOtp } from "@/features/auth/server/otp/email-otp";
 import { sendAuthOtp } from "@/features/auth/server/otp/whatsapp-otp";
 import { syncAuthUserInfo } from "@/features/auth/server/user-rows";
@@ -99,6 +105,9 @@ export const auth = betterAuth({
     jwt(),
     phoneNumber({
       requireVerification: true,
+      otpLength: AUTH_OTP_LENGTH,
+      expiresIn: AUTH_OTP_TTL_SECONDS,
+      allowedAttempts: AUTH_OTP_ALLOWED_ATTEMPTS,
       phoneNumberValidator: (phoneNumber) =>
         /^\+[1-9]\d{7,14}$/.test(normalizePhoneNumber(phoneNumber)),
       sendOTP: async ({ phoneNumber, code }) => {
@@ -122,12 +131,13 @@ export const auth = betterAuth({
           );
         }
         await sendEmailOtp(
-          { email, code: otp, expiresInMinutes: 5 },
+          { email, code: otp, expiresInMinutes: AUTH_OTP_TTL_MINUTES },
           { from, appName: "Mandaozi" },
         );
       },
-      otpLength: 6,
-      expiresIn: 300,
+      otpLength: AUTH_OTP_LENGTH,
+      expiresIn: AUTH_OTP_TTL_SECONDS,
+      allowedAttempts: AUTH_OTP_ALLOWED_ATTEMPTS,
       storeOTP: "hashed",
       disableSignUp: false,
       resendStrategy: "rotate",

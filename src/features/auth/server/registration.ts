@@ -1,4 +1,4 @@
-﻿"use server";
+"use server";
 
 import { and, eq, isNotNull } from "drizzle-orm";
 import { headers } from "next/headers";
@@ -220,8 +220,16 @@ export async function verifyEmailSignupOtpAction(input: {
       return { ok: false as const, error: "OTP_EXPIRED" as const };
     }
     if (message.includes("INVALID_OTP") || message.includes("INVALID OTP")) {
+      console.warn("[auth] email signup OTP rejected as invalid", {
+        email,
+        reason: error instanceof Error ? error.message : "unknown",
+      });
       return { ok: false as const, error: "OTP_INVALID" as const };
     }
+    console.error("[auth] email signup OTP verification failed", {
+      email,
+      reason: error instanceof Error ? error.message : "unknown",
+    });
     return { ok: false as const, error: "OTP_VERIFY_FAILED" as const };
   }
 

@@ -1,4 +1,4 @@
-﻿/**
+/**
  * COMPAT SHIM — canonical source: src/features/auth/server/session.ts
  */
 export {

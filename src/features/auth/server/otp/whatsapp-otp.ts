@@ -1,4 +1,6 @@
-﻿type SendOtpInput = {
+import { AUTH_OTP_TTL_MINUTES } from "./config";
+
+type SendOtpInput = {
   phoneNumber: string;
   code: string;
 };
@@ -48,7 +50,9 @@ async function sendViaMetaWhatsApp({ phoneNumber, code }: SendOtpInput) {
         messaging_product: "whatsapp",
         to,
         type: "text",
-        text: { body: `Your Mandaozi verification code is: ${code}` },
+        text: {
+          body: `Your Mandaozi verification code is: ${code}. It expires in ${AUTH_OTP_TTL_MINUTES} minutes.`,
+        },
       };
 
   const res = await fetch(url, {
@@ -87,7 +91,7 @@ async function sendViaTextbeeSms({ phoneNumber, code }: SendOtpInput) {
     },
     body: JSON.stringify({
       recipients: [phoneNumber],
-      message: `Kode verifikasi Mandaozi Anda: ${code}`,
+      message: `Kode verifikasi Mandaozi Anda: ${code}. Berlaku ${AUTH_OTP_TTL_MINUTES} menit.`,
       ...(deviceId ? { deviceId } : {}),
     }),
   });

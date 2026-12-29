@@ -1,4 +1,4 @@
-﻿import {
+import {
   addReply,
   createCommunity,
   createDiscussion,

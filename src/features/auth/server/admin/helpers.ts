@@ -1,4 +1,4 @@
-﻿import { makeSignature } from "better-auth/crypto";
+import { makeSignature } from "better-auth/crypto";
 import { eq } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { db } from "@/db";

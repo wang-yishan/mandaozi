@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 export type { AuthClientSession } from "@/features/auth/client/auth-client";
 /**

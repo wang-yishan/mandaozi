@@ -40,5 +40,11 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["node_modules", "apps/mobile", "**/*.test.ts", "**/*.test.tsx"]
+  "exclude": [
+    "node_modules",
+    "apps/mobile",
+    "Ref",
+    "**/*.test.ts",
+    "**/*.test.tsx"
+  ]
 }

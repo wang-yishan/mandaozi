@@ -1,0 +1,41 @@
+/**
+ * THEME: Vermilion × Light — "Siang Hangat" (Ref day palette)
+ */
+[data-theme="vermilion"][data-mode="light"] {
+  color-scheme: light;
+  /* Ref source tokens */
+  --red: #e63a2e; --red-dark: #c1271b; --gold: #e9a820; --gold-ink: #9a6700; --teal: #0e7c6b;
+  --bg2: #ffefd2; --surface2: #fff1d6; --header: rgba(255,246,229,0.92);
+  --shadow-tint: rgba(193,39,27,0.16); --gold-on: #3a2700; --store-bg: #1a1a1a;
+  /* Scene */
+  --scene-sky-1:#ffdfb0; --scene-sky-2:#fff0d2; --scene-sky-3:#ffe3c2; --scene-orb:#ffb52e;
+  --scene-mtn-far:#f2b183; --scene-mtn-mid:#e79a7a; --scene-mtn-near:#c65a44; --scene-mtn-front:#9e3427;
+  --scene-cloud:#fffbf2; --scene-cloud-shadow:#f0c9a0; --scene-building:#8a3b2a; --scene-roof:#6e2418;
+  --scene-window:#ffe9a8; --scene-branch:#6e3b2a; --scene-blossom:#f7a8b8; --scene-blossom-deep:#ee7d95;
+  --scene-sun:#ffb52e; --scene-sun-glow:#ffd37a; --scene-hill-far:#f2b183; --scene-hill-mid:#e79a7a; --scene-hill-near:#c65a44;
+  --scene-water-a:#f2c49a; --scene-water-b:#e8a87a; --scene-water-c:#d9896a; --scene-water-line:#ffe8c8;
+  --scene-cloud-stroke:#f0c9a0; --scene-tree-trunk:#8b5e3c; --scene-tree-leaf:#7a9a5a;
+  --scene-pagoda-wood:#8a3b2a; --scene-pagoda-roof:#6e2418; --scene-pagoda-dark:#4a2418;
+  --scene-front-hill:#9e3427; --scene-front-dark:#7a2a1e; --scene-bush:#8a5a3a;
+  /* Typography */
+  --font-display:"Baloo 2","Plus Jakarta Sans",system-ui,sans-serif;
+  --font-body:"Plus Jakarta Sans Variable","Plus Jakarta Sans","Geist Variable",system-ui,sans-serif;
+  /* App layer */
+  --bg:#fff6e5; --surface:#fffbf2; --surface-elevated:#fffcf7; --ink:#2b1a12; --muted:#7a5c4a; --line:#f0d9b5;
+  --primary:#e63a2e; --primary-strong:#c1271b; --primary-soft:#fdeae7;
+  --accent:#e9a820; --accent-soft:#fdf3d8; --vermillion:#e63a2e;
+  --bar:#f5e6c8; --chart-track:#f5e6c8; --input:#fffcf7; --input-border:#ead7b8;
+  --nav:rgba(255,246,229,0.92); --sidebar:#fff3dc;
+  --success:#0e7c6b; --success-bg:#ecf8f5; --warning:#d89414; --warning-bg:#fff8e6;
+  --danger:#d93a2e; --danger-bg:#fdebea;
+  --shadow-sm:0 1px 2px rgba(43,26,18,0.05);
+  --shadow:0 10px 30px rgba(193,39,27,0.14);
+  --shadow-card:0 1px 2px rgba(43,26,18,0.04), 0 8px 24px rgba(193,39,27,0.08);
+  --radius-card:20px; --focus-ring:0 0 0 3px rgba(233,168,32,0.32);
+  --primary-foreground:#ffffff;
+  --secondary:#fff1d6; --secondary-foreground:#2b1a12;
+  --accent-foreground:#2b1a12; --destructive:#d93a2e;
+  --sidebar-primary:#e63a2e; --sidebar-primary-foreground:#ffffff;
+  --sidebar-accent:#fdeae7; --sidebar-accent-foreground:#2b1a12;
+  --chart-1:#e63a2e; --chart-2:#e9a820; --chart-3:#0e7c6b; --chart-4:#d89414; --chart-5:#8f2a22;
+}

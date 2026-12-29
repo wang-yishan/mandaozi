@@ -1,3 +1,5 @@
+import { AUTH_OTP_TTL_MINUTES } from "./config";
+
 export type OtpEmailTemplateProps = {
   otpCode: string;
   recipientName?: string;
@@ -24,7 +26,7 @@ export function buildOtpEmail({
   otpCode,
   recipientName,
   appName = "Mandaozi",
-  expiresInMinutes = 5,
+  expiresInMinutes = AUTH_OTP_TTL_MINUTES,
 }: OtpEmailTemplateProps): { html: string; text: string } {
   const safeName = recipientName?.trim()
     ? escapeHtml(recipientName.trim())

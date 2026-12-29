@@ -2,12 +2,11 @@
 
 import { Bell, Globe, Palette, Target, Volume2 } from "lucide-react";
 import { PageSubnav } from "@/components/layout/page-subnav";
+import { AppearanceControls } from "@/components/shared/appearance-controls";
 import { Card } from "@/components/ui/card";
 import { SaveIndicator } from "@/components/ui/save-indicator";
 import { useTranslation } from "@/i18n/hooks";
 import { type Level, useLearnerStore } from "@/store/learner-store";
-import { THEMES } from "@/themes";
-import { useAppTheme } from "@/themes/use-app-theme";
 
 function Toggle({
   checked,
@@ -45,7 +44,6 @@ const LEVELS: Level[] = [
 export function ProfilePreferencesPage() {
   const t = useTranslation("profile");
   const s = useLearnerStore();
-  const { theme, setTheme, mounted } = useAppTheme();
   return (
     <section className="max-w-[760px] mx-auto space-y-4">
       <div className="flex items-center justify-between gap-3">
@@ -173,24 +171,8 @@ export function ProfilePreferencesPage() {
         <p className="text-sm text-[var(--muted)] mt-1">
           {t("appearanceDesc")}
         </p>
-        <div className="grid grid-cols-3 gap-2 mt-4">
-          {THEMES.map((item) => {
-            const active = mounted && theme === item.id;
-            const label = t.has(item.id) ? t(item.id) : item.label;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  setTheme(item.id);
-                  s.showToast(t("themeToast", { mode: label }));
-                }}
-                className={`min-h-[52px] rounded-2xl border font-bold text-sm ${active ? "bg-[var(--primary)] text-white border-[var(--primary)]" : "border-[var(--line)]"}`}
-              >
-                {label}
-              </button>
-            );
-          })}
+        <div className="mt-4">
+          <AppearanceControls />
         </div>
       </Card>
     </section>

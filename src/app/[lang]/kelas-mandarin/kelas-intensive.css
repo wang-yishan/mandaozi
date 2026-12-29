@@ -4,24 +4,19 @@
  * so it does not leak into / clash with the app-wide `app-theme`.
  */
 .kelas-intensive-page {
-  --ink: #18213b;
-  --muted: #727c95;
-  --line: #e7eaf2;
-  --primary: #5b5ce2;
-  --primary-dark: #4546c7;
-  --lav: #eeefff;
-  --bg: #f7f8fc;
-  --white: #fff;
-  --green: #16845b;
-  --danger: #b42318;
-  --shadow: 0 18px 55px rgba(32, 42, 86, 0.08);
+  /* Follow the active app theme (Theme × Mode). */
+  --primary-dark: var(--primary-strong);
+  --lav: var(--primary-soft);
+  --white: var(--surface);
+  --green: var(--success);
+  --shadow: var(--shadow-card);
 
   box-sizing: border-box;
   scroll-behavior: smooth;
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font-family: var(--font-dm-sans, "DM Sans"), sans-serif;
+  font-family: var(--font-body, "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, sans-serif);
   line-height: 1.55;
   min-height: 100vh;
   display: flex;
@@ -48,8 +43,8 @@
   height: 76px;
   display: flex;
   align-items: center;
-  border-bottom: 1px solid rgba(231, 234, 242, 0.8);
-  background: rgba(255, 255, 255, 0.78);
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
   backdrop-filter: blur(12px);
 }
 
@@ -73,7 +68,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #20a875;
+  background: var(--success);
 }
 
 .kelas-intensive-page main {
@@ -94,8 +89,8 @@
   gap: 8px;
   padding: 7px 12px;
   border-radius: 999px;
-  background: #eeefff;
-  color: #5051c9;
+  background: var(--primary-soft);
+  color: var(--primary);
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 1.1px;
@@ -105,12 +100,12 @@
 .kelas-intensive-page .eyebrow i {
   width: 7px;
   height: 7px;
-  background: #6667e8;
+  background: var(--primary);
   border-radius: 50%;
 }
 
 .kelas-intensive-page h1 {
-  font-family: var(--font-jakarta, "Plus Jakarta Sans"), sans-serif;
+  font-family: var(--font-display, "Baloo 2", "Plus Jakarta Sans", system-ui, sans-serif);
   font-size: clamp(36px, 5vw, 57px);
   line-height: 1.12;
   letter-spacing: -2.4px;
@@ -133,7 +128,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 18px;
-  color: #48516b;
+  color: var(--muted);
   font-size: 13px;
   font-weight: 600;
 }
@@ -150,7 +145,7 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: #e4f6ef;
+  background: var(--success-bg);
   color: var(--green);
   font-size: 12px;
   font-weight: 800;
@@ -160,7 +155,7 @@
   position: relative;
   min-height: 275px;
   border-radius: 28px;
-  background: linear-gradient(145deg, #e8e9ff 0%, #f4efff 55%, #fceefa 100%);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--primary) 14%, var(--surface)) 0%, color-mix(in srgb, var(--accent) 10%, var(--surface)) 55%, color-mix(in srgb, var(--accent) 18%, var(--surface)) 100%);
   overflow: hidden;
   display: grid;
   place-items: center;
@@ -171,7 +166,7 @@
   content: "";
   position: absolute;
   border-radius: 50%;
-  border: 1px solid rgba(91, 92, 226, 0.13);
+  border: 1px solid color-mix(in srgb, var(--primary) 13%, transparent);
 }
 
 .kelas-intensive-page .hero-art::before {
@@ -187,11 +182,11 @@
 .kelas-intensive-page .art-card {
   position: relative;
   z-index: 1;
-  background: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.8);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--surface) 80%, transparent);
   border-radius: 22px;
   padding: 22px 25px;
-  box-shadow: 0 20px 45px rgba(71, 73, 157, 0.15);
+  box-shadow: 0 20px 45px color-mix(in srgb, var(--primary) 15%, transparent);
   transform: rotate(-5deg);
   width: 225px;
 }
@@ -210,17 +205,17 @@
   height: 36px;
   width: 36px;
   border-radius: 12px;
-  background: #eeefff;
+  background: var(--primary-soft);
   display: grid;
   place-items: center;
-  color: #5b5ce2;
+  color: var(--primary);
   font-size: 18px;
 }
 
 .kelas-intensive-page .hanzi {
   font-family: serif;
   font-size: 54px;
-  color: #3435a8;
+  color: var(--primary-strong);
   text-align: center;
   margin: 14px 0 1px;
   line-height: 1.2;
@@ -228,7 +223,7 @@
 
 .kelas-intensive-page .pinyin {
   text-align: center;
-  color: #777e9a;
+  color: var(--muted);
   font-size: 12px;
   letter-spacing: 2px;
 }
@@ -236,7 +231,7 @@
 .kelas-intensive-page .art-progress {
   height: 6px;
   border-radius: 20px;
-  background: #eff0f7;
+  background: var(--line);
   margin-top: 20px;
   overflow: hidden;
 }
@@ -245,18 +240,18 @@
   display: block;
   width: 72%;
   height: 100%;
-  background: linear-gradient(90deg, #7475f5, #a08af7);
+  background: linear-gradient(90deg, var(--primary), var(--accent));
   border-radius: 20px;
 }
 
 .kelas-intensive-page .float-tag {
   position: absolute;
   z-index: 2;
-  background: #fff;
-  border: 1px solid #eeeefe;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 14px;
   padding: 10px 13px;
-  box-shadow: 0 10px 25px #4445a51a;
+  box-shadow: 0 10px 25px color-mix(in srgb, var(--primary) 10%, transparent);
   font-size: 12px;
   font-weight: 700;
 }
@@ -264,13 +259,13 @@
 .kelas-intensive-page .tag-one {
   top: 34px;
   right: 24px;
-  color: #4e50c9;
+  color: var(--primary);
 }
 
 .kelas-intensive-page .tag-two {
   bottom: 30px;
   left: 20px;
-  color: #16845b;
+  color: var(--success);
 }
 
 .kelas-intensive-page .main-grid {
@@ -303,15 +298,15 @@
 .kelas-intensive-page .step {
   font-size: 11px;
   font-weight: 800;
-  color: #5556ce;
-  background: #f0f0ff;
+  color: var(--primary);
+  background: var(--primary-soft);
   padding: 7px 10px;
   border-radius: 9px;
   white-space: nowrap;
 }
 
 .kelas-intensive-page h2 {
-  font-family: var(--font-jakarta, "Plus Jakarta Sans"), sans-serif;
+  font-family: var(--font-display, "Baloo 2", "Plus Jakarta Sans", system-ui, sans-serif);
   font-size: 22px;
   letter-spacing: -0.7px;
   margin: 0 0 6px;
@@ -343,13 +338,13 @@
   font-size: 12px;
   font-weight: 700;
   margin-bottom: 8px;
-  color: #39425c;
+  color: var(--ink);
 }
 
 .kelas-intensive-page .optional {
   font-size: 11px;
   font-weight: 500;
-  color: #9299ab;
+  color: var(--muted);
   margin-left: 4px;
 }
 
@@ -362,7 +357,7 @@
   left: 14px;
   top: 50%;
   transform: translateY(-50%);
-  color: #9aa1b4;
+  color: var(--muted);
   font-size: 15px;
   pointer-events: none;
 }
@@ -371,10 +366,10 @@
 .kelas-intensive-page select {
   width: 100%;
   height: 49px;
-  border: 1px solid #e3e6ef;
+  border: 1px solid var(--line);
   border-radius: 12px;
   padding: 0 14px;
-  background: #fbfcff;
+  background: var(--surface);
   color: var(--ink);
   font-size: 13px;
   outline: none;
@@ -385,8 +380,8 @@
   appearance: none;
   padding-right: 38px;
   background-image:
-    linear-gradient(45deg, transparent 50%, #9aa1b4 50%),
-    linear-gradient(135deg, #9aa1b4 50%, transparent 50%);
+    linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
   background-position:
     calc(100% - 18px) calc(50% - 2px),
     calc(100% - 12px) calc(50% - 2px);
@@ -403,13 +398,13 @@
 
 .kelas-intensive-page input:focus,
 .kelas-intensive-page select:focus {
-  border-color: #7778ed;
-  box-shadow: 0 0 0 3px #5b5ce218;
-  background-color: #fff;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 9%, transparent);
+  background-color: var(--surface);
 }
 
 .kelas-intensive-page input::placeholder {
-  color: #a6adbd;
+  color: var(--muted);
 }
 
 .kelas-intensive-page input[aria-invalid="true"],
@@ -430,10 +425,10 @@
 .kelas-intensive-page .btn-outline {
   height: 49px;
   padding: 0 15px;
-  border: 1px solid #dfe2f0;
+  border: 1px solid var(--line);
   border-radius: 12px;
-  background: #fff;
-  color: #5354c7;
+  background: var(--surface);
+  color: var(--primary);
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
@@ -441,7 +436,7 @@
 }
 
 .kelas-intensive-page .btn-outline:hover {
-  background: #f5f5ff;
+  background: var(--primary-soft);
 }
 
 .kelas-intensive-page .btn-outline:disabled {
@@ -451,12 +446,12 @@
 
 .kelas-intensive-page .helper {
   font-size: 11px;
-  color: #8a92a7;
+  color: var(--muted);
   margin: 8px 0 0;
 }
 
 .kelas-intensive-page .helper.is-error {
-  color: #b7791f;
+  color: var(--warning);
 }
 
 .kelas-intensive-page .helper.is-success {
@@ -473,17 +468,17 @@
   display: flex;
   gap: 10px;
   padding: 13px 14px;
-  background: #f7f8ff;
-  border: 1px solid #eceeff;
+  background: var(--surface2);
+  border: 1px solid var(--line);
   border-radius: 12px;
   margin: 21px 0;
-  color: #737c96;
+  color: var(--muted);
   font-size: 11px;
   line-height: 1.55;
 }
 
 .kelas-intensive-page .notice b {
-  color: #4b53a8;
+  color: var(--primary);
 }
 
 .kelas-intensive-page .notice-icon {
@@ -495,18 +490,18 @@
   height: 53px;
   border: 0;
   border-radius: 13px;
-  background: linear-gradient(100deg, #6566e8, #4f50cf);
-  color: #fff;
+  background: linear-gradient(100deg, var(--primary), var(--primary-strong));
+  color: var(--surface);
   font-size: 14px;
   font-weight: 800;
-  box-shadow: 0 9px 20px #5b5ce238;
+  box-shadow: 0 9px 20px color-mix(in srgb, var(--primary) 22%, transparent);
   transition: 0.2s;
   cursor: pointer;
 }
 
 .kelas-intensive-page .submit:hover {
   transform: translateY(-1px);
-  box-shadow: 0 12px 25px #5b5ce244;
+  box-shadow: 0 12px 25px color-mix(in srgb, var(--primary) 27%, transparent);
 }
 
 .kelas-intensive-page .submit:disabled {
@@ -523,7 +518,7 @@
 .kelas-intensive-page .privacy {
   text-align: center;
   font-size: 10px;
-  color: #9aa1b2;
+  color: var(--muted);
   margin: 12px 0 0;
 }
 
@@ -537,7 +532,7 @@
 }
 
 .kelas-intensive-page .side-title {
-  font-family: var(--font-jakarta, "Plus Jakarta Sans"), sans-serif;
+  font-family: var(--font-display, "Baloo 2", "Plus Jakarta Sans", system-ui, sans-serif);
   font-weight: 800;
   font-size: 16px;
   margin: 0 0 17px;
@@ -556,10 +551,10 @@
   height: 38px;
   flex: 0 0 38px;
   border-radius: 12px;
-  background: #f0f0ff;
+  background: var(--primary-soft);
   display: grid;
   place-items: center;
-  color: #5a5bd6;
+  color: var(--primary);
   font-size: 17px;
 }
 
@@ -588,7 +583,7 @@
 }
 
 .kelas-intensive-page .wishlist-head h3 {
-  font-family: var(--font-jakarta, "Plus Jakarta Sans"), sans-serif;
+  font-family: var(--font-display, "Baloo 2", "Plus Jakarta Sans", system-ui, sans-serif);
   font-size: 15px;
   margin: 0;
 }
@@ -596,14 +591,14 @@
 .kelas-intensive-page .count {
   font-size: 10px;
   font-weight: 800;
-  color: #6667d8;
-  background: #f0f0ff;
+  color: var(--primary);
+  background: var(--primary-soft);
   border-radius: 30px;
   padding: 5px 9px;
 }
 
 .kelas-intensive-page .empty {
-  border: 1px dashed #dfe2ed;
+  border: 1px dashed var(--line);
   border-radius: 14px;
   padding: 22px 15px;
   text-align: center;
@@ -613,7 +608,7 @@
   height: 42px;
   width: 42px;
   border-radius: 14px;
-  background: #f5f6fb;
+  background: var(--surface2);
   margin: 0 auto 10px;
   display: grid;
   place-items: center;
@@ -627,7 +622,7 @@
 
 .kelas-intensive-page .empty p {
   font-size: 11px;
-  color: #9299aa;
+  color: var(--muted);
   margin: 4px 0 0;
 }
 
@@ -636,7 +631,7 @@
   align-items: center;
   gap: 10px;
   padding: 11px 0;
-  border-bottom: 1px solid #f0f1f6;
+  border-bottom: 1px solid var(--line);
 }
 
 .kelas-intensive-page .wishlist-entry:last-child {
@@ -647,8 +642,8 @@
   width: 34px;
   height: 34px;
   border-radius: 11px;
-  background: #f0f0ff;
-  color: #5556ce;
+  background: var(--primary-soft);
+  color: var(--primary);
   display: grid;
   place-items: center;
   font-size: 12px;
@@ -666,7 +661,7 @@
 }
 
 .kelas-intensive-page .wishlist-entry.is-highlighted {
-  background: var(--lav, #eeefff);
+  background: var(--lav, var(--primary-soft));
   border-radius: 12px;
   padding: 11px 10px;
   margin: 0 -10px;
@@ -680,7 +675,7 @@
   padding: 2px 8px;
   border-radius: 999px;
   background: rgba(91, 92, 226, 0.12);
-  color: var(--primary, #5b5ce2);
+  color: var(--primary, var(--primary));
   font-size: 10px;
   font-weight: 700;
   vertical-align: middle;
@@ -695,20 +690,20 @@
 
 .kelas-intensive-page .form-feedback.is-error {
   border: 1px solid var(--danger);
-  background: #fef2f2;
+  background: var(--danger-bg);
   color: var(--danger);
 }
 
 .kelas-intensive-page .form-feedback.is-success {
   border: 1px solid var(--green);
-  background: #e4f6ef;
+  background: var(--success-bg);
   color: var(--green);
 }
 
 .kelas-intensive-page footer {
   border-top: 1px solid var(--line);
   padding: 22px 0;
-  color: #9299aa;
+  color: var(--muted);
   font-size: 11px;
 }
 
@@ -814,10 +809,10 @@
 }
 .kelas-intensive-page .registration-card {
   margin-top: 16px;
-  border: 1px solid #dbe3f0;
+  border: 1px solid var(--line);
   border-radius: 20px;
   overflow: hidden;
-  background: #fff;
+  background: var(--surface);
   box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
 }
 .kelas-intensive-page .registration-card__header {
@@ -826,8 +821,8 @@
   justify-content: space-between;
   gap: 12px;
   padding: 18px 20px;
-  background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
-  color: #fff;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary) 100%);
+  color: var(--surface);
 }
 .kelas-intensive-page .registration-card__program {
   margin-top: 4px;
@@ -856,20 +851,20 @@
   justify-content: space-between;
   gap: 16px;
   padding: 12px 0;
-  border-bottom: 1px solid #eef0f4;
+  border-bottom: 1px solid var(--line);
 }
 .kelas-intensive-page .registration-card__row:last-child {
   border-bottom: 0;
 }
 .kelas-intensive-page .registration-card__label {
   font-size: 12px;
-  color: #6b7280;
+  color: var(--muted);
   flex-shrink: 0;
 }
 .kelas-intensive-page .registration-card__value {
   font-size: 14px;
   font-weight: 700;
-  color: #111827;
+  color: var(--ink);
   text-align: right;
   word-break: break-word;
 }
@@ -877,14 +872,14 @@
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 12px;
   font-weight: 600;
-  color: #4b5563;
+  color: var(--muted);
 }
 .kelas-intensive-page .registration-card__footer {
   padding: 12px 20px 16px;
   font-size: 11px;
-  color: #9ca3af;
-  border-top: 1px solid #eef0f4;
-  background: #fafbff;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  background: var(--surface);
 }
 .kelas-intensive-page .registration-card__download {
   margin-top: 16px;
@@ -902,8 +897,8 @@
   border-radius: 16px;
   display: grid;
   place-items: center;
-  background: #eef2ff;
-  color: #4f46e5;
+  background: var(--primary-soft);
+  color: var(--primary);
   font-size: 22px;
   font-weight: 800;
 }
@@ -911,7 +906,7 @@
   margin-top: 8px;
   font-size: 13px;
   line-height: 1.7;
-  color: #6b7280;
+  color: var(--muted);
 }
 
 @media (max-width: 600px) {
@@ -943,9 +938,9 @@
   align-items: center;
   gap: 8px;
   padding: 12px;
-  border: 1px solid #eef0f4;
+  border: 1px solid var(--line);
   border-radius: 16px;
-  background: #fafbff;
+  background: var(--surface);
 }
 .kelas-intensive-page .registration-card__qr-canvas {
   width: 156px;
@@ -954,7 +949,7 @@
 }
 .kelas-intensive-page .registration-card__qr-label {
   font-size: 11px;
-  color: #6b7280;
+  color: var(--muted);
   text-align: center;
 }
 
@@ -971,14 +966,14 @@
   align-items: center;
   gap: 8px;
   padding: 20px 16px 16px;
-  border: 1px solid #e7eaf2;
+  border: 1px solid var(--line);
   border-radius: 18px;
-  background: linear-gradient(180deg, #fbfcff 0%, #f4f7ff 100%);
+  background: linear-gradient(180deg, var(--surface) 0%, var(--surface) 100%);
 }
 .kelas-intensive-page .registration-card__qr-frame {
   padding: 10px;
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 14px;
   box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
 }
@@ -990,14 +985,14 @@
 .kelas-intensive-page .registration-card__qr-label {
   margin-top: 4px;
   font-size: 12px;
-  color: #6b7280;
+  color: var(--muted);
   text-align: center;
 }
 .kelas-intensive-page .registration-card__qr-code {
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.06em;
-  color: #374151;
+  color: var(--ink);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
@@ -1012,8 +1007,8 @@
   padding: 14px 18px;
   border: 0;
   border-radius: 16px;
-  background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
-  color: #ffffff;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary) 100%);
+  color: var(--surface);
   cursor: pointer;
   box-shadow: 0 10px 24px rgba(79, 70, 229, 0.28);
   transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;

@@ -1,23 +1,39 @@
 "use client";
 
 import { useTheme } from "@/components/providers/theme-provider";
-import { DEFAULT_THEME, isThemeName, type ThemeName } from "./index";
+import {
+  DEFAULT_MODE,
+  DEFAULT_RESOLVED_MODE,
+  DEFAULT_THEME,
+  isThemeId,
+  isThemeMode,
+  type ResolvedMode,
+  type ThemeId,
+  type ThemeMode,
+} from "./index";
 
 export function useAppTheme() {
-  const { theme, setTheme, mounted } = useTheme();
+  const { theme, mode, resolvedMode, mounted, setTheme, setMode } = useTheme();
 
-  const activeTheme: ThemeName =
-    mounted && isThemeName(theme) ? theme : DEFAULT_THEME;
+  const activeTheme: ThemeId =
+    mounted && isThemeId(theme) ? theme : DEFAULT_THEME;
+  const activeMode: ThemeMode =
+    mounted && isThemeMode(mode) ? mode : DEFAULT_MODE;
+  const activeResolved: ResolvedMode = mounted
+    ? resolvedMode
+    : DEFAULT_RESOLVED_MODE;
 
   return {
-    /** The active theme id (safe for SSR/hydration; defaults until mounted). */
+    /** Active theme id (safe for SSR/hydration). */
     theme: activeTheme,
-    /** Raw theme value (same as `theme` in this custom implementation). */
-    rawTheme: theme,
-    /** Resolved theme (same as `theme`; system mode is not supported). */
-    resolvedTheme: theme,
-    /** Whether the component has mounted (guards theme-dependent rendering). */
+    /** Active mode preference: light | dark | system. */
+    mode: activeMode,
+    /** Resolved mode after applying system preference: light | dark. */
+    resolvedMode: activeResolved,
+    /** Backward-compat alias for resolved mode. */
+    resolvedTheme: activeResolved,
     mounted,
-    setTheme: (next: ThemeName) => setTheme(next),
+    setTheme: (next: ThemeId) => setTheme(next),
+    setMode: (next: ThemeMode) => setMode(next),
   } as const;
 }

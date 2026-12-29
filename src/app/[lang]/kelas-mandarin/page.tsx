@@ -1,27 +1,13 @@
 import type { Metadata } from "next";
-import { DM_Sans, Plus_Jakarta_Sans } from "next/font/google";
 import { Suspense } from "react";
-import { LandingNavbar } from "@/components/layout/landing-navbar";
 import { BrandLogo } from "@/components/shared/brand-logo";
 import { PageSkeleton } from "@/components/shared/page-skeleton";
 import { Toast } from "@/components/ui/toast";
 import { listUpcomingClassesForRegistration } from "@/db/repositories/classes.repo";
+import { LandingFooter } from "@/features/landing/footer";
+import { LandingHeader } from "@/features/landing/header";
 import { IntensiveRegistrationSection } from "@/features/intensive/components/IntensiveRegistrationSection";
 import "./kelas-intensive.css";
-
-const dmSans = DM_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-dm-sans",
-  display: "swap",
-});
-
-const plusJakartaSans = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-jakarta",
-  display: "swap",
-});
 
 export async function generateMetadata({
   params,
@@ -89,11 +75,9 @@ async function PageContent({
 
   return (
     <div
-      className={`kelas-intensive-page ${dmSans.variable} ${plusJakartaSans.variable}`}
+      className="kelas-intensive-page min-h-screen bg-[var(--bg)] text-[var(--ink)]"
     >
-      <div className="app-theme">
-        <LandingNavbar />
-      </div>
+      <LandingHeader />
 
       <main className="wrap">
         <section className="hero">
@@ -162,13 +146,7 @@ async function PageContent({
           upcomingClasses={upcomingClasses}
         />
       </main>
-
-      <footer>
-        <div className="wrap footer-inner">
-          <span>© {currentYear} Mandaozi. Learn Mandarin, step by step.</span>
-          <span>Made for your next learning journey.</span>
-        </div>
-      </footer>
+      <LandingFooter />
       <Toast />
     </div>
   );

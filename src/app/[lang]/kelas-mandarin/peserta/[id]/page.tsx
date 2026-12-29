@@ -1,15 +1,18 @@
-﻿import { connection } from "next/server";
-import { getLocale, getTranslations } from "@/i18n/server";
+import { connection } from "next/server";
 import { Suspense } from "react";
-import { formatDateTime } from "@/i18n/formatters";
-import type { AppLocale } from "@/i18n/routing";
 import { PageSkeleton } from "@/components/shared/page-skeleton";
 import { getIntensiveRegistrationById } from "@/db/repositories/intensive.repo";
 import { makeRegistrationCode } from "@/features/intensive/lib/registration-code";
+import { formatDateTime } from "@/i18n/formatters";
+import type { AppLocale } from "@/i18n/routing";
+import { getLocale, getTranslations } from "@/i18n/server";
 
 function formatDate(value: Date, locale: AppLocale) {
   if (Number.isNaN(value.getTime())) return "-";
-  return formatDateTime(value, locale, { dateStyle: "long", timeStyle: "short" });
+  return formatDateTime(value, locale, {
+    dateStyle: "long",
+    timeStyle: "short",
+  });
 }
 
 export default function PesertaKelasIntensivePage(props: {
@@ -22,11 +25,7 @@ export default function PesertaKelasIntensivePage(props: {
   );
 }
 
-async function PageContent({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+async function PageContent({ params }: { params: Promise<{ id: string }> }) {
   await connection();
   const locale = (await getLocale()) as AppLocale;
   const t = await getTranslations("classes");
@@ -68,26 +67,34 @@ async function PageContent({
           <div
             className="px-6 py-6 sm:px-8"
             style={{
-              background: "linear-gradient(135deg, #4f46e5 0%, #6366f1 100%)",
-              color: "#fff",
+              background:
+                "linear-gradient(135deg, var(--primary) 0%, var(--primary-strong) 100%)",
+              color: "var(--primary-foreground, #fff)",
             }}
           >
-            <p className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: "rgba(255,255,255,0.82)" }}>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] opacity-80">
               Mandaozi · {t("onlineClass")}
             </p>
             <h1 className="mt-2 text-2xl font-black sm:text-3xl">
               {t("registrationDetail")}
             </h1>
-            <p className="mt-2 text-sm" style={{ color: "rgba(255,255,255,0.86)" }}>
-              {t("registrationInfo")}
-            </p>
+            <p className="mt-2 text-sm opacity-90">{t("registrationInfo")}</p>
           </div>
 
           <div className="space-y-4 p-6 sm:p-8">
             <InfoRow label={t("nameLabel")} value={registration.fullName} />
-            <InfoRow label={t("interestedClassLabel")} value={registration.interestedClass} />
-            <InfoRow label={t("batchLabel")} value={`Batch ${registration.batchNumber}`} />
-            <InfoRow label={t("registeredAt")} value={formatDate(registration.createdAt, locale)} />
+            <InfoRow
+              label={t("interestedClassLabel")}
+              value={registration.interestedClass}
+            />
+            <InfoRow
+              label={t("batchLabel")}
+              value={`Batch ${registration.batchNumber}`}
+            />
+            <InfoRow
+              label={t("registeredAt")}
+              value={formatDate(registration.createdAt, locale)}
+            />
             <InfoRow label={t("registrationCode")} value={code} mono />
 
             <p className="pt-2 text-sm text-[var(--muted)]">

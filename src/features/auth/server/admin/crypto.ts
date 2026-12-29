@@ -1,4 +1,4 @@
-﻿import { createHash, createHmac } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import { ADMIN_SESSION_SCOPE } from "../../shared/constants";
 
 export { ADMIN_COOKIE_NAME } from "../../shared/constants";

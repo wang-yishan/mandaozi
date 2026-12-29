@@ -1,52 +1,76 @@
-# Theme System
+# Theme System (Theme × Mode)
 
-Folder-based theme system for Mandaozi. Each theme is self-contained and documented.
+Folder-based theme system for Mandaozi. Themes and modes are separated.
 
-## How it works
+## Contract
 
-- **Source of truth:** `next-themes` with `attribute="data-theme"` on `<html>`.
-- **Provider:** `src/components/providers/theme-provider.tsx` reads the registered theme list from this folder.
-- **Tokens:** each theme defines a full set of CSS variables (app + shadcn/ui) under `html[data-theme="<id>"]`.
-- **No Zustand theme state.** Use `useAppTheme()` (`src/themes/use-app-theme.ts`) in client components.
+- **Source of truth:** `ThemeProvider` (`src/components/providers/theme-provider.tsx`), client-side (no injected `<script>`; React 19 hydration safe).
+- **DOM:** `<html data-theme="<id>" data-mode="light|dark" data-mode-setting="light|dark|system">` and `.dark` class when resolved mode is dark.
+- **Storage:** `mandaozi-appearance` JSON `{ "theme": "vermilion", "mode": "system" }`. Legacy `mandaozi-theme` is migrated automatically. Invalid stored values fall back to defaults.
+- **Hook:** `useAppTheme()` (`src/themes/use-app-theme.ts`) returns `{ theme, mode, resolvedMode, mounted, setTheme, setMode }`.
 
-## Folder structure
+## Structure
 
 ```text
 src/themes/
-├── index.ts            # Registry (THEMES, ThemeName, DEFAULT_THEME)
-├── styles.css          # Imports all theme token files
-├── use-app-theme.ts    # Typed hook wrapper
-├── README.md
-├── _template/          # Copy this to create a new theme (not registered)
-├── light/              # Default light (preserved original)
-├── dark/               # Default dark (preserved original)
-└── vermilion/          # Custom: Chinese vermilion red
+├── index.ts                 # THEMES registry + markers (source of truth)
+├── styles.css               # shared + theme imports (markers) + visual-system
+├── tokens/shared.css        # shadcn/ui mapping + derived Ref aliases (once)
+├── vermilion/{index,light.css,dark.css,README.md}
+├── jade/...
+├── imperial/...
+├── ink/...
+├── _template/               # generator template (placeholders)
+├── visual-system.css        # Ref animations/motifs (data-mode aware)
+├── themes.test.ts           # contract tests
+└── use-app-theme.ts
 ```
 
-## Add a new theme
+## Add a new theme (recommended)
 
-1. Copy the template:
-   ```bash
-   cp -r src/themes/_template src/themes/<your-id>
-   ```
-2. Edit `src/themes/<your-id>/index.ts` (`id`, `label`, `description`).
-3. Edit `src/themes/<your-id>/tokens.css` (set colors; keep selector `html[data-theme="<your-id>"]`).
-4. Edit `src/themes/<your-id>/README.md` (document the palette).
-5. Register it in `src/themes/index.ts`:
-   ```ts
-   import { yourTheme } from "./<your-id>";
-   export const THEMES = [light, dark, vermilion, yourTheme] as const;
-   ```
-6. Import its CSS in `src/themes/styles.css`:
-   ```css
-   @import "./<your-id>/tokens.css";
-   ```
+```bash
+bun run theme:create ocean --label "Ocean"
+# preview only:
+bun run theme:create ocean --label "Ocean" --dry-run
+```
 
-That's it. The provider and theme switchers update automatically.
+The generator:
+- validates the id (`^[a-z][a-z0-9-]{1,23}$`, no reserved/existing ids),
+- scaffolds `src/themes/<id>/{index.ts,light.css,dark.css,README.md}` from `_template`,
+- registers the theme between markers in `src/themes/index.ts` and `src/themes/styles.css`,
+- validates the theme contract before/after generation.
 
-## Rules
+Then:
+1. Edit color values in `light.css` and `dark.css` (keep token names/selectors).
+2. (Optional) add translation key `<id>` in `src/i18n/messages/en/profile.json` and `src/i18n/messages/id/profile.json`. Missing keys safely fall back to `label`.
+3. Run `bun run test:themes`.
 
-- Do **not** hardcode colors in components; use `var(--token)`.
-- Do **not** delete existing themes; add new ones.
-- Keep both app tokens and shadcn/ui tokens complete in every theme.
-- Keep `:root` in `globals.css` for non-color values only (fonts, radius, safe-area). 
+No TSX changes are required: `AppearanceControls` reads the registry and i18n automatically.
+
+## Manual registration (fallback)
+
+Only if the generator cannot be used:
+1. Copy `_template` to `src/themes/<id>/` and replace placeholders.
+2. Add import + entry between `@theme-*` markers in `src/themes/index.ts`.
+3. Add both CSS imports between markers in `src/themes/styles.css`.
+4. Run `bun run test:themes`.
+
+## Token / selector rules
+
+- Selector per combo: `[data-theme="<id>"][data-mode="light|dark"]`.
+- Every combo must define the required app/scene tokens (enforced by `themes.test.ts`).
+- `src/themes/tokens/shared.css` provides shadcn mapping and Ref alias defaults; combos may override aliases for fidelity.
+- `@custom-variant dark` in `src/app/globals.css` targets `[data-mode="dark"]`.
+- Do not hardcode colors in components; use `var(--token)`.
+
+## Safety model
+
+- Themes are static build-time assets (no runtime CSS injection/loading, no remote theme registry).
+- Theme/mode values are validated (`isThemeId` / `isThemeMode`); unknown stored values fall back to defaults.
+- Registry and CSS wiring are explicit and auditable (marker-delimited blocks).
+- `bun run test:themes` enforces selector, token, and wiring contracts.
+
+## Notes
+
+- Ref landing ornaments are intentionally `vermilion`-only (`VermilionOnly`); new themes still work via tokens.
+- `LandingNavbar` (shared public pages) does not expose appearance controls by design.

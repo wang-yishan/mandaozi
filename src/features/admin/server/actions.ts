@@ -1,4 +1,4 @@
-﻿"use server";
+"use server";
 
 /**
  * COMPAT SHIM — admin auth logic has moved to the canonical auth module.

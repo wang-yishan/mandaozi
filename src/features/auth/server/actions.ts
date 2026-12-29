@@ -1,4 +1,4 @@
-﻿/**
+/**
  * COMPAT SHIM — canonical source: src/features/auth/server/registration.ts
  */
 export {

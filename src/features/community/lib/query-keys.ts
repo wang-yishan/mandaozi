@@ -1,4 +1,4 @@
-﻿export const communityKeys = {
+export const communityKeys = {
   all: ["community"] as const,
   lists: () => [...communityKeys.all, "list"] as const,
   list: () => [...communityKeys.lists(), "all"] as const,

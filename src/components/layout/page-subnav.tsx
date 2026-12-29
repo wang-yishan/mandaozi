@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { List, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";

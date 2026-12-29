@@ -1,0 +1,51 @@
+/**
+ * Shared token mapping for all Theme × Mode combinations.
+ * Per-combo files define app-layer + palette + Ref/scene tokens.
+ * This file maps them to shadcn/ui + common typography once.
+ */
+[data-theme][data-mode] {
+  /* Typography defaults (combos may override) */
+  --font-display: "Baloo 2", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-body: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", "Geist Variable", system-ui, sans-serif;
+
+  /* Derived Ref aliases (combos may override for fidelity) */
+  --red: var(--primary);
+  --red-dark: var(--primary-strong);
+  --gold: var(--accent);
+  --gold-ink: var(--muted);
+  --teal: var(--success);
+  --bg2: color-mix(in srgb, var(--bg) 88%, var(--ink));
+  --surface2: color-mix(in srgb, var(--surface) 86%, var(--accent));
+  --header: color-mix(in srgb, var(--bg) 92%, transparent);
+  --shadow-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+  --gold-on: #3a2700;
+  --store-bg: #1a1a1a;
+
+  /* shadcn/ui layer */
+  --background: var(--bg);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface);
+  --popover-foreground: var(--ink);
+  --primary-foreground: #ffffff;
+  --secondary: var(--surface2);
+  --secondary-foreground: var(--ink);
+  --muted-foreground: var(--muted);
+  --accent-foreground: var(--ink);
+  --destructive: var(--danger);
+  --border: var(--line);
+  --ring: var(--primary);
+  --chart-1: var(--primary);
+  --chart-2: var(--accent);
+  --chart-3: var(--success);
+  --chart-4: var(--warning);
+  --chart-5: var(--primary-strong);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--primary-soft);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--line);
+  --sidebar-ring: var(--primary);
+}
