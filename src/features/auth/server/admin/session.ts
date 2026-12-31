@@ -16,10 +16,11 @@ export type CurrentAdmin = {
 };
 
 function isMissingUserColumn(message: string) {
-  return (
-    message.includes("no such column: users.username") ||
-    message.includes("no such column: users.role") ||
-    message.includes("no such column: users.must_change_password")
+  if (!message.includes("no such column")) return false;
+  // Match both `users.password_hash` and `"password_hash"` (SQLite/libsql may
+  // omit the table prefix and quote the identifier in the "missing column" hint).
+  return ["username", "password_hash", "must_change_password", "role"].some(
+    (column) => message.includes(column),
   );
 }
 

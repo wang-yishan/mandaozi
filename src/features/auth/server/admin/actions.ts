@@ -48,12 +48,12 @@ export async function adminLoginAction(username: string, password: string) {
       .get();
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    if (
-      message.includes("no such column: users.username") ||
-      message.includes("no such column: users.role") ||
-      message.includes("no such column: users.must_change_password") ||
-      message.includes("no such column: users.password_hash")
-    ) {
+    const isMissingUserColumn =
+      message.includes("no such column") &&
+      ["username", "password_hash", "must_change_password", "role"].some(
+        (column) => message.includes(column),
+      );
+    if (isMissingUserColumn) {
       adminUser = undefined;
     } else {
       throw error;

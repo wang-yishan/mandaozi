@@ -5,7 +5,7 @@
       "codegraph": {
         "type": "local",
         "command": [
-          "codegraph",
+          "/data/home/.local/bin/codegraph",
           "serve",
           "--mcp"
         ],
