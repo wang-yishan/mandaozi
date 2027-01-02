@@ -40,6 +40,10 @@ export const auth = betterAuth({
     "https://www.mandaozi.com",
     "http://localhost:3000",
     "http://127.0.0.1:3000",
+    "http://localhost:19006",
+    "http://127.0.0.1:19006",
+    "http://10.0.2.2:3000",
+    "mandaozi://",
   ].filter((origin): origin is string => Boolean(origin)),
   database: drizzleAdapter(db, {
     provider: "sqlite",
